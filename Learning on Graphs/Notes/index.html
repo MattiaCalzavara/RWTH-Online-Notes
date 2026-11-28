@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning on Graphs — Appunti interattivi</title>
+<meta name="description" content="Appunti interattivi di Foundations of Learning on Graphs (lezioni 1–7): grafi, simmetria, kernel, SVM, graph kernel, Weisfeiler–Leman, k-WL, WL locali, CFI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="../../assets/study-quizzes.css">
+<script defer src="js/tips.js?v=8"></script>
+<script defer src="js/graphs.js?v=8"></script>
+<script defer src="js/wl.js?v=8"></script>
+<script defer src="js/draw.js?v=8"></script>
+<script defer src="js/demos1.js?v=8"></script>
+<script defer src="js/demos2.js?v=8"></script>
+<script defer src="js/demo_unroll.js?v=8"></script>
+<script defer src="js/pairwl.js?v=8"></script>
+<script defer src="js/demo_pairs.js?v=8"></script>
+<script defer src="js/core.js?v=8"></script>
+<script defer src="../../assets/study-quizzes.js"></script>
+<script defer src="js/quizzes.js"></script>
+</head>
+<body>
+<div id="progress"></div>
+<header class="topbar">
+  <a class="icon-btn course-home" href="../../index.html" aria-label="Torna al menu principale" title="Tutti i corsi">←</a>
+  <button class="icon-btn" id="toc-toggle" aria-label="Indice">☰ Indice</button>
+  <span class="brand">Learning on Graphs</span><span class="muted">· appunti interattivi, lezioni 1–7</span>
+  <span class="sp"></span>
+  <button class="icon-btn" id="theme-toggle" title="Tema chiaro/scuro">◐ tema</button>
+</header>
+<div class="layout">
+<nav class="toc"><h4>Indice</h4><div id="toc-list"></div></nav>
+<main>
+<div class="col">
+
+<section class="hero">
+  <h1>Foundations of Learning on Graphs</h1>
+  <p class="sub">Tutto il corso fino alla lezione 7, riscritto per essere <em>capito</em>: ogni formula ha i simboli “parlanti”, ogni teorema ha un esempio concreto, ogni algoritmo si può far girare.</p>
+  <p class="meta">Basato su slide, script e note a mano del corso (C. Morris, RWTH Aachen, WS 2026/27). Le parti segnate «fuori dalle slide» sono aggiunte mie per dare contesto.</p>
+</section>
+
+<div class="study-overview" data-study-overview hidden></div>
+
+<div class="box intu">
+  <div class="bt">Come usare questa pagina</div>
+  <p><b>Passa il mouse su qualsiasi simbolo di una formula</b> (su telefono: toccalo): compare cosa significa, e si illuminano tutte le sue occorrenze nella formula. Prova qui:</p>
+  <div class="eq">\T{ct1}{c^{(t+1)}_{\T{G}{G}}(\T{v}{v})} := \T{HASH}{\mathrm{HASH}}\Big(\T{ct}{c^{(t)}_{G}(v)},\; \T{mset}{\{\!\{}\, c^{(t)}_{G}(\T{u}{u}) \mid u\in \T{N}{N_{G}(v)}\,\T{mset}{\}\!\}}\Big)</div>
+  <p>Il bottone <b>simboli</b> in alto a destra di ogni formula apre la legenda completa. I riquadri <span style="color:var(--teal);font-family:var(--sans);font-weight:700">INTERATTIVO</span> sono demo vere: i risultati sono calcolati in diretta nel browser, non disegnati a mano.</p>
+</div>
+
+<div class="roadmap">
+  <a href="#grafi"><b>1 · Lez. 1</b>Grafi e notazione</a>
+  <a href="#learning"><b>2 · Lez. 1</b>Apprendimento supervisionato</a>
+  <a href="#simmetria"><b>3 · Lez. 2</b>Simmetria di permutazione</a>
+  <a href="#kernel"><b>4 · Lez. 2–3</b>Kernel e SVM</a>
+  <a href="#graphkernel"><b>5 · Lez. 3</b>Graph kernel</a>
+  <a href="#wl1"><b>6 · Lez. 3–4</b>1-WL</a>
+  <a href="#kwl"><b>7 · Lez. 4–5</b>k-WL e folklore</a>
+  <a href="#local"><b>8 · Lez. 5–6</b>WL locali</a>
+  <a href="#cfi"><b>9 · Lez. 6–7</b>CFI e gerarchie</a>
+  <a href="#confronto"><b>10</b>Tutti i WL a confronto</a>
+</div>
+
+<div class="box note">
+  <div class="bt">Il filo rosso del corso</div>
+  <p>Un grafo non ha coordinate naturali: i nomi dei vertici sono arbitrari. Quindi qualsiasi modello deve <b>ignorare i nomi</b> (invarianza) — ma più ignora, meno grafi riesce a distinguere. Tutto il corso gira attorno a questa tensione:</p>
+  <p style="text-align:center;font-family:var(--sans);font-weight:600">grafo <span class="m">G</span> &nbsp;→&nbsp; rappresentazione invariante <span class="m">\boldsymbol\phi(G)</span> &nbsp;→&nbsp; predizione <span class="m">h(G)</span></p>
+  <p>Kernel, Weisfeiler–Leman e (dopo la lezione 7) le GNN sono modi diversi di costruire <span class="m">\boldsymbol\phi</span>. La domanda ricorrente è sempre: <i>quali coppie di grafi non isomorfi finiscono sulla stessa rappresentazione?</i> Quelle coppie nessun modello costruito sopra potrà mai separarle.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="grafi" data-num="1" data-short="Grafi e notazione"><span class="num">1</span>Grafi e notazione <span class="lecture-tag">Lez. 1</span></h2>
+<p class="lead">La notazione del corso è pesante, ma i concetti sono pochi. Questo capitolo è il «dizionario» per tutto il resto.</p>
+
+<h3 id="g-multiset">Insiemi, tuple, multinsiemi</h3>
+<p>Le stesse tre lettere possono descrivere tre oggetti diversi, a seconda di cosa «conta»:</p>
+<div class="tblwrap"><table class="cmp">
+<tr><th>Oggetto</th><th>Cosa conta</th><th>Esempio</th><th>Dove lo usiamo</th></tr>
+<tr><td><b>Insieme</b> <span class="m">\{a,b\}</span></td><td>solo l'appartenenza</td><td><span class="m">\{a,a,b\}=\{a,b\}</span></td><td>vicinati <span class="m">N_G(v)</span>, archi</td></tr>
+<tr><td><b>Tupla</b> <span class="m">(a,b)</span></td><td>l'ordine (e le ripetizioni)</td><td><span class="m">(a,a,b)\neq(a,b,a)</span></td><td>tuple di vertici in k-WL</td></tr>
+<tr><td><b>Multinsieme</b> <span class="m">\{\!\{a,b\}\!\}</span></td><td>quante volte compare ogni elemento</td><td><span class="m">\{\!\{a,a,b\}\!\}=\{\!\{a,b,a\}\!\}\neq\{\!\{a,b\}\!\}</span></td><td>colori dei vicini in WL</td></tr>
+</table></div>
+<div class="box intu"><div class="bt">Perché il multinsieme è la scelta giusta per WL</div>
+<p>I vicini di un vertice non hanno un ordine naturale (sarebbe un ordine arbitrario = nomi arbitrari), quindi una tupla è sbagliata. Ma il <em>numero</em> di vicini di ogni colore è un'informazione strutturale vera, quindi un insieme butterebbe via troppo. Il multinsieme è esattamente «tutto ciò che è invariante» di una lista di vicini.</p></div>
+<p>Notazioni utili: <span class="m">[n]=\{1,\dots,n\}</span>, <span class="m">\mathbb N_0=\mathbb N\cup\{0\}</span>, <span class="m">\binom{S}{k}</span> = sottoinsiemi di taglia <span class="m">k</span>, <span class="m">S^k</span> = tuple ordinate con ripetizioni. Esempio: con <span class="m">S=\{a,b,c\}</span> si ha <span class="m">|\binom{S}{2}|=3</span> (ab, ac, bc) ma <span class="m">|S^2|=9</span> (aa, ab, ac, ba, …). Questa differenza (3 vs 9) è esattamente quella tra «coppie di vertici» negli archi e «2-tuple» in 2-WL.</p>
+
+<h3 id="g-def">Grafo, vicinato, grado</h3>
+<div class="box def"><div class="bt">Definizione <span class="name">Grafo (finito, semplice, non orientato)</span></div>
+<div class="eq">\T{G}{G} := (\T{VG}{V_G},\, \T{EG}{E_G}), \qquad V_G \text{ finito},\qquad E_G \subseteq \T{binom}{\binom{V_G}{2}}</div>
+<p>Ordine <span class="m">n(G)=|V_G|</span>, taglia <span class="m">m(G)=|E_G|</span>. Scriviamo <span class="m">u\sim_G v</span> se <span class="m">\{u,v\}\in E_G</span>.</p></div>
+<p class="read">Un grafo è un insieme di punti e un insieme di coppie (non ordinate) di punti distinti. Poiché gli archi sono <i>insiemi</i> di due elementi distinti, automaticamente non ci sono loop (<span class="m">\{v,v\}</span> ha un solo elemento), archi multipli (un insieme non ripete), né direzioni.</p>
+
+<div class="eq">\T{N}{N_G(v)} := \{\T{u}{u}\in V_G : \{u,\T{v}{v}\}\in E_G\},\qquad \T{Nc}{N_G[v]} := N_G(v)\cup\{v\},\qquad \T{deg}{\deg_G(v)} := |N_G(v)|</div>
+<div class="eq">\T{dmin}{\delta(G)} := \min_{v} \deg_G(v), \qquad \T{dmax}{\Delta(G)} := \max_v \deg_G(v), \qquad G \text{ è } d\text{-regolare se } \deg_G(v)=d\ \ \forall v</div>
+
+<div class="demo wide" data-demo="demo-basics"></div>
+
+<div class="box ex"><div class="bt">Esempi da tenere a mente</div>
+<ul>
+<li><b>Cammino</b> <span class="m">P_n</span>: <span class="m">n</span> vertici in fila, <span class="m">n-1</span> archi. In <span class="m">P_6</span>: <span class="m">\delta=1</span> (estremi), <span class="m">\Delta=2</span>.</li>
+<li><b>Ciclo</b> <span class="m">C_n</span> (<span class="m">n\ge3</span>): 2-regolare, <span class="m">n</span> archi. <b>Completo</b> <span class="m">K_n</span>: <span class="m">(n-1)</span>-regolare, <span class="m">\binom n2</span> archi.</li>
+<li><b>Unione disgiunta</b> <span class="m">G\,\dot\cup\,H</span>: metti i due grafi uno accanto all'altro. <span class="m">rG</span> = <span class="m">r</span> copie disgiunte. Es. <span class="m">2C_3</span> = due triangoli: 6 vertici, 6 archi, 2-regolare — esattamente come <span class="m">C_6</span>! Questa coppia tornerà <i>ovunque</i>.</li>
+</ul></div>
+
+<h3 id="g-sub">Sottografi e sottografi indotti</h3>
+<div class="box def"><div class="bt">Definizione</div>
+<p><span class="m">H\subseteq G</span> (sottografo) se <span class="m">V_H\subseteq V_G</span> e <span class="m">E_H\subseteq E_G\cap\binom{V_H}{2}</span>: tieni alcuni vertici e <i>alcuni</i> dei loro archi. Il <b>sottografo indotto</b> da <span class="m">S\subseteq V_G</span> tiene invece <i>tutti</i> gli archi tra vertici di <span class="m">S</span>:</p>
+<div class="eq">\T{GS}{G[S]} := \big(\T{S}{S},\; E_G\cap \tbinom{S}{2}\big),\qquad G - S := G[V_G\setminus S]</div></div>
+<div class="box ex"><div class="bt">Esempio</div>
+<p>Nel triangolo <span class="m">K_3</span> su <span class="m">\{a,b,c\}</span>, il cammino <span class="m">a-b-c</span> (togli l'arco <span class="m">ac</span>) è un sottografo, ma <b>non</b> è indotto: <span class="m">K_3[\{a,b,c\}]=K_3</span>. Quindi <span class="m">K_3</span> contiene 3 copie di <span class="m">P_3</span> come sottografo, ma <b>zero</b> copie indotte. Ricordatelo per il graphlet kernel (che conta copie indotte).</p></div>
+
+<h3 id="g-walk">Walk, cammini, cicli, distanze</h3>
+<ul>
+<li><b>Walk</b> di lunghezza <span class="m">\ell</span>: <span class="m">(v_0,\dots,v_\ell)</span> con vertici consecutivi adiacenti; ripetizioni ammesse. Es. <span class="m">(a,b,a,c,d)</span> ha lunghezza 4.</li>
+<li><b>Cammino (path)</b>: walk con vertici tutti distinti. <b>Ciclo</b>: walk chiusa (<span class="m">v_0=v_\ell</span>, <span class="m">\ell\ge3</span>) senza altre ripetizioni.</li>
+<li><b>Connessi</b>: esiste un cammino. Le <b>componenti connesse</b> partizionano <span class="m">V_G</span>. <b>Albero</b> = connesso e aciclico; <b>foresta</b> = aciclico.</li>
+</ul>
+<div class="eq">\T{dist}{\mathrm{dist}_G(u,v)} := \begin{cases}\text{lunghezza del cammino più corto} &amp; \text{se esiste}\\ \infty &amp; \text{altrimenti}\end{cases}\qquad \T{diam}{\mathrm{diam}(G)}:=\max_{u,v}\mathrm{dist}_G(u,v)</div>
+<div class="box intu"><div class="bt">Perché ammettere ∞</div><p>Così la distanza è definita anche su grafi sconnessi, e «stare in componenti diverse» diventa un'informazione misurabile. Lo shortest-path kernel userà proprio questo per separare <span class="m">C_8</span> da <span class="m">C_4\dot\cup C_4</span> (32 coppie ordinate a distanza ∞).</p></div>
+<p class="small muted">Nota: le walk (con ripetizioni) sono l'oggetto giusto per capire gli <b>alberi di unrolling</b> di WL: un ramo radice→foglia dell'albero di profondità <span class="m">t</span> è proprio una walk di lunghezza <span class="m">t</span>.</p>
+
+<h3 id="g-label">Etichette, attributi, matrici</h3>
+<div class="eq">\T{ell}{\ell_G}: V_G\to \T{Sigma}{\Sigma_V}\ \text{(etichette discrete)},\qquad \mathbf x_G : V_G\to\mathbb R^{d_V}\ \text{(attributi reali)},\qquad \T{xv}{\mathbf x_v}:=\mathbf x_G(v)</div>
+<p>Etichette discrete = tipi di atomo, categorie (codificabili one-hot). Attributi reali = misure, embedding, coordinate. Per gli archi analogamente <span class="m">\lambda_G:E_G\to\Sigma_E</span>, <span class="m">\mathbf e_{uv}=\mathbf e_{vu}</span>.</p>
+<p>Per scrivere matrici serve <b>scegliere un ordine</b> dei vertici, <span class="m">V_G=[n]</span>:</p>
+<div class="eq">(\T{A}{\mathbf A_G})_{uv} := \mathbf 1\{\{u,v\}\in E_G\},\qquad \T{Dm}{\mathbf D_G} := \mathrm{diag}\big(\deg(1),\dots,\deg(n)\big),\qquad (\T{X}{\mathbf X_G})_{v,:} := \mathbf x_v^{\top}</div>
+<div class="box ex"><div class="bt">Esempio (slide)</div>
+<p>Il cammino <span class="m">1-2-3</span>: <span class="m">\mathbf A_G=\begin{pmatrix}0&amp;1&amp;0\\1&amp;0&amp;1\\0&amp;1&amp;0\end{pmatrix}</span>, <span class="m">\mathbf D_G=\mathrm{diag}(1,2,1)</span>. Se invece numeri il centro come 1: <span class="m">\mathbf A=\begin{pmatrix}0&amp;1&amp;1\\1&amp;0&amp;0\\1&amp;0&amp;0\end{pmatrix}</span>. Stesso grafo, matrice diversa: la matrice <b>non</b> è il grafo, è una sua <i>rappresentazione in coordinate</i>.</p></div>
+
+<h3 id="g-iso">Isomorfismo, automorfismi, grafi puntati</h3>
+<div class="box def"><div class="bt">Definizione <span class="name">Isomorfismo</span></div>
+<p><span class="m">G\simeq H</span> se esiste una biiezione <span class="m">\pi:V_G\to V_H</span> che conserva l'adiacenza in entrambe le direzioni:</p>
+<div class="eq">\{\T{u}{u},\T{v}{v}\}\in \T{EG}{E_G} \iff \{\T{pi}{\pi}(u),\pi(v)\}\in E_H</div>
+<p>Per grafi etichettati devono coincidere anche le etichette: <span class="m">\ell_G(v)=\ell_H(\pi(v))</span>.</p></div>
+<div class="demo wide" data-demo="demo-iso"></div>
+<ul>
+<li><b>Automorfismo</b>: isomorfismo di <span class="m">G</span> in sé. Formano il gruppo <span class="m">\mathrm{Aut}(G)</span>. Es. <span class="m">P_3</span> ha 2 automorfismi (identità e scambio degli estremi), <span class="m">C_n</span> ne ha <span class="m">2n</span>, <span class="m">K_n</span> ne ha <span class="m">n!</span>.</li>
+<li><b>Orbita</b>: <span class="m">\mathrm{Orb}_G(v)=\{\pi(v):\pi\in\mathrm{Aut}(G)\}</span>. In <span class="m">P_3=a-b-c</span>: orbite <span class="m">\{a,c\}</span> e <span class="m">\{b\}</span>.</li>
+<li><b>Grafo puntato</b> <span class="m">(G,v)</span>: un isomorfismo deve mandare <span class="m">v</span> nel vertice distinto dell'altro. <b>Due volte puntato</b> <span class="m">(G,u,v)</span>: entrambe le posizioni preservate (per link non orientati si può marcare <span class="m">\{u,v\}</span>).</li>
+</ul>
+<div class="box intu"><div class="bt">Perché le orbite sono il limite assoluto</div>
+<p>Se <span class="m">a</span> e <span class="m">c</span> stanno nella stessa orbita, c'è una simmetria del grafo che li scambia. Qualsiasi predittore node-level corretto (che rispetta la simmetria) <b>deve</b> dare lo stesso output ad <span class="m">a</span> e <span class="m">c</span>. Non è un difetto del modello: è la matematica. I modelli reali (WL, GNN) sono però spesso <i>ancora più</i> ciechi delle orbite.</p></div>
+
+<h3 id="g-tuple">Tuple di vertici e tipi atomici (anteprima)</h3>
+<p>Per <span class="m">k</span>-WL coloreremo <span class="m">k</span>-tuple <span class="m">\bv=(v_1,\dots,v_k)\in V_G^k</span>. Il «colore di partenza» di una tupla è il suo <b>tipo atomico</b>: chi è uguale a chi, chi è adiacente a chi, con che etichette. Lo vedremo con una demo nel <a href="#kwl-atp">capitolo 7</a>.</p>
+
+<!-- ===================================================================== -->
+<h2 id="learning" data-num="2" data-short="Apprendimento supervisionato"><span class="num">2</span>Apprendimento supervisionato <span class="lecture-tag">Lez. 1</span></h2>
+<p class="lead">Il quadro formale in cui vivono tutte le predizioni sui grafi: dati, ipotesi, loss, rischio.</p>
+
+<h3 id="l-setup">Dati e regole di predizione</h3>
+<div class="eq">(\T{XY}{X,Y}) \sim \T{Pd}{P},\qquad \T{SN}{S_N} := \big((X_1,Y_1),\dots,(X_{\T{Ns}{N}},Y_N)\big)\sim P^{N}\ \text{(i.i.d.)}</div>
+<div class="eq">\T{Hc}{\mathcal H}\subseteq\{\T{h}{h}:\T{Xc}{\mathcal X}\to\T{Yp}{\mathcal Y'}\},\qquad \text{il learner usa } S_N \text{ per scegliere } \T{hhat}{\hat h_{S_N}}\in\mathcal H</div>
+<p class="read">Esiste una distribuzione sconosciuta dei dati. Vediamo <span class="m">N</span> esempi estratti indipendentemente da essa. Abbiamo un «menu» di funzioni predittive <span class="m">\mathcal H</span> e, guardando i dati, ne scegliamo una. <span class="m">\mathcal Y</span> contiene i target veri, <span class="m">\mathcal Y'</span> le predizioni (possono differire: predico probabilità, il target è una classe).</p>
+
+<h3 id="l-loss">Loss, rischio atteso, rischio empirico</h3>
+<div class="eq">\T{loss}{\ell}:\T{Yp}{\mathcal Y'}\times\T{Yc}{\mathcal Y}\to[0,\infty)\qquad\text{regressione: } \ell(\T{yhat}{\hat y},\T{y}{y})=(\hat y-y)^2\qquad \text{classificazione: } \ell(\mathbf p,y)=-\log \T{py}{p_y}</div>
+<div class="eq">\T{R}{\mathcal R(h)} := \T{E}{\mathbb E}_{(X,Y)\sim P}\big[\ell(h(X),Y)\big]\qquad\qquad \T{Rhat}{\hat{\mathcal R}_{S_N}(h)} := \frac1N\sum_{i=1}^{N}\ell\big(h(X_i),Y_i\big)</div>
+<div class="box intu"><div class="bt">La tensione fondamentale</div>
+<p>Ci interessa <span class="m">\mathcal R</span> (come va su dati <i>nuovi</i>), ma possiamo calcolare solo <span class="m">\hat{\mathcal R}</span> (come va sui dati <i>visti</i>). Tutta la teoria della generalizzazione (capitoli 13–15 del corso) misura quanto questi due numeri possano differire.</p></div>
+<div class="box ex"><div class="bt">Esempio numerico</div>
+<p>Cross-entropy, 3 classi, target <span class="m">y=2</span>. Se il modello predice <span class="m">\mathbf p=(0.1,0.7,0.2)</span>: <span class="m">\ell=-\log 0.7\approx0.36</span>. Se predice <span class="m">(0.6,0.05,0.35)</span>: <span class="m">\ell=-\log0.05\approx3.0</span>. La loss punisce soprattutto la sicurezza sbagliata. Per questo serve <span class="m">p_y&gt;0</span>.</p></div>
+
+<div class="box thm"><div class="bt">Proposizione <span class="name">Il rischio empirico è non distorto (per h fissata)</span></div>
+<p>Se <span class="m">h</span> è scelta <b>indipendentemente</b> da <span class="m">S_N</span> e <span class="m">\mathcal R(h)&lt;\infty</span>:</p>
+<div class="eq">\T{E}{\mathbb E}_{\T{SN}{S_N}}\big[\T{Rhat}{\hat{\mathcal R}_{S_N}(h)}\big] = \frac1N\sum_{i=1}^N \mathbb E\big[\ell(h(X_i),Y_i)\big] = \frac1N\sum_{i=1}^N \T{R}{\mathcal R(h)} = \mathcal R(h)</div></div>
+<div class="box warn"><div class="bt">Trappola classica</div>
+<p>La parola chiave è <b>indipendentemente</b>. Per <span class="m">\hat h_{S_N}</span>, scelta <i>guardando</i> i dati, questo è falso: il rischio empirico è tipicamente ottimista (overfitting). Esempio estremo: una lookup table che memorizza il training ha <span class="m">\hat{\mathcal R}=0</span> ma può avere rischio pessimo.</p></div>
+
+<h3 id="l-erm">ERM, regolarizzazione, gap</h3>
+<div class="eq">\T{hhat}{\hat h_{S_N}}\in \T{argmin}{\arg\min}_{h\in\T{Hc}{\mathcal H}} \T{Rhat}{\hat{\mathcal R}_{S_N}(h)} \qquad\qquad \hat h_{S_N,\lambda}\in\arg\min_{h\in\mathcal H}\big(\hat{\mathcal R}_{S_N}(h)+\T{lam}{\lambda}\,\T{reg}{r(h)}\big),\ \lambda&gt;0</div>
+<div class="eq">\underbrace{\T{R}{\mathcal R}(\hat h_{S_N})-\T{Rhat}{\hat{\mathcal R}_{S_N}}(\hat h_{S_N})}_{\text{generalization gap}}\qquad\qquad \underbrace{\mathcal R(\hat h_{S_N})-\T{inf}{\inf}_{h\in\mathcal H}\mathcal R(h)}_{\text{excess risk}}</div>
+<div class="box intu"><div class="bt">Due domande diverse</div>
+<p><b>Gap</b>: «quanto mi sto illudendo guardando il training?». <b>Excess risk</b>: «quanto sono lontano dal meglio che il mio menu <span class="m">\mathcal H</span> permette?». Una classe banale (es. predici sempre la classe più frequente) ha gap quasi nullo ma è inutile: <i>un piccolo gap da solo non rende utile una classe povera</i>. Il gemello in questo corso: una rappresentazione di grafi poco espressiva generalizza bene ma non sa distinguere ciò che serve.</p></div>
+<p class="small">Il SVM soft-margin del capitolo 4 sarà esattamente un ERM regolarizzato: hinge loss + <span class="m">\lambda\|\mathbf w\|^2</span>.</p>
+
+<h3 id="l-tasks">I tre compiti su grafi</h3>
+<div class="grid-cards">
+<div class="card"><h4>Graph-level</h4>
+<span class="m">h_{\mathcal G}:\mathcal G\to\mathcal Y'</span>. Una predizione per grafo (tossicità di una molecola). Richiesta: <span class="m">G\simeq H\Rightarrow h_{\mathcal G}(G)=h_{\mathcal G}(H)</span>.</div>
+<div class="card"><h4>Node-level</h4>
+<span class="m">h_{\mathcal V}:\mathcal G^\bullet\to\mathcal Y'</span> su coppie <span class="m">(G,v)</span>. Richiesta: <span class="m">(G,v)\simeq(H,w)\Rightarrow h_{\mathcal V}(G,v)=h_{\mathcal V}(H,w)</span>: il vertice interrogato «viaggia» col grafo.</div>
+<div class="card"><h4>Link-level</h4>
+<span class="m">h_{\mathcal L}</span> su <span class="m">(G,u,v)</span>, <span class="m">u\neq v</span>. Edge prediction interroga archi esistenti, link prediction anche non-archi. Link non orientati: anche <span class="m">h_{\mathcal L}(G,u,v)=h_{\mathcal L}(G,v,u)</span>.</div>
+</div>
+<div class="eq">\T{hG}{h_{\mathcal G}}:\T{Gc}{\mathcal G}\to\mathcal Y',\qquad \T{hV}{h_{\mathcal V}}:\T{Gdot}{\mathcal G^\bullet}\to\mathcal Y',\qquad \T{HV}{H_{\mathcal V}(G)}:=\big(h_{\mathcal V}(G,v)\big)_{v\in V_G},\qquad \T{hL}{h_{\mathcal L}}:\T{Gdd}{\mathcal G^{\bullet\bullet}}\to\mathcal Y'</div>
+<div class="box ex"><div class="bt">Esempio: perché serve il grafo <i>puntato</i></div>
+<p>In <span class="m">P_3=a-b-c</span>, «predici il grado del vertice interrogato» dà 1 per <span class="m">(P_3,a)</span>, 2 per <span class="m">(P_3,b)</span>, 1 per <span class="m">(P_3,c)</span>. <span class="m">(P_3,a)\simeq(P_3,c)</span> (via lo scambio) e infatti hanno lo stesso output; <span class="m">(P_3,a)\not\simeq(P_3,b)</span>. Senza puntare, non potremmo neppure dire «quale» vertice.</p></div>
+<p><b>Transduttivo</b>: training e test sono query sullo stesso grafo fisso (es. classificare utenti di un unico social network). <b>Induttivo</b>: si valuta su grafi mai visti (es. nuove molecole).</p>
+
+<h3 id="l-hard">Perché imparare sui grafi è difficile</h3>
+<ul>
+<li><b>Taglia variabile</b>: <span class="m">n</span> e <span class="m">m</span> cambiano da esempio a esempio: niente vettore di lunghezza fissa.</li>
+<li><b>Coordinate arbitrarie</b>: l'ordine dei vertici non ha significato (<span class="m">n!</span> matrici di adiacenza per lo stesso grafo).</li>
+<li><b>Struttura combinatoria</b>: un solo arco può cambiare connettività, bipartizione, diametro. Es. aggiungere un arco a <span class="m">P_6</span> tra gli estremi dà <span class="m">C_6</span>: diametro da 5 a 3.</li>
+<li><b>Distribution shift</b>: taglie, gradi, motivi possono cambiare tra training e deployment.</li>
+</ul>
+<div class="box note"><div class="bt">Messaggio</div><p>Il compito determina quali distinzioni sono rilevanti e quale simmetria serve. <b>L'espressività da sola non dice quali distinzioni sono statisticamente utili.</b></p></div>
+
+<!-- ===================================================================== -->
+<h2 id="simmetria" data-num="3" data-short="Simmetria di permutazione"><span class="num">3</span>Simmetria di permutazione <span class="lecture-tag">Lez. 2</span></h2>
+<p class="lead">I nomi dei vertici sono coordinate. Questo capitolo rende preciso «il modello non deve dipendere dai nomi».</p>
+
+<h3 id="s-group">Gruppi</h3>
+<div class="box def"><div class="bt">Definizione <span class="name">Gruppo</span></div>
+<p>Un insieme non vuoto <span class="m">\Gamma</span> con un'operazione <span class="m">(\gamma_1,\gamma_2)\mapsto\gamma_1\gamma_2</span> che soddisfa:</p>
+<ul><li><b>chiusura</b> <span class="m">\gamma_1\gamma_2\in\Gamma</span> · <b>associatività</b> <span class="m">(\gamma_1\gamma_2)\gamma_3=\gamma_1(\gamma_2\gamma_3)</span></li>
+<li><b>identità</b> <span class="m">e\gamma=\gamma e=\gamma</span> · <b>inversi</b> <span class="m">\gamma\gamma^{-1}=\gamma^{-1}\gamma=e</span></li></ul>
+<p><b>Abeliano</b> se anche <span class="m">\gamma_1\gamma_2=\gamma_2\gamma_1</span> (proprietà in più, non richiesta).</p></div>
+<div class="box ex"><div class="bt">Esempio <span class="name">Rotazioni del triangolo</span></div>
+<p><span class="m">\Gamma=\{e,\rho,\rho^2\}</span> con <span class="m">\rho</span> = rotazione di 120°. <span class="m">\rho^3=e</span>, <span class="m">\rho^{-1}=\rho^2</span>: le potenze si sommano modulo 3. È abeliano.</p></div>
+<div class="box def"><div class="bt">Il gruppo simmetrico <span class="m">S_n</span></div>
+<p>Tutte le biiezioni <span class="m">\pi:[n]\to[n]</span> con la composizione <span class="m">(\pi\sigma)(v)=\pi(\sigma(v))</span> (<b>prima</b> <span class="m">\sigma</span>, <b>poi</b> <span class="m">\pi</span>). Ha <span class="m">n!</span> elementi.</p></div>
+<div class="box ex"><div class="bt">Esempio <span class="name">S₃ non è commutativo</span></div>
+<p><span class="m">\sigma=(1\,2)</span> scambia 1 e 2, <span class="m">\tau=(2\,3)</span> scambia 2 e 3. Seguiamo il vertice 1:</p>
+<p><span class="m">(\sigma\tau)(1)=\sigma(\tau(1))=\sigma(1)=2</span>, &nbsp; <span class="m">(\tau\sigma)(1)=\tau(\sigma(1))=\tau(2)=3</span>. Quindi <span class="m">\sigma\tau\neq\tau\sigma</span>.</p></div>
+
+<h3 id="s-action">Azioni di gruppo e rinomina dei grafi</h3>
+<div class="eq">\T{Gam}{\Gamma}\times\mathcal X\to\mathcal X,\ (\T{gam}{\gamma},x)\mapsto \T{act}{\gamma\cdot x}\qquad\text{con}\qquad \T{e}{e}\cdot x=x,\qquad \gamma_1\cdot(\gamma_2\cdot x)=(\gamma_1\gamma_2)\cdot x</div>
+<p class="read">Un'azione dice come una trasformazione modifica un oggetto. Due regole di buon senso: l'identità non fa niente, e fare due trasformazioni in fila equivale a fare la loro composizione.</p>
+<p>Per i grafi su <span class="m">[n]</span>: il gruppo è <span class="m">S_n</span> e <span class="m">H=\pi\cdot G</span> ha <span class="m">V_H=[n]</span>, <span class="m">E_H=\{\{\pi(u),\pi(v)\}\mid\{u,v\}\in E_G\}</span>. Archi e attributi si muovono con i loro vertici.</p>
+
+<div class="eq">\T{Pp}{\mathbf P_\pi}\mathbf e_v := \mathbf e_{\pi(v)},\qquad (\mathbf P_\pi \T{X}{\mathbf X})_{\pi(v),:} = \mathbf X_{v,:},\qquad \mathbf P_{\pi\sigma}=\mathbf P_\pi\mathbf P_\sigma,\qquad \mathbf P_\pi^{-1}=\T{PpT}{\mathbf P_\pi^{\top}}</div>
+<div class="box thm"><div class="bt">Regola chiave <span class="name">Rinominare = coniugare</span></div>
+<div class="eq">H=\T{pi}{\pi}\cdot G\quad\Longrightarrow\quad \T{A}{\mathbf A_H}=\T{Pp}{\mathbf P_\pi}\,\mathbf A_G\,\T{PpT}{\mathbf P_\pi^{\top}},\qquad \T{X}{\mathbf X_H}=\mathbf P_\pi\mathbf X_G</div>
+<p>Ogni indice di vertice si permuta con la stessa <span class="m">\pi</span>: <span class="m">\mathbf A</span> ha due indici (righe <b>e</b> colonne) quindi due <span class="m">\mathbf P</span>; <span class="m">\mathbf X</span> ne ha uno. Per feature di coppia <span class="m">\mathbf B\in\mathbb R^{n\times n\times p}</span>: <span class="m">(\pi\cdot\mathbf B)_{\pi(u),\pi(v),:}=\mathbf B_{u,v,:}</span>.</p></div>
+<div class="demo wide" data-demo="demo-perm"></div>
+
+<h3 id="s-inv">Invarianza ed equivarianza</h3>
+<div class="eq">\textbf{Invariante: } f(\T{act}{\gamma\cdot x})=f(x)\qquad\qquad \textbf{Equivariante: } f(\gamma\cdot x)=\gamma\cdot f(x)</div>
+<figure class="fig"><svg viewBox="0 0 360 150" width="360">
+<text x="40" y="30" class="fig-txt">x</text><text x="270" y="30" class="fig-txt">γ·x</text>
+<text x="30" y="125" class="fig-txt">f(x)</text><text x="255" y="125" class="fig-txt">f(γ·x) = γ·f(x)</text>
+<line x1="60" y1="26" x2="255" y2="26" class="fig-edge" marker-end="url(#a1)"/><text x="150" y="18" class="fig-txt fig-acc">γ</text>
+<line x1="45" y1="38" x2="45" y2="108" class="fig-edge" marker-end="url(#a1)"/><text x="52" y="78" class="fig-txt">f</text>
+<line x1="275" y1="38" x2="275" y2="108" class="fig-edge" marker-end="url(#a1)"/><text x="282" y="78" class="fig-txt">f</text>
+<line x1="70" y1="121" x2="245" y2="121" class="fig-edge" marker-end="url(#a1)"/><text x="150" y="140" class="fig-txt fig-acc">γ</text>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="arrhead"/></marker></defs></svg>
+<figcaption>Equivarianza = il diagramma commuta: trasformare e poi applicare f dà lo stesso risultato di applicare f e poi trasformare. Invarianza = caso speciale in cui γ non fa nulla sull'output.</figcaption></figure>
+
+<div class="box thm"><div class="bt">I tre compiti, in formule</div>
+<div class="eq">\textbf{graph: }\ \T{fG}{f_{\mathcal G}}(\mathbf P_\pi\mathbf A_G\mathbf P_\pi^\top,\mathbf P_\pi\mathbf X_G)=f_{\mathcal G}(\mathbf A_G,\mathbf X_G)</div>
+<div class="eq">\textbf{node: }\ \T{FV}{F_{\mathcal V}}(\pi\cdot G)=\T{Pp}{\mathbf P_\pi}F_{\mathcal V}(G)\iff F_{\mathcal V}(\pi\cdot G)_{\pi(v),:}=F_{\mathcal V}(G)_{v,:}</div>
+<div class="eq">\textbf{pair: }\ \T{FL}{F_{\mathcal L}}(\pi\cdot G)_{\pi(u),\pi(v),:}=F_{\mathcal L}(G)_{u,v,:}\ \ \big(\text{scalari: } F_{\mathcal L}(\pi\cdot G)=\mathbf P_\pi F_{\mathcal L}(G)\mathbf P_\pi^\top\big)</div>
+<p>Contare gli indici: l'output graph-level non ha indici di vertice (niente da permutare → invariante); node-level ne ha uno; pair-level due.</p></div>
+<div class="box warn"><div class="bt">Due richieste diverse per i link</div>
+<p>Equivarianza alla rinomina e simmetria <span class="m">F_{\mathcal L}(G)_{u,v}=F_{\mathcal L}(G)_{v,u}</span> (scambiare gli estremi interrogati) sono <b>requisiti distinti</b>. Per coppie ordinate o link orientati i due ordini possono dare score diversi.</p></div>
+
+<div class="box thm"><div class="bt">Proposizione <span class="name">Il sum pooling è invariante</span></div>
+<div class="eq">\T{rd}{r(\mathbf H)} := \T{ones}{\mathbf 1}^{\top}\T{Hm}{\mathbf H}\qquad\Longrightarrow\qquad r(\T{Pp}{\mathbf P_\pi}\mathbf H)=r(\mathbf H)</div></div>
+<details class="proof"><summary></summary>
+<p>Una matrice di permutazione riordina le coordinate, quindi lascia fisso il vettore di uni: <span class="m">\mathbf P_\pi^\top\mathbf 1=\mathbf 1</span>, cioè <span class="m">\mathbf 1^\top\mathbf P_\pi=\mathbf 1^\top</span>. Allora</p>
+<div class="eq">r(\mathbf P_\pi\mathbf H)=\mathbf 1^\top\mathbf P_\pi\mathbf H=\mathbf 1^\top\mathbf H=r(\mathbf H).</div>
+<p>La somma contiene le stesse righe in ordine diverso. Per grafi di taglia variabile, l'argomento vale separatamente per ogni <span class="m">n</span>.</p><p class="qed">□</p></details>
+<div class="box ex"><div class="bt">Esempio <span class="name">vettore dei gradi</span></div>
+<p><span class="m">\mathbf d(G):=\mathbf A_G\mathbf 1</span> è <b>equivariante</b>: <span class="m">\mathbf d(\pi\cdot G)=\mathbf P_\pi\mathbf A_G\mathbf P_\pi^\top\mathbf 1=\mathbf P_\pi\mathbf A_G\mathbf 1=\mathbf P_\pi\mathbf d(G)</span>. La sua somma <span class="m">\mathbf 1^\top\mathbf d(G)=2m</span> è <b>invariante</b>. Schema generale delle GNN: tanti strati equivarianti, poi un pooling invariante.</p>
+<p>Contro-esempio: «prendi la prima riga di <span class="m">\mathbf H</span>» non è invariante (dipende da chi chiami vertice 1). «Prendi il massimo per colonna» invece sì (è una funzione del multinsieme delle righe).</p></div>
+<details class="quiz"><summary>Verifica: la media 1ᵀH / n è invariante? E 1ᵀA1?</summary>
+<p>Sì a entrambe. <span class="m">n</span> non dipende dai nomi; <span class="m">\mathbf 1^\top\mathbf P\mathbf A\mathbf P^\top\mathbf 1=\mathbf 1^\top\mathbf A\mathbf 1=2m</span>. In generale qualsiasi funzione del <b>multinsieme</b> delle righe è invariante.</p></details>
+
+<!-- ===================================================================== -->
+<h2 id="kernel" data-num="4" data-short="Kernel e SVM"><span class="num">4</span>Kernel e Support Vector Machine <span class="lecture-tag">Lez. 2–3</span></h2>
+<p class="lead">Un kernel è una similarità che «è segretamente un prodotto scalare». L'SVM è il classificatore lineare che sa usarla senza mai costruire i vettori.</p>
+
+<h3 id="k-def">Similarità da feature</h3>
+<div class="eq">\T{kern}{k}(x,z) := \big\langle \T{phi}{\boldsymbol\phi}(x),\,\boldsymbol\phi(z)\big\rangle_{\T{Hk}{\mathcal H}}\qquad \boldsymbol\phi:\mathcal X\to\mathcal H\ \text{(spazio di Hilbert reale)}</div>
+<div class="box intu"><div class="bt">Perché proprio un prodotto scalare?</div>
+<p>Perché un prodotto scalare regala gratis <b>geometria</b>: norme <span class="m">\|\boldsymbol\phi(x)\|^2=k(x,x)</span>, distanze <span class="m">\|\boldsymbol\phi(x)-\boldsymbol\phi(z)\|^2=k(x,x)-2k(x,z)+k(z,z)</span>, angoli, e quindi classificatori lineari. E spesso <span class="m">k(x,z)</span> si calcola <b>senza</b> costruire <span class="m">\boldsymbol\phi</span>.</p></div>
+
+<h3 id="k-psd">Kernel positivi semidefiniti</h3>
+<div class="box def"><div class="bt">Definizione <span class="name">PSD kernel</span></div>
+<p>Una funzione simmetrica <span class="m">k:\mathcal X\times\mathcal X\to\mathbb R</span> è un kernel PSD se per ogni <span class="m">N</span>, ogni <span class="m">x_1,\dots,x_N</span> e ogni <span class="m">\mathbf a\in\mathbb R^N</span>:</p>
+<div class="eq">\sum_{i,j=1}^{N}\T{ai}{a_i}a_j\,\T{kern}{k}(x_i,x_j)\ \ge 0\qquad\Longleftrightarrow\qquad (\T{K}{\mathbf K})_{ij}:=k(x_i,x_j),\quad \T{avec}{\mathbf a}^{\top}\mathbf K\,\mathbf a\ge0\ \ \forall\mathbf a</div></div>
+<p class="read">Ogni matrice di Gram finita deve essere positiva semidefinita. Intuizione: <span class="m">\mathbf a^\top\mathbf K\mathbf a</span> è la «lunghezza al quadrato» della combinazione <span class="m">\sum_i a_i\boldsymbol\phi(x_i)</span>, e una lunghezza al quadrato non può essere negativa. <b>La simmetria da sola non basta.</b></p>
+<div class="demo" data-demo="demo-psd"></div>
+<div class="box ex"><div class="bt">Controesempio minimo da ricordare</div>
+<p><span class="m">k(x,z)=|x-z|</span> su <span class="m">x_1=0,x_2=1</span>: <span class="m">\mathbf K=\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}</span>, e con <span class="m">\mathbf a=(1,-1)</span>: <span class="m">\mathbf a^\top\mathbf K\mathbf a=-2&lt;0</span>. Simmetrico, ma non è un kernel. (Ha anche <span class="m">k(x,x)=0</span>: un vettore di norma 0 che «dista» da altri — impossibile.)</p></div>
+
+<div class="box thm"><div class="bt">Proposizione <span class="name">Le feature map inducono kernel</span></div>
+<p>Per ogni spazio di Hilbert reale <span class="m">\mathcal H</span> e ogni mappa <span class="m">\boldsymbol\phi:\mathcal X\to\mathcal H</span>, <span class="m">k(x,z):=\langle\boldsymbol\phi(x),\boldsymbol\phi(z)\rangle_{\mathcal H}</span> è un kernel PSD. <i>Principio di costruzione: progetta le feature, poi fai il prodotto scalare.</i></p></div>
+<details class="proof"><summary></summary>
+<p><b>Simmetria</b>: il prodotto scalare reale è simmetrico, quindi <span class="m">k(x,z)=k(z,x)</span>. <b>PSD</b>: per bilinearità</p>
+<div class="eq">\sum_{i,j}a_ia_j\,k(x_i,x_j)=\Big\langle\sum_i a_i\boldsymbol\phi(x_i),\sum_j a_j\boldsymbol\phi(x_j)\Big\rangle=\Big\|\sum_i a_i\boldsymbol\phi(x_i)\Big\|^2\ \ge0.</div><p class="qed">□</p></details>
+
+<div class="box ex"><div class="bt">Esempio <span class="name">Il kernel quadratico</span></div>
+<div class="eq">\boldsymbol\phi(\mathbf x):=\big(x_1^2,\ \sqrt2\,x_1x_2,\ x_2^2\big)^\top\in\mathbb R^3\quad\Rightarrow\quad\langle\boldsymbol\phi(\mathbf x),\boldsymbol\phi(\mathbf z)\rangle=x_1^2z_1^2+2x_1x_2z_1z_2+x_2^2z_2^2=(x_1z_1+x_2z_2)^2=(\mathbf x^\top\mathbf z)^2</div>
+<p>Un modello <b>lineare</b> nello spazio delle feature è un modello <b>quadratico</b> negli input originali (es. separa i punti dentro/fuori da un cerchio). Il <span class="m">\sqrt2</span> serve proprio a far tornare il quadrato del binomio.</p></div>
+<div class="demo" data-demo="demo-quad"></div>
+
+<div class="box thm"><div class="bt">Teorema <span class="name">Ogni kernel ha una feature map (canonica)</span></div>
+<p>Se <span class="m">k</span> è PSD, esistono uno spazio di Hilbert <span class="m">\mathcal H_k</span> e <span class="m">\boldsymbol\phi_k:\mathcal X\to\mathcal H_k</span> con <span class="m">k(x,z)=\langle\boldsymbol\phi_k(x),\boldsymbol\phi_k(z)\rangle_{\mathcal H_k}</span>; si può scegliere <span class="m">\mathrm{span}\{\boldsymbol\phi_k(x)\}</span> denso. Lo spazio può essere infinito-dimensionale.</p></div>
+<details class="proof"><summary></summary>
+<p>(Dallo script.) Prendi lo spazio <span class="m">V_0</span> delle combinazioni formali finite <span class="m">f=\sum_i a_i e_{x_i}</span> e definisci <span class="m">\langle\sum_ia_ie_{x_i},\sum_jb_je_{y_j}\rangle_0:=\sum_{i,j}a_ib_jk(x_i,y_j)</span>. PSD ⇒ <span class="m">\langle f,f\rangle_0\ge0</span>. Quoziente per i vettori di «norma» zero <span class="m">\mathcal N</span> (Cauchy–Schwarz li rende ortogonali a tutto), poi completa: <span class="m">\mathcal H_k</span>. Infine <span class="m">\boldsymbol\phi_k(x):=[e_x]</span> e <span class="m">\langle[e_x],[e_y]\rangle=k(x,y)</span>.</p>
+<p>Intuizione: <b>ogni punto diventa un vettore di base</b>, e il kernel ti dice i loro prodotti scalari. Il resto è pulizia tecnica.</p><p class="qed">□</p></details>
+
+<h4>RKHS e teorema del rappresentante (script)</h4>
+<div class="eq">f(x)=\langle f,\,k(x,\cdot)\rangle_{\mathcal H}\ \ \text{(riproduzione)}\qquad\qquad \min_{f\in\mathcal H} L\big(f(x_1),\dots,f(x_m)\big)+g(\|f\|)\ \Rightarrow\ f^\star=\sum_{i=1}^m\alpha_i\,k(x_i,\cdot)</div>
+<div class="box intu"><div class="bt">Perché il rappresentante funziona</div>
+<p>Spezza <span class="m">f=f_\parallel+f_\perp</span> con <span class="m">f_\parallel\in\mathrm{span}\{k(x_i,\cdot)\}</span>. Sui dati di training <span class="m">f_\perp(x_i)=\langle f_\perp,k(x_i,\cdot)\rangle=0</span>: non cambia le predizioni, ma aumenta la norma (<span class="m">\|f\|^2=\|f_\parallel\|^2+\|f_\perp\|^2</span>). Un regolarizzatore crescente la elimina. Risultato: ottimizzare in uno spazio infinito si riduce a <span class="m">N</span> coefficienti. È il <b>kernel trick</b>.</p></div>
+
+<h3 id="k-svm">SVM hard-margin</h3>
+<p>Dati <span class="m">S_N=((x_i,y_i))_{i=1}^N</span> con <span class="m">y_i\in\{-1,+1\}</span>.</p>
+<div class="eq">\T{s}{s_{\mathbf w,b}(x)} := \langle\T{wv}{\mathbf w},\T{phi}{\boldsymbol\phi_k}(x)\rangle_{\mathcal H_k}+\T{b}{b},\qquad \hat y=\begin{cases}+1 &amp; s\ge0\\-1&amp; s&lt;0\end{cases},\qquad \text{margine geometrico di } i:\ \frac{\T{yi}{y_i}\,s_{\mathbf w,b}(x_i)}{\|\mathbf w\|}</div>
+<p class="read">Lo score è un numero con segno: il segno è la classe, il valore diviso per <span class="m">\|\mathbf w\|</span> è la distanza (con segno) del punto dall'iperpiano. <span class="m">y_is(x_i)&gt;0</span> significa «classificato bene».</p>
+<div class="eq">\min_{\mathbf w\in\mathcal H_k,\,b\in\mathbb R}\ \tfrac12\|\T{wv}{\mathbf w}\|^2_{\mathcal H_k}\qquad\text{s.t.}\qquad \T{yi}{y_i}\big(\langle\mathbf w,\boldsymbol\phi_k(x_i)\rangle+b\big)\ \ge 1\quad \forall i\in[N]</div>
+<div class="box intu"><div class="bt">Perché la costante 1?</div>
+<p>Moltiplicare <span class="m">(\mathbf w,b)</span> per <span class="m">c&gt;0</span> non cambia il classificatore. Il «≥ 1» fissa questa scala arbitraria: misura lo score in unità tali che il punto più vicino abbia score 1. A quel punto rendere <span class="m">\|\mathbf w\|</span> piccolo = rendere grande la distanza vera <span class="m">1/\|\mathbf w\|</span>.</p></div>
+<div class="box thm"><div class="bt">Proposizione <span class="name">Norma minima = margine massimo</span></div>
+<p>Se il campione è separabile e contiene entrambe le classi, ogni soluzione ottima ha <span class="m">\min_i y_is(x_i)=1</span>, quindi</p>
+<div class="eq">\T{gS}{\gamma_{S_N}}(\mathbf w^\star,b^\star)=\min_{i}\frac{y_i s_{\mathbf w^\star,b^\star}(x_i)}{\|\mathbf w^\star\|}=\frac{1}{\|\mathbf w^\star\|}</div></div>
+<details class="proof"><summary></summary>
+<div class="step"><span class="sn">1</span><div>Prendi <span class="m">(\mathbf w,b)</span> ammissibile e sia <span class="m">\rho:=\min_iy_i(\langle\mathbf w,\boldsymbol\phi_k(x_i)\rangle+b)\ge1</span>.</div></div>
+<div class="step"><span class="sn">2</span><div>Se <span class="m">\rho&gt;1</span>, riscala: <span class="m">\tilde{\mathbf w}=\mathbf w/\rho,\ \tilde b=b/\rho</span>. È ancora ammissibile: <span class="m">y_i(\langle\tilde{\mathbf w},\boldsymbol\phi_k(x_i)\rangle+\tilde b)=\frac1\rho y_i(\dots)\ge1</span>.</div></div>
+<div class="step"><span class="sn">3</span><div>Ma ha norma più piccola: <span class="m">\tfrac12\|\tilde{\mathbf w}\|^2=\tfrac1{2\rho^2}\|\mathbf w\|^2&lt;\tfrac12\|\mathbf w\|^2</span>. Quindi un ottimo non può avere <span class="m">\rho&gt;1</span>: all'ottimo <span class="m">\rho=1</span> e <span class="m">\gamma=1/\|\mathbf w^\star\|</span>.</div></div><p class="qed">□</p></details>
+<div class="box ex"><div class="bt">Esempio numerico</div>
+<p>Due punti in <span class="m">\mathbb R</span>: <span class="m">x_1=-1</span> (classe −1), <span class="m">x_2=+1</span> (classe +1), <span class="m">\boldsymbol\phi(x)=x</span>. Vincoli: <span class="m">-(−w+b)\ge1</span> e <span class="m">w+b\ge1</span>. Sommando: <span class="m">2w\ge2</span>, quindi <span class="m">w\ge1</span>; l'ottimo è <span class="m">w^\star=1,b^\star=0</span>, margine <span class="m">1/|w^\star|=1</span> = metà della distanza tra i punti. ✓</p></div>
+
+<h3 id="k-soft">SVM soft-margin, hinge loss, duale</h3>
+<div class="eq">\min_{\mathbf w,b,\boldsymbol\xi}\ \tfrac12\|\T{wv}{\mathbf w}\|^2_{\mathcal H_k}+\T{C}{C}\sum_{i=1}^N\T{xi}{\xi_i}\qquad\text{s.t.}\quad \T{yi}{y_i}\,\T{s}{s_{\mathbf w,b}}(x_i)\ge 1-\xi_i,\quad \xi_i\ge0</div>
+<p class="read">Permetti a ogni punto di violare il margine di <span class="m">\xi_i</span>, ma paghi <span class="m">C\xi_i</span>. Norma piccola ↔ margine largo; slack piccolo ↔ poche violazioni. <span class="m">C</span> grande = rispetta il training a ogni costo.</p>
+<div class="box thm"><div class="bt">Proposizione <span class="name">SVM = ERM regolarizzato con hinge loss</span></div>
+<div class="eq">\min_{\mathbf w,b}\ \tfrac12\|\mathbf w\|^2+C\sum_i \T{hinge}{\ell_{\mathrm{hinge}}}\big(s_{\mathbf w,b}(x_i),y_i\big),\qquad \ell_{\mathrm{hinge}}(s,y)=[1-ys]_+,\qquad C=\frac{1}{\lambda N}</div>
+<p>Basta notare che all'ottimo <span class="m">\xi_i^\star=\max\{0,1-y_is(x_i)\}</span>: lo slack è esattamente la hinge loss. Così l'SVM rientra nel quadro del capitolo 2.</p></div>
+<div class="demo wide" data-demo="demo-svm"></div>
+
+<div class="box thm"><div class="bt">Teorema <span class="name">Duale del kernel SVM</span></div>
+<div class="eq">\max_{\boldsymbol\alpha\in\mathbb R^N}\ \sum_{i=1}^N\T{alpha}{\alpha_i}-\frac12\sum_{i,j=1}^N\alpha_i\alpha_j\,\T{yi}{y_i}y_j\,\T{kern}{k}(x_i,x_j)\qquad\text{s.t.}\quad 0\le\alpha_i\le \T{C}{C},\quad \sum_i y_i\alpha_i=0</div>
+<div class="eq">\mathbf w^\star=\sum_i\alpha_i^\star y_i\,\boldsymbol\phi_k(x_i)\qquad\Longrightarrow\qquad s^\star(x)=\sum_{i=1}^N\alpha_i^\star y_i\,k(x_i,x)+b^\star</div></div>
+<details class="proof"><summary></summary>
+<p>Lagrangiana con <span class="m">\alpha_i\ge0</span> (vincoli di margine) e <span class="m">\mu_i\ge0</span> (<span class="m">\xi_i\ge0</span>):</p>
+<div class="eq">L=\tfrac12\|\mathbf w\|^2+C\sum_i\xi_i+\sum_i\alpha_i\big(1-\xi_i-y_i(\langle\mathbf w,\boldsymbol\phi_k(x_i)\rangle+b)\big)-\sum_i\mu_i\xi_i</div>
+<div class="step"><span class="sn">∂w</span><div><span class="m">\mathbf w=\sum_i\alpha_iy_i\boldsymbol\phi_k(x_i)</span> — la soluzione è combinazione dei punti di training (rappresentante!).</div></div>
+<div class="step"><span class="sn">∂b</span><div><span class="m">\sum_i\alpha_iy_i=0</span>.</div></div>
+<div class="step"><span class="sn">∂ξ</span><div><span class="m">C-\alpha_i-\mu_i=0</span>, e con <span class="m">\alpha_i,\mu_i\ge0</span> diventa <span class="m">0\le\alpha_i\le C</span>.</div></div>
+<p>Sostituendo, <span class="m">\|\sum_i\alpha_iy_i\boldsymbol\phi_k(x_i)\|^2=\sum_{ij}\alpha_i\alpha_jy_iy_jk(x_i,x_j)</span>: compaiono solo valori del kernel. Il primale è convesso e strettamente ammissibile (<span class="m">\mathbf w=0,b=0,\xi_i=2</span>) ⇒ dualità forte.</p><p class="qed">□</p></details>
+<ul>
+<li><b>Support vector</b>: i punti con <span class="m">\alpha_i^\star&gt;0</span>. Solo loro entrano nella predizione.</li>
+<li>Se <span class="m">0&lt;\alpha_i^\star&lt;C</span> il punto sta esattamente sul margine (<span class="m">y_is^\star(x_i)=1</span>) e da lì si ricava <span class="m">b^\star=y_i-\sum_j\alpha_j^\star y_jk(x_j,x_i)</span>.</li>
+</ul>
+<div class="eq">(\T{K}{\mathbf K})_{ij}:=k(x_i,x_j),\quad (\T{Qm}{\mathbf Q})_{ij}:=y_iy_j(\mathbf K)_{ij}\qquad\Longrightarrow\qquad\max_{\boldsymbol\alpha}\ \mathbf 1^\top\boldsymbol\alpha-\tfrac12\boldsymbol\alpha^\top\mathbf Q\boldsymbol\alpha</div>
+<div class="box intu"><div class="bt">Primale vs duale: quando usare cosa</div>
+<p>Con feature esplicite <span class="m">\boldsymbol\Phi</span> (righe <span class="m">\boldsymbol\phi(x_i)^\top</span>) vale <span class="m">\mathbf K=\boldsymbol\Phi\boldsymbol\Phi^\top</span>: puoi allenare un SVM lineare direttamente sulle feature (primale) oppure precalcolare <span class="m">\mathbf K</span> una volta e ottimizzare solo <span class="m">\boldsymbol\alpha</span> (duale, nessuna valutazione del kernel durante l'ottimizzazione). Costruire <span class="m">\mathbf K</span> costa <span class="m">N(N+1)/2</span> valutazioni, <span class="m">O(N^2T_k)</span> tempo e <span class="m">O(N^2)</span> memoria.</p></div>
+
+<!-- ===================================================================== -->
+<h2 id="graphkernel" data-num="5" data-short="Graph kernel"><span class="num">5</span>Graph kernel: graphlet e shortest-path <span class="lecture-tag">Lez. 3</span></h2>
+<p class="lead">Ricetta universale: conta qualcosa di invariante, metti i conteggi in un vettore, fai il prodotto scalare.</p>
+
+<h3 id="gk-def">Cos'è un graph kernel</h3>
+<div class="box def"><div class="bt">Definizione</div>
+<p>Un kernel PSD <span class="m">k:\mathcal G\times\mathcal G\to\mathbb R</span> invariante per isomorfismo:</p>
+<div class="eq">\T{G}{G}\simeq G',\ \T{H}{H}\simeq H'\ \Longrightarrow\ \T{kern}{k}(G,H)=k(G',H')</div>
+<p>Due requisiti: prodotti scalari validi <b>e</b> invarianza strutturale. Rinominare uno qualsiasi dei due grafi non cambia la similarità.</p></div>
+<div class="box thm"><div class="bt">Proposizione <span class="name">Feature invarianti ⇒ graph kernel</span></div>
+<div class="eq">\T{phi}{\boldsymbol\phi}:\mathcal G\to\mathbb R^d\ \text{invariante}\quad\Longrightarrow\quad k(G,H):=\langle\boldsymbol\phi(G),\boldsymbol\phi(H)\rangle\ \text{è un graph kernel}</div></div>
+<details class="proof"><summary></summary>
+<p>PSD: <span class="m">\sum_{ij}a_ia_jk(G_i,G_j)=\|\sum_ia_i\boldsymbol\phi(G_i)\|^2\ge0</span>. Invarianza: se <span class="m">G\simeq G'</span> e <span class="m">H\simeq H'</span> allora <span class="m">\boldsymbol\phi(G)=\boldsymbol\phi(G')</span>, <span class="m">\boldsymbol\phi(H)=\boldsymbol\phi(H')</span>, quindi <span class="m">k(G',H')=k(G,H)</span>. Ogni grafo può essere rinominato indipendentemente.</p><p class="qed">□</p></details>
+<div class="box warn"><div class="bt">Le collisioni del kernel sono definitive (script, Prop. 4.20)</div>
+<p>Se <span class="m">\boldsymbol\phi(G)=\boldsymbol\phi(H)</span> allora <span class="m">k(G,\cdot)=k(H,\cdot)</span> e ogni funzione dell'RKHS dà <span class="m">f(G)=\langle f,k(G,\cdot)\rangle=\langle f,k(H,\cdot)\rangle=f(H)</span>. <b>Nessun SVM</b>, con nessun <span class="m">C</span> e nessuna quantità di dati, potrà separare <span class="m">G</span> e <span class="m">H</span>. Per questo studiamo l'espressività: è un tetto invalicabile.</p></div>
+
+<h3 id="gk-graphlet">Graphlet kernel</h3>
+<div class="box def"><div class="bt">Definizione</div>
+<p>Fissa <span class="m">k</span> e una famiglia <span class="m">\mathfrak C_k=\{F_1,\dots,F_{r_k}\}</span> con un rappresentante per ogni grafo <b>connesso</b> su <span class="m">k</span> vertici (a meno di isomorfismo).</p>
+<div class="eq">\T{cF}{c_F(G)} := \big|\{\T{S}{S}\subseteq V_G : |S|=k,\ \T{GS}{G[S]}\T{iso}{\simeq}\T{F}{F}\}\big|</div>
+<div class="eq">\T{phiGL}{\boldsymbol\phi_{\mathrm{GL},k}}(G):=\big(c_{F_1}(G),\dots,c_{F_{r_k}}(G)\big)^\top,\qquad \T{kGL}{k_{\mathrm{GL},k}}(G,H):=\langle\boldsymbol\phi_{\mathrm{GL},k}(G),\boldsymbol\phi_{\mathrm{GL},k}(H)\rangle</div></div>
+<p class="read">Per ogni pattern connesso di <span class="m">k</span> vertici, conta quanti <b>sottoinsiemi</b> di <span class="m">k</span> vertici lo inducono esattamente. Ogni sottoinsieme conta una volta sola; l'ordine dei vertici è irrilevante.</p>
+<p>Per <span class="m">k=3</span> ci sono solo due grafi connessi: <span class="m">\mathfrak C_3=\{P_3,K_3\}</span>, quindi <span class="m">\boldsymbol\phi_{\mathrm{GL},3}(G)=(c_{P_3}(G),c_{K_3}(G))^\top</span>. Per <span class="m">k=4</span> sono 6 (cammino <span class="m">P_4</span>, stella <span class="m">K_{1,3}</span>, ciclo <span class="m">C_4</span>, paw, diamante, <span class="m">K_4</span>).</p>
+<div class="box ex"><div class="bt">Esempio delle slide <span class="name">conta sottoinsiemi, non embedding</span></div>
+<div class="demo-grid two" style="align-items:center">
+<figure class="fig" style="margin:0"><svg viewBox="0 0 200 120" width="200">
+<line x1="30" y1="60" x2="90" y2="60" class="fig-edge"/><line x1="90" y1="60" x2="160" y2="20" class="fig-edge"/><line x1="90" y1="60" x2="160" y2="100" class="fig-edge"/><line x1="160" y1="20" x2="160" y2="100" class="fig-edge"/>
+<circle cx="30" cy="60" r="13" class="fig-node"/><circle cx="90" cy="60" r="13" class="fig-node"/><circle cx="160" cy="20" r="13" class="fig-node"/><circle cx="160" cy="100" r="13" class="fig-node"/>
+<text x="26" y="64" class="fig-txt">a</text><text x="86" y="64" class="fig-txt">b</text><text x="156" y="24" class="fig-txt">c</text><text x="156" y="104" class="fig-txt">d</text></svg></figure>
+<table class="tbl"><tr><th>S</th><th>G[S]</th></tr><tr><td>{a,b,c}</td><td>P₃</td></tr><tr><td>{a,b,d}</td><td>P₃</td></tr><tr><td>{b,c,d}</td><td>K₃</td></tr><tr><td>{a,c,d}</td><td>un arco + vertice isolato → non conta</td></tr></table></div>
+<p><span class="m">\boldsymbol\phi_{\mathrm{GL},3}(G)=(2,1)^\top</span>. Nota: <span class="m">\{b,c,d\}</span> contiene tre cammini <span class="m">P_3</span> come <i>sottografi</i>, ma come <i>indotto</i> è un triangolo: <b>un triangolo non contribuisce nessun <span class="m">P_3</span> indotto</b>.</p></div>
+
+<details class="proof"><summary>(il graphlet kernel è un graph kernel)</summary>
+<p>Sia <span class="m">\eta:V_G\to V_{G'}</span> un isomorfismo. Ristretto a <span class="m">S</span> dà <span class="m">G[S]\simeq G'[\eta(S)]</span>, e la mappa <span class="m">S\mapsto\eta(S)</span> è una biiezione (inversa <span class="m">T\mapsto\eta^{-1}(T)</span>) tra i sottoinsiemi che inducono <span class="m">F</span> in <span class="m">G</span> e quelli in <span class="m">G'</span>. Quindi <span class="m">c_F(G)=c_F(G')</span> per ogni <span class="m">F</span>, la feature map è invariante e si applica la proposizione delle feature.</p><p class="qed">□</p></details>
+
+<div class="eq">\T{psi}{\boldsymbol\psi}(G):=\begin{cases}\dfrac{\boldsymbol\phi_{\mathrm{GL},k}(G)}{\|\boldsymbol\phi_{\mathrm{GL},k}(G)\|_2} &amp; \boldsymbol\phi_{\mathrm{GL},k}(G)\neq\mathbf 0\\[4pt] \mathbf 0 &amp; \text{altrimenti}\end{cases}\qquad \hat k_{\mathrm{GL},k}(G,H):=\langle\boldsymbol\psi(G),\boldsymbol\psi(H)\rangle</div>
+<p class="read">I conteggi crescono con la taglia: un grafo grande «assomiglia» a tutto. Normalizzando confronti i <b>profili</b> (coseno). Se un grafo non ha nessun graphlet connesso, la feature è il vettore nullo e il kernel vale 0 — nessuna divisione per zero. Resta PSD e invariante (stessa prova: <span class="m">\boldsymbol\psi</span> è una feature map invariante).</p>
+<div class="box ex"><div class="bt">Esempio</div><p><span class="m">\boldsymbol\phi(G)=(2,1)</span>, <span class="m">\boldsymbol\phi(H)=(20,10)</span> (stesso profilo, 10× più grande): <span class="m">k_{\mathrm{GL}}=50</span> ma <span class="m">\hat k_{\mathrm{GL}}=1</span> (coseno massimo).</p></div>
+
+<h4>Contare in fretta i 3-graphlet</h4>
+<p>Ipotesi: liste di adiacenza e query di adiacenza in <span class="m">O(1)</span>. Per ogni centro <span class="m">v</span> e ogni coppia <b>ordinata</b> di vicini distinti <span class="m">(u,w)</span>: se <span class="m">\{u,w\}\in E</span> incrementa <span class="m">q</span>, altrimenti <span class="m">p</span>. Ritorna <span class="m">(p/2,\,q/6)</span>.</p>
+<div class="demo wide" data-demo="demo-galgo"></div>
+<div class="box intu"><div class="bt">Perché dividere per 2 e per 6</div>
+<p><b>Un <span class="m">P_3</span> indotto</b> <span class="m">u-v-w</span>: un solo possibile centro (<span class="m">v</span>, l'unico adiacente agli altri due) × 2 ordini degli estremi = <b>2</b> visite. <b>Un triangolo</b>: 3 centri possibili × 2 ordini = <b>6</b> visite. Ogni tripla visitata contiene già due archi (<span class="m">vu</span>, <span class="m">vw</span>), quindi induce per forza <span class="m">P_3</span> o <span class="m">K_3</span>; e ogni copia viene visitata. Perciò il conteggio è esatto.</p></div>
+<div class="eq">\text{tempo}=O\Big(n+\sum_{v\in V_G}\T{deg}{\deg_G(v)}^2\Big)\subseteq O\big(n(1+\T{dmax}{\Delta}^2)\big),\qquad \text{spazio extra } O(1)</div>
+<p class="small">Il termine <span class="m">n</span> paga i vertici senza vicini (nota a mano del prof). Lineare per grafi di grado limitato. Per il centro <span class="m">v</span>: <span class="m">O(d_v)</span> setup + <span class="m">d_v(d_v-1)</span> coppie, totale <span class="m">n+\sum_v d_v^2</span>.</p>
+
+<div class="box warn"><div class="bt">Cosa sfugge ai 3-graphlet</div>
+<p><span class="m">G=C_8</span> e <span class="m">H=C_4\dot\cup C_4</span>: entrambi 2-regolari su 8 vertici, senza triangoli. Ogni vertice è centro di esattamente un <span class="m">P_3</span> indotto ⇒ <span class="m">\boldsymbol\phi_{\mathrm{GL},3}(G)=\boldsymbol\phi_{\mathrm{GL},3}(H)=(8,0)^\top</span>. Uno è connesso, l'altro no, ma il kernel non lo vede. (Con <span class="m">k=4</span> invece sì: <span class="m">C_4\dot\cup C_4</span> contiene 2 cicli <span class="m">C_4</span> indotti, <span class="m">C_8</span> nessuno.)</p></div>
+
+<h3 id="gk-sp">Shortest-path kernel</h3>
+<p>Dove i pattern locali falliscono, le <b>distanze</b> vedono la struttura globale: in <span class="m">C_4\dot\cup C_4</span> ci sono <span class="m">2\cdot4\cdot4=32</span> coppie ordinate a distanza <span class="m">\infty</span>, in <span class="m">C_8</span> nessuna.</p>
+<div class="eq">\T{ISP}{I_{\mathrm{SP}}}:=\Sigma\times\Sigma\times(\mathbb N_0\cup\{\infty\}),\qquad \T{phiSP}{\boldsymbol\phi_{\mathrm{SP}}}(G)_{(\T{la}{\alpha},\T{lb}{\beta},\T{rdist}{r})}:=\big|\{(u,v)\in V_G^2:\ \ell_G(u)=\alpha,\ \ell_G(v)=\beta,\ \T{dist}{\mathrm{dist}_G(u,v)}=r\}\big|</div>
+<p class="read">Per ogni combinazione (etichetta di partenza, etichetta di arrivo, distanza), conta le coppie <b>ordinate</b> di vertici che la realizzano, <b>diagonale <span class="m">(u,u)</span> inclusa</b> (distanza 0). Ogni coppia contribuisce una volta: le coordinate sommano a <span class="m">|V_G|^2</span>.</p>
+<div class="box ex"><div class="bt">Esempio <span class="name">P₃ diventa un istogramma</span></div>
+<p>Etichette tutte uguali, <span class="m">P_3=a-b-c</span>. Matrice delle distanze <span class="m">\begin{pmatrix}0&amp;1&amp;2\\1&amp;0&amp;1\\2&amp;1&amp;0\end{pmatrix}</span> ⇒ <span class="m">(s_0,s_1,s_2,s_\infty)=(3,4,2,0)</span>: 3 diagonali, 4 coppie ordinate adiacenti, 2 a distanza 2; totale <span class="m">3^2=9</span>.</p>
+<p>Con <span class="m">K_3</span>: <span class="m">(3,6,0,0)</span>. Quindi <span class="m">k_{\mathrm{SP}}(P_3,K_3)=3\cdot3+4\cdot6+2\cdot0=33</span>.</p></div>
+<div class="eq">\T{kSP}{k_{\mathrm{SP}}}(G,H):=\langle\boldsymbol\phi_{\mathrm{SP}}(G),\boldsymbol\phi_{\mathrm{SP}}(H)\rangle_{\ell^2(I_{\mathrm{SP}})}</div>
+<p>È un graph kernel: gli isomorfismi conservano etichette e distanze (incluso «stare in componenti diverse»), poi si applica la costruzione con feature.</p>
+<h4>Calcolo</h4>
+<ol><li>Per ogni sorgente <span class="m">u</span>, una BFS (<span class="m">O(n+m)</span>): i non raggiunti restano a <span class="m">\infty</span>.</li>
+<li>Scansiona tutti i <span class="m">v</span> (anche <span class="m">v=u</span> e i non raggiungibili) e incrementa la coordinata <span class="m">(\ell(u),\ell(v),\mathrm{dist}(u,v))</span>.</li></ol>
+<p>Totale <span class="m">O(n(n+m))</span> tempo (<span class="m">O(n^3)</span> su grafi densi, come Floyd–Warshall); memoria <span class="m">O(n^2+m)</span> con la matrice delle distanze, oppure <span class="m">O(n+m+s_G)</span> «streammando» in un istogramma sparso con <span class="m">s_G\le n^2</span> coordinate non nulle. Su un dataset: estrai le feature una volta sola, poi <span class="m">\mathbf K</span> con prodotti scalari sparsi (atteso <span class="m">O(1+\min\{s_{G_i},s_{G_j}\})</span> per coppia). Anche un grafo senza archi contribuisce <span class="m">n^2</span> coppie.</p>
+
+<div class="demo wide" data-demo="demo-kern"></div>
+<details class="quiz"><summary>Prova nella demo: quale kernel distingue C6 da 2C3? E P6 da P3 ∪ C3?</summary>
+<p><span class="m">C_6</span> vs <span class="m">2C_3</span>: graphlet sì (2C3 ha 2 triangoli), shortest-path sì (distanze ∞ e 3), WL subtree <b>no</b> per nessun <span class="m">L</span> (entrambi 2-regolari). <span class="m">P_6</span> vs <span class="m">P_3\dot\cup C_3</span>: tutti e tre sì; il WL subtree ha bisogno di <span class="m">L\ge2</span>. Morale: i kernel catturano informazioni <b>diverse</b>, nessuno domina gli altri.</p></details>
+
+<!-- ===================================================================== -->
+<h2 id="wl1" data-num="6" data-short="1-WL (color refinement)"><span class="num">6</span>1-WL: color refinement <span class="lecture-tag">Lez. 3–4</span></h2>
+<p class="lead">Invece di contare pattern scelti a priori, lasciamo che il grafo «si descriva da solo»: ogni vertice riassume ripetutamente ciò che vedono i suoi vicini.</p>
+
+<div class="box intu"><div class="bt">L'idea in una frase</div>
+<p>Ogni vertice si chiede: <i>«chi sono io, e chi sono i miei vicini?»</i>. La risposta diventa il suo nuovo nome (colore). Si ripete. Dopo <span class="m">t</span> round, il colore di <span class="m">v</span> riassume tutto ciò che si vede camminando <span class="m">t</span> passi da <span class="m">v</span>. È un <b>pettegolezzo</b>: al round 1 conosci i tuoi vicini, al round 2 i vicini dei vicini, ecc.</p></div>
+
+<h3 id="wl-def">L'algoritmo</h3>
+<div class="box def"><div class="bt">Definizione <span class="name">1-WL</span></div>
+<div class="eq">\T{c0}{c^{(0)}_G(v)} := \T{ell}{\ell_G(v)}\qquad\text{(senza etichette: stesso colore per tutti)}</div>
+<div class="eq">\T{Mt}{M^{(t)}_G(v)} := \T{mset}{\{\!\{}\,\T{ct}{c^{(t)}_G}(\T{u}{u})\ \big|\ u\in \T{N}{N_G(v)}\,\T{mset}{\}\!\}},\qquad \T{ct1}{c^{(t+1)}_G(\T{v}{v})} := \T{HASH}{\mathrm{HASH}}\big(\T{ct}{c^{(t)}_G(v)},\ M^{(t)}_G(v)\big)</div></div>
+<p class="read">Il nuovo colore di <span class="m">v</span> è un nome unico per la coppia (mio colore vecchio, multinsieme dei colori vecchi dei miei vicini). Tutti i vertici si aggiornano <b>insieme</b>, usando solo i colori del round precedente.</p>
+
+<div class="box warn"><div class="bt">HASH non è un hash qualsiasi</div>
+<p>Deve essere <b>iniettivo</b> (<span class="m">\mathrm{HASH}(s)=\mathrm{HASH}(s')\iff s=s'</span>) e <b>condiviso</b> tra tutti i grafi confrontati: un unico dizionario firma→colore. In pratica: raccogli le firme di tutti i grafi, ordinale canonicamente, dai lo stesso intero a firme uguali. Se colorassi <span class="m">G</span> e <span class="m">H</span> con dizionari separati, il «colore 3» di <span class="m">G</span> e il «colore 3» di <span class="m">H</span> non avrebbero niente a che fare l'uno con l'altro.</p></div>
+
+<div class="box ex"><div class="bt">Esempio delle slide <span class="name">P₆ vs P₃ ∪ C₃, passo per passo</span></div>
+<p>Entrambi: 6 vertici, 5 archi. Round 0: tutti <span class="m">A</span>, <span class="m">\mathbf h^{(0)}(G)=\mathbf h^{(0)}(H)=(6)</span>.</p>
+<p>Round 1: <span class="m">B=\mathrm{HASH}(A,\{\!\{A\}\!\})</span> (grado 1), <span class="m">C=\mathrm{HASH}(A,\{\!\{A,A\}\!\})</span> (grado 2). <span class="m">P_6</span>: <span class="m">BCCCCB</span>; <span class="m">P_3\dot\cup C_3</span>: <span class="m">BCB\,|\,CCC</span>. Istogrammi <span class="m">(2,4)</span> e <span class="m">(2,4)</span>: <b>con un solo colore iniziale, il round 1 recupera esattamente i gradi</b>.</p>
+<p>Round 2: <span class="m">D=(B,\{\!\{C\}\!\})</span>, <span class="m">E=(C,\{\!\{B,C\}\!\})</span>, <span class="m">F=(C,\{\!\{C,C\}\!\})</span>, <span class="m">G=(C,\{\!\{B,B\}\!\})</span>.
+<span class="m">P_6</span>: <span class="m">DEFFED</span> → <span class="m">(2,2,2,0)</span>; <span class="m">P_3\dot\cup C_3</span>: <span class="m">DGD\,|\,FFF</span> → <span class="m">(2,0,3,1)</span>. <b>Diversi ⇒ <span class="m">G\not\simeq H</span>.</b></p>
+<p>Il centro di <span class="m">P_3</span> vede due estremi (<span class="m">\{\!\{B,B\}\!\}</span>): nessun vertice di <span class="m">P_6</span> ha due vicini di grado 1.</p></div>
+
+<div class="demo wide" data-demo="demo-wl1" data-pair="p6"></div>
+
+<h3 id="wl-hist">Istogrammi e test di (non) isomorfismo</h3>
+<div class="eq">\T{ht}{\mathbf h_c(G)}_{\T{gamc}{\gamma}} := \big|\{v\in V_G : c(v)=\gamma\}\big|,\qquad \text{1-WL distingue } G,H \text{ al round } t \iff \mathbf h^{(t)}(G)\neq\mathbf h^{(t)}(H)</div>
+<div class="box warn"><div class="bt">Test a una sola faccia</div>
+<p>Istogrammi diversi <b>certificano</b> <span class="m">G\not\simeq H</span>. Istogrammi uguali <b>non</b> certificano l'isomorfismo: <span class="m">C_6</span> e <span class="m">2C_3</span> hanno istogrammi uguali per sempre, ma non sono isomorfi.</p></div>
+<div class="box thm"><div class="bt">Proposizione <span class="name">I colori sono invarianti, round per round</span></div>
+<p>Se <span class="m">\pi:V_G\to V_H</span> è un isomorfismo che conserva le etichette, allora <span class="m">c^{(t)}_G(v)=c^{(t)}_H(\pi(v))</span> per ogni <span class="m">v</span> e ogni <span class="m">t</span>. Quindi gli istogrammi coincidono in ogni round.</p></div>
+<details class="proof"><summary></summary>
+<p><b>Induzione su <span class="m">t</span>.</b> <span class="m">t=0</span>: <span class="m">\pi</span> conserva le etichette. Passo: <span class="m">\pi</span> manda <span class="m">N_G(v)</span> biiettivamente su <span class="m">N_H(\pi(v))</span> e, per ipotesi induttiva, conserva tutti i colori del round <span class="m">t</span>. Quindi i multinsiemi dei vicini coincidono, e anche i colori vecchi. Lo stesso HASH dà lo stesso colore al round <span class="m">t+1</span>. Essendo <span class="m">\pi</span> una biiezione, gli istogrammi coincidono.</p><p class="qed">□</p></details>
+
+<h3 id="wl-stab">Raffinamento e stabilizzazione</h3>
+<div class="eq">c\ \T{sq}{\sqsubseteq}\ d \quad:\iff\quad c(u)=c(v)\ \Rightarrow\ d(u)=d(v)\qquad\qquad c^{(t+1)}_G\sqsubseteq c^{(t)}_G</div>
+<p class="read"><span class="m">c</span> raffina <span class="m">d</span> se ogni classe di colore di <span class="m">c</span> è contenuta in una classe di <span class="m">d</span> (la più fine sta a sinistra). Ogni round raffina il precedente perché il colore vecchio è dentro la firma: firme nuove uguali ⇒ colori vecchi uguali.</p>
+<div class="box thm"><div class="bt">Proposizione <span class="name">Stabilizzazione</span></div>
+<p>Su un grafo con <span class="m">n\ge1</span> vertici la partizione si stabilizza dopo al più <span class="m">n-1</span> raffinamenti propri.</p></div>
+<details class="proof"><summary></summary><p>Ogni raffinamento proprio aumenta il numero di classi, che parte da almeno 1 e non può superare <span class="m">n</span>. Quindi al più <span class="m">n-1</span> passi propri. Una volta che un round non spezza nulla, nessun round successivo lo farà (stessa partizione ⇒ stesse firme a meno di rinomina). I <b>nomi</b> interi dei colori possono continuare a cambiare, la <b>partizione</b> no.</p><p class="qed">□</p></details>
+<div class="box ex"><div class="bt">Esempio</div>
+<p><span class="m">P_6</span> (vertici 1…6): round 0 <span class="m">\{123456\}</span> → round 1 <span class="m">\{16\},\{2345\}</span> → round 2 <span class="m">\{16\},\{25\},\{34\}</span> → round 3 uguale: stabile. Le classi finali sono esattamente le orbite <span class="m">\{1,6\},\{2,5\},\{3,4\}</span>. Su <span class="m">C_6</span> invece è stabile già al round 0 (tutti i vertici sono uguali per 1-WL — e qui è giusto, sono tutti nella stessa orbita).</p></div>
+
+<h3 id="wl-kernel">Il WL subtree kernel</h3>
+<div class="eq">\T{phiWL}{\boldsymbol\phi_{\mathrm{WL},L}}(G) := \big(\T{ht}{\mathbf h^{(t)}(G)}_{\gamma}\big)_{0\le t\le \T{Ld}{L},\ \gamma\in\T{Sigt}{\Sigma_t}},\qquad \T{kWL}{k_{\mathrm{WL},L}}(G,H):=\langle\boldsymbol\phi_{\mathrm{WL},L}(G),\boldsymbol\phi_{\mathrm{WL},L}(H)\rangle</div>
+<p class="read">Concatena gli istogrammi dei round <span class="m">0,\dots,L</span>; ogni coordinata è una coppia (round, colore). Il kernel conta le coppie di vertici <span class="m">(v\in G,w\in H)</span> con lo stesso colore, sommando su tutti i round.</p>
+<div class="box ex"><div class="bt">Esempio numerico</div>
+<p><span class="m">P_6</span> vs <span class="m">P_3\dot\cup C_3</span>, <span class="m">L=2</span>: round 0: <span class="m">6\cdot6=36</span>; round 1: <span class="m">2\cdot2+4\cdot4=20</span>; round 2: <span class="m">D:2\cdot2+E:2\cdot0+F:2\cdot3+G:0\cdot1=10</span>. Totale <span class="m">k_{\mathrm{WL},2}=66</span>. (Con <span class="m">G</span> con sé stesso: <span class="m">36+20+12=68</span>.)</p></div>
+<p>È PSD (prodotto scalare di vettori espliciti: <span class="m">\mathbf K=\boldsymbol\Phi\boldsymbol\Phi^\top</span>, <span class="m">\mathbf a^\top\mathbf K\mathbf a=\|\boldsymbol\Phi^\top\mathbf a\|^2\ge0</span>) e invariante (istogrammi invarianti a ogni round).</p>
+
+<h3 id="wl-unroll">Alberi di unrolling: che cosa «vede» davvero 1-WL</h3>
+<p>Il colore <span class="m">c^{(t)}(v)</span> è un intero opaco prodotto da un hash: da solo non dice niente. L'albero di unrolling è la sua <b>traduzione leggibile</b>: è l'oggetto combinatorio che il colore codifica. Capire gli alberi significa capire esattamente che cosa 1-WL sa e che cosa non potrà mai sapere.</p>
+
+<div class="box intu"><div class="bt">Intuizione: esplorare un labirinto senza gessetto</div>
+<p>Sei nel vertice <span class="m">v</span> di un labirinto (il grafo). Le stanze non hanno numeri e non puoi lasciare segni: di ogni stanza vedi solo il «tipo» (l'etichetta) e quante porte ha. Per descrivere che cosa hai intorno disegni una mappa: da <span class="m">v</span> partono tante strade quante porte; da ogni stanza raggiunta ripeti. Siccome non puoi riconoscere una stanza già visitata, <b>ogni volta che ci ripassi la disegni come una stanza nuova</b>, anche se è quella da cui sei appena arrivato. La mappa che ottieni non ha mai cicli: è un albero. Quell'albero è l'albero di unrolling, ed è <i>tutto</i> ciò che 1-WL sa di <span class="m">v</span>.</p></div>
+
+<h4>Che cos'è</h4>
+<div class="box def"><div class="bt">Definizione <span class="name">Albero di unrolling (computation tree) di 1-WL</span></div>
+<div class="eq">\T{Tt}{T^{0}_G(v)} := \text{un solo nodo con etichetta } \T{ell}{\ell_G}(v)</div>
+<div class="eq">\T{Tt1}{T^{t+1}_G(\T{v}{v})} := \text{radice con etichetta } \ell_G(v),\ \text{e come figli i sottoalberi } \T{Tu}{T^{t}_G(\T{u}{u})}\ \text{per ogni } u\in \T{N}{N_G(v)}</div>
+<p>I figli non sono ordinati e i vertici <b>si ripetono</b>: ogni volta che un vertice ricompare, ne nasce una copia nuova con il suo sottoalbero.</p></div>
+<p><b>Lettura equivalente con le walk</b> (la più utile per ragionare): i nodi a profondità <span class="m">d</span> sono esattamente le walk <span class="m">(v=w_0,w_1,\dots,w_d)</span> di lunghezza <span class="m">d</span> che partono da <span class="m">v</span>; il padre di una walk è la stessa walk senza l'ultimo passo; il nodo porta solo l'etichetta <span class="m">\ell(w_d)</span> del vertice dove la walk finisce. Quindi a profondità <span class="m">d</span> ci sono <span class="m">(\mathbf A^d\mathbf 1)_v</span> nodi.</p>
+<div class="grid-cards">
+<div class="card"><h4>Si ripete tutto</h4>Anche «andare e tornare»: la walk <span class="m">(v,u,v)</span> è un nodo a profondità 2. Per questo il triangolo della slide ha due copie di <span class="m">v</span> in fondo.</div>
+<div class="card"><h4>I nomi spariscono</h4>Un nodo sa solo l'etichetta del vertice, non <i>quale</i> vertice è. Due copie dello stesso vertice e due vertici diversi con la stessa etichetta sono indistinguibili.</div>
+<div class="card"><h4>Cresce in fretta</h4>Fino a <span class="m">\Delta^d</span> nodi a profondità <span class="m">d</span>. Ma WL non lo costruisce mai: il colore è un «nome corto» per l'albero intero.</div>
+</div>
+
+<p>L'esempio della slide: il triangolo, radice <span class="m">v</span>, profondità 2.</p>
+<figure class="fig"><svg viewBox="0 0 460 170" width="460">
+<g transform="translate(20,20)"><line x1="50" y1="15" x2="15" y2="85" class="fig-edge"/><line x1="50" y1="15" x2="85" y2="85" class="fig-edge"/><line x1="15" y1="85" x2="85" y2="85" class="fig-edge"/>
+<circle cx="50" cy="15" r="13" class="fig-node" style="fill:var(--accent);stroke:var(--accent)"/><circle cx="15" cy="85" r="13" class="fig-node"/><circle cx="85" cy="85" r="13" class="fig-node"/>
+<text x="46" y="19" class="fig-txt" style="fill:#fff">v</text><text x="11" y="89" class="fig-txt">u</text><text x="81" y="89" class="fig-txt">w</text>
+<text x="20" y="128" class="fig-txt">triangolo</text></g>
+<text x="140" y="80" class="fig-txt">→</text>
+<g transform="translate(170,10)"><line x1="130" y1="15" x2="65" y2="75" class="fig-edge"/><line x1="130" y1="15" x2="195" y2="75" class="fig-edge"/>
+<line x1="65" y1="75" x2="25" y2="135" class="fig-edge"/><line x1="65" y1="75" x2="105" y2="135" class="fig-edge"/><line x1="195" y1="75" x2="155" y2="135" class="fig-edge"/><line x1="195" y1="75" x2="235" y2="135" class="fig-edge"/>
+<circle cx="130" cy="15" r="13" class="fig-node" style="fill:var(--accent);stroke:var(--accent)"/><circle cx="65" cy="75" r="13" class="fig-node"/><circle cx="195" cy="75" r="13" class="fig-node"/>
+<circle cx="25" cy="135" r="13" class="fig-node" style="stroke:var(--accent);stroke-width:2.5"/><circle cx="105" cy="135" r="13" class="fig-node"/><circle cx="155" cy="135" r="13" class="fig-node"/><circle cx="235" cy="135" r="13" class="fig-node" style="stroke:var(--accent);stroke-width:2.5"/>
+<text x="126" y="19" class="fig-txt" style="fill:#fff">v</text><text x="61" y="79" class="fig-txt">u</text><text x="191" y="79" class="fig-txt">w</text>
+<text x="21" y="139" class="fig-txt">v</text><text x="101" y="139" class="fig-txt">w</text><text x="151" y="139" class="fig-txt">u</text><text x="231" y="139" class="fig-txt">v</text></svg>
+<figcaption>Unrolling di profondità 2 in v. Le due occorrenze di v a profondità 2 sono lo <b>stesso</b> vertice del grafo: sono vicinati srotolati, non sottoalberi indotti.</figcaption></figure>
+<h4>Come si costruisce, passo per passo</h4>
+<p>Esempio: il cammino <span class="m">P_4=a-b-c-d</span>, radice <span class="m">b</span>, profondità 3. A ogni livello, sotto ogni nodo, scrivi <b>tutti</b> i vicini del vertice che quel nodo rappresenta (compreso quello da cui sei arrivato).</p>
+<div class="build-steps">
+<div><b>d = 0</b><br>b<br><span class="muted">la walk vuota (b)</span></div>
+<div><b>d = 1</b><br>N(b) = {a, c}<br><span class="muted">walk (b,a), (b,c)</span></div>
+<div><b>d = 2</b><br>sotto a: b<br>sotto c: b, d<br><span class="muted">(b,a,b), (b,c,b), (b,c,d)</span></div>
+<div><b>d = 3</b><br>sotto a→b: a, c<br>sotto c→b: a, c<br>sotto c→d: c<br><span class="muted">5 walk di lunghezza 3</span></div>
+</div>
+<figure class="fig"><svg viewBox="0 0 360 230" width="360">
+<line x1="171" y1="25" x2="75" y2="85" class="fig-edge"/><line x1="171" y1="25" x2="267" y2="85" class="fig-edge"/>
+<line x1="75" y1="85" x2="75" y2="145" class="fig-edge"/><line x1="267" y1="85" x2="215" y2="145" class="fig-edge"/><line x1="267" y1="85" x2="320" y2="145" class="fig-edge"/>
+<line x1="75" y1="145" x2="40" y2="205" class="fig-edge"/><line x1="75" y1="145" x2="110" y2="205" class="fig-edge"/><line x1="215" y1="145" x2="180" y2="205" class="fig-edge"/><line x1="215" y1="145" x2="250" y2="205" class="fig-edge"/><line x1="320" y1="145" x2="320" y2="205" class="fig-edge"/>
+<circle cx="171" cy="25" r="14" class="fig-node" style="fill:var(--accent);stroke:var(--accent)"/><text x="171" y="29" text-anchor="middle" class="fig-txt" style="fill:#fff">b</text>
+<circle cx="75" cy="85" r="14" class="fig-node"/><text x="75" y="89" text-anchor="middle" class="fig-txt">a</text>
+<circle cx="267" cy="85" r="14" class="fig-node"/><text x="267" y="89" text-anchor="middle" class="fig-txt">c</text>
+<circle cx="75" cy="145" r="14" class="fig-node"/><text x="75" y="149" text-anchor="middle" class="fig-txt">b</text>
+<circle cx="215" cy="145" r="14" class="fig-node"/><text x="215" y="149" text-anchor="middle" class="fig-txt">b</text>
+<circle cx="320" cy="145" r="14" class="fig-node"/><text x="320" y="149" text-anchor="middle" class="fig-txt">d</text>
+<circle cx="40" cy="205" r="14" class="fig-node"/><text x="40" y="209" text-anchor="middle" class="fig-txt">a</text>
+<circle cx="110" cy="205" r="14" class="fig-node"/><text x="110" y="209" text-anchor="middle" class="fig-txt">c</text>
+<circle cx="180" cy="205" r="14" class="fig-node"/><text x="180" y="209" text-anchor="middle" class="fig-txt">a</text>
+<circle cx="250" cy="205" r="14" class="fig-node"/><text x="250" y="209" text-anchor="middle" class="fig-txt">c</text>
+<circle cx="320" cy="205" r="14" class="fig-node"/><text x="320" y="209" text-anchor="middle" class="fig-txt">c</text>
+</svg><figcaption><span class="m">T^3_{P_4}(b)</span>: 1 + 2 + 3 + 5 = 11 nodi. Il grafo ha 4 vertici, l'albero ne ripete alcuni più volte. Ogni ramo radice→foglia è una walk di lunghezza 3.</figcaption></figure>
+<div class="box ex"><div class="bt">Leggere l'albero come farebbe WL</div>
+<p>Senza nomi (etichette tutte uguali) l'albero dice: «la radice ha 2 figli; uno ha 1 figlio che ha 2 figli; l'altro ha 2 figli, di cui uno con 2 figli e uno con 1». È esattamente l'informazione «ho grado 2, un vicino di grado 1 e uno di grado 2, …», cioè i colori dei round 1, 2, 3. Il vertice <span class="m">c</span> ha l'albero speculare, quindi stesso colore di <span class="m">b</span> a ogni round: giusto, perché <span class="m">b</span> e <span class="m">c</span> stanno nella stessa orbita.</p></div>
+
+<h4>Il teorema: colore = albero</h4>
+<div class="box thm"><div class="bt">Teorema <span class="name">Equivalenza colori–unrolling (versione 1-WL)</span></div>
+<p>Con 1-WL eseguito congiuntamente su <span class="m">G</span> e <span class="m">H</span> (dizionario condiviso), per ogni <span class="m">t\ge0</span>, <span class="m">v\in V_G</span>, <span class="m">w\in V_H</span>:</p>
+<div class="eq">\T{ct}{c^{(t)}_G(v)}=c^{(t)}_H(\T{w}{w})\quad\iff\quad \T{Tt}{T^{t}_G(v)}\ \T{tiso}{\simeq}\ T^{t}_H(w)</div></div>
+<details class="proof"><summary></summary>
+<div class="step"><span class="sn">0</span><div><span class="m">t=0</span>: entrambi i lati dicono «stessa etichetta».</div></div>
+<div class="step"><span class="sn">⇒</span><div>Se <span class="m">c^{(t+1)}(v)=c^{(t+1)}(w)</span>, l'HASH è iniettivo, quindi le firme coincidono: stessa etichetta (contenuta in <span class="m">c^{(t)}</span>) e <span class="m">\{\!\{c^{(t)}(u):u\in N(v)\}\!\}=\{\!\{c^{(t)}(u'):u'\in N(w)\}\!\}</span>. Due multinsiemi uguali significano che esiste una biiezione <span class="m">\sigma:N(v)\to N(w)</span> con <span class="m">c^{(t)}(u)=c^{(t)}(\sigma(u))</span>; per ipotesi induttiva <span class="m">T^t(u)\simeq T^t(\sigma(u))</span>. Incolla questi isomorfismi sotto due radici con la stessa etichetta: ottieni <span class="m">T^{t+1}(v)\simeq T^{t+1}(w)</span>.</div></div>
+<div class="step"><span class="sn">⇐</span><div>Un isomorfismo di alberi radicati manda radice in radice e quindi i figli della radice nei figli della radice: dà una biiezione <span class="m">\sigma</span> tra i vicini con <span class="m">T^t(u)\simeq T^t(\sigma(u))</span>, cioè (ipotesi induttiva) multinsiemi di colori uguali. Il colore vecchio coincide anch'esso: tagliando entrambi gli alberi a profondità <span class="m">t</span> si ottengono <span class="m">T^t(v)\simeq T^t(w)</span>, quindi <span class="m">c^{(t)}(v)=c^{(t)}(w)</span>. Firme uguali ⇒ colori uguali.</div></div><p class="qed">□</p></details>
+<div class="box intu"><div class="bt">WL = compressione degli alberi, dal basso verso l'alto</div>
+<p>Metti le due ricorrenze una accanto all'altra:</p>
+<div class="eq">T^{t+1}(v)=\Big(\ell(v),\ \{\!\{\,T^{t}(u):u\in N(v)\,\}\!\}\Big)\qquad\longleftrightarrow\qquad c^{(t+1)}(v)=\mathrm{HASH}\Big(c^{(t)}(v),\ \{\!\{\,c^{(t)}(u):u\in N(v)\,\}\!\}\Big)</div>
+<p>Sono la stessa ricorrenza. WL calcola il «nome canonico» dell'albero di tutti i vertici in parallelo, e invece di copiare i sottoalberi riusa il nome già calcolato al round prima (programmazione dinamica). Così un albero con migliaia di nodi diventa un intero, calcolato in <span class="m">O(n+m)</span> per round. Esempio: in <span class="m">K_{3,3}</span> l'albero di profondità 10 ha <span class="m">3^{10}=59\,049</span> foglie, e WL lo rappresenta con un solo colore.</p></div>
+<div class="box note"><div class="bt">Perché qui non serve l'arco «self» (e nel cap. 8 sì)</div>
+<p>Nell'albero di 1-WL la radice ha l'etichetta iniziale, e il colore vecchio <span class="m">c^{(t)}(v)</span> è già dentro <span class="m">T^{t+1}(v)</span>: basta tagliarlo a profondità <span class="m">t</span>. Negli alberi delle tuple (δ-k-WL e varianti locali) i rimpiazzi locali non bastano a ricostruire la tupla di partenza, quindi il colore vecchio viene attaccato esplicitamente con un sottoalbero «self».</p></div>
+<p><b>A cosa serve in pratica.</b> Per dimostrare che 1-WL separa due grafi al round <span class="m">t</span> basta trovare un vertice il cui albero di profondità <span class="m">t</span> non compare nell'altro grafo. Esempio: il centro di <span class="m">P_3</span> in <span class="m">P_3\dot\cup C_3</span> ha <span class="m">T^2</span> = «radice con 2 figli, ognuno con 1 solo figlio» (i suoi due vicini sono foglie). In <span class="m">P_6</span> nessun vertice di grado 2 ha due vicini di grado 1, quindi nessun vertice ha quell'albero: separati al round 2, come visto nel laboratorio. Per dimostrare che 1-WL <b>fallisce</b>, invece, bisogna mostrare che gli alberi coincidono, ed è il prossimo esempio.</p>
+
+<h4>Alberi uguali, grafi diversi</h4>
+<p>Prendi un vertice <span class="m">a</span> di <span class="m">2C_3</span> (due triangoli) e un vertice <span class="m">1</span> di <span class="m">C_6</span> (esagono), etichette tutte uguali, profondità 3. Disegniamo i due alberi tenendo i nomi per capire che cosa succede (nell'ordine dei figli metto per primo il passo «indietro»):</p>
+<figure class="fig"><svg viewBox="0 0 880 250" width="880">
+<line x1="200.0" y1="50" x2="100.0" y2="112" class="fig-edge"/>
+<line x1="100.0" y1="112" x2="50.0" y2="174" class="fig-edge"/>
+<line x1="50.0" y1="174" x2="25.0" y2="236" class="fig-edge"/>
+<line x1="50.0" y1="174" x2="75.0" y2="236" class="fig-edge"/>
+<line x1="100.0" y1="112" x2="150.0" y2="174" class="fig-edge"/>
+<line x1="150.0" y1="174" x2="125.0" y2="236" class="fig-edge"/>
+<line x1="150.0" y1="174" x2="175.0" y2="236" class="fig-edge"/>
+<line x1="200.0" y1="50" x2="300.0" y2="112" class="fig-edge"/>
+<line x1="300.0" y1="112" x2="250.0" y2="174" class="fig-edge"/>
+<line x1="250.0" y1="174" x2="225.0" y2="236" class="fig-edge"/>
+<line x1="250.0" y1="174" x2="275.0" y2="236" class="fig-edge"/>
+<line x1="300.0" y1="112" x2="350.0" y2="174" class="fig-edge"/>
+<line x1="350.0" y1="174" x2="325.0" y2="236" class="fig-edge"/>
+<line x1="350.0" y1="174" x2="375.0" y2="236" class="fig-edge"/>
+<circle cx="200.0" cy="50" r="14" class="fig-node" style="fill:var(--accent);stroke:var(--accent)"/>
+<text x="200.0" y="54" text-anchor="middle" class="fig-txt" style="fill:#fff">a</text>
+<circle cx="100.0" cy="112" r="14" class="fig-node"/>
+<text x="100.0" y="116" text-anchor="middle" class="fig-txt">b</text>
+<circle cx="50.0" cy="174" r="14" class="fig-node"/>
+<text x="50.0" y="178" text-anchor="middle" class="fig-txt">a</text>
+<circle cx="25.0" cy="236" r="14" class="fig-node"/>
+<text x="25.0" y="240" text-anchor="middle" class="fig-txt">b</text>
+<circle cx="75.0" cy="236" r="14" class="fig-node"/>
+<text x="75.0" y="240" text-anchor="middle" class="fig-txt">c</text>
+<circle cx="150.0" cy="174" r="14" class="fig-node"/>
+<text x="150.0" y="178" text-anchor="middle" class="fig-txt">c</text>
+<circle cx="125.0" cy="236" r="14" class="fig-node"/>
+<text x="125.0" y="240" text-anchor="middle" class="fig-txt">b</text>
+<circle cx="175.0" cy="236" r="14" class="fig-node" style="fill:var(--gold-soft);stroke:var(--gold);stroke-width:3"/>
+<text x="175.0" y="240" text-anchor="middle" class="fig-txt">a</text>
+<circle cx="300.0" cy="112" r="14" class="fig-node"/>
+<text x="300.0" y="116" text-anchor="middle" class="fig-txt">c</text>
+<circle cx="250.0" cy="174" r="14" class="fig-node"/>
+<text x="250.0" y="178" text-anchor="middle" class="fig-txt">a</text>
+<circle cx="225.0" cy="236" r="14" class="fig-node"/>
+<text x="225.0" y="240" text-anchor="middle" class="fig-txt">c</text>
+<circle cx="275.0" cy="236" r="14" class="fig-node"/>
+<text x="275.0" y="240" text-anchor="middle" class="fig-txt">b</text>
+<circle cx="350.0" cy="174" r="14" class="fig-node"/>
+<text x="350.0" y="178" text-anchor="middle" class="fig-txt">b</text>
+<circle cx="325.0" cy="236" r="14" class="fig-node"/>
+<text x="325.0" y="240" text-anchor="middle" class="fig-txt">c</text>
+<circle cx="375.0" cy="236" r="14" class="fig-node" style="fill:var(--gold-soft);stroke:var(--gold);stroke-width:3"/>
+<text x="375.0" y="240" text-anchor="middle" class="fig-txt">a</text>
+<text x="200.0" y="18" text-anchor="middle" class="fig-txt" style="font-size:14px">T³(a) in 2C₃ (triangolo a,b,c)</text>
+<line x1="640.0" y1="50" x2="540.0" y2="112" class="fig-edge"/>
+<line x1="540.0" y1="112" x2="490.0" y2="174" class="fig-edge"/>
+<line x1="490.0" y1="174" x2="465.0" y2="236" class="fig-edge"/>
+<line x1="490.0" y1="174" x2="515.0" y2="236" class="fig-edge"/>
+<line x1="540.0" y1="112" x2="590.0" y2="174" class="fig-edge"/>
+<line x1="590.0" y1="174" x2="565.0" y2="236" class="fig-edge"/>
+<line x1="590.0" y1="174" x2="615.0" y2="236" class="fig-edge"/>
+<line x1="640.0" y1="50" x2="740.0" y2="112" class="fig-edge"/>
+<line x1="740.0" y1="112" x2="690.0" y2="174" class="fig-edge"/>
+<line x1="690.0" y1="174" x2="665.0" y2="236" class="fig-edge"/>
+<line x1="690.0" y1="174" x2="715.0" y2="236" class="fig-edge"/>
+<line x1="740.0" y1="112" x2="790.0" y2="174" class="fig-edge"/>
+<line x1="790.0" y1="174" x2="765.0" y2="236" class="fig-edge"/>
+<line x1="790.0" y1="174" x2="815.0" y2="236" class="fig-edge"/>
+<circle cx="640.0" cy="50" r="14" class="fig-node" style="fill:var(--accent);stroke:var(--accent)"/>
+<text x="640.0" y="54" text-anchor="middle" class="fig-txt" style="fill:#fff">1</text>
+<circle cx="540.0" cy="112" r="14" class="fig-node"/>
+<text x="540.0" y="116" text-anchor="middle" class="fig-txt">2</text>
+<circle cx="490.0" cy="174" r="14" class="fig-node"/>
+<text x="490.0" y="178" text-anchor="middle" class="fig-txt">1</text>
+<circle cx="465.0" cy="236" r="14" class="fig-node"/>
+<text x="465.0" y="240" text-anchor="middle" class="fig-txt">2</text>
+<circle cx="515.0" cy="236" r="14" class="fig-node"/>
+<text x="515.0" y="240" text-anchor="middle" class="fig-txt">6</text>
+<circle cx="590.0" cy="174" r="14" class="fig-node"/>
+<text x="590.0" y="178" text-anchor="middle" class="fig-txt">3</text>
+<circle cx="565.0" cy="236" r="14" class="fig-node"/>
+<text x="565.0" y="240" text-anchor="middle" class="fig-txt">2</text>
+<circle cx="615.0" cy="236" r="14" class="fig-node"/>
+<text x="615.0" y="240" text-anchor="middle" class="fig-txt">4</text>
+<circle cx="740.0" cy="112" r="14" class="fig-node"/>
+<text x="740.0" y="116" text-anchor="middle" class="fig-txt">6</text>
+<circle cx="690.0" cy="174" r="14" class="fig-node"/>
+<text x="690.0" y="178" text-anchor="middle" class="fig-txt">1</text>
+<circle cx="665.0" cy="236" r="14" class="fig-node"/>
+<text x="665.0" y="240" text-anchor="middle" class="fig-txt">6</text>
+<circle cx="715.0" cy="236" r="14" class="fig-node"/>
+<text x="715.0" y="240" text-anchor="middle" class="fig-txt">2</text>
+<circle cx="790.0" cy="174" r="14" class="fig-node"/>
+<text x="790.0" y="178" text-anchor="middle" class="fig-txt">5</text>
+<circle cx="765.0" cy="236" r="14" class="fig-node"/>
+<text x="765.0" y="240" text-anchor="middle" class="fig-txt">6</text>
+<circle cx="815.0" cy="236" r="14" class="fig-node"/>
+<text x="815.0" y="240" text-anchor="middle" class="fig-txt">4</text>
+<text x="640.0" y="18" text-anchor="middle" class="fig-txt" style="font-size:14px">T³(1) in C₆ (esagono 1…6)</text>
+<text x="878" y="54" text-anchor="end" class="fig-txt" style="fill:var(--muted);font-size:10px">d=0</text>
+<text x="878" y="116" text-anchor="end" class="fig-txt" style="fill:var(--muted);font-size:10px">d=1</text>
+<text x="878" y="178" text-anchor="end" class="fig-txt" style="fill:var(--muted);font-size:10px">d=2</text>
+<text x="878" y="240" text-anchor="end" class="fig-txt" style="fill:var(--muted);font-size:10px">d=3</text>
+</svg><figcaption>Stessa forma, stesse etichette (tutte uguali): <b>T³(a) ≃ T³(1)</b>. Con i nomi si vede la differenza: le due foglie gialle sono <b>a</b> = la walk a→b→c→a si richiude sul triangolo; nella stessa posizione in C₆ c'è <b>4</b>, perché 1→2→3→4 non torna indietro. Ma 1-WL non vede i nomi: vede solo la forma.</figcaption></figure>
+
+<div class="box ex"><div class="bt">Perché sono uguali, e a ogni profondità</div>
+<p>In entrambi i grafi ogni vertice ha grado 2. Quindi la radice ha 2 figli, e ogni altro nodo ha 2 figli (il passo indietro e il passo avanti). Tutte le etichette sono uguali. L'albero di profondità <span class="m">t</span> è dunque l'albero binario completo di profondità <span class="m">t</span>, per <b>qualunque</b> vertice di <b>entrambi</b> i grafi. Alberi isomorfi a ogni profondità ⇒ (teorema) colori uguali a ogni round ⇒ istogrammi uguali per sempre ⇒ <span class="m">C_6\equiv_{1\text{-WL}}2C_3</span>.</p>
+<p>La differenza tra i grafi sta tutta in <b>quali nodi dell'albero sono lo stesso vertice</b>: in <span class="m">2C_3</span> la walk <span class="m">a\to b\to c\to a</span> si richiude dopo 3 passi (un triangolo), in <span class="m">C_6</span> ci vogliono 6 passi senza tornare indietro. Nell'albero un ciclo diventa un cammino che non si richiude mai: <b>l'unrolling «srotola» i cicli</b>, e con loro sparisce la loro lunghezza.</p></div>
+<div class="box ex"><div class="bt">Secondo esempio, non regolare: decalina vs biciclopentile</div>
+<p>Il vertice di grado 3 della decalina (sull'arco condiviso dai due esagoni) e il vertice di grado 3 del biciclopentile (sul ponte tra i due pentagoni) hanno alberi isomorfi a <b>ogni</b> profondità: lo puoi verificare nella demo qui sotto. Localmente entrambi vedono «io ho grado 3, uno dei miei vicini ha grado 3, poi catene di vertici di grado 2». L'unica differenza è dopo quanti passi una walk torna al punto di partenza (anelli da 6 contro anelli da 5), cioè proprio l'informazione che l'albero dimentica.</p></div>
+<div class="box warn"><div class="bt">Albero uguale non significa vertice equivalente</div>
+<p>Due vertici nella stessa orbita hanno sempre alberi isomorfi (un automorfismo trasporta le walk). Il viceversa è falso: il vertice <span class="m">a</span> di <span class="m">2C_3</span> e il vertice <span class="m">1</span> di <span class="m">C_6</span> hanno lo stesso albero, ma non esiste nessun isomorfismo tra i due grafi. L'albero è una vista «dal basso», locale, che non vede le identificazioni.</p></div>
+
+<div class="demo wide" data-demo="demo-unroll"></div>
+
+<details class="quiz"><summary>A che profondità minima differiscono l'albero del vertice 3 di P₆ e quello del centro di P₃ in P₃ ∪ C₃?</summary>
+<p>A profondità 2. Con <span class="m">t=0</span> sono un nodo singolo, con <span class="m">t=1</span> entrambi hanno 2 figli. A <span class="m">t=2</span> i figli della radice hanno 2 figli in <span class="m">P_6</span> (i vertici 2 e 4 hanno grado 2) e 1 solo figlio in <span class="m">P_3</span> (gli estremi hanno grado 1). È il round in cui 1-WL separa i due grafi. Scegli «divergono a profondità 2» nella demo per vederlo.</p></details>
+<details class="quiz"><summary>In C₆ vs 2C₃ il numero di walk chiuse di lunghezza 3 sulla radice è 0 contro 2. Perché WL non usa questa differenza?</summary>
+<p>Perché nell'albero una walk chiusa e una walk aperta della stessa forma sono nodi indistinguibili: il nodo porta solo un'etichetta, non il nome del vertice. Contare le walk chiuse richiederebbe di «riconoscere» che la foglia è la radice, ed è esattamente quello che serve aggiungere per andare oltre 1-WL: tuple di vertici (k-WL), che tengono traccia di più vertici contemporaneamente, o identità esplicite.</p></details>
+<p class="small muted">Anticipazione: una GNN message-passing con <span class="m">t</span> strati calcola per ogni vertice una funzione del suo <span class="m">T^t(v)</span> (il suo «campo recettivo»). Per questo due vertici con lo stesso albero ricevono sempre lo stesso embedding.</p>
+
+<h3 id="wl-time">Tempo di calcolo</h3>
+<div class="box thm"><div class="bt">Teorema <span class="name">1-WL in tempo lineare per round</span></div>
+<p>Con liste di adiacenza e colori interi canonici, <span class="m">L</span> round e tutti gli istogrammi costano <span class="m">O((L+1)(n+m))</span> tempo e <span class="m">O(n+m)</span> memoria di lavoro; se <span class="m">n=O(m)</span> (es. niente vertici isolati), <span class="m">O((L+1)m)</span>. La stabilizzazione «ingenua» costa <span class="m">O(n(n+m))</span>.</p></div>
+<details class="proof"><summary></summary>
+<div class="step"><span class="sn">1</span><div>Per ogni <span class="m">v</span> crea la lista <span class="m">L_v</span> dei colori dei vicini: <span class="m">\sum_v|L_v|=\sum_v\deg(v)=2m</span>.</div></div>
+<div class="step"><span class="sn">2</span><div>Ordina tutte le liste insieme con counting sort (colori interi in <span class="m">[n]</span>): forma i <span class="m">2m</span> record <span class="m">(v,c(u))</span>, ordina per colore e poi stabilmente per vertice: <span class="m">O(n+m)</span>.</div></div>
+<div class="step"><span class="sn">3</span><div>Anteponi il colore vecchio: firma <span class="m">s_v=(c^{(t)}(v),L_v)</span>, lunghezza totale <span class="m">n+2m</span>.</div></div>
+<div class="step"><span class="sn">4</span><div>Ordina le firme lessicograficamente con radix sort in <span class="m">O(n+m)</span>, elimina i duplicati, assegna i rank come nuovi colori, conta l'istogramma.</div></div>
+<p>Ogni round <span class="m">O(n+m)</span>; inizializzazione <span class="m">O(n)</span>; <span class="m">L</span> round ⇒ <span class="m">O((L+1)(n+m))</span>. Per un dataset: comprimi congiuntamente sull'unione disgiunta. Con ordinamento per confronti si aggiunge un fattore log.</p><p class="qed">□</p></details>
+
+<h3 id="wl-limit">Il limite: grafi regolari</h3>
+<div class="box warn"><div class="bt">Proposizione <span class="name">1-WL non distingue grafi d-regolari della stessa taglia</span></div>
+<p>Partendo da un colore uniforme, in un grafo <span class="m">d</span>-regolare ogni vertice vede sempre <span class="m">d</span> vicini del suo stesso colore. Quindi la partizione è stabile al round 0 e tutti i grafi <span class="m">d</span>-regolari con <span class="m">n</span> vertici hanno lo stesso istogramma <span class="m">(n)</span> per sempre.</p>
+<p>Esempi: <span class="m">C_6</span> vs <span class="m">2C_3</span>; <span class="m">C_8</span> vs <span class="m">C_4\dot\cup C_4</span>; <span class="m">K_{3,3}</span> vs il prisma (3-regolari, 6 vertici, il prisma ha triangoli e <span class="m">K_{3,3}</span> è bipartito); il grafo rook <span class="m">4\times4</span> vs Shrikhande.</p></div>
+<div class="box ex"><div class="bt">Un fallimento non regolare</div>
+<p><b>Decalina</b> (due esagoni che condividono un arco) vs <b>biciclopentile</b> (due pentagoni uniti da un arco): 10 vertici, 11 archi, due vertici di grado 3 adiacenti in entrambi. 1-WL non li distingue (provalo nel laboratorio sopra: la partizione si stabilizza al round 2 con istogrammi uguali). Un chimico li distingue al primo sguardo: anelli da 6 contro anelli da 5.</p></div>
+<div class="demo wide" data-demo="demo-wl1" data-pair="c6"></div>
+
+<!-- ===================================================================== -->
+<h2 id="kwl" data-num="7" data-short="k-WL e folklore WL"><span class="num">7</span>k-WL: colorare tuple <span class="lecture-tag">Lez. 4–5</span></h2>
+<p class="lead">1-WL colora vertici uno alla volta e quindi non «ricorda» relazioni tra vertici lontani nell'albero. Colorando <i>tuple</i> ordinate di vertici, una tupla può tenere traccia di correlazioni fra più posizioni contemporaneamente.</p>
+
+<h3 id="kwl-why">Perché colorare tuple?</h3>
+<p>1-WL descrive ogni vertice <b>da solo</b>: «ho grado 3, i miei vicini hanno grado 2…». Non ha un posto dove scrivere una proprietà di una <b>coppia</b>, tipo «<span class="m">u</span> e <span class="m">v</span> hanno un vicino in comune». Ed è proprio così che si riconosce un triangolo: tre vertici che si vedono a vicenda.</p>
+<div class="box intu"><div class="bt">Analogia: persone contro relazioni</div>
+<p>1-WL scrive una scheda per ogni <b>persona</b> di un social network. 2-WL scrive una scheda per ogni <b>relazione</b> tra due persone (anche una persona con sé stessa): all'inizio solo «stessa persona / amici / non amici»; poi raffina guardando le <b>terze persone</b>: «non amici, ma con 3 amici in comune», «amici, ma senza amici in comune», ecc. Con <span class="m">k</span> qualunque si colorano «gruppi ordinati di <span class="m">k</span> persone».</p></div>
+<p>Per <span class="m">k=2</span> c'è un'immagine perfetta: le coppie ordinate <span class="m">(u,v)</span> sono le celle di una <b>matrice <span class="m">n\times n</span></b> (riga = prima coordinata, colonna = seconda). 2-WL colora le celle di questa matrice. Al round 0 la matrice colorata <b>è</b> la matrice di adiacenza (con la diagonale marcata); round dopo round le celle si dividono in classi sempre più fini. Le «matrici colorate» delle demo sono esattamente questo.</p>
+
+<h3 id="kwl-atp">Tipi atomici: il colore di partenza</h3>
+<p>Fissa <span class="m">k\ge2</span>. Ogni round <span class="m">t</span> definisce una colorazione <span class="m">c^{(t)}_{G,k}:V_G^k\to\Sigma_t</span>: ogni tupla ordinata <span class="m">\bv=(v_1,\dots,v_k)</span> riceve un colore. Le coordinate possono ripetersi e l'ordine conta: con <span class="m">V_G=\{a,b,c\}</span> e <span class="m">k=3</span> ci sono <span class="m">3^3=27</span> tuple, <span class="m">(a,a,a),(a,a,b),(a,a,c),(a,b,a),\dots</span></p>
+<div class="box def"><div class="bt">Definizione <span class="name">Tipo atomico</span></div>
+<div class="eq">(\T{Qeq}{\mathbf Q_G(\bv)})_{ij}:=\mathbf 1\{v_i=v_j\},\qquad (\T{Badj}{\mathbf B_G(\bv)})_{ij}:=\mathbf 1\{\{v_i,v_j\}\in E_G\},\qquad \T{ellv}{\ell_G(\bv)}:=(\ell_G(v_1),\dots,\ell_G(v_k))</div>
+<div class="eq">\T{atp}{\mathrm{atp}_G(\bv)}:=\big(\mathbf Q_G(\bv),\,\mathbf B_G(\bv),\,\ell_G(\bv)\big),\qquad c^{(0)}_{G,k}(\bv):=\T{HASH}{\mathrm{HASH}}\big(\mathrm{atp}_G(\bv)\big)</div></div>
+<div class="box intu"><div class="bt">Che cosa vuol dire: una «fotografia» delle k posizioni</div>
+<p>Metti <span class="m">k</span> segnaposto numerati sui vertici <span class="m">v_1,\dots,v_k</span> e <b>cancella tutto il resto del grafo</b>. Quello che resta è il tipo atomico: quali segnaposto stanno sullo stesso vertice (<span class="m">\mathbf Q</span>), quali sono collegati da un arco (<span class="m">\mathbf B</span>), che etichette hanno. Niente di più: nessun vicino esterno, nessuna distanza. È l'informazione «a costo zero» che una tupla porta con sé.</p>
+<p>Due tuple <span class="m">\bv\in V_G^k</span>, <span class="m">\bw\in V_H^k</span> hanno lo stesso tipo esattamente quando, per ogni <span class="m">i,j</span>: <span class="m">v_i=v_j\iff w_i=w_j</span>, <span class="m">v_i\sim v_j\iff w_i\sim w_j</span>, <span class="m">\ell(v_i)=\ell(w_i)</span>. In altre parole: la mappa <span class="m">v_i\mapsto w_i</span> è un isomorfismo tra i sottografi indotti dalle posizioni.</p></div>
+
+<h4>k = 2: tre soli tipi (grafi senza etichette)</h4>
+<div class="type-grid">
+<div><b>D</b><span class="m">u=v</span><br><span class="small muted">diagonale</span></div>
+<div><b>E</b><span class="m">u\sim v</span><br><span class="small muted">arco</span></div>
+<div><b>N</b><span class="m">u\neq v,\ u\not\sim v</span><br><span class="small muted">non-arco</span></div>
+</div>
+<p>Esempio <span class="m">P_3=a-b-c</span>: la «matrice dei tipi» al round 0 è la matrice di adiacenza con la diagonale marcata (D al posto dello 0 sulla diagonale, E al posto degli 1, N al posto degli altri 0):</p>
+<table class="tbl" style="margin:auto"><tr><th></th><th>a</th><th>b</th><th>c</th></tr><tr><th>a</th><td>D</td><td>E</td><td>N</td></tr><tr><th>b</th><td>E</td><td>D</td><td>E</td></tr><tr><th>c</th><td>N</td><td>E</td><td>D</td></tr></table>
+<p class="small muted">Riga = prima coordinata, colonna = seconda. Al round 0 la matrice è simmetrica perché <span class="m">u\sim v\iff v\sim u</span>; vedremo che dopo può smettere di esserlo, perché le coppie sono <i>ordinate</i>.</p>
+
+<h4>k = 3: quindici tipi, e i triangoli già al round 0</h4>
+<p>Per tre posizioni, senza etichette:</p>
+<ul>
+<li><b>tutte uguali</b> <span class="m">(x,x,x)</span>: 1 tipo;</li>
+<li><b>esattamente due uguali</b>: 3 modi di scegliere quali posizioni coincidono (1=2, 1=3, 2=3) × «il terzo vertice è adiacente o no» = 6 tipi;</li>
+<li><b>tutte diverse</b>: le 3 coppie possono essere E o N in modo indipendente, <span class="m">2^3=8</span> tipi: triangolo (EEE), cammino con il centro in posizione 1, 2 o 3 (3 tipi), un solo arco (3 tipi), nessun arco (1).</li>
+</ul>
+<p>Totale <span class="m">1+6+8=15</span>. Conseguenza importante: <b>il tipo atomico di una terna distinta dice già se è un triangolo</b>. Per questo 3-WL distingue <span class="m">P_6</span> da <span class="m">P_3\dot\cup C_3</span> al round 0 (vedi il tabellone del cap. 10): contare le terne di tipo EEE = contare i triangoli (×6, per gli ordinamenti).</p>
+<div class="box ex"><div class="bt">Esempio delle slide <span class="name">un vertice ripetuto</span></div>
+<p><span class="m">G=P_3=a-b-c</span>, <span class="m">\bv=(a,b,a)</span>:</p>
+<div class="eq" data-nolegend>\mathbf Q_G(\bv)=\begin{pmatrix}1&amp;0&amp;1\\0&amp;1&amp;0\\1&amp;0&amp;1\end{pmatrix},\qquad \mathbf B_G(\bv)=\begin{pmatrix}0&amp;1&amp;0\\1&amp;0&amp;1\\0&amp;1&amp;0\end{pmatrix}</div>
+<p>Le posizioni 1 e 3 sono lo stesso vertice (<span class="m">Q_{13}=1</span>): la loro adiacenza con la posizione 2 coincide (righe 1 e 3 di <span class="m">\mathbf B</span> uguali), e non sono adiacenti tra loro (<span class="m">B_{13}=0</span>, niente loop). Questa terna ha lo stesso tipo di <span class="m">(b,a,b)</span>, <span class="m">(b,c,b)</span>, <span class="m">(c,b,c)</span>: «posizioni 1=3, adiacenti alla 2».</p></div>
+<p>Nella demo qui sotto scegli una tupla cliccando i vertici e vedi le sue matrici; sotto, tutte le tuple del grafo raggruppate per tipo (con <span class="m">P_3</span> e <span class="m">k=3</span> ritrovi le 27 terne divise nei tipi che compaiono davvero).</p>
+<div class="demo wide" data-demo="demo-atp"></div>
+
+<h3 id="kwl-nb">Vicinati: rimpiazzare una coordinata</h3>
+<div class="eq">\T{phij}{\phi_j(\bv,w)}:=(v_1,\dots,v_{j-1},\,\T{w}{w},\,v_{j+1},\dots,v_k),\qquad \T{Nj}{\mathcal N_{G,k,j}(\bv)}:=\{\phi_j(\bv,w)\mid w\in V_G\}</div>
+<p class="read">Il <span class="m">j</span>-vicinato di una tupla sono le <span class="m">n</span> tuple che ottieni cambiando <b>solo</b> la posizione <span class="m">j</span>, con un vertice qualsiasi (anche lontanissimo: qui «vicinato» non c'entra con gli archi). Contiene <span class="m">\bv</span> stessa (il rimpiazzo <span class="m">w=v_j</span>).</p>
+<div class="demo-grid two" style="align-items:center">
+<figure class="fig" style="margin:0"><svg viewBox="0 0 220 190" width="220">
+<text x="78" y="16" class="fig-txt" text-anchor="middle">a</text><text x="128" y="16" class="fig-txt" text-anchor="middle">b</text><text x="178" y="16" class="fig-txt" text-anchor="middle">c</text>
+<text x="40" y="50" class="fig-txt">a</text><text x="40" y="100" class="fig-txt">b</text><text x="40" y="150" class="fig-txt">c</text>
+<g style="font:700 14px var(--sans)">
+<rect x="55" y="25" width="46" height="46" rx="5" style="fill:var(--accent-soft);stroke:#dd6b20;stroke-width:3"/><text x="78" y="53" text-anchor="middle" class="fig-txt">D</text>
+<rect x="105" y="25" width="46" height="46" rx="5" style="fill:var(--gold-soft);stroke:var(--ink);stroke-width:4"/><text x="128" y="53" text-anchor="middle" class="fig-txt">E</text>
+<rect x="155" y="25" width="46" height="46" rx="5" style="fill:var(--accent-soft);stroke:#dd6b20;stroke-width:3"/><text x="178" y="53" text-anchor="middle" class="fig-txt">N</text>
+<rect x="55" y="75" width="46" height="46" rx="5" class="fig-node"/><text x="78" y="103" text-anchor="middle" class="fig-txt">E</text>
+<rect x="105" y="75" width="46" height="46" rx="5" style="fill:var(--teal-soft);stroke:#2b6cb0;stroke-width:3"/><text x="128" y="103" text-anchor="middle" class="fig-txt">D</text>
+<rect x="155" y="75" width="46" height="46" rx="5" class="fig-node"/><text x="178" y="103" text-anchor="middle" class="fig-txt">E</text>
+<rect x="55" y="125" width="46" height="46" rx="5" class="fig-node"/><text x="78" y="153" text-anchor="middle" class="fig-txt">N</text>
+<rect x="105" y="125" width="46" height="46" rx="5" style="fill:var(--teal-soft);stroke:#2b6cb0;stroke-width:3"/><text x="128" y="153" text-anchor="middle" class="fig-txt">E</text>
+<rect x="155" y="125" width="46" height="46" rx="5" class="fig-node"/><text x="178" y="153" text-anchor="middle" class="fig-txt">D</text></g>
+</svg><figcaption>Coppia (a,b) in P₃. Blu: 𝒩₁ = colonna b. Arancio: 𝒩₂ = riga a.</figcaption></figure>
+<div><p>In <span class="m">P_3</span> con <span class="m">\bv=(a,b)</span>:</p>
+<ul><li><span class="m">\mathcal N_1=\{(a,b),(b,b),(c,b)\}</span>: cambio la <b>prima</b> coordinata = scorro la <b>colonna</b> <span class="m">b</span>;</li>
+<li><span class="m">\mathcal N_2=\{(a,a),(a,b),(a,c)\}</span>: cambio la <b>seconda</b> = scorro la <b>riga</b> <span class="m">a</span>.</li></ul>
+<p>Per <span class="m">k=2</span>: «i vicini di una cella sono la sua riga e la sua colonna». Per <span class="m">k=3</span> la matrice diventa un cubo e i tre vicinati sono le tre «linee» che passano per la cella.</p></div></div>
+
+<h3 id="kwl-update">L'algoritmo k-WL ordinario</h3>
+<div class="eq">\T{Mj}{M^{(t)}_{G,k,j}(\bv)}:=\T{mset}{\{\!\{}\,\T{ck}{c^{(t)}_{G,k}}\big(\T{phij}{\phi_j(\bv,w)}\big)\ \big|\ \T{w}{w}\in V_G\T{mset}{\}\!\}}\qquad(\text{ogni multinsieme ha } n \text{ voci})</div>
+<div class="eq">c^{(t+1)}_{G,k}(\T{tv}{\bv}):=\T{HASH}{\mathrm{HASH}}\Big(c^{(t)}_{G,k}(\bv),\ M^{(t)}_{G,k,1}(\bv),\ \dots,\ M^{(t)}_{G,k,k}(\bv)\Big)</div>
+<p class="read">Nuovo colore = (colore vecchio; e per ogni posizione <span class="m">j</span>, il multinsieme dei colori delle <span class="m">n</span> tuple ottenute cambiando la posizione <span class="m">j</span>). Per <span class="m">k=2</span>: (colore della cella; colori della sua colonna, ordinati; colori della sua riga, ordinati).</p>
+<div class="box def"><div class="bt">L'algoritmo in pratica</div>
+<div class="step"><span class="sn">1</span><div>Colora ogni tupla con il suo tipo atomico (dizionario condiviso tra tutti i grafi).</div></div>
+<div class="step"><span class="sn">2</span><div>Per ogni tupla e ogni posizione <span class="m">j</span>: leggi i colori <b>vecchi</b> delle <span class="m">n</span> tuple <span class="m">\phi_j(\bv,w)</span>, ordinali → <span class="m">M_j</span>.</div></div>
+<div class="step"><span class="sn">3</span><div>Firma = (colore vecchio, <span class="m">M_1,\dots,M_k</span>). Firme uguali (anche in grafi diversi) → stesso colore nuovo; aggiorna tutte le tuple insieme.</div></div>
+<div class="step"><span class="sn">4</span><div>Conta le tuple di ogni colore in ciascun grafo (istogramma). Se differiscono: grafi distinti. Se il numero di colori non cresce più: stabile, fermati.</div></div></div>
+<div class="eq">\T{hk}{\mathbf h^{(t)}_k(G)}_\gamma:=\big|\{\bv\in \T{Vk}{V_G^k}: c^{(t)}_{G,k}(\bv)=\gamma\}\big|,\qquad \text{distingue al round } t\iff \mathbf h^{(t)}_k(G)\neq\mathbf h^{(t)}_k(H)</div>
+<p>I rimpiazzi restano nel proprio grafo (nessuna tupla mescola vertici di <span class="m">G</span> e <span class="m">H</span>), ma il dizionario è uno solo.</p>
+
+<div class="box ex"><div class="bt">Esempio completo <span class="name">2-WL su P₃ = a–b–c, round 0 → 1</span></div>
+<p>Colonne di <span class="m">P_3</span> al round 0: colonna <span class="m">a</span> = <span class="m">(D,E,N)</span>, colonna <span class="m">b</span> = <span class="m">(E,D,E)</span>, colonna <span class="m">c</span> = <span class="m">(N,E,D)</span>; le righe sono uguali (matrice simmetrica). Per ogni cella <span class="m">(u,v)</span>: firma = (tipo, colonna <span class="m">v</span> ordinata, riga <span class="m">u</span> ordinata).</p>
+<div class="tblwrap"><table class="cmp">
+<tr><th>celle</th><th>firma (vecchio, M₁, M₂)</th><th>nuovo colore</th><th>cosa significa</th></tr>
+<tr><td>(a,a), (c,c)</td><td>(D, ⦃D,E,N⦄, ⦃D,E,N⦄)</td><td>a₁</td><td>«io con me stesso», e ho grado 1</td></tr>
+<tr><td>(b,b)</td><td>(D, ⦃D,E,E⦄, ⦃D,E,E⦄)</td><td>e₁</td><td>«io con me stesso», e ho grado 2</td></tr>
+<tr><td>(a,b), (c,b)</td><td>(E, ⦃D,E,E⦄, ⦃D,E,N⦄)</td><td>b₁</td><td>arco da un vertice di grado 1 a uno di grado 2</td></tr>
+<tr><td>(b,a), (b,c)</td><td>(E, ⦃D,E,N⦄, ⦃D,E,E⦄)</td><td>d₁</td><td>arco da grado 2 a grado 1</td></tr>
+<tr><td>(a,c), (c,a)</td><td>(N, ⦃D,E,N⦄, ⦃D,E,N⦄)</td><td>c₁</td><td>non adiacenti, entrambi di grado 1</td></tr>
+</table></div>
+<p>Osserva due cose. (1) <span class="m">(a,b)</span> e <span class="m">(b,a)</span> hanno colori diversi: la matrice <b>non è più simmetrica</b>, perché <span class="m">M_1</span> e <span class="m">M_2</span> occupano posti diversi nella firma. (2) La colonna <span class="m">v</span> contiene una D, <span class="m">\deg(v)</span> E e il resto N: <b><span class="m">M_1</span> al round 1 sa solo il grado di <span class="m">v</span></b>, e <span class="m">M_2</span> solo quello di <span class="m">u</span>. Al round 1, 2-WL sa «tipo della coppia + grado di <span class="m">u</span> + grado di <span class="m">v</span>»: esattamente l'informazione di 1-WL, spalmata sulle coppie.</p></div>
+
+<div class="box warn"><div class="bt">Il punto debole: i multinsiemi sono separati</div>
+<p>Prendi un arco in <span class="m">C_6</span>, <span class="m">(1,2)</span>, e un arco in <span class="m">2C_3</span> (triangoli <span class="m">abc</span> e <span class="m">def</span>), <span class="m">(a,b)</span>. Elenco, per ogni <span class="m">w</span>, i due rimpiazzi:</p>
+<div class="tblwrap"><table class="cmp">
+<tr><th></th><th colspan="3">C₆, coppia (1,2)</th><th colspan="3">2C₃, coppia (a,b)</th></tr>
+<tr><th></th><th>w</th><th>(w,2)</th><th>(1,w)</th><th>w</th><th>(w,b)</th><th>(a,w)</th></tr>
+<tr><td></td><td>1</td><td>E</td><td>D</td><td>a</td><td>E</td><td>D</td></tr>
+<tr><td></td><td>2</td><td>D</td><td>E</td><td>b</td><td>D</td><td>E</td></tr>
+<tr><td></td><td>3</td><td>E</td><td>N</td><td>c</td><td><b>E</b></td><td><b>E</b></td></tr>
+<tr><td></td><td>6</td><td>N</td><td>E</td><td>d</td><td>N</td><td>N</td></tr>
+<tr><td></td><td>4</td><td>N</td><td>N</td><td>e</td><td>N</td><td>N</td></tr>
+<tr><td></td><td>5</td><td>N</td><td>N</td><td>f</td><td>N</td><td>N</td></tr>
+</table></div>
+<p><b>2-WL ordinario</b> ordina le due colonne <i>separatamente</i>: <span class="m">M_1=\{\!\{D,E,E,N,N,N\}\!\}</span> e <span class="m">M_2=\{\!\{D,E,E,N,N,N\}\!\}</span> <b>in entrambi i grafi</b>. Firme identiche. (E così per ogni coppia: 2-WL non distinguerà mai <span class="m">C_6</span> da <span class="m">2C_3</span>.)</p>
+<p>Eppure le righe della tabella sono diverse: in <span class="m">2C_3</span> c'è un <span class="m">w=c</span> con <b>(E,E)</b>, adiacente sia ad <span class="m">a</span> sia a <span class="m">b</span>: un vicino comune, cioè un triangolo. In <span class="m">C_6</span> le due E di <span class="m">w=3</span> e <span class="m">w=6</span> stanno su righe diverse. Ordinando le colonne una per una, questa informazione si perde.</p>
+<p class="small muted">Analogia: sapere quanti studenti hanno preso 30 in Analisi e quanti 30 in Fisica non ti dice quanti hanno preso 30 in <i>entrambi</i>. Per saperlo devi tenere insieme i due voti dello stesso studente. (Fuori dalle slide: per questo motivo 2-WL ordinario ha esattamente lo stesso potere di 1-WL; nel tabellone del cap. 10 le due colonne coincidono.)</p></div>
+
+<h3 id="kwl-fwl">Folklore k-WL: tenere insieme lo stesso w</h3>
+<div class="eq">\T{J}{J^{(t)}_{G,k}(\bv)}:=\T{mset}{\{\!\{}\Big(\T{fk}{f^{(t)}_{G,k}}\big(\phi_1(\bv,\T{w}{w})\big),\dots,f^{(t)}_{G,k}\big(\phi_k(\bv,w)\big)\Big)\ \Big|\ w\in V_G\T{mset}{\}\!\}},\qquad f^{(t+1)}_{G,k}(\bv):=\mathrm{HASH}\big(f^{(t)}_{G,k}(\bv),J^{(t)}_{G,k}(\bv)\big)</div>
+<p class="read">Un solo multinsieme invece di <span class="m">k</span>: per ogni <span class="m">w</span>, la <span class="m">k</span>-upla <b>ordinata</b> dei colori delle <span class="m">k</span> tuple che ottieni mettendo <span class="m">w</span> in ciascuna posizione. Nella tabella di sopra: si ordinano le <b>righe</b> intere, non le colonne una per una.</p>
+<p>Per <span class="m">k=2</span> e la coppia <span class="m">(u,v)</span>: ogni voce è <span class="m">\big(f(w,v),\,f(u,w)\big)</span>, cioè «come <span class="m">w</span> sta rispetto a <span class="m">v</span>, e come <span class="m">u</span> sta rispetto a <span class="m">w</span>», insieme. È un piccolo <b>triangolo</b> <span class="m">u\to w\to v</span>.</p>
+<p>Sull'esempio di prima: <span class="m">J_{C_6}(1,2)=\{\!\{(E,D),(D,E),(E,N),(N,E),(N,N),(N,N)\}\!\}</span>, mentre <span class="m">J_{2C_3}(a,b)=\{\!\{(E,D),(D,E),(E,E),(N,N),(N,N),(N,N)\}\!\}</span>. Diversi ⇒ gli archi di <span class="m">2C_3</span> (sui triangoli) ricevono un colore che in <span class="m">C_6</span> non esiste ⇒ <b>folklore 2-WL distingue <span class="m">C_6</span> da <span class="m">2C_3</span> al round 1</b>.</p>
+<div class="box intu"><div class="bt">Folklore 2-WL fa «prodotti di matrici colorate»</div>
+<p>Il numero di voci <span class="m">(E,E)</span> in <span class="m">J(u,v)</span> è <span class="m">|\{w: u\sim w,\ w\sim v\}|=(\mathbf A^2)_{uv}</span>: il numero di cammini di lunghezza 2 da <span class="m">u</span> a <span class="m">v</span>. Più in generale <span class="m">J</span> conta, per ogni coppia di colori <span class="m">(X,Y)</span>, quanti <span class="m">w</span> hanno <span class="m">f(u,w)=Y</span> e <span class="m">f(w,v)=X</span>: è la cella <span class="m">(u,v)</span> del prodotto delle matrici indicatrici dei colori, <span class="m">(\mathbf C_Y\mathbf C_X)_{uv}</span>. Ogni round «moltiplica» la matrice colorata con sé stessa. Round dopo round compaiono così <span class="m">\mathbf A^2</span>, poi cammini più lunghi, poi le distanze. <span class="muted">(Fuori dalle slide, verificato nelle demo: la colorazione stabile di folklore 2-WL separa sempre coppie a distanza diversa.)</span></p>
+<p>2-WL ordinario, invece, guarda solo «la colonna di <span class="m">v</span>» e «la riga di <span class="m">u</span>» separatamente: è come conoscere le somme per righe e per colonne di una matrice senza poterla moltiplicare.</p></div>
+<div class="box ex"><div class="bt">Folklore su P₃, round 0 → 1</div>
+<p>Per <span class="m">(a,c)</span>: <span class="m">w=a</span> dà <span class="m">(f(a,c),f(a,a))=(N,D)</span>, <span class="m">w=b</span> dà <span class="m">(f(b,c),f(a,b))=(E,E)</span>, <span class="m">w=c</span> dà <span class="m">(D,N)</span>. Quindi <span class="m">J=\{\!\{(D,N),(E,E),(N,D)\}\!\}</span>: la voce <span class="m">(E,E)</span> dice «<span class="m">a</span> e <span class="m">c</span> non sono adiacenti ma hanno un vicino comune», cioè <b>distanza 2</b>. Le altre classi coincidono con quelle di 2-WL ordinario (5 colori in tutto), ma ora il colore di <span class="m">(a,c)</span> codifica una distanza, non solo due gradi.</p></div>
+<div class="box thm"><div class="bt">Fatto (Lez. 5)</div><p>Per <span class="m">k\ge2</span>, folklore <span class="m">k</span>-WL ha il potere distintivo <b>stabile</b> di <span class="m">(k+1)</span>-WL ordinario; il numero di round può differire. In memoria costa come <span class="m">k</span>-WL (<span class="m">n^k</span> tuple invece di <span class="m">n^{k+1}</span>).</p>
+<p class="small">Intuizione: tenere insieme le <span class="m">k</span> tuple con lo stesso <span class="m">w</span> equivale a guardare la <span class="m">(k+1)</span>-tupla <span class="m">(v_1,\dots,v_k,w)</span> attraverso le sue <span class="m">k</span> «facce» (togli una coordinata, metti <span class="m">w</span> al suo posto). Il <span class="m">w</span> condiviso fa da coordinata in più.</p></div>
+<p>Per <span class="m">k=3</span> e <span class="m">\bv=(v_1,v_2,v_3)</span> la voce di <span class="m">w</span> è <span class="m">\big(f(w,v_2,v_3),\,f(v_1,w,v_3),\,f(v_1,v_2,w)\big)</span>.</p>
+
+<div class="demo wide" data-demo="demo-pairs"></div>
+
+<div class="box thm"><div class="bt">Proposizione <span class="name">I colori delle tuple sono equivarianti</span></div>
+<div class="eq">\T{pi}{\pi}:V_G\to V_H\ \text{isomorfismo}\ \Longrightarrow\ c^{(t)}_{G,k}(\bv)=c^{(t)}_{H,k}(\pi(\bv)),\qquad \pi(\bv):=(\pi(v_1),\dots,\pi(v_k))</div></div>
+<details class="proof"><summary></summary>
+<p>Induzione. <span class="m">t=0</span>: un isomorfismo conserva uguaglianze, adiacenze ed etichette, quindi i tipi atomici. Passo: per ogni coordinata <span class="m">\pi(\phi_j(\bv,w))=\phi_j(\pi(\bv),\pi(w))</span> (rinominare e poi rimpiazzare = rimpiazzare con il vertice rinominato). Siccome <span class="m">w\mapsto\pi(w)</span> è una biiezione, ogni multinsieme di rimpiazzi viene trasportato nel corrispondente; per ipotesi induttiva i colori coincidono. Anche i colori vecchi coincidono ⇒ stessi colori nuovi.</p><p class="qed">□</p></details>
+<p><b>Stabilizzazione</b>: come per 1-WL, <span class="m">c^{(t+1)}_{G,k}\sqsubseteq c^{(t)}_{G,k}</span>; ci sono <span class="m">n^k</span> tuple, quindi al più <span class="m">n^k-1</span> raffinamenti propri. <b>Kernel</b>: <span class="m">\boldsymbol\phi_{k,L}(G):=(\mathbf h^{(t)}_k(G)_\gamma)_{t\le L,\gamma}</span>, <span class="m">k_{k,L}(G,H)=\langle\boldsymbol\phi_{k,L}(G),\boldsymbol\phi_{k,L}(H)\rangle</span> è PSD e invariante per la stessa ragione del subtree kernel.</p>
+
+<h3 id="kwl-compare">Confrontare il potere distintivo</h3>
+<div class="eq">G\ \T{eqA}{\equiv_A}\ H:\iff I_A(G)=I_A(H)\qquad\qquad A\ \T{prec}{\preceq}\ B:\iff\big(G\equiv_BH\Rightarrow G\equiv_AH\ \ \forall G,H\big)</div>
+<p class="read"><span class="m">A\preceq B</span>: ogni coppia distinta da <span class="m">A</span> è distinta anche da <span class="m">B</span>; <span class="m">B</span> è «almeno tanto distintivo». Equivalentemente: se <span class="m">B</span> confonde due grafi, li confonde anche <span class="m">A</span>.</p>
+<ul><li><span class="m">A\equiv B</span>: <span class="m">A\preceq B</span> e <span class="m">B\preceq A</span> (stesso potere).</li>
+<li><span class="m">A\prec B</span>: <span class="m">A\preceq B</span> ma esiste una coppia che <span class="m">B</span> distingue e <span class="m">A</span> no (strettamente più forte).</li>
+<li><span class="m">A\parallel B</span>: incomparabili (ognuno distingue qualcosa che l'altro non vede).</li></ul>
+<div class="box warn"><div class="bt">Non confondere ⪯ con ⊑</div><p><span class="m">c\sqsubseteq d</span> confronta due <b>colorazioni</b> (la più fine a sinistra). <span class="m">A\preceq B</span> confronta due <b>procedure</b> (la più forte a destra). Direzioni «opposte» a colpo d'occhio: occhio all'esame.</p></div>
+<div class="box ex"><div class="bt">Esempio</div><p>«Contare i vertici» <span class="m">\preceq</span> «contare vertici e archi» <span class="m">\preceq</span> 1-WL. E graphlet-3 <span class="m">\parallel</span> 1-WL: graphlet-3 distingue <span class="m">C_6</span> da <span class="m">2C_3</span> (vettori <span class="m">(6,0)</span> e <span class="m">(0,2)</span>), 1-WL no. Viceversa <span class="m">P_5</span> e <span class="m">K_{1,3}\dot\cup K_1</span> (stella con 3 foglie + un vertice isolato) hanno entrambi 5 vertici e <span class="m">\boldsymbol\phi_{\mathrm{GL},3}=(3,0)</span>, ma 1-WL li separa al round 1 (gradi <span class="m">\{\!\{1,2,2,2,1\}\!\}</span> vs <span class="m">\{\!\{3,1,1,1,0\}\!\}</span>).</p></div>
+
+<h3 id="kwl-srg">Grafi fortemente regolari: dove anche 3-WL fallisce</h3>
+<div class="box def"><div class="bt">Definizione</div>
+<p><span class="m">G</span> è <b>fortemente regolare</b> con parametri <span class="m">(n,d,\lambda,\mu)</span>, <span class="m">0&lt;d&lt;n-1</span>, se è <span class="m">d</span>-regolare su <span class="m">n</span> vertici e per ogni coppia di vertici distinti</p>
+<div class="eq">|N_G(u)\cap N_G(v)|=\begin{cases}\lambda &amp; \{u,v\}\in E_G\\ \mu &amp; \{u,v\}\notin E_G\end{cases}</div>
+<p>Il numero di vicini comuni dipende solo da «adiacenti sì/no».</p></div>
+<div class="box ex"><div class="bt">Esempio <span class="name">Rook 4×4 vs Shrikhande, entrambi (16,6,2,2)</span></div>
+<p><b>Rook</b>: vertici = caselle di una scacchiera 4×4, adiacenti se sulla stessa riga o colonna (una torre si muove dall'una all'altra). Grado <span class="m">3+3=6</span>. Due caselle sulla stessa riga hanno 2 vicini comuni (le altre due della riga); due caselle non allineate ne hanno 2 (i due «angoli» del rettangolo). <b>Shrikhande</b>: <span class="m">\mathbb Z_4\times\mathbb Z_4</span>, <span class="m">(a,b)\sim(c,d)</span> se la differenza è <span class="m">\pm(0,1),\pm(1,0),\pm(1,1)</span>.</p>
+<p>Non sono isomorfi: il rook contiene <span class="m">K_4</span> (ogni riga!), Shrikhande no. Eppure <span class="m">R\equiv_{3\text{-WL}}S</span>. Tutta la «statistica locale fino a 3 vertici» è identica. Serve 4-WL (≡ folklore 3-WL), che può rilevare i <span class="m">K_4</span>.</p></div>
+<div class="box intu"><div class="bt">Perché anche folklore 2-WL (≡ 3-WL) resta bloccato</div>
+<p>Scrivi <span class="m">J</span> al round 0 per una coppia del grafo rook (parametri <span class="m">n=16,d=6,\lambda=2,\mu=2</span>):</p>
+<ul>
+<li><b>arco</b> <span class="m">(u,v)</span>: <span class="m">(E,D)\times1,\ (D,E)\times1,\ (E,E)\times\lambda=2,\ (E,N)\times3,\ (N,E)\times3,\ (N,N)\times6</span>;</li>
+<li><b>non-arco</b>: <span class="m">(N,D)\times1,\ (D,N)\times1,\ (E,E)\times\mu=2,\ (E,N)\times4,\ (N,E)\times4,\ (N,N)\times4</span>;</li>
+<li><b>diagonale</b> <span class="m">(u,u)</span>: <span class="m">(D,D)\times1,\ (E,E)\times6,\ (N,N)\times9</span>.</li>
+</ul>
+<p>Tutti i numeri dipendono solo da <span class="m">(n,d,\lambda,\mu)</span>, quindi <b>tutte</b> le coppie dello stesso tipo hanno la stessa firma, e lo stesso vale nel grafo di Shrikhande. La partizione D/E/N è già stabile al round 0: la matrice colorata resta a 3 colori per sempre, identica nei due grafi. È esattamente questo che significa «fortemente regolare»: le statistiche su terne non vedono niente oltre l'adiacenza.</p></div>
+
+<p>E non è un caso isolato: per <b>ogni</b> <span class="m">k</span> la costruzione di Cai–Fürer–Immerman (capitolo 9) dà coppie non isomorfe che <span class="m">k</span>-WL non distingue.</p>
+
+<div class="box note"><div class="bt">Come leggere le matrici colorate dell'esploratore</div>
+<ul>
+<li><b>Una matrice per grafo.</b> La cella in riga <span class="m">i</span>, colonna <span class="m">j</span> è la coppia ordinata <span class="m">(i,j)</span>, colorata con il suo colore al round corrente. Al round 0 ci sono 3 colori: la diagonale (D), gli archi (E), i non-archi (N).</li>
+<li><b>Stesso colore = stessa classe</b>, anche tra le due matrici (il dizionario è condiviso). I colori non hanno un significato fisso: cambiano da un round all'altro, quello che conta è <i>quali celle</i> condividono un colore.</li>
+<li><b>Il test</b>: per ogni colore conta le celle in <span class="m">G</span> e in <span class="m">H</span>. Se un colore ha più celle da una parte che dall'altra, l'algoritmo distingue i grafi. Le matrici possono avere i colori in posti diversi (dipende dalla numerazione): conta solo quante celle per colore.</li>
+<li><b>Passando sopra una cella</b> <span class="m">(u,v)</span>: nel grafo si illuminano <span class="m">u</span> (etichetta 1) e <span class="m">v</span> (2); nella matrice restano accese la <b>colonna <span class="m">v</span></b> (bordo blu: 1-vicinato, cambio la prima coordinata) e la <b>riga <span class="m">u</span></b> (bordo arancio: 2-vicinato). Sotto compare la firma con i quadratini dei colori.</li>
+<li><b>Varianti locali</b> (cap. 8): le celle tratteggiate e sbiadite sono rimpiazzi globali, che δ-k-LWL scarta e δ-k-WL marca con il tag glob.</li>
+</ul>
+<p class="small">Cosa provare: <b>C6 vs 2C3</b> con «folklore»: al round 1 gli archi di 2C₃ (che stanno su triangoli) prendono un colore che in C₆ non c'è. Con «2-WL ordinario» le due matrici restano gemelle per sempre. <b>Rook vs Shrikhande</b>: con qualunque variante a <span class="m">k=2</span> le matrici restano a 3 colori.</p></div>
+
+<div class="demo wide" data-demo="demo-kwl" data-pair="c6" data-variant="fwl"></div>
+
+<h3 id="kwl-mono">Monotonia nella dimensione</h3>
+<div class="box thm"><div class="bt">Teorema <span class="name">Dimensione monotona</span></div>
+<div class="eq">k\text{-WL}\ \preceq\ (k+1)\text{-WL}\quad(k\ge2),\qquad\text{quindi}\qquad 2\text{-WL}\preceq3\text{-WL}\preceq4\text{-WL}\preceq\cdots</div>
+<p>Una coordinata in più può simulare tutte le distinzioni della dimensione precedente.</p></div>
+<div class="box intu"><div class="bt">Idea</div><p>Una <span class="m">(k+1)</span>-tupla <span class="m">(v_1,\dots,v_k,z)</span> «contiene» la <span class="m">k</span>-tupla <span class="m">(v_1,\dots,v_k)</span>: basta ignorare l'ultima posizione. Si dimostra che il colore della <span class="m">k</span>-tupla è una <b>funzione</b> <span class="m">\rho_t</span> del colore di qualsiasi sua estensione, e poi si contano le estensioni.</p></div>
+<details class="proof"><summary></summary>
+<div class="step"><span class="sn">0</span><div>Il grafo vuoto si distingue da ogni grafo non vuoto per la cardinalità degli istogrammi: assumiamo grafi non vuoti.</div></div>
+<div class="step"><span class="sn">1</span><div><b>Simulazione a livello di tuple.</b> Per ogni <span class="m">t</span> esiste <span class="m">\rho_t</span> con <span class="m">c^{(t)}_{G,k}(v_1,\dots,v_k)=\rho_t\big(c^{(t)}_{G,k+1}(v_1,\dots,v_k,z)\big)</span> per ogni grafo, ogni <span class="m">k</span>-tupla e ogni <span class="m">z</span>.</div></div>
+<div class="step"><span class="sn">2</span><div><span class="m">t=0</span>: tipi atomici uguali di due <span class="m">(k+1)</span>-tuple implicano tipi atomici uguali delle prime <span class="m">k</span> coordinate (sono sottomatrici). <span class="m">\rho_0</span> ben definita.</div></div>
+<div class="step"><span class="sn">3</span><div>Passo: due <span class="m">(k+1)</span>-tuple con lo stesso colore al round <span class="m">t+1</span> hanno colori vecchi uguali e, per ogni <span class="m">j\in[k]</span>, multinsiemi di rimpiazzo uguali. Applica <span class="m">\rho_t</span> elemento per elemento: ottieni l'uguaglianza dei multinsiemi di <span class="m">k</span>-WL delle tuple proiettate (rimpiazzare la coordinata <span class="m">j\le k</span> commuta con il dimenticare l'ultima). Anche i colori vecchi proiettati coincidono ⇒ <span class="m">\rho_{t+1}</span> ben definita.</div></div>
+<div class="step"><span class="sn">4</span><div><b>Livello grafo.</b> Se gli istogrammi di <span class="m">(k+1)</span>-WL coincidono, le cardinalità danno <span class="m">|V_G|^{k+1}=|V_H|^{k+1}</span>, quindi <span class="m">n_G=n_H=n</span>. Applicando <span class="m">\rho_t</span> a ogni colore ottieni, in ciascun grafo, <b>esattamente <span class="m">n</span> copie</b> dell'istogramma di <span class="m">k</span>-WL (ogni <span class="m">k</span>-tupla ha <span class="m">n</span> estensioni). Dividi per <span class="m">n</span>: gli istogrammi di <span class="m">k</span>-WL coincidono.</div></div><p class="qed">□</p></details>
+<div class="box ex"><div class="bt">Esempio del passo 4</div><p><span class="m">n=3</span>, <span class="m">k=2</span>: ci sono 27 terne e 9 coppie. Ogni coppia <span class="m">(v_1,v_2)</span> compare come prefisso di 3 terne <span class="m">(v_1,v_2,z)</span>. Se in <span class="m">G</span> l'istogramma delle coppie è <span class="m">(D{:}3,E{:}4,N{:}2)</span>, proiettando le terne ottieni <span class="m">(D{:}9,E{:}12,N{:}6)</span>. Dividi per 3 e torni indietro.</p></div>
+
+<h3 id="kwl-cost">Quanto costa</h3>
+<div class="eq">\underbrace{n^k}_{\text{tuple}}\cdot\underbrace{k}_{\text{coordinate}}\cdot\underbrace{n}_{\text{rimpiazzi}}=k\,n^{k+1}\ \text{letture per round},\qquad T_L(n,k)=O(L\,k\,n^{k+1}),\qquad T_{\text{stable}}(n,k)=O(k\,n^{2k+1})</div>
+<ul>
+<li><b>Memoria</b>: due array di colori (vecchi e nuovi) <span class="m">O(n^k)</span>. I multinsiemi <span class="m">M_j(\bv)</span> non dipendono dal valore di <span class="m">v_j</span>: per ogni coordinata ci sono solo <span class="m">n^{k-1}</span> «linee» distinte da <span class="m">n</span> elementi ⇒ <span class="m">k\cdot n^{k-1}\cdot n=kn^k</span> voci condivise. Con <span class="m">k</span> fisso: <span class="m">O(n^k)</span>.</li>
+<li><b>Inizializzazione</b> per tipo atomico: <span class="m">O(k^2n^k)</span>. Stabilizzazione ingenua: al più <span class="m">n^k-1</span> split, più un round di controllo.</li>
+</ul>
+<div class="box ex"><div class="bt">Numeri concreti</div>
+<p><span class="m">n=100</span>: 1-WL ≈ <span class="m">n+m</span> operazioni per round; 2-WL ≈ <span class="m">2\cdot10^6</span>; 3-WL ≈ <span class="m">3\cdot10^8</span>; 4-WL ≈ <span class="m">4\cdot10^{10}</span>. Ecco perché in pratica si usa <span class="m">k\le3</span>, e perché le varianti <b>locali</b> del prossimo capitolo sono interessanti: su grafi sparsi sostituiscono il fattore <span class="m">n</span> dei rimpiazzi con il grado.</p></div>
+
+<!-- ===================================================================== -->
+<h2 id="local" data-num="8" data-short="WL locali (δ-k-WL, LWL, LWL⁺)"><span class="num">8</span>WL di ordine superiore locali <span class="lecture-tag">Lez. 5–6</span></h2>
+<p class="lead">k-WL rimpiazza una coordinata con <i>qualsiasi</i> vertice, anche lontanissimo. È costoso e, sorprendentemente, butta via un'informazione utile: se il rimpiazzo «segue un arco». Le varianti locali partono da qui.</p>
+
+<h3 id="loc-nb">Vicini locali e globali</h3>
+<div class="eq">\phi_j(\bv,w)\ \text{è } \textbf{locale}\iff w\in N_G(v_j),\qquad \T{Nloc}{N^{\mathrm{loc}}_{G,j}(\bv)}:=\{\phi_j(\bv,w)\mid w\in N_G(v_j)\},\qquad \T{Nglob}{N^{\mathrm{glob}}_{G,j}(\bv)}:=\{\phi_j(\bv,w)\mid w\in V_G\setminus N_G(v_j)\}</div>
+<p class="read">Il test confronta il nuovo vertice <span class="m">w</span> con quello che sta <b>sostituendo</b>, <span class="m">v_j</span>: locale se sono adiacenti, cioè se «sposti la pedina <span class="m">j</span> lungo un arco». Senza loop, <span class="m">w=v_j</span> è globale.</p>
+<div class="box ex"><div class="bt">Esempio delle slide</div>
+<div class="demo-grid two" style="align-items:center">
+<figure class="fig" style="margin:0"><svg viewBox="0 0 260 120" width="260">
+<line x1="40" y1="30" x2="130" y2="30" class="fig-edge"/><line x1="130" y1="30" x2="220" y2="30" class="fig-edge"/>
+<circle cx="40" cy="30" r="13" class="fig-node"/><circle cx="130" cy="30" r="13" class="fig-node" style="stroke:var(--accent);stroke-width:3"/><circle cx="220" cy="30" r="13" class="fig-node"/>
+<text x="36" y="34" class="fig-txt">a</text><text x="126" y="34" class="fig-txt">b</text><text x="216" y="34" class="fig-txt">c</text>
+<text x="10" y="80" class="fig-txt">(b,a) → (a,a)  locale</text><text x="10" y="98" class="fig-txt">(b,a) → (c,a)  locale</text><text x="10" y="116" class="fig-txt" style="fill:var(--muted)">(b,a) → (b,a)  globale</text></svg></figure>
+<p><span class="m">G=a-b-c</span>, <span class="m">\bv=(b,a)</span>, rimpiazziamo la coordinata 1 (che contiene <span class="m">b</span>). <span class="m">N_G(b)=\{a,c\}</span>, quindi <span class="m">(a,a)</span> e <span class="m">(c,a)</span> sono locali; la tupla invariata <span class="m">(b,a)</span> è globale (convenzione senza loop).</p></div></div>
+
+<h3 id="loc-algs">Tre algoritmi locality-aware</h3>
+<div class="box def"><div class="bt">δ-k-WL <span class="name">denso, con tag</span></div>
+<div class="eq">\T{dtag}{\delta(v_j,w)}:=\begin{cases}\mathrm{loc} &amp; w\in N_G(v_j)\\ \mathrm{glob}&amp; w\notin N_G(v_j)\end{cases},\qquad \T{Md}{M^{(t)}_{\delta,k,j}(\bv)}:=\T{mset}{\{\!\{}\big(c^{(t)}_{\delta,k}(\phi_j(\bv,w)),\ \delta(v_j,w)\big)\ \big|\ w\in V_G\T{mset}{\}\!\}}</div>
+<div class="eq">c^{(0)}_{\delta,k}(\bv):=\mathrm{HASH}(\T{atp}{\mathrm{atp}_G(\bv)}),\qquad c^{(t+1)}_{\delta,k}(\bv):=\mathrm{HASH}\big(c^{(t)}_{\delta,k}(\bv),M^{(t)}_{\delta,k,1}(\bv),\dots,M^{(t)}_{\delta,k,k}(\bv)\big)</div>
+<p>Tiene <b>tutti</b> gli <span class="m">n</span> rimpiazzi (costo come k-WL) ma marca ciascuno con «segue un arco / no».</p></div>
+<div class="box def"><div class="bt">δ-k-LWL <span class="name">solo locale</span></div>
+<div class="eq">\T{ML}{M^{(t)}_{\mathrm L,k,j}(\bv)}:=\T{mset}{\{\!\{}c^{(t)}_{\mathrm L,k}(\phi_j(\bv,w))\ \big|\ w\in \T{N}{N_G(v_j)}\T{mset}{\}\!\}},\qquad c^{(t+1)}_{\mathrm L,k}(\bv):=\mathrm{HASH}\big(c^{(t)}_{\mathrm L,k}(\bv),M^{(t)}_{\mathrm L,k,1}(\bv),\dots,M^{(t)}_{\mathrm L,k,k}(\bv)\big)</div>
+<p>Scarta tutti i rimpiazzi non-arco. Il multinsieme della coordinata <span class="m">j</span> ha <span class="m">\deg_G(v_j)</span> voci (vuoto se <span class="m">v_j</span> è isolato — il colore vecchio resta comunque). Lo spazio degli stati resta <span class="m">V_G^k</span>; cambiano solo le transizioni. Costo per round <span class="m">\approx n^k\cdot k\cdot\bar d</span> invece di <span class="m">k\,n^{k+1}</span>.</p></div>
+<div class="box def"><div class="bt">δ-k-LWL⁺ <span class="name">locale + conteggi globali</span></div>
+<div class="eq">\T{cnt}{\#_{c,j}(\bv,\gamma)}:=\big|\{w\in V_G\mid c(\phi_j(\bv,w))=\gamma\}\big|,\qquad \T{gw}{\gamma_w}:=c^{(t)}_{+,k}(\phi_j(\bv,w)),\qquad \T{aw}{a_w}:=\#_{c^{(t)}_{+,k},j}(\bv,\gamma_w)</div>
+<div class="eq">\T{Mp}{M^{(t)}_{+,k,j}(\bv)}:=\T{mset}{\{\!\{}(\gamma_w,a_w)\ \big|\ w\in N_G(v_j)\T{mset}{\}\!\}}</div>
+<p>Solo i figli <b>locali</b> mandano un messaggio, ma ognuno porta con sé quante volte il suo colore compare tra <b>tutti</b> gli <span class="m">n</span> rimpiazzi della coordinata <span class="m">j</span>.</p></div>
+<div class="box ex"><div class="bt">Esempio delle slide <span class="name">messaggio locale con conteggio globale</span></div>
+<p>Fissati <span class="m">\bv</span> e <span class="m">j</span>, tra gli <span class="m">n=5</span> rimpiazzi <span class="m">\phi_j(\bv,w)</span> quattro hanno colore <span class="m">A</span> e uno <span class="m">B</span>. Se i figli locali sono uno <span class="m">A</span> e il <span class="m">B</span>: <span class="m">M_+=\{\!\{(A,4),(B,1)\}\!\}</span>. Se i locali sono due <span class="m">A</span> e il <span class="m">B</span>: <span class="m">\{\!\{(A,4),(A,4),(B,1)\}\!\}</span> — la ripetizione dice la molteplicità <b>locale</b> (2), l'annotazione la molteplicità <b>totale</b> (4). Quindi si ricava anche quella globale: <span class="m">4-2=2</span>.</p></div>
+<div class="tblwrap"><table class="cmp">
+<tr><th>Algoritmo</th><th>Rimpiazzi usati</th><th>Info per occorrenza</th><th>Costo/round</th></tr>
+<tr><td>k-WL (k ≥ 2)</td><td>ogni vertice</td><td>colore del figlio</td><td><span class="m">kn^{k+1}</span></td></tr>
+<tr><td>δ-k-WL</td><td>ogni vertice</td><td>colore + tag loc/glob</td><td><span class="m">kn^{k+1}</span></td></tr>
+<tr><td>δ-k-LWL</td><td>solo vicini di <span class="m">v_j</span></td><td>colore del figlio</td><td><span class="m">\sim n^k k\bar d</span></td></tr>
+<tr><td>δ-k-LWL⁺</td><td>solo vicini di <span class="m">v_j</span></td><td>colore + molteplicità totale</td><td>locale + conteggi</td></tr>
+</table></div>
+<p class="small">Tutte colorano tuple ordinate, partono dal tipo atomico, conservano il colore vecchio, condividono la codifica tra grafi.</p>
+
+<div class="demo wide" data-demo="demo-kwl" data-pair="cfi2" data-variant="lwl"></div>
+
+<h3 id="loc-unroll">Alberi di unrolling per le tuple</h3>
+<div class="box def"><div class="bt">Definizione <span class="name">T^L_{A,G}(v), per A ∈ {δ-k-WL, δ-k-LWL, δ-k-LWL⁺}</span></div>
+<ol><li>Profondità 0: una radice etichettata con <span class="m">\mathrm{atp}_G(\bv)</span>.</li>
+<li>Profondità <span class="m">L+1</span>: radice con la stessa etichetta atomica; attacca il vecchio albero <span class="m">T^L_{A,G}(\bv)</span> con un arco speciale <b>self</b>.</li>
+<li>Per ogni occorrenza di rimpiazzo usata da <span class="m">A</span>, attacca l'albero di profondità <span class="m">L</span> del figlio; sull'arco scrivi la coordinata <span class="m">j</span> e l'eventuale tag o conteggio plus. I figli non sono ordinati.</li></ol></div>
+<figure class="fig"><svg viewBox="0 0 470 210" width="470">
+<rect x="185" y="8" width="100" height="30" rx="6" class="fig-node" style="fill:var(--accent-soft)"/><text x="203" y="28" class="fig-txt">atp_G(v)</text>
+<line x1="210" y1="38" x2="85" y2="95" class="fig-edge"/><line x1="235" y1="38" x2="235" y2="95" class="fig-edge"/><line x1="260" y1="38" x2="385" y2="95" class="fig-edge"/>
+<text x="120" y="62" class="fig-txt fig-acc">self</text><text x="240" y="70" class="fig-txt fig-acc">(j, q)</text><text x="330" y="62" class="fig-txt fig-acc">(i, q′)</text>
+<path d="M85,95 L35,195 L135,195 Z" class="fig-tri"/><text x="58" y="160" class="fig-txt">T^L(v)</text>
+<path d="M235,95 L185,195 L285,195 Z" class="fig-tri"/><text x="208" y="160" class="fig-txt">T^L(u)</text>
+<path d="M385,95 L335,195 L435,195 Z" class="fig-tri"/><text x="358" y="160" class="fig-txt">T^L(w)</text></svg>
+<figcaption>Unrolling di un aggiornamento local-plus (sottoalberi disegnati a triangolo, come alla lavagna): la radice tiene il colore vecchio tramite il sottoalbero «self» e riceve un sottoalbero per ogni rimpiazzo locale. Qui u = φ_j(v,x) con x ∈ N(v_j), e q = #_{c,j}(v, c(u)) conta anche i rimpiazzi globali.</figcaption></figure>
+<div class="box thm"><div class="bt">Teorema <span class="name">Equivalenza colori–unrolling</span></div>
+<div class="eq">c^{(L)}_{A,G}(\T{tv}{\bv})=c^{(L)}_{A,H}(\T{tw}{\bw})\quad\iff\quad \T{TA}{T^L_{A,G}(\bv)}\simeq T^L_{A,H}(\bw)</div>
+<p>L'isomorfismo preserva radice, etichette atomiche e tutte le etichette sugli archi (coordinate, tag, conteggi), e le occorrenze ripetute dei figli. Vale per ciascuno dei tre algoritmi con le sue transizioni.</p></div>
+<details class="proof"><summary></summary>
+<p><b>Induzione su <span class="m">L</span>.</b> <span class="m">L=0</span>: entrambi i lati significano «stesso tipo atomico».</p>
+<p><b>Passo.</b> Colori uguali al round <span class="m">L+1</span> ⇔ colori vecchi uguali <b>e</b>, coordinata per coordinata, multinsiemi uguali di firme dei figli (incluse le annotazioni). I colori vecchi sono rappresentati dai sottoalberi self; per ipotesi induttiva «colore del figlio» = «tipo di isomorfismo del suo sottoalbero di profondità <span class="m">L</span>»; l'arco entrante tiene coordinata e annotazione.</p>
+<p>Uguaglianza di due multinsiemi ⇔ esiste una biiezione tra i figli che conserva le etichette degli archi e accoppia sottoalberi isomorfi. Insieme a radici e sottoalberi self, queste biiezioni formano un isomorfismo radicato degli alberi di profondità <span class="m">L+1</span>. Il viceversa si legge al contrario.</p><p class="qed">□</p></details>
+<div class="box intu"><div class="bt">Perché è utile</div><p>Trasforma domande su «colori» (oggetti opachi prodotti da un hash) in domande su <b>alberi</b> (oggetti combinatori che si possono disegnare e ispezionare). Per dimostrare che un algoritmo distingue due grafi basta esibire un ramo dell'albero che in un grafo esiste e nell'altro no: è esattamente come si separa la coppia CFI (cap. 9).</p></div>
+
+<h3 id="loc-equiv">Denso ≡ local-plus (su grafi connessi)</h3>
+<div class="box thm"><div class="bt">Lemma <span class="name">I colori densi determinano quelli local-plus</span></div>
+<div class="eq">c^{(t)}_{\delta,k}(\bv)=c^{(t)}_{\delta,k}(\bw)\ \Longrightarrow\ c^{(t)}_{+,k}(\bv)=c^{(t)}_{+,k}(\bw)\qquad\text{quindi}\qquad \delta\text{-}k\text{-LWL}^+\ \T{prec}{\preceq}\ \delta\text{-}k\text{-WL}</div></div>
+<details class="proof"><summary></summary>
+<p>Induzione su <span class="m">t</span>; <span class="m">t=0</span> entrambi usano i tipi atomici. Supponi che un colore denso determini il colore local-plus al round <span class="m">t</span>. Traduci ogni colore denso dei figli con questa mappa. Raggruppando il multinsieme taggato ottieni, per ogni colore local-plus, la molteplicità <b>locale</b> e quella <b>globale</b>; la loro somma è la molteplicità <b>totale</b> tra tutti i rimpiazzi di <span class="m">j</span>. Tieni ogni figlio locale con quel totale come annotazione: hai ricostruito tutti i multinsiemi local-plus. Anche il colore local-plus vecchio è determinato ⇒ il nuovo colore local-plus è determinato.</p><p class="qed">□</p></details>
+<p>Analogamente (Lez. 7): <span class="m">\delta\text{-}k\text{-LWL}\preceq\delta\text{-}k\text{-WL}</span> (tieni solo i figli taggati <span class="m">\mathrm{loc}</span>) e <span class="m">k\text{-WL}\preceq\delta\text{-}k\text{-WL}</span> (dimentica i tag).</p>
+
+<div class="box thm"><div class="bt">Lemma <span class="name">I cammini diventano catene di rimpiazzi locali</span></div>
+<p>Se <span class="m">x\sim y</span>, allora <span class="m">\phi_j(\bv,y)</span> è un <span class="m">j</span>-vicino locale di <span class="m">\phi_j(\bv,x)</span>. Quindi un cammino <span class="m">a-b-c</span> in <span class="m">G</span> dà la catena <span class="m">\phi_j(\bv,a)\to\phi_j(\bv,b)\to\phi_j(\bv,c)</span> in cui cambia solo la coordinata <span class="m">j</span>. Se <span class="m">G</span> è connesso, <b>ogni</b> <span class="m">\phi_j(\bv,w)</span> è raggiungibile da <span class="m">\bv</span> con rimpiazzi locali.</p></div>
+<div class="box thm"><div class="bt">Teorema <span class="name">Equivalenza local-plus (Morris, Rattan, Mutzel 2020)</span></div>
+<div class="eq">\text{per ogni } k\ge1,\ \text{su grafi connessi:}\qquad \delta\text{-}k\text{-LWL}^+\ \equiv\ \delta\text{-}k\text{-WL}</div>
+<p>È un'equivalenza <b>stabile</b> (a livello di invariante finale): i due algoritmi possono richiedere numeri di round diversi; non si identificano i colori round per round.</p></div>
+<details class="proof"><summary>(il verso difficile: local-plus stabile ⇒ denso)</summary>
+<div class="step"><span class="sn">1</span><div><b>Setup.</b> Raffina separatamente gli spazi di tuple dei due grafi connessi con codifiche comuni; sia <span class="m">c_+</span> la colorazione local-plus stabile e <span class="m">c_+(\bv)=c_+(\bw)</span>. Un grafo con un vertice è banale; una tupla in un grafo connesso più grande ha figli locali, quindi non può avere lo stesso colore di una tupla del grafo con un vertice: assumiamo <span class="m">\ge2</span> vertici.</div></div>
+<div class="step"><span class="sn">2</span><div><b>I conteggi visti dai figli locali.</b> Fissa <span class="m">j</span> e una classe stabile <span class="m">C</span>; sia <span class="m">\T{qv}{q_{\bv,j}(C)}:=|\{x: c_+(\phi_j(\bv,x))=C\}|</span>. Se <span class="m">C</span> compare in un figlio locale di <span class="m">\bv</span>, la sua annotazione plus <b>è</b> <span class="m">q_{\bv,j}(C)</span>; la stabilità la trasferisce a <span class="m">\bw</span>. Chiave: <span class="m">\phi_j(\phi_j(\bv,x),y)=\phi_j(\bv,y)</span> (rimpiazzare due volte la stessa coordinata sovrascrive), quindi <span class="m">q_{\phi_j(\bv,x),j}(C)=q_{\bv,j}(C)</span>: cambiare solo la coordinata <span class="m">j</span> non cambia il conteggio.</div></div>
+<div class="step"><span class="sn">3</span><div><b>Segui cammini locali.</b> Se <span class="m">C</span> compare in <span class="m">\phi_j(\bv,z)</span>, scegli un vicino <span class="m">y</span> di <span class="m">z</span> e un cammino da <span class="m">v_j</span> a <span class="m">y</span>: seguendolo con rimpiazzi locali di <span class="m">j</span> arrivi a una tupla con un figlio locale in <span class="m">C</span>. La stabilità dà un cammino corrispondente da <span class="m">\bw</span> con gli stessi colori e annotazioni. Per il punto 2 l'annotazione letta lì è ancora <span class="m">q_{\bv,j}(C)</span> da un lato e <span class="m">q_{\bw,j}(C)</span> dall'altro ⇒ uguali. Per simmetria nessuna classe può comparire tra i rimpiazzi di una sola delle due tuple.</div></div>
+<div class="step"><span class="sn">4</span><div><b>Ricostruisci i dati densi.</b> La firma stabile determina anche il numero <span class="m">\T{lv}{\ell_{\bv,j}(C)}</span> di figli locali in <span class="m">C</span>. I figli globali in <span class="m">C</span> sono <span class="m">q_{\bv,j}(C)-\ell_{\bv,j}(C)</span>. Quindi conosci l'intero multinsieme denso di coppie <span class="m">(C,\mathrm{loc})</span>/<span class="m">(C,\mathrm{glob})</span> con molteplicità.</div></div>
+<div class="step"><span class="sn">5</span><div><b>Simula ogni round denso.</b> La partizione in classi <span class="m">c_+</span> raffina i tipi atomici e ha conteggi densi taggati uguali su tuple ugualmente colorate. Per induzione ogni colore denso al round <span class="m">t</span> è funzione di <span class="m">c_+</span>. Con il lemma precedente (l'altro verso) le due colorazioni stabili sono equivalenti.</div></div><p class="qed">□</p></details>
+
+<div class="box warn"><div class="bt">Il ruolo della connessione</div>
+<p>Un rimpiazzo locale sposta una coordinata lungo un arco: non può mai saltare in un'altra componente connessa. Una classe di colore che compare solo quando la coordinata <span class="m">j</span> finisce in un'altra componente può non apparire mai in un figlio locale raggiungibile, e la sua molteplicità totale non si recupera con l'argomento dei cammini. Per questo il teorema è enunciato solo per grafi connessi e non dice nulla sui grafi sconnessi.</p></div>
+
+<!-- ===================================================================== -->
+<h2 id="cfi" data-num="9" data-short="CFI e gerarchie strette"><span class="num">9</span>La costruzione CFI e le gerarchie strette <span class="lecture-tag">Lez. 6–7</span></h2>
+<p class="lead">Per dimostrare che una gerarchia è <i>stretta</i> servono testimoni: coppie di grafi che il livello basso confonde e il livello alto separa. Cai, Fürer e Immerman (1992) hanno inventato i testimoni perfetti: due grafi localmente identici che differiscono solo per una <b>parità globale</b>.</p>
+
+<div class="box intu"><div class="bt">L'idea in parole povere</div>
+<p>Immagina un circuito di interruttori: ogni «nodo» impone che il numero di interruttori accesi attorno a lui sia <b>pari</b>. In <span class="m">G_k</span> tutti i nodi chiedono «pari»; in <span class="m">H_k</span> un solo nodo chiede «dispari». Ovunque guardi, localmente, i vincoli sembrano identici (un vincolo di parità «sembra» uguale a uno di disparità se non vedi tutto). Ma sommando su tutto il grafo, ogni interruttore viene contato due volte (uno per estremo): la somma totale deve essere pari. In <span class="m">H_k</span> i vincoli locali sommano a un numero dispari: <b>contraddizione globale invisibile localmente</b>.</p></div>
+
+<h3 id="cfi-def">La costruzione</h3>
+<div class="box def"><div class="bt">Definizione <span class="name">CFI (variante del corso)</span></div>
+<p>Fissa <span class="m">k\ge2</span>. Grafo base <span class="m">\T{Kb}{K}:=K_{k+1}</span> su <span class="m">V_K=\{0,1,\dots,k\}</span>; <span class="m">\T{EKv}{E_K(v)}</span> = i <span class="m">k</span> archi base incidenti a <span class="m">v</span>.</p>
+<div class="eq">\T{Mv}{\mathsf M_v}:=\{(v,\T{S}{S}) : S\subseteq E_K(v)\}\quad(\text{nuvola centrale}),\qquad \T{Ee}{\mathsf E_e}:=\{e^0,e^1\}\quad(\text{nuvola d'arco})</div>
+<p>Colori iniziali condivisi: <span class="m">\ell((v,S)):=\mathrm{mid}(v)</span>, <span class="m">\ell(e^0)=\ell(e^1):=\mathrm{edge}(e)</span>. Nuvole diverse hanno colori diversi; dentro una nuvola il colore non rivela né <span class="m">S</span> né il bit.</p>
+<table class="tbl" style="margin:8px auto"><tr><th></th><th>nuvola 0</th><th>nuvole 1,…,k</th></tr><tr><td><span class="m">G_k</span> (non twistato)</td><td><span class="m">|S|</span> pari</td><td><span class="m">|S|</span> pari</td></tr><tr><td><span class="m">H_k</span> (twistato)</td><td><b><span class="m">|S|</span> dispari</b></td><td><span class="m">|S|</span> pari</td></tr></table>
+<p><b>Regola degli archi</b> (uguale nei due grafi): per ogni <span class="m">(v,S)</span> tenuto e ogni <span class="m">e\in E_K(v)</span></p>
+<div class="eq">(v,S)\sim \T{e01}{e^1}\iff e\in S,\qquad (v,S)\sim e^0\iff e\notin S,\qquad\text{più l'arco partner } e^0e^1</div>
+<p>Un vertice centrale sceglie esattamente un estremo di ogni nuvola d'arco incidente. Non ci sono archi tra vertici centrali.</p></div>
+<div class="box ex"><div class="bt">Esempio <span class="name">k = 2, base = triangolo</span></div>
+<p>Base <span class="m">K_3</span> su <span class="m">\{0,1,2\}</span>, archi <span class="m">01,02,12</span>. Nuvola del vertice 0 con <span class="m">E_K(0)=\{01,02\}</span>: sottoinsiemi pari = <span class="m">\emptyset,\{01,02\}</span>; dispari = <span class="m">\{01\},\{02\}</span>.</p>
+<ul><li>In <span class="m">G_2</span>: <span class="m">(0,\emptyset)</span> è collegato a <span class="m">(01)^0,(02)^0</span>; <span class="m">(0,\{01,02\})</span> a <span class="m">(01)^1,(02)^1</span>.</li>
+<li>In <span class="m">H_2</span>: <span class="m">(0,\{01\})</span> a <span class="m">(01)^1,(02)^0</span>; <span class="m">(0,\{02\})</span> a <span class="m">(01)^0,(02)^1</span>.</li></ul>
+<p>In bit (membro di 01, membro di 02): nuvola pari = <span class="m">\{00,11\}</span>, dispari = <span class="m">\{01,10\}</span>. Totale: <span class="m">3\cdot2+3\cdot2=12</span> vertici, 15 archi in entrambi.</p></div>
+
+<div class="box thm"><div class="bt">Proposizione <span class="name">Ordine e gradi coincidono</span></div>
+<div class="eq">|V_{G_k}|=|V_{H_k}|=(k+1)\,2^{k-1}+2\binom{k+1}{2},\qquad \deg((v,S))=k,\qquad \deg(e^b)=2^{k-1}+1</div>
+<p>Stessa quantità di vertici in ogni nuvola, stesso profilo di gradi: queste statistiche non rivelano il twist. <span class="m">k=2</span>: 12 vertici, gradi 2 e 3. <span class="m">k=3</span>: <span class="m">4\cdot4+12=28</span> vertici, gradi 3 e 5.</p></div>
+<details class="proof"><summary></summary>
+<p>Un insieme di <span class="m">k</span> elementi ha <span class="m">2^{k-1}</span> sottoinsiemi di ciascuna parità (scegli liberamente <span class="m">k-1</span> bit, l'ultimo è forzato). Ogni nuvola centrale ha quindi <span class="m">2^{k-1}</span> vertici, ogni arco base 2: formula dell'ordine. Un vertice centrale ha un vicino in ognuna delle <span class="m">k</span> nuvole d'arco incidenti: grado <span class="m">k</span>.</p>
+<p>Per <span class="m">e=uv</span> e <span class="m">b\in\{0,1\}</span>: nella nuvola di <span class="m">u</span>, fissa il bit di <span class="m">e</span> a <span class="m">b</span>; i restanti <span class="m">k-1</span> bit soddisfano un vincolo di parità ⇒ <span class="m">2^{k-2}</span> scelte. Idem in <span class="m">v</span>. Più il partner: <span class="m">\deg(e^b)=2\cdot2^{k-2}+1=2^{k-1}+1</span>. Vale sia per nuvole pari sia dispari.</p><p class="qed">□</p></details>
+<p><b>Connessione</b>: due vertici centrali nella stessa nuvola, o in nuvole <span class="m">u,v</span> con <span class="m">uv\in E_K</span>, hanno un vicino in una nuvola d'arco comune; il partner li collega ⇒ cammino di lunghezza ≤ 3. La base è connessa, ogni vertice d'arco ha vicini centrali (<span class="m">k\ge2</span>): il lift è connesso. Questo conta: il teorema di equivalenza local-plus vale solo su grafi connessi.</p>
+
+<h3 id="cfi-witness">Il testimone di parità</h3>
+<div class="eq">\T{Qc}{Q}:=\{(v,\T{Sv}{S_v}) : v\in V_K\}\ \ \text{con}\ \ \mathrm{dist}\big((u,S_u),(v,S_v)\big)=2\ \ \forall u\neq v</div>
+<p class="read">Un vertice centrale per ogni nuvola, tutti a distanza esattamente 2 fra loro: una «cricca a distanza due trasversale alle nuvole», di taglia <span class="m">k+1</span>. I colori delle nuvole obbligano un isomorfismo colorato a mandare nuvole in nuvole, e le distanze si conservano: l'esistenza di <span class="m">Q</span> è un <b>invariante</b> dei grafi colorati.</p>
+<div class="box thm"><div class="bt">Lemma <span class="name">G_k ha un testimone, H_k no</span></div></div>
+<details class="proof" open><summary></summary>
+<div class="step"><span class="sn">1</span><div><b>In <span class="m">G_k</span></b> l'insieme vuoto è ammesso ovunque: <span class="m">Q=\{(v,\emptyset)\}</span>. Per <span class="m">u\neq v</span> con <span class="m">e=uv</span>: <span class="m">(u,\emptyset)\sim e^0\sim(v,\emptyset)</span>, e non ci sono archi centro–centro ⇒ distanza esattamente 2.</div></div>
+<div class="step"><span class="sn">2</span><div><b>Supponi che <span class="m">H_k</span> ne abbia uno.</b> Fissa <span class="m">e=uv</span>. Un vicino comune di <span class="m">(u,S_u)</span> e <span class="m">(v,S_v)</span> deve stare in <span class="m">\{e^0,e^1\}</span> (<span class="m">e</span> è l'unico arco base che tocca entrambi). Per la regola degli archi i bit coincidono: <span class="m">\mathbf 1_{e\in S_u}=\mathbf 1_{e\in S_v}</span>. Ogni arco base è scelto da entrambi gli estremi o da nessuno.</div></div>
+<div class="step"><span class="sn">3</span><div><b>Conta per vertici.</b> In <span class="m">H_k</span>, <span class="m">S_0</span> è dispari e tutti gli altri pari ⇒ <span class="m">\sum_{v}|S_v|\equiv1\pmod 2</span>.</div></div>
+<div class="step"><span class="sn">4</span><div><b>Conta per archi.</b> Le stesse incidenze raggruppate per arco base:</div></div>
+<div class="eq">\sum_{v\in V_K}|S_v|=\sum_{e=uv\in E_K}\big(\T{ind}{\mathbf 1_{e\in S_u}}+\mathbf 1_{e\in S_v}\big)</div>
+<p>Per il passo 2 i due bit di ogni addendo coincidono: ogni addendo è 0 o 2 ⇒ somma pari. Contraddizione con il passo 3. Quindi <span class="m">G_k\not\simeq H_k</span> come grafi colorati.</p><p class="qed">□</p></details>
+<div class="box ex"><div class="bt">Esempio concreto (k = 2)</div>
+<p>In <span class="m">H_2</span> prova <span class="m">S_0=\{01\}</span>. Il passo 2 su <span class="m">e=01</span> obbliga <span class="m">01\in S_1</span>, quindi (parità pari) <span class="m">S_1=\{01,12\}</span>. Su <span class="m">e=12</span>: <span class="m">12\in S_2</span> ⇒ <span class="m">S_2=\{02,12\}</span>. Ma su <span class="m">e=02</span>: <span class="m">02\in S_2</span> e <span class="m">02\notin S_0</span>: i bit non coincidono ⇒ <span class="m">(0,S_0)</span> e <span class="m">(2,S_2)</span> non hanno vicini comuni: il cammino più corto è <span class="m">(0,S_0)-(02)^0-(02)^1-(2,S_2)</span>, lunghezza 3 (passa per l'arco partner). Il «difetto» di parità si propaga lungo il triangolo e torna indietro rotto. Provalo qui sotto.</p></div>
+
+<div class="demo wide" data-demo="demo-cfi"></div>
+
+<h3 id="cfi-lower">Perché k-WL non vede il twist</h3>
+<div class="box thm"><div class="bt">Teorema <span class="name">CFI lower bound</span></div>
+<div class="eq">\text{per ogni } k\ge2:\qquad G_k\ \T{eqA}{\equiv}_{k\text{-WL}}\ H_k</div>
+<p>(Nel corso è citato dalla letteratura: Morris et al. 2020, Qian et al. 2022 App. E; la dimostrazione standard usa il gioco dei ciottoli.)</p></div>
+<div class="box intu"><div class="bt">Il twist si sposta ma non si elimina (script, Lemma 5.19)</div>
+<p>Scegli bit <span class="m">z_e\in\{0,1\}</span> sugli archi base e applica <span class="m">e^b\mapsto e^{b+z_e}</span>, <span class="m">(v,S)\mapsto(v,S\triangle Z_v)</span> con <span class="m">Z_v=\{e\in E_K(v):z_e=1\}</span>. Le incidenze sono preservate, e la parità della nuvola <span class="m">v</span> cambia di <span class="m">\sum_{e\ni v}z_e</span>. Se <span class="m">z</span> è l'indicatrice di un <b>cammino</b>, cambia parità solo agli estremi (i vertici interni hanno due archi del cammino).</p>
+<p>Quindi puoi «trascinare» la nuvola dispari da 0 a qualsiasi altra nuvola. Chi guarda solo <span class="m">k</span> posizioni alla volta (<span class="m">k</span>-WL ≈ <span class="m">k</span> ciottoli) lascia sempre almeno una delle <span class="m">k+1</span> nuvole libera: Duplicator ci nasconde il twist e lo sposta ogni volta che Spoiler si avvicina.</p></div>
+
+<h3 id="cfi-local">Quattro round di raffinamento locale bastano</h3>
+<div class="box thm"><div class="bt">Teorema <span class="name">Separazione locale a profondità 4</span></div>
+<p>Per ogni <span class="m">k\ge2</span>, δ-k-LWL distingue <span class="m">G_k</span> e <span class="m">H_k</span>. Precisamente, la tupla</p>
+<div class="eq">\mathbf p:=\big((1,\emptyset),(2,\emptyset),\dots,(k,\emptyset)\big)\in V_{G_k}^k\qquad\text{soddisfa}\qquad T^4_{\mathrm L,G_k}(\mathbf p)\not\simeq T^4_{\mathrm L,H_k}(\mathbf q)\ \ \forall\mathbf q\in V^k_{H_k}</div>
+<p>Da ogni presunto unrolling uguale si ricostruirebbe un testimone proibito in <span class="m">H_k</span>.</p></div>
+<details class="proof"><summary></summary>
+<div class="step"><span class="sn">1</span><div><b>Etichette della radice.</b> Per assurdo un <span class="m">\mathbf q\in V^k_{H_k}</span> ha lo stesso unrolling. Le radici sono tipi atomici e includono i colori delle nuvole ⇒ <span class="m">\mathbf q=((1,S_1),\dots,(k,S_k))</span>, con ogni <span class="m">S_i</span> pari (solo la nuvola 0 è twistata).</div></div>
+<div class="step"><span class="sn">2</span><div><b>Test di uguaglianza in due passi.</b> Fissa <span class="m">i\neq j</span>. In <span class="m">G_k</span> sposta solo la coordinata <span class="m">i</span> lungo <span class="m">(i,\emptyset)\sim(ij)^0\sim(j,\emptyset)</span>: due archi etichettati <span class="m">i</span> nell'unrolling, che terminano in una tupla con coordinate <span class="m">i</span> e <span class="m">j</span> <b>uguali</b> — un fatto scritto nel tipo atomico dell'estremo.</div></div>
+<div class="step"><span class="sn">3</span><div><b>Compatibilità a coppie.</b> L'isomorfismo di unrolling conserva etichette e tipi atomici: lo stesso ramo in <span class="m">H_k</span> porta <span class="m">(i,S_i)</span> su <span class="m">(j,S_j)</span> in due passi. Colori di nuvola diversi ⇒ distinti; niente archi centro–centro ⇒ <span class="m">\mathrm{dist}((i,S_i),(j,S_j))=2</span>. Vale per ogni coppia in <span class="m">1..k</span>.</div></div>
+<div class="step"><span class="sn">4</span><div><b>Scegli un vertice nella nuvola 0.</b> Due rimpiazzi locali della coordinata 1 seguono <span class="m">(1,\emptyset)\sim(01)^0\sim(0,\emptyset)</span> e arrivano a <span class="m">\mathbf r=((0,\emptyset),(2,\emptyset),\dots,(k,\emptyset))</span>. Il ramo corrispondente da <span class="m">\mathbf q</span> arriva a <span class="m">\mathbf r'=((0,S_0),(2,S_2),\dots,(k,S_k))</span> con <span class="m">S_0</span> dispari, e dà già <span class="m">\mathrm{dist}((0,S_0),(1,S_1))=2</span>.</div></div>
+<div class="step"><span class="sn">5</span><div><b>Un unico ramo fissato.</b> Per ogni <span class="m">j\in\{2,\dots,k\}</span> continua da <span class="m">\mathbf r</span> con due rimpiazzi locali della coordinata <span class="m">j</span>, finendo in <span class="m">(0,\emptyset)</span>. Tutte queste continuazioni partono dallo <b>stesso</b> nodo, quindi dallo stesso <span class="m">\mathbf r'</span> (lo stesso <span class="m">(0,S_0)</span>!): forzano <span class="m">\mathrm{dist}((0,S_0),(j,S_j))=2</span>. In totale profondità 2 + 2 = 4.</div></div>
+<div class="step"><span class="sn">6</span><div><b>Contraddizione.</b> <span class="m">\{(0,S_0),(1,S_1),\dots,(k,S_k)\}</span> è un testimone in <span class="m">H_k</span>: impossibile per il lemma di parità. Per l'equivalenza colori–unrolling il colore di round 4 di <span class="m">\mathbf p</span> non compare in <span class="m">H_k</span> ⇒ <span class="m">\mathbf h^{(4)}_{\mathrm L,k}(G_k)\neq\mathbf h^{(4)}_{\mathrm L,k}(H_k)</span>.</div></div><p class="qed">□</p></details>
+<div class="box intu"><div class="bt">Perché il <i>locale</i> vince dove il <i>denso</i> ordinario perde</div>
+<p>Il rimpiazzo locale sa che ha seguito un arco. Due passi locali che finiscono con «coordinate <span class="m">i</span> e <span class="m">j</span> uguali» certificano «distanza 2». k-WL ordinario rimpiazza con qualsiasi vertice senza ricordare se era adiacente: perde esattamente questa informazione di «percorso». E il passo 5 è il trucco: fissare <b>un</b> vertice della nuvola 0 una sola volta e riusarlo in tutti i rami — è come avere un ciottolo in più gratis.</p></div>
+
+<h3 id="cfi-hier">Le gerarchie strette</h3>
+<div class="box thm"><div class="bt">Teorema <span class="name">Gerarchia locality-aware (Lez. 7)</span></div>
+<div class="eq">\text{per ogni } k\ge2,\ \text{su grafi colorati connessi:}\qquad k\text{-WL}\ \T{sprec}{\prec}\ \delta\text{-}k\text{-WL}\ \equiv\ \delta\text{-}k\text{-LWL}^+</div>
+<p>Testimone: la coppia CFI, già separata da δ-k-LWL semplice in 4 round.</p></div>
+<details class="proof"><summary></summary>
+<p><span class="m">k\text{-WL}\preceq\delta\text{-}k\text{-WL}</span> dimenticando i tag. Per il lower bound CFI, k-WL non distingue <span class="m">G_k,H_k</span>; per la separazione locale δ-k-LWL sì; siccome <span class="m">\delta\text{-}k\text{-LWL}\preceq\delta\text{-}k\text{-WL}</span>, anche δ-k-WL li distingue ⇒ stretto. I grafi CFI sono connessi e colorati, quindi testimoni validi nella classe; l'equivalenza della Lez. 6 sostituisce δ-k-WL con δ-k-LWL⁺.</p><p class="qed">□</p></details>
+
+<h4>Il gioco biiettivo dei ciottoli</h4>
+<div class="box def"><div class="bt">Definizione <span class="name">gioco con r coppie di ciottoli</span></div>
+<p>Spoiler («il guastafeste», vuole mostrare che i grafi sono diversi) e Duplicator («il copione», vuole far sembrare i grafi uguali) giocano su due grafi colorati con <span class="m">r</span> coppie di ciottoli numerate.</p>
+<ol><li>Spoiler sceglie una coppia libera o solleva una coppia piazzata.</li>
+<li>Duplicator sceglie una biiezione <span class="m">f:V_G\to V_H</span> che conserva i colori ed estende la corrispondenza dei ciottoli rimasti.</li>
+<li>Spoiler piazza il ciottolo libero su un vertice di uno dei due grafi; il compagno va sul corrispondente via <span class="m">f</span> o <span class="m">f^{-1}</span>.</li>
+<li>Duplicator perde se la corrispondenza dei ciottoli non preserva uguaglianza, colori o adiacenza.</li></ol>
+<p>Duplicator vince se mantiene un isomorfismo parziale per sempre.</p></div>
+<div class="box thm"><div class="bt">Teorema <span class="name">Caratterizzazione con il gioco</span></div>
+<p>Per <span class="m">r\ge2</span>: <span class="m">r</span>-WL ordinario non distingue <span class="m">G</span> e <span class="m">H</span> ⇔ Duplicator vince il gioco biiettivo con <span class="m">r</span> ciottoli dalla posizione vuota.</p></div>
+<div class="box intu"><div class="bt">Intuizione</div><p>Un ciottolo = una coordinata della tupla. Spostare un ciottolo = rimpiazzare una coordinata. La biiezione che Duplicator deve fornire <i>prima</i> di sapere dove Spoiler giocherà corrisponde al multinsieme su <b>tutti</b> i rimpiazzi <span class="m">w</span>.</p></div>
+<div class="box thm"><div class="bt">Teorema <span class="name">Un ciottolo in più rivela il twist</span></div>
+<div class="eq">\text{per ogni } k\ge2:\qquad G_k\ \not\equiv_{(k+1)\text{-WL}}\ H_k</div></div>
+<details class="proof" open><summary></summary>
+<div class="step"><span class="sn">1</span><div><b>Fissa tutte le nuvole.</b> Spoiler mette i <span class="m">k+1</span> ciottoli su <span class="m">(0,\emptyset),\dots,(k,\emptyset)</span> in <span class="m">G_k</span>. I colori costringono i compagni in <span class="m">H_k</span> su <span class="m">(0,S_0),\dots,(k,S_k)</span>. Per il lemma di parità questi non possono essere tutti a distanza 2: due di loro, <span class="m">u,v</span>, non hanno vicini comuni.</div></div>
+<div class="step"><span class="sn">2</span><div><b>Testa la coppia cattiva.</b> Lascia i ciottoli su <span class="m">(u,\emptyset),(v,\emptyset)</span>; siccome <span class="m">k+1\ge3</span>, Spoiler può spostare un terzo ciottolo su <span class="m">(uv)^0</span> in <span class="m">G_k</span>, adiacente a entrambi. I due compagni in <span class="m">H_k</span> non hanno vicini comuni: qualunque biiezione scelga Duplicator, il nuovo compagno non può preservare entrambe le adiacenze. Spoiler vince.</div></div><p class="qed">□</p></details>
+<p>Puoi giocare questa partita nella demo CFI sopra (sezione «Gioco dei ciottoli»): scegli tu le mosse di Duplicator in <span class="m">H_2</span>.</p>
+<div class="box thm"><div class="bt">Teorema <span class="name">Gerarchia WL stretta</span></div>
+<div class="eq">\text{per ogni } k\ge2,\ \text{su grafi colorati connessi:}\qquad k\text{-WL}\ \prec\ (k+1)\text{-WL}</div>
+<p>Monotonia (Lez. 5) dà <span class="m">\preceq</span>; la coppia CFI dà <span class="m">G_k\equiv_{k\text{-WL}}H_k</span> ma <span class="m">G_k\not\equiv_{(k+1)\text{-WL}}H_k</span>.</p></div>
+
+<div class="demo wide" data-demo="demo-hier"></div>
+
+<!-- ===================================================================== -->
+<h2 id="confronto" data-num="10" data-short="Tutti i WL a confronto"><span class="num">10</span>Tutti gli algoritmi WL a confronto</h2>
+<p class="lead">Una pagina da ripassare prima dell'esame: che cosa guarda ciascun algoritmo, quanto costa, cosa sa distinguere.</p>
+
+<h3 id="cmp-table">Che cosa entra nella firma</h3>
+<div class="tblwrap"><table class="cmp">
+<tr><th>Algoritmo</th><th>Colora</th><th>Colore iniziale</th><th>Firma del round t+1</th><th>Costo / round</th></tr>
+<tr><td><b>1-WL</b></td><td>vertici</td><td>etichetta</td><td><span class="m">\big(c(v),\{\!\{c(u):u\in N(v)\}\!\}\big)</span></td><td><span class="m">O(n+m)</span></td></tr>
+<tr><td><b>k-WL</b></td><td><span class="m">k</span>-tuple</td><td>tipo atomico</td><td><span class="m">\big(c(\bv),M_1,\dots,M_k\big)</span>, <span class="m">M_j</span> su tutti i <span class="m">w</span>, separati</td><td><span class="m">O(kn^{k+1})</span></td></tr>
+<tr><td><b>folklore k-WL</b></td><td><span class="m">k</span>-tuple</td><td>tipo atomico</td><td><span class="m">\big(f(\bv),\{\!\{(f(\phi_1(\bv,w)),\dots,f(\phi_k(\bv,w))):w\}\!\}\big)</span> — raggruppato per <span class="m">w</span></td><td><span class="m">O(kn^{k+1})</span></td></tr>
+<tr><td><b>δ-k-WL</b></td><td><span class="m">k</span>-tuple</td><td>tipo atomico</td><td>come k-WL ma ogni voce ha il tag loc/glob</td><td><span class="m">O(kn^{k+1})</span></td></tr>
+<tr><td><b>δ-k-LWL</b></td><td><span class="m">k</span>-tuple</td><td>tipo atomico</td><td>solo rimpiazzi <span class="m">w\in N(v_j)</span></td><td><span class="m">\sim n^k k\bar d</span></td></tr>
+<tr><td><b>δ-k-LWL⁺</b></td><td><span class="m">k</span>-tuple</td><td>tipo atomico</td><td>solo locali, annotati col conteggio totale <span class="m">\#_{c,j}</span></td><td>locale + conteggi</td></tr>
+</table></div>
+
+<h3 id="cmp-results">Tutte le relazioni dimostrate nel corso</h3>
+<div class="tblwrap"><table class="cmp">
+<tr><th>Relazione</th><th>Dove</th><th>Testimone / idea</th></tr>
+<tr><td><span class="m">k\text{-WL}\preceq(k+1)\text{-WL}</span></td><td>Lez. 5</td><td>proiezione <span class="m">\rho_t</span>, ogni <span class="m">k</span>-tupla ha <span class="m">n</span> estensioni</td></tr>
+<tr><td><span class="m">k\text{-WL}\prec(k+1)\text{-WL}</span></td><td>Lez. 7</td><td>CFI <span class="m">G_k,H_k</span> + gioco con <span class="m">k+1</span> ciottoli</td></tr>
+<tr><td>folklore <span class="m">k</span>-WL <span class="m">\equiv(k+1)</span>-WL</td><td>Lez. 5 (enunciato)</td><td>raggruppare per <span class="m">w</span> = un ciottolo in più</td></tr>
+<tr><td><span class="m">k\text{-WL}\preceq\delta\text{-}k\text{-WL}</span></td><td>Lez. 7</td><td>dimentica i tag</td></tr>
+<tr><td><span class="m">\delta\text{-}k\text{-LWL}\preceq\delta\text{-}k\text{-WL}</span></td><td>Lez. 7</td><td>tieni solo i figli <span class="m">\mathrm{loc}</span></td></tr>
+<tr><td><span class="m">\delta\text{-}k\text{-LWL}^+\preceq\delta\text{-}k\text{-WL}</span></td><td>Lez. 5</td><td>locale + globale = totale</td></tr>
+<tr><td><span class="m">\delta\text{-}k\text{-LWL}^+\equiv\delta\text{-}k\text{-WL}</span> (connessi)</td><td>Lez. 5–6</td><td>cammini locali recuperano i conteggi</td></tr>
+<tr><td><span class="m">k\text{-WL}\prec\delta\text{-}k\text{-WL}</span> (connessi)</td><td>Lez. 7</td><td>CFI: δ-k-LWL separa in 4 round</td></tr>
+<tr><td>1-WL ≢ isomorfismo</td><td>Lez. 4</td><td>grafi regolari: <span class="m">C_6</span> vs <span class="m">2C_3</span></td></tr>
+<tr><td>3-WL ≢ isomorfismo</td><td>Lez. 4</td><td>Rook 4×4 vs Shrikhande (16,6,2,2)</td></tr>
+</table></div>
+
+<h3 id="cmp-lab">Il tabellone (calcolato dal vivo)</h3>
+<p>Ogni cella esegue davvero l'algoritmo su entrambi i grafi con dizionario condiviso. Il numero è il primo round in cui gli istogrammi differiscono, <b>≡</b> significa che l'algoritmo si è stabilizzato senza distinguerli.</p>
+<div class="demo wide" data-demo="demo-lab"></div>
+<div class="box intu"><div class="bt">Cosa leggere nel tabellone</div>
+<ul>
+<li>La colonna <b>2-WL</b> coincide sempre con <b>1-WL</b> (fatto noto, non nelle slide: 2-WL ordinario ≡ 1-WL). Il «salto» vero arriva con il folklore 2-WL (≡ 3-WL).</li>
+<li>Su <b>CFI G₂/H₂</b>: 1-WL e 2-WL falliscono, δ-2-LWL riesce (round ≤ 4, come da teorema), 3-WL riesce: esattamente <span class="m">2\text{-WL}\prec\delta\text{-}2\text{-WL}</span> e <span class="m">2\text{-WL}\prec3\text{-WL}</span>.</li>
+<li>Su <b>Rook vs Shrikhande</b>: tutto ciò che è ≤ 3-WL fallisce (anche 2-FWL ≡ 3-WL). Riescono 3-FWL (≡ 4-WL) e — curiosità calcolata qui — anche δ-3-LWL, coerente con <span class="m">3\text{-WL}\prec\delta\text{-}3\text{-WL}</span>.</li>
+<li>Le varianti locali spesso distinguono <i>prima</i> (meno round) o con costo minore: il locale «sa» quali rimpiazzi seguono archi.</li>
+</ul></div>
+
+<h3 id="cmp-ex">Catalogo di controesempi da sapere</h3>
+<div class="grid-cards">
+<div class="card"><h4>C₆ vs 2C₃</h4>2-regolari, 6 vertici. Confonde: 1-WL, 2-WL, WL subtree kernel. Separa: graphlet-3 (triangoli), shortest-path (∞), folklore 2-WL, δ-2-LWL.</div>
+<div class="card"><h4>C₈ vs C₄ ∪ C₄</h4>Confonde: graphlet-3 <span class="m">(8,0)</span>, 1-WL. Separa: shortest-path (32 coppie a ∞), graphlet-4.</div>
+<div class="card"><h4>P₆ vs P₃ ∪ C₃</h4>Stessi gradi! 1-WL separa al round 2 (il centro di P₃ vede due foglie).</div>
+<div class="card"><h4>Decalina vs biciclopentile</h4>Non regolari, stessi gradi, 1-WL confonde (anelli da 6 vs 5). Folklore 2-WL separa.</div>
+<div class="card"><h4>K₃,₃ vs prisma</h4>3-regolari. 1-WL confonde; il prisma ha triangoli, <span class="m">K_{3,3}</span> è bipartito.</div>
+<div class="card"><h4>Rook 4×4 vs Shrikhande</h4>SRG(16,6,2,2). 3-WL confonde. Rook ha <span class="m">K_4</span>.</div>
+<div class="card"><h4>CFI Gₖ vs Hₖ</h4>k-WL confonde; (k+1)-WL e δ-k-LWL separano. Testimone: cricca a distanza 2 trasversale, parità.</div>
+</div>
+
+<h3 id="cmp-formulas">Formulario rapido</h3>
+<div class="tblwrap"><table class="cmp">
+<tr><th>Oggetto</th><th>Formula</th></tr>
+<tr><td>PSD</td><td><span class="m">\mathbf a^\top\mathbf K\mathbf a\ge0\ \forall\mathbf a</span>; feature ⇒ PSD: <span class="m">=\|\sum_ia_i\boldsymbol\phi(x_i)\|^2</span></td></tr>
+<tr><td>SVM duale</td><td><span class="m">\max_{\boldsymbol\alpha}\mathbf 1^\top\boldsymbol\alpha-\frac12\boldsymbol\alpha^\top\mathbf Q\boldsymbol\alpha,\ 0\le\alpha_i\le C,\ \mathbf y^\top\boldsymbol\alpha=0</span>; <span class="m">s(x)=\sum_i\alpha_iy_ik(x_i,x)+b</span></td></tr>
+<tr><td>Margine</td><td><span class="m">\gamma=1/\|\mathbf w^\star\|</span>; soft: <span class="m">\xi_i=[1-y_is(x_i)]_+</span>, <span class="m">C=1/(\lambda N)</span></td></tr>
+<tr><td>3-graphlet</td><td><span class="m">(c_{P_3},c_{K_3})=(p/2,q/6)</span>, tempo <span class="m">O(n+\sum_v\deg(v)^2)\subseteq O(n(1+\Delta^2))</span></td></tr>
+<tr><td>Shortest-path</td><td>coppie ordinate, diagonale inclusa, somma <span class="m">n^2</span>; tempo <span class="m">O(n(n+m))</span></td></tr>
+<tr><td>1-WL</td><td><span class="m">O((L+1)(n+m))</span>; stabile in ≤ <span class="m">n-1</span> raffinamenti; round 1 = gradi</td></tr>
+<tr><td>k-WL</td><td><span class="m">kn^{k+1}</span> per round, memoria <span class="m">O(n^k)</span>, stabile in ≤ <span class="m">n^k-1</span>; <span class="m">T_{\text{stable}}=O(kn^{2k+1})</span></td></tr>
+<tr><td>CFI</td><td><span class="m">|V|=(k+1)2^{k-1}+2\binom{k+1}2</span>, <span class="m">\deg(v,S)=k</span>, <span class="m">\deg(e^b)=2^{k-1}+1</span></td></tr>
+</table></div>
+
+<div class="box note"><div class="bt">Prossima puntata (dopo la lezione 7)</div>
+<p>Le GNN message-passing aggiornano <span class="m">\mathbf h_v^{(t+1)}=\mathrm{UPD}\big(\mathbf h_v^{(t)},\mathrm{AGG}\{\!\{\mathbf h_u^{(t)}:u\in N(v)\}\!\}\big)</span>: è 1-WL con un HASH «appreso» e continuo. Tutto ciò che hai visto qui sui limiti di 1-WL (grafi regolari, cicli) diventerà un limite delle GNN.</p></div>
+
+<section class="study-review" id="quiz-ripasso" aria-labelledby="study-review-title" data-study-review hidden>
+  <h2 id="study-review-title">Ripasso</h2>
+  <p>Riprova le domande sbagliate e affronta quelle ancora aperte.</p>
+</section>
+
+</div><!-- .col -->
+<footer>Appunti interattivi · Foundations of Learning on Graphs (lezioni 1–7) · costruiti da slide, script e annotazioni del corso. Formule con <a href="https://katex.org">KaTeX</a>; tutti i risultati delle demo sono calcolati nel browser.</footer>
+</main>
+</div>
+</body>
+</html>

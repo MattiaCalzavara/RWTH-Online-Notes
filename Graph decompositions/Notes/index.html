@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph Decompositions — Appunti interattivi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fira+Code:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/demos-ch1.css?v=5">
+<link rel="stylesheet" href="css/demos-ch234.css?v=5">
+<link rel="stylesheet" href="../../assets/study-quizzes.css">
+<script defer src="../../assets/study-quizzes.js"></script>
+<script defer src="js/quizzes.js"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<div class="notes-controls">
+  <a class="btn course-home" href="../../index.html" aria-label="Torna al menu principale" title="Tutti i corsi">←</a>
+  <button class="btn menu-btn" type="button" aria-label="Indice">☰ Indice</button>
+  <button class="btn theme-toggle" type="button" data-theme-toggle aria-label="Tema scuro" aria-pressed="false" title="Tema scuro" hidden>☾</button>
+</div>
+<div class="layout">
+<nav class="sidebar">
+  <div class="brand">Graph Decompositions<small>and Algorithmic Applications · appunti interattivi</small></div>
+  <a class="toplink" href="theorems.html">🕸️ Mappa dei teoremi →</a>
+  <ul class="toc" id="toc"></ul>
+</nav>
+
+<main>
+<div class="content">
+
+<!-- ===================================================================== -->
+<header class="hero" id="top">
+  <h1>Graph Decompositions<br><span style="font-size:.62em;color:var(--ink-soft)">appunti interattivi · capitoli 1–4</span></h1>
+  <p class="lead">Una tree decomposition è un modo di <b>vedere un grafo come se fosse un albero</b>: lo spezzi in pezzetti (le <i>bag</i>) incollati tra loro lungo una struttura ad albero. Quanto grandi devono essere i pezzetti? Questo numero — il <b>tree width</b> — governa sia la struttura del grafo sia quanto è facile risolverci sopra problemi difficili.</p>
+  <div class="goal">
+    <b>Come usare questa pagina.</b>
+    Passa il mouse su <b>qualsiasi simbolo</b> nelle formule (es. $\B$, $\Binv(v)$, $\sep(st)$, $\tw(\G)$): compare cosa significa.
+    I riquadri <span class="pill" style="background:var(--red);color:var(--on-accent)">▶</span> sono <b>demo interattive</b>.
+    Le dimostrazioni sono chiuse in tendine <span class="pill">▸ Dimostrazione</span>: ognuna inizia con l'<b>idea</b> in parole semplici.
+    Ogni enunciato ha un link <span class="pill">↗ mappa</span> che lo apre nella <a href="theorems.html">mappa dei teoremi</a>, dove vedi cosa implica cosa.
+  </div>
+  <div class="intuition"><b>Il filo rosso del corso.</b> Tutto ruota intorno a una sola grandezza vista da quattro angolazioni diverse:
+  $$\tw(\G)+1 \;=\; \mcn(\G) \;=\; \cn(\G) \;=\; \bn(\G)$$
+  <b>tree decomposition</b> (struttura) = <b>poliziotti che vincono in modo monotono</b> (gioco) = <b>poliziotti che vincono</b> = <b>bramble</b> (ostacolo). Le decomposizioni danno <i>upper bound</i> (“si può fare con width $k$”), i bramble danno <i>lower bound</i> (“non si può fare meglio”). Capitoli 1–3 costruiscono gli strumenti, il capitolo 4 chiude il cerchio.</div>
+</header>
+
+<div class="study-overview" data-study-overview hidden></div>
+
+<!-- ===================================================================== -->
+<h1 class="chapter-title" id="ch0" data-toc="0 · Notazione"><span class="num">0</span>Notazione essenziale</h1>
+
+<p>Tutti i grafi sono <b>finiti, semplici</b> (niente loop o archi multipli) e <b>non orientati</b>. Un grafo è $\G=(\VG,\EG)$ con $\EG\subseteq\binomset{\VG}{2}$. Scriviamo l'arco $\{v,w\}$ semplicemente $vw$; $|G|=n$ è il numero di vertici, $\|G\|=m$ il numero di archi.</p>
+
+<table class="nice">
+<tr><th>Simbolo</th><th>Significato</th><th>Intuizione</th></tr>
+<tr><td>$\G[W]$</td><td>sottografo indotto su $W$</td><td>prendi i vertici $W$ e <i>tutti</i> gli archi tra loro</td></tr>
+<tr><td>$\G\setminus S$</td><td>$\G[\VG\setminus S]$</td><td>cancella i vertici di $S$ (e i loro archi)</td></tr>
+<tr><td>$\G - F,\ \G+F$</td><td>togli / aggiungi gli archi di $F$</td><td>i vertici restano</td></tr>
+<tr><td>$\Nb(v)$, $\Nb(W)$</td><td>vicinato; $\Nb(W)=\bigcup_{w\in W}\Nb(w)\setminus W$</td><td>il “bordo esterno” di $W$</td></tr>
+<tr><td>$E(V,W)$, $\partial(V)$</td><td>archi tra $V$ e $W$; edge boundary $E(V, \VG\setminus V)$</td><td></td></tr>
+<tr><td>cricca / insieme indipendente</td><td>$\G[W]$ completo / senza archi</td><td></td></tr>
+<tr><td>$k$-connesso</td><td>$|G|>k$ e $\G\setminus X$ connesso per ogni $|X|\lt k$</td><td>servono $k$ vertici per sconnetterlo</td></tr>
+<tr><td>separatore</td><td>$S$ tale che due vertici fuori da $S$ sono collegati in $\G$ ma non in $\G\setminus S$</td><td>“muro” che spezza il grafo</td></tr>
+<tr><td>separazione $(A,B)$</td><td>$A\cup B=\G$, $E(A)\cap E(B)=\emptyset$, ordine $|V(A)\cap V(B)|$</td><td>due metà che si sovrappongono solo nei vertici di confine</td></tr>
+<tr><td>minore</td><td>ottenuto cancellando vertici/archi e contraendo archi</td><td>vedi §3.1</td></tr>
+<tr><td>$t\T u$</td><td>l'unico cammino tra i nodi $t,u$ dell'albero</td><td>negli alberi i cammini sono unici!</td></tr>
+</table>
+
+<div class="box thm" id="thm-menger">
+  <div class="label">Teorema di Menger <span class="name">(0.19)</span></div>
+  <p>Siano $W_1,W_2\subseteq\VG$, $\sy{k}{k}\in\mathbb N$. Esistono $k$ cammini disgiunti da $W_1$ a $W_2$ <b>se e solo se</b> non esiste un $(W_1,W_2)$-separatore di ordine $\lt k$.</p>
+</div>
+<div class="intuition"><b>Intuizione:</b> “il numero massimo di strade indipendenti = il minimo numero di posti di blocco”. È il max-flow/min-cut sui vertici. Lo useremo nella dimostrazione del Lemma 4.23. Corollario (0.20): in un grafo $k$-connesso, da un vertice $v$ partono $k$ cammini internamente disgiunti verso un qualunque insieme $W$ di almeno $k$ vertici.</div>
+
+<!-- ===================================================================== -->
+<h1 class="chapter-title" id="ch1" data-toc="1 · Tree Decompositions"><span class="num">1</span>Tree Decompositions</h1>
+
+<h2 class="section" id="s1-1" data-toc="1.1 Definizione e proprietà">1.1 Definizione, esempi e proprietà di base</h2>
+
+<div class="box def" id="def-1.1">
+  <div class="label">Definizione 1.1 <span class="name">tree decomposition</span></div>
+  <p>Una <b>tree decomposition</b> di un grafo $\G$ è una coppia $\TD$ formata da</p>
+  <ul>
+    <li>un albero $\T$;</li>
+    <li>una funzione $\B:\VT\to\pw{\VG}$ che associa ad ogni nodo $\sy{t}{t}\in\VT$ un insieme $\B(\sy{t}{t})\subseteq\VG$, la <b>bag</b> in $t$,</li>
+  </ul>
+  <p>tale che</p>
+  <ul>
+    <li><b>(T.1) copertura degli archi:</b> per ogni arco $\sy{e}{e}\in\EG$ esiste un nodo $t\in\VT$ con $\sy{e}{e}\subseteq\B(t)$;</li>
+    <li><b>(T.2) connessione:</b> per ogni vertice $\sy{v}{v}\in\VG$ l'insieme
+    $$\Binv(\sy{v}{v}) := \{\, \sy{t}{t}\in\VT \mid \sy{v}{v}\in\B(\sy{t}{t}) \,\}$$
+    è <b>non vuoto e connesso</b> in $\T$.</li>
+  </ul>
+</div>
+<p class="formula-hint">↑ passa il mouse su $\B$, $\Binv$, $\VT$… per leggere il significato di ogni simbolo.</p>
+
+<div class="intuition"><b>Come immaginarla.</b> Pensa a $\G$ come a una città e a $\T$ come alla rete delle sue “zone”. Ogni zona (bag) contiene alcuni vertici. (T.1) dice che <b>ogni strada</b> (arco) è interamente dentro almeno una zona: nessun arco “si perde”. (T.2) dice che <b>ogni abitante</b> (vertice) vive in una regione <b>contigua</b> di zone — non puoi comparire in due zone lontane senza comparire in tutte quelle in mezzo. È proprio (T.2) che rende le intersezioni tra bag dei <b>separatori</b>: se un vertice $v$ sta da entrambe le parti di un arco dell'albero, deve stare anche nelle due bag agli estremi di quell'arco.</div>
+
+<p>Notazione per insiemi: per $X\subseteq\VG$ e $S\subseteq\VT$
+$$\Binv(\sy{X}{X}) := \{\,t\in\VT \mid \sy{X}{X}\cap\B(t)\neq\emptyset\,\},\qquad \B(\sy{S}{S}) := \bigcup_{t\in \sy{S}{S}}\B(t).$$
+$\Binv(X)$ = i nodi che “toccano” $X$; $\B(S)$ = tutti i vertici che vivono nelle bag di $S$.</p>
+
+<div class="demo" data-demo="td-basics"></div>
+
+<h3 id="td-examples">Esempi da ricordare</h3>
+<div class="grid2">
+<div class="box ex"><div class="label">Alberi</div><p>Un albero ha una decomposizione con una bag per arco: $\{1,2\},\{1,3\},\{2,5\},\dots$ attaccate come l'albero stesso. Bag di taglia 2 ⇒ width 1.</p></div>
+<div class="box ex"><div class="label">$K_4$ e la decomposizione banale</div><p><b>Ogni</b> grafo ha la decomposizione banale: un solo nodo con bag $\VG$. $K_4$ ha “solo” quella (a meno di bag ridondanti): ogni cricca deve stare in una bag (Lemma 1.6).</p></div>
+<div class="box ex"><div class="label">Cicli — versione “ventaglio”</div><p>$C_8$: fissa il vertice 1 e prendi $\{1,2,3\},\{1,3,4\},\dots,\{1,7,8\}$ in un cammino. Ogni bag è un triangolo della triangolazione a ventaglio.</p></div>
+<div class="box ex"><div class="label">Cicli — versione “zig-zag”</div><p>$\{1,2,3\},\{1,3,8\},\{3,4,8\},\{4,7,8\},\{4,5,7\},\{5,6,7\}$: si “chiude” il ciclo da entrambi i lati. Width 2 in entrambi i casi. Si può fare meglio? No (§3.1).</p></div>
+</div>
+
+<div class="demo" data-demo="td-builder"></div>
+
+<h3 id="td-separators">Coni e separatori</h3>
+<div class="box def" id="def-cones">
+  <div class="label">Coni e separatori <span class="name">(slide 1.9)</span></div>
+  <p>Sia $\TD$ una tree decomposition di $\G$. Per ogni arco $st\in\ET$ siano $\Tst{t}{s}$ e $\Tst{s}{t}$ le due componenti di $\T-st$, con $s\in\Tst{t}{s}$ e $t\in\Tst{s}{t}$.</p>
+  <p>I <b>coni</b> e il <b>separatore</b> in $st$ sono
+  $$\cone(s,t) := \B\big(V(\Tst{s}{t})\big),\qquad \cone(t,s):=\B\big(V(\Tst{t}{s})\big),\qquad \sep(st) := \B(s)\cap\B(t).$$</p>
+</div>
+<div class="intuition"><b>Lettura:</b> $\cone(s,t)$ è “tutto ciò che vedo guardando <b>da $s$ verso $t$</b>”: tagli l'arco $st$ e raccogli tutti i vertici nelle bag dal lato di $t$. Il separatore è la “cerniera” tra i due lati.</div>
+
+<div class="box lemma" id="lemma-1.2">
+  <div class="label">Lemma 1.2 <span class="name">i separatori separano</span></div>
+  <p>Sia $\TD$ una tree decomposition di $\G$. Per ogni $st\in\ET$:</p>
+  <ol>
+    <li>$\cone(s,t)\cup\cone(t,s)=\VG$</li>
+    <li>$\cone(s,t)\cap\cone(t,s)=\sep(st)$</li>
+    <li>$\sep(st)$ separa $\cone(s,t)$ da $\cone(t,s)$.</li>
+  </ol>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">media</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> l'unico modo per stare da entrambe le parti è passare per l'arco $st$ — e per (T.2) chi ci passa sta in $\B(s)$ e in $\B(t)$. Inoltre nessun arco di $\G$ può “scavalcare” il separatore, perché ogni arco vive dentro una bag, cioè tutto da un lato.</div>
+  <div class="step"><b>(1)</b> Ogni vertice sta in qualche bag (T.2 non vuoto) e $V(\Tst{s}{t})\cup V(\Tst{t}{s})=\VT$, quindi $\cone(s,t)\cup\cone(t,s)=\B(\VT)=\VG$.</div>
+  <div class="step"><b>(2) “⊇”:</b> $\sep(st)=\B(s)\cap\B(t)$ e $\B(t)\subseteq\cone(s,t)$, $\B(s)\subseteq\cone(t,s)$.<br>
+  <b>“⊆”:</b> se $v\in\cone(s,t)\cap\cone(t,s)$, allora $v\in\B(t')$ per qualche $t'$ dal lato di $t$ e $v\in\B(s')$ per qualche $s'$ dal lato di $s$. Il cammino $s'\T t'$ nell'albero passa per l'arco $st$; poiché $\Binv(v)$ è connesso, contiene tutto il cammino, in particolare $s$ e $t$. Quindi $v\in\B(s)\cap\B(t)$.</div>
+  <div class="step"><b>(3)</b> Supponiamo un arco $vw$ con $v\in\cone(t,s)\setminus\sep(st)$ e $w\in\cone(s,t)\setminus\sep(st)$. Per (T.1) una bag contiene entrambi, diciamo nel lato $\Tst{s}{t}$. Allora $v\in\cone(s,t)$, e per (2) $v\in\sep(st)$: contraddizione. Quindi ogni cammino tra i due lati deve attraversare $\sep(st)$.</div>
+</div></details>
+
+<div class="box cor" id="cor-1.3">
+  <div class="label">Corollario 1.3</div>
+  <p>Se $W\subseteq\VG$ è connesso in $\G$, allora $\Binv(W)$ è connesso in $\T$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">facile</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> l'immagine di un insieme connesso è connessa: ogni vertice dà un sottoalbero, ogni arco fa intersecare i sottoalberi dei suoi estremi (T.1). Una catena di sottoalberi che si intersecano a coppie consecutive è connessa.</div>
+  <p>Per $vw\in E(\G[W])$, una bag contiene sia $v$ che $w$, quindi $\Binv(v)\cap\Binv(w)\neq\emptyset$; l'unione di due sottoalberi che si intersecano è un sottoalbero. Procedendo lungo un albero ricoprente di $\G[W]$ si ottiene che $\Binv(W)=\bigcup_{w\in W}\Binv(w)$ è connesso.</p>
+</div></details>
+
+<div class="box def" id="def-width">
+  <div class="label">Width e adhesion <span class="name">(slide 1.12)</span></div>
+  $$\wd\TD := \max\{\, |\B(t)| \mid t\in\VT\,\} - 1 \qquad
+    \ad\TD := \begin{cases}\max\{\,|\sep(e)| \mid e\in\ET\,\} & \text{se } |T|>1\\ 0 & \text{altrimenti}\end{cases}$$
+  <p>Ci interessano decomposizioni di <b>width piccola</b> (pezzi piccoli) e/o di <b>adhesion piccola</b> (incollaggi sottili).</p>
+</div>
+<div class="intuition"><b>Perché “−1”?</b> Così gli alberi (bag di taglia 2) hanno width <b>1</b>, e la width di $K_n$ è $n-1$. Width piccola = “il grafo è localmente piccolo e globalmente ad albero”. Adhesion piccola = “il grafo si spezza facilmente lungo pochi vertici” (es. nel capitolo 2: adhesion ≤ 1 lungo i cutvertex).</div>
+
+<h3 id="td-helly">La proprietà di Helly per gli alberi</h3>
+<div class="box lemma" id="lemma-1.4">
+  <div class="label">Lemma 1.4 <span class="name">proprietà di Helly per alberi</span></div>
+  <p>Sia $\T$ un albero e $(S_i)_{i\in I}$ una famiglia di sottoinsiemi <b>connessi</b> di $\VT$ tali che $S_i\cap S_j\neq\emptyset$ per ogni $i,j\in I$. Allora $\bigcap_{i\in I} S_i\neq\emptyset$.</p>
+</div>
+<div class="intuition"><b>Intuizione:</b> sottoalberi che si incontrano <b>a due a due</b> si incontrano <b>tutti insieme</b> in un punto. Negli alberi non ci sono “giri”: se tre sottoalberi si toccano a coppie, l'unico modo è che si sovrappongano in un nodo comune. <b>Non-esempio:</b> nel triangolo, i tre archi sono insiemi connessi che si intersecano a coppie ma non hanno un vertice comune — i cicli rompono Helly.</div>
+
+<div class="box lemma" id="lemma-1.5">
+  <div class="label">Lemma 1.5 <span class="name">pozzo di un orientamento</span></div>
+  <p>Sia $\T$ un albero orientato (ogni arco ha un verso). Allora esiste un nodo $s\in\VT$ tale che tutti gli archi incidenti a $s$ sono orientati <b>verso</b> $s$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione dei Lemmi 1.5 e 1.4 <span class="tag hard">trucco chiave del corso</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea (1.5):</b> segui le frecce. Parti da un nodo qualsiasi e vai sempre lungo un arco uscente. Non puoi tornare indietro (l'arco da cui vieni punta verso di te) e non puoi fare giri (è un albero), quindi ti fermi: dove ti fermi non ci sono archi uscenti.<br>
+  <b>Idea (1.4):</b> orienta ogni arco dell'albero “verso il lato dove stanno tutti”. Il pozzo del Lemma 1.5 è allora in tutti gli $S_i$. <i>Questo schema “orienta verso il lato pesante e prendi il pozzo” ritorna nel Teorema 3.15!</i></div>
+  <div class="step"><b>Lemma 1.5.</b> Definiamo $s_0,s_1,\dots$: $s_0$ arbitrario; se tutti gli archi in $s_i$ entrano, stop; altrimenti scegli $t\in\Nb(s_i)$ con $\omega(s_it)=(s_i,t)$ e poni $s_{i+1}:=t$. Allora $s_{i-1}\neq s_{i+1}$ (l'arco $s_{i-1}s_i$ entra in $s_i$) e, non essendoci cicli, gli $s_i$ sono tutti distinti. Quindi la costruzione termina in un pozzo.</div>
+  <div class="step"><b>Lemma 1.4.</b> Per un arco $t_1t_2$, siano $T_1,T_2$ i due lati. Esiste un $j$ tale che <b>tutti</b> gli $S_i$ intersecano $T_j$: altrimenti ci sarebbero $S_i\subseteq T_2$ e $S_{i'}\subseteq T_1$ (connessi, quindi stanno interamente da una parte se non toccano l'altra), disgiunti — contro $S_i\cap S_{i'}\neq\emptyset$. Orienta l'arco verso $T_j$ (se vanno bene entrambi i lati, scegli a caso). Sia $t$ il pozzo del Lemma 1.5. Se fosse $t\notin S_i$, allora $S_i$ (connesso) starebbe tutto in un ramo di $T-t$, raggiunto tramite un arco $tu$. Il lato di quell'arco che contiene $t$ <b>non</b> interseca $S_i$, quindi l'arco è orientato verso $u$, cioè <i>esce</i> da $t$: contraddizione col fatto che $t$ è un pozzo. Quindi $t\in S_i$ per ogni $i$.</div>
+</div></details>
+
+<div class="demo" data-demo="helly"></div>
+
+<div class="box lemma" id="lemma-1.6">
+  <div class="label">Lemma 1.6 <span class="name">una bag per ogni cricca</span></div>
+  <p>Sia $\TD$ una tree decomposition di $\G$ e sia $\sy{W}{W}\subseteq\VG$ una cricca. Allora esiste $t\in\VT$ con $\sy{W}{W}\subseteq\B(t)$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">facile, ma importantissima</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> ogni vertice della cricca occupa un sottoalbero; ogni coppia è adiacente, quindi i loro sottoalberi si intersecano (c'è una bag con l'arco). Helly ⇒ un nodo comune a tutti.</div>
+  <p>Sia $W=\{w_1,\dots,w_k\}$ e $S_i:=\Binv(w_i)$. Gli $S_i$ sono connessi (T.2) e $S_i\cap S_j\neq\emptyset$ perché l'arco $w_iw_j$ è coperto da una bag (T.1). Per Helly $\bigcap S_i\neq\emptyset$: un nodo in questa intersezione ha tutta $W$ nella sua bag.</p>
+</div></details>
+<div class="intuition"><b>Conseguenza immediata:</b> $\tw(K_n)= n-1$, e più in generale $\tw(\G)\ge \omega(\G)-1$ (taglia della cricca massima meno 1). Le cricche non si possono “spezzare”.</div>
+
+<div class="box def" id="def-1.7">
+  <div class="label">Definizione 1.7 <span class="name">decomposizione small</span></div>
+  <p>$\TD$ è <b>small</b> se $\B(t)\not\subseteq\B(u)$ per ogni coppia di nodi distinti $t,u\in\VT$.</p>
+</div>
+<div class="box lemma" id="lemma-1.8">
+  <div class="label">Lemma 1.8</div>
+  <p>Per ogni tree decomposition $\TD$ di $\G$ esiste una tree decomposition small $(T',\beta')$ di $\G$ tale che</p>
+  <ul>
+    <li>per ogni $t\in\VT$ esiste $t'\in V(T')$ con $\B(t)\subseteq\beta'(t')$;</li>
+    <li>per ogni $t'\in V(T')$ esiste $t\in\VT$ con (1) $\B(t)=\beta'(t')$ e (2) per ogni $u'\in N_{T'}(t')$ esiste $u\in N_T(t)$ con $\sigma'(t'u')\subseteq\sep(tu)$.</li>
+  </ul>
+</div>
+<details class="proof"><summary>Idea della dimostrazione <span class="tag">facile</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> le bag contenute in altre bag sono ridondanti: “schiacciale” dentro un vicino. Nessuna bag nuova viene inventata (le bag di $T'$ sono bag di $T$), la width non cresce e i separatori possono solo restringersi.</div>
+  <p>Finché esiste un arco $tu\in\ET$ con $\B(t)\subseteq\B(u)$, contrai $t$ in $u$ (i vicini di $t$ diventano vicini di $u$). È una tree decomposition: (T.1) ovvio, (T.2) perché ogni vertice di $\B(t)$ è anche in $\B(u)$.<br>
+  Perché basta guardare gli <b>archi</b>? Se $\B(t)\subseteq\B(u)$ per nodi qualsiasi, allora per (T.2) $\B(t)\subseteq\B(s)$ per <b>ogni</b> $s$ sul cammino $t\T u$, in particolare per il primo vicino di $t$ su quel cammino. Quindi se la decomposizione non è small, c'è sempre un <i>arco</i> contraibile.</p>
+</div></details>
+
+<div class="demo" data-demo="small-td"></div>
+
+<div class="goal"><b>Riassunto 1.1</b> — bag che formano un albero · le intersezioni di bag adiacenti sono separatori (Lemma 1.2) · Helly per alberi · ogni cricca sta in una bag · si può sempre rendere small.</div>
+
+<!-- ===================================================================== -->
+<h2 class="section" id="s1-2" data-toc="1.2 Decomposizioni simpliciali">1.2 Decomposizioni simpliciali</h2>
+<div class="goal"><b>Obiettivo:</b> decomporre i grafi lungo <b>separatori che sono cricche</b> in pezzi indecomponibili, unici (invarianti per isomorfismo): gli <b>atomi simpliciali</b>. Molti problemi si risolvono sugli atomi e le soluzioni locali si incollano lungo le cricche.</div>
+
+<div class="box def" id="def-1.9">
+  <div class="label">Definizione 1.9 <span class="name">somma simpliciale</span></div>
+  <p>$\G$ è la <b>somma simpliciale</b> dei sottografi $G_1,G_2\subseteq\G$, scritto $\G=G_1\ssum G_2$, se</p>
+  <ul><li>$G_1\cup G_2=\G$ e</li><li>$G_1\cap G_2$ è un grafo completo (eventualmente vuoto).</li></ul>
+  <p class="warn" style="margin:0"><b class="magenta">Attenzione:</b> la somma simpliciale di due grafi può <b>non essere definita</b>!</p>
+</div>
+<div class="intuition"><b>Intuizione:</b> “incolla due grafi lungo una cricca comune”. Se l'intersezione non è completa (manca anche un solo arco tra i vertici in comune) l'operazione non è definita. Intersezione vuota = unione disgiunta.</div>
+
+<div class="box obs" id="obs-ssum-props">
+  <div class="label">Proprietà di base <span class="name">(slide 1.24)</span></div>
+  <ol>
+    <li>Se $\G=G_1\ssum G_2$, allora $G_1,G_2$ sono sottografi <b>indotti</b> di $\G$. <span class="muted">(un arco tra due vertici di $G_1$ non può stare solo in $G_2$: starebbe nell'intersezione, che è completa e sta in $G_1$.)</span></li>
+    <li>Se $\G=G_1\ssum G_2$ e $H$ è un sottografo indotto di $\G$, allora $H=(G_1\cap H)\ssum(G_2\cap H)$.</li>
+    <li>Se $K\subseteq G_1\ssum G_2$ è completo, allora $K\subseteq G_1$ oppure $K\subseteq G_2$. <span class="muted">(non ci sono archi tra $G_1\setminus G_2$ e $G_2\setminus G_1$)</span></li>
+    <li>$G_1\ssum G_2=G_2\ssum G_1$.</li>
+    <li>Se $(G_1\ssum G_2)\ssum G_3$ e $G_1\ssum(G_2\ssum G_3)$ sono entrambi definiti, sono uguali.</li>
+    <li>Se $\G=G_1\ssum(G_2\ssum G_3)$, allora $\G=(G_1\ssum G_2)\ssum G_3$ oppure $\G=(G_1\ssum G_3)\ssum G_2$. <span class="muted">(esercizio)</span></li>
+  </ol>
+</div>
+
+<div class="demo" data-demo="simplicial-sum"></div>
+
+<div class="box def" id="def-1.10">
+  <div class="label">Definizione 1.10 <span class="name">somma su una famiglia</span></div>
+  <p>$\G$ è somma simpliciale della famiglia $\fam$ di sottografi, scritto $\G=\Ssum\fam$, se esiste un'enumerazione $G_1,\dots,G_n$ di $\fam$ con
+  $$\G = \big(\cdots((G_1\ssum G_2)\ssum G_3)\cdots\big)\ssum G_n.$$</p>
+</div>
+<div class="box lemma" id="lemma-1.11">
+  <div class="label">Lemma 1.11</div>
+  <p>$\G=\Ssum\fam$ $\iff$ $\fam=\{\G\}$ oppure esistono $G_1,G_2\subseteq \G$ e una partizione di $\fam$ in $\fam_1,\fam_2$ tali che $G_1=\Ssum\fam_1$, $G_2=\Ssum\fam_2$ e $\G=G_1\ssum G_2$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">media</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> la definizione usa una “catena” sinistra $((G_1\ssum G_2)\ssum G_3)\dots$; il lemma dice che si può usare un qualunque <b>albero</b> di parentesi. Il passo chiave è la proprietà (6) che permette di “ruotare” le parentesi.</div>
+  <div class="step"><b>(⇒)</b> Da un'enumerazione $G_1,\dots,G_n$: $\fam_1=\{G_1,\dots,G_{n-1}\}$, $\fam_2=\{G_n\}$.</div>
+  <div class="step"><b>(⇐)</b> Induzione su $n_2=|\fam_2|$. Caso $n_2=1$ ovvio. Passo: scrivi $\G = G'\ssum(G''\ssum G''')$ dove $G'=\Ssum\fam_1$, $G''$ è la somma dei primi $n_2$ elementi di $\fam_2$ e $G'''$ l'ultimo. Per la proprietà (6):<br>
+  <b>Caso 1:</b> $\G=(G'\ssum G'')\ssum G'''$: per ipotesi induttiva $G'\ssum G''$ è una catena di $\fam_1\cup\fam_2\setminus\{G'''\}$, poi aggiungi $G'''$.<br>
+  <b>Caso 2:</b> $\G=(G'\ssum G''')\ssum G''$: $G'\ssum G'''$ è una catena (ipotesi induttiva con $|\fam_2|=1$), e poi si applica di nuovo l'ipotesi induttiva con la parte $G''$ di taglia $n_2$.</div>
+</div></details>
+
+<div class="box def" id="def-1.12">
+  <div class="label">Definizione 1.12 <span class="name">tree decomposition simpliciale</span></div>
+  <p>$\TD$ è <b>simpliciale</b> se tutti i separatori $\sep(e)$, $e\in\ET$, sono cricche in $\G$.</p>
+</div>
+<div class="box thm" id="thm-1.13">
+  <div class="label">Teorema 1.13 <span class="name">somme simpliciali = TD simpliciali</span></div>
+  <p>Sia $\G$ non vuoto.</p>
+  <ol>
+    <li>Se $\G=\Ssum\fam$, esiste una tree decomposition simpliciale $\TD$ di $\G$ con $\fam=\{\G[\B(t)]\mid t\in\VT\}$.</li>
+    <li>Se $\TD$ è una tree decomposition simpliciale di $\G$, allora $\G=\Ssum\{\G[\B(t)]\mid t\in\VT\}$.</li>
+  </ol>
+</div>
+<div class="intuition"><b>Intuizione:</b> “incollare pezzi lungo cricche” e “una tree decomposition le cui cerniere sono cricche” sono <b>la stessa cosa</b> vista in due modi: la sequenza di incollaggi diventa l'albero, i pezzi diventano le bag.</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">media</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> (1) aggiungi un pezzo alla volta: la cricca di incollaggio sta già in qualche bag (Lemma 1.6!), attacca lì una nuova foglia. (2) taglia un arco dell'albero: i due coni si intersecano nel separatore, che è una cricca ⇒ è una somma simpliciale; induzione + Lemma 1.11.</div>
+  <div class="step"><b>(1)</b> Induzione su $n=|\fam|$. Sia $\G=G'\ssum G_{n+1}$ con $G'=(\dots(G_1\ssum G_2)\dots)\ssum G_n$. Per ipotesi $G'$ ha una TD simpliciale $(T',\beta')$ con bag $V(G_1),\dots,V(G_n)$. $K:=G'\cap G_{n+1}$ è completo, quindi per il Lemma 1.6 esiste $t'$ con $V(K)\subseteq\beta'(t')$. Aggiungi una foglia $t$ collegata a $t'$ con $\B(t)=V(G_{n+1})$. Il nuovo separatore è $\beta'(t')\cap V(G_{n+1}) = V(K)$: una cricca. ✓</div>
+  <div class="step"><b>(2)</b> Induzione su $|T|$. Per un arco $st$: $G_1:=\G[\cone(t,s)]$, $G_2:=\G[\cone(s,t)]$. Per il Lemma 1.2, $G_1\cup G_2=\G$ e $G_1\cap G_2=\G[\sep(st)]$, che è una cricca ⇒ $\G=G_1\ssum G_2$. Per ipotesi induttiva ogni $G_i$ è la somma delle sue bag; il Lemma 1.11 conclude.</div>
+</div></details>
+
+<div class="box def" id="def-1.14">
+  <div class="label">Definizione 1.14 <span class="name">simplicialmente decomponibile</span></div>
+  <p>$\G$ è <b>simplicialmente decomponibile</b> se esistono sottografi <b>propri</b> $G_1,G_2\subset\G$ con $\G=G_1\ssum G_2$.<br>
+  Equivalentemente: $\G$ è sconnesso, oppure è connesso e ha una <b>cricca separatrice</b>.</p>
+</div>
+<div class="box thm" id="thm-1.15">
+  <div class="label">Teorema 1.15 <span class="name">atomi simpliciali</span></div>
+  <p>Per ogni grafo non vuoto $\G$ esiste un'<b>unica</b> famiglia $\atoms$ di sottografi tale che</p>
+  <ol><li>$\G=\Ssum\atoms$;</li><li>ogni $H\in\atoms$ è simplicialmente indecomponibile;</li><li>nessun $H\in\atoms$ è sottografo proprio di un altro $H'\in\atoms$.</li></ol>
+  <p>I grafi in $\atoms$ sono gli <b>atomi (simpliciali)</b> di $\G$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag hard">esistenza + unicità</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> <b>Esistenza</b> — continua a tagliare lungo cricche finché puoi; poi butta via i pezzi ridondanti rendendo la decomposizione small. <b>Unicità</b> — un pezzo indecomponibile non può essere “tagliato” da un'altra decomposizione, quindi sta tutto dentro un suo pezzo; e viceversa. Con la condizione (3) le due famiglie coincidono.</div>
+  <div class="step"><b>Esistenza</b> (induzione su $|G|$). Se $\G$ è indecomponibile (es. $|G|=1$), $\atoms:=\{\G\}$. Altrimenti $\G=G_1\ssum G_2$ con $G_i$ propri; poni $\mathcal A':=\mathcal A_{G_1}\cup\mathcal A_{G_2}$. Allora $\G=\Ssum\mathcal A'$, quindi (Thm 1.13) c'è una TD simpliciale con bag $\mathcal A'$; il Lemma 1.8 la rende small e simpliciale (i separatori si restringono a sotto-cricche). Le bag della small TD sono atomi e nessuno è contenuto in un altro.</div>
+  <div class="step"><b>Unicità.</b> Siano $\atoms,\atoms'$ due famiglie valide e $H\in\atoms$. Per la proprietà (2) $H=\Ssum\{H\cap H' : H'\in\atoms'\}$ (restringendo la decomposizione); siccome $H$ è indecomponibile, uno dei pezzi è tutto $H$, cioè $H\subseteq H'$ per qualche $H'\in\atoms'$. Simmetricamente ogni $H'$ sta in qualche $H''\in\atoms$; da $H\subseteq H'\subseteq H''$ e (3) segue $H=H'=H''$. Quindi $\atoms=\atoms'$.</div>
+</div></details>
+
+<div class="goal"><b>Riassunto 1.2</b> — somma simpliciale = incollare lungo cricche · decomposizioni simpliciali ⇔ TD con separatori-cricca · ogni grafo ha atomi simpliciali unici.</div>
+
+<!-- ===================================================================== -->
+<h2 class="section" id="s1-3" data-toc="1.3 Grafi chordali">1.3 Decomposizioni dei grafi chordali</h2>
+<div class="goal"><b>Obiettivo:</b> i grafi chordali (tutti i cicli indotti sono triangoli) sono esattamente i grafi con una tree decomposition le cui bag sono <b>cricche</b>, ed esattamente quelli con un <b>ordine di eliminazione perfetto</b>.</div>
+
+<div class="box def" id="def-1.16">
+  <div class="label">Definizione 1.16 <span class="name">corda, grafo chordale</span></div>
+  <p>Una <b>corda</b> di un ciclo $C$ in $\G$ è un arco tra due vertici non consecutivi di $C$. $\G$ è <b>chordale</b> se ogni ciclo di lunghezza almeno 4 ha una corda (equivalentemente: non ci sono cicli <b>indotti</b> di lunghezza ≥ 4).</p>
+</div>
+
+<div class="box lemma" id="lemma-1.17">
+  <div class="label">Lemma 1.17</div>
+  <p>Ogni grafo chordale simplicialmente indecomponibile è un grafo completo.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag hard">costruzione del ciclo indotto</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> se $\G$ non è completo, separa due vertici non adiacenti $v,w$ con un separatore <b>minimale</b> $X$. Siccome $\G$ è indecomponibile, $X$ non è una cricca: ci sono $x,y\in X$ non adiacenti. Per minimalità, sia $x$ che $y$ hanno vicini sia nel lato di $v$ che in quello di $w$. Un cammino minimo $x\to y$ attraverso il lato di $v$ più uno attraverso il lato di $w$ formano un <b>ciclo indotto</b> di lunghezza ≥ 4. Contraddizione con chordale.</div>
+  <div class="step">Sia $vw\notin\EG$, $X$ un $v$-$w$-separatore inclusione-minimale, $V$ la componente di $v$ in $\G\setminus X$, $W:=\VG\setminus(X\cup V)$, $G_V:=\G[V\cup X]$, $G_W:=\G[W\cup X]$.</div>
+  <div class="step">Se $\G[X]$ fosse completo, $\G=G_V\ssum G_W$ con pezzi propri: contro l'indecomponibilità. Quindi esistono $x\neq y\in X$ con $xy\notin\EG$.</div>
+  <div class="step"><b>Minimalità ⇒ $\Nb(V)=X$ e ogni $x\in X$ ha un vicino nella componente di $w$:</b> se $x$ non avesse vicini in $V$, $X\setminus\{x\}$ separerebbe ancora $v$ da $w$.</div>
+  <div class="step">Sia $P$ un cammino minimo $x$–$y$ con interno in $V$ e $Q$ uno con interno nella componente di $w$. $P\cup Q$ è un ciclo; non ha corde: niente archi tra $V$ e $W$ (li separa $X$), niente corde interne a $P$ o $Q$ (sono minimi), e $xy\notin\EG$. Lunghezza ≥ 4 perché $P$ e $Q$ hanno ciascuno almeno un vertice interno. ⚡ Contraddizione.</div>
+</div></details>
+
+<div class="box thm" id="thm-1.18">
+  <div class="label">Teorema 1.18</div>
+  <p>$\G$ è chordale <b>se e solo se</b> $\G$ ha una tree decomposition in cui <b>tutte le bag sono cricche</b>.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">media</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> (⇒) decomponi in atomi simpliciali: sono chordali (sottografi indotti) e indecomponibili, quindi completi. (⇐) un ciclo indotto lungo dovrebbe “girare intorno” nell'albero, ma l'albero non ha giri: deve passare per un separatore, che sta in una bag-cricca e quindi crea una corda.</div>
+  <div class="step"><b>(⇒)</b> Il Lemma 1.17 dice che gli atomi (Thm 1.15) sono cricche; il Teorema 1.13 dà la tree decomposition le cui bag sono gli atomi.</div>
+  <div class="step"><b>(⇐)</b> Sia $C$ un ciclo indotto di lunghezza ≥ 4 e $u,w\in C$ non adiacenti. Allora $u,w$ non stanno in una bag comune (le bag sono cricche!), quindi stanno in bag “separate” e un separatore $\sep(st)$ lungo il cammino tra loro separa $u$ da $w$. I due archi di $C$ tra $u$ e $w$ devono entrambi passare per il separatore: ci sono due vertici di $C$ (uno per lato del ciclo) nella stessa bag, quindi adiacenti — una corda. ⚡</div>
+</div></details>
+
+<div class="demo" data-demo="chordal"></div>
+
+<!-- ===================================================================== -->
+<h2 class="section" id="s1-4" data-toc="1.4 Ordini di eliminazione">1.4 Ordini di eliminazione</h2>
+
+<div class="box def" id="def-1.19">
+  <div class="label">Definizione 1.19 <span class="name">ordine di eliminazione, fill-in</span></div>
+  <p>Sia $\ord$ un ordine lineare su $\VG$, $\VG=\{v_1\ord v_2\ord\dots\ord v_n\}$. Poniamo $\Vi{0}:=V$ e $\Vi{i}:=\{v_{i+1},\dots,v_n\}$, e definiamo
+  $$\Gi{0}:=\G,\qquad \Fi{i} := \Big\{\, wx\in\tbinom{\Vi{i}}{2} \;\Big|\; w,x\in \Nb_{\Gi{i-1}}(v_i),\; wx\notin E(\Gi{i-1})\Big\},\qquad \Gi{i} := \Gi{i-1}[\Vi{i}] + \Fi{i}.$$
+  In $\Gi{i}$ il vertice $v_i$ è cancellato e i suoi vicini vengono collegati tra loro; $\Fi{i}$ sono gli archi nuovi, il <b>fill-in</b> in $v_i$. Il fill-in di $\ord$ è $\Fill := \bigcup_{i=1}^n \Fi{i}$. L'ordine è un <b>ordine di eliminazione perfetto</b> se $\Fill=\emptyset$.</p>
+</div>
+<div class="intuition"><b>Intuizione — l'eliminazione gaussiana dei grafi:</b> eliminare $v$ è come eliminare una variabile da un sistema: tutte le variabili che “parlavano” con $v$ ora parlano tra loro. Il fill-in sono le nuove dipendenze create. Un ordine perfetto non crea nulla: ogni vertice eliminato ha un vicinato che è già una cricca (vertice <b>simpliciale</b>). La taglia massima di $\{v_i\}\cup\Nb(v_i)$ durante il processo è esattamente la (width+1) di una tree decomposition: <b>ordini di eliminazione e tree decomposition sono due facce della stessa medaglia</b>.</div>
+
+<div class="demo" data-demo="elimination"></div>
+
+<div class="box def" id="def-1.20">
+  <div class="label">Definizione 1.20 <span class="name">compatibilità</span></div>
+  <p>$\ord$ è <b>compatibile</b> con $\TD$ se ogni arco di fill-in è coperto da una bag: $\Fill\subseteq\bigcup_{t\in\VT}\binom{\B(t)}{2}$.</p>
+</div>
+<div class="box lemma" id="lemma-1.21">
+  <div class="label">Lemma 1.21</div>
+  <p>Per ogni tree decomposition $\TD$ di $\G$ esiste un ordine di eliminazione di $\G$ compatibile con $\TD$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">media</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> mangia l'albero dalle foglie. Un vertice che compare solo in una foglia $t$ (non nel genitore) ha tutti i vicini dentro $\B(t)$: eliminarlo crea archi solo dentro $\B(t)$, già “coperti”.</div>
+  <ol>
+    <li>Radica $\T$ arbitrariamente; prendi una foglia $t$ con genitore $s$.</li>
+    <li>Se $\B(t)\subseteq\B(s)$, cancella $t$ da $\T$ e ripeti.</li>
+    <li>Altrimenti c'è $v\in\B(t)\setminus\B(s)$. Per (T.2) $v$ vive <b>solo</b> in $t$, e per (T.1) ogni arco $vw$ è in una bag contenente $v$, cioè $\B(t)$: quindi $\Nb_G(v)\subseteq\B(t)$. Elimina $v$: il fill-in sta in $\binom{\B(t)}{2}$.</li>
+    <li>Togliendo $v$ dalla bag otteniamo una tree decomposition del nuovo grafo (gli archi nuovi stanno in $\B(t)$). Ripeti.</li>
+  </ol>
+</div></details>
+
+<div class="box thm" id="thm-1.22">
+  <div class="label">Teorema 1.22</div>
+  <p>Un grafo è chordale <b>se e solo se</b> ha un ordine di eliminazione perfetto.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">facile con i risultati precedenti</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> (⇒) bag-cricche + Lemma 1.21: il fill-in sta in bag che sono già cricche, quindi è vuoto. (⇐) in un ciclo lungo, il <b>primo</b> vertice eliminato “chiude” i suoi due vicini sul ciclo con un arco, che deve già esistere: è una corda.</div>
+  <div class="step"><b>(⇒)</b> $\G$ chordale ⇒ TD con bag-cricche (Thm 1.18) ⇒ ogni ordine compatibile ha fill-in dentro cricche, cioè archi già esistenti ⇒ è perfetto; e un ordine compatibile esiste (Lemma 1.21).</div>
+  <div class="step"><b>(⇐)</b> Sia $C$ un ciclo di lunghezza ≥ 4 e $v$ il primo vertice di $C$ eliminato, con vicini $w,x$ su $C$. Al momento dell'eliminazione $w,x$ sono ancora vicini di $v$, quindi $wx\in\Fill\cup\EG=\EG$: una corda di $C$.</div>
+</div></details>
+
+<div class="goal"><b>Riassunto cap. 1.3–1.4</b>: $\;\G$ chordale $\iff$ TD con bag-cricche $\iff$ ordine di eliminazione perfetto $\iff$ atomi simpliciali completi.</div>
+
+<!-- ===================================================================== -->
+<h1 class="chapter-title" id="ch2" data-toc="2 · Componenti biconnesse"><span class="num">2</span>Decomposizioni in componenti biconnesse</h1>
+<div class="goal"><b>Obiettivo:</b> prima i separatori erano cricche; ora decomponiamo il grafo in pezzi <b>altamente connessi</b> e memorizziamo la decomposizione in una tree decomposition di <b>adhesion piccola</b>. Per la 2-connettività (pezzi senza cutvertex, adhesion ≤ 1) tutto si calcola in <b>tempo lineare</b> con una DFS.</div>
+
+<div class="box def" id="def-kconn">
+  <div class="label">$k$-connettività</div>
+  <p>$\G$ è <b>$k$-connesso</b> se $|G|>k$ e per ogni $X\subseteq\VG$ con $|X|\lt k$ il grafo $\G\setminus X$ è connesso. Un vertice $v$ tale che $\G\setminus v$ ha più componenti di $\G$ è un <b>cutvertex</b>.</p>
+</div>
+<div class="intuition"><b>Problema:</b> vorremmo dire “decomponi in sottografi 2-connessi massimali”, ma vertici isolati e <b>ponti</b> non stanno in nessun sottografo 2-connesso. Per questo i <i>blocchi</i> includono anche questi casi degeneri.</div>
+
+<div class="box def" id="def-2.1">
+  <div class="label">Definizione 2.1 <span class="name">ponte</span></div>
+  <p>Un arco $e\in\EG$ è un <b>ponte</b> se $\G-e$ ha più componenti connesse di $\G$.</p>
+</div>
+<div class="box def" id="def-2.2">
+  <div class="label">Definizione 2.2 <span class="name">blocco</span></div>
+  <p>Un <b>blocco</b> di $\G$ è un insieme $B\subseteq\VG$ inclusione-massimale tale che (1) $\G[B]$ è connesso e (2) $\G[B]$ non ha un 1-separatore (cutvertex). Un blocco <b>proprio</b> ha ordine ≥ 3.</p>
+  <p class="muted" style="margin:0">Osservazione: ogni vertice, arco e ciclo di $\G$ è contenuto in un blocco.</p>
+</div>
+
+<div class="box lemma" id="lemma-2.3">
+  <div class="label">Lemma 2.3 <span class="name">struttura dei blocchi</span></div>
+  <p>Sia $B$ un blocco di un grafo non vuoto $\G$. Allora vale esattamente una tra: (1) $\G[B]$ è 2-connesso; (2) $B=\{v,w\}$ con $vw$ un ponte; (3) $B=\{v\}$ con $v$ isolato.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">facile</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> distinguere per taglia. Un blocco con 2 vertici è un arco; se non fosse un ponte, starebbe in un ciclo, e il ciclo starebbe in un blocco più grande.</div>
+  <ul>
+    <li>$|B|\ge 3$: connesso e senza cutvertex = 2-connesso.</li>
+    <li>$|B|=2$, $B=\{v,w\}$: $e=vw\in\EG$ (connesso). Se $e$ non è un ponte, sta in un ciclo $C$, che sta in un blocco $\supsetneq B$: contro la massimalità.</li>
+    <li>$|B|=1$, $B=\{v\}$: se $v$ avesse un arco $vw$, quell'arco starebbe in un blocco $\supsetneq B$.</li>
+  </ul>
+</div></details>
+
+<div class="box lemma" id="lemma-2.4">
+  <div class="label">Lemma 2.4 <span class="name">intersezione di blocchi</span></div>
+  <p>Siano $B_1\neq B_2$ blocchi di $\G$. (1) $|B_1\cap B_2|\le 1$. (2) Se $|B_1\cap B_2|=1$, l'unico vertice comune è un <b>cutvertex</b>.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">media</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> due blocchi che condividono ≥ 2 vertici si “fondono” in un pezzo ancora senza cutvertex — contro la massimalità. Se ne condividono uno, $z$, e $z$ non fosse un cutvertex, un cammino che evita $z$ fonderebbe di nuovo i blocchi.</div>
+  <div class="step"><b>(1)</b> Se $|B_1\cap B_2|\ge2$ allora $|B_i|\ge3$. Sia $H=\G[B_1\cup B_2]$ e supponiamo $v$ cutvertex di $H$ con $u,w$ in componenti diverse di $H\setminus v$. Ma $B_1\setminus v$ e $B_2\setminus v$ sono connessi (niente cutvertex) e si intersecano ancora (avevano ≥ 2 vertici in comune): $H\setminus v$ è connesso. Quindi $H$ è senza cutvertex, contro la massimalità.</div>
+  <div class="step"><b>(2)</b> $B_1\cap B_2=\{z\}$. Se $v_1\in B_1\setminus B_2$ e $v_2\in B_2\setminus B_1$ fossero collegati da un cammino $P$ in $\G\setminus z$, allora $\G[B_1\cup B_2\cup V(P)]$ sarebbe 2-connesso: contraddizione.</div>
+</div></details>
+<div class="box cor" id="cor-2.5"><div class="label">Corollario 2.5</div><p>Ogni arco di $\G$ è contenuto in un <b>unico</b> blocco.</p></div>
+
+<div class="box def" id="def-2.6">
+  <div class="label">Definizione 2.6 <span class="name">block graph</span></div>
+  <p>Il <b>block graph</b> $\FG$ ha un vertice nuovo $s_v$ per ogni cutvertex $v$, un vertice nuovo $t_B$ per ogni blocco $B$, e archi $s_vt_B$ per ogni cutvertex $v$ e blocco $B$ con $v\in B$.</p>
+</div>
+<div class="box thm" id="thm-2.7">
+  <div class="label">Teorema 2.7</div>
+  <p>Per ogni grafo $\G$, il block graph $\FG$ è una <b>foresta</b>.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">facile</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> un ciclo nel block graph sarebbe un “anello” di blocchi incollati in cutvertex distinti: l'unione sarebbe 2-connessa (puoi girare intorno all'anello), quindi un blocco più grande.</div>
+  <p>Un ciclo $t_1,s_1,\dots,t_k,s_k$ in $\FG$ dà blocchi $B_1,\dots,B_k$ con $H:=\bigcup_i\G[B_i]$ 2-connesso: togliendo un vertice qualsiasi, l'anello resta collegato dall'altra parte. Contro la massimalità dei $B_i$.</p>
+</div></details>
+
+<div class="box thm" id="thm-2.8">
+  <div class="label">Teorema 2.8 <span class="name">decomposizione in componenti biconnesse</span></div>
+  <p>Ogni grafo $\G$ ha una tree decomposition di <b>adhesion ≤ 1</b> le cui bag sono esattamente i <b>blocchi</b> di $\G$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">facile</span></summary><div class="proof-body">
+  <ul>
+    <li>$\T$ si ottiene dalla foresta $\FG$ aggiungendo archi tra le componenti (per farne un albero).</li>
+    <li>$\B(t_B)=B$ e $\B(s_v)=\{v\}$. Ogni arco sta in un blocco (T.1); un vertice non-cut sta in un solo blocco, un cutvertex $v$ sta in $s_v$ e in tutti i $t_B$ adiacenti — una stella, connessa (T.2).</li>
+    <li>I separatori sono $\{v\}$ (o $\emptyset$ tra componenti): adhesion ≤ 1.</li>
+    <li>Rendi la decomposizione small (Lemma 1.8): le bag $\{v\}$ dei cutvertex spariscono, restano solo i blocchi.</li>
+  </ul>
+</div></details>
+
+<div class="box lemma" id="lemma-2.9">
+  <div class="label">Lemma 2.9 <span class="name">raffinare blocco per blocco</span></div>
+  <p>Siano $B_1,\dots,B_\ell$ i blocchi di $\G$, $G_i:=\G[B_i]$, e $(T_i,\beta_i)$ una tree decomposition di $G_i$. Allora esiste una tree decomposition $\TD$ di $\G$ con $\{\B(t)\mid t\in\VT\}=\bigcup_i\{\beta_i(t)\mid t\in V(T_i)\}$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">media</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> come il Teorema 2.8, ma invece di una bag per blocco usi la decomposizione del blocco. Le decomposizioni dei blocchi si attaccano tra loro in un nodo che contiene il cutvertex comune. Conseguenza: <b>il tree width di un grafo è il massimo dei tree width dei suoi blocchi</b>.</div>
+  <p>Per ogni cutvertex $u_k\in B_i$ fissa un nodo $w_{i,k}\in V(T_i)$ con $u_k\in\beta_i(w_{i,k})$. Parti dall'unione disgiunta dei $T_i$; per ogni coppia di blocchi con cutvertex comune $u$ aggiungi l'arco $w_{i,u}w_{j,u}$ se $T_i,T_j$ non sono già connessi (ottieni una foresta perché $\FG$ lo è), poi connetti le componenti. Ogni arco sta in un blocco (T.1). Un vertice non-cut ha $\Binv(v)=\beta_i^{-1}(v)$; per un cutvertex $\Binv(v)$ è l'unione dei suoi sottoalberi nei vari $T_i$, collegati dagli archi aggiunti tra i $w_{i,v}$: connesso (T.2).</p>
+</div></details>
+
+<div class="box thm" id="thm-2.10">
+  <div class="label">Teorema 2.10 <span class="name">tempo lineare</span></div>
+  <p>Una decomposizione in componenti biconnesse si calcola in tempo $\Oh(n+m)$.</p>
+</div>
+<p>Il resto della sezione è la dimostrazione: una <b>DFS arricchita</b> (Hopcroft–Tarjan).</p>
+
+<h3 id="dfs-low">Alberi DFS e la funzione low</h3>
+<div class="box def" id="def-2.11">
+  <div class="label">Definizione 2.11 <span class="name">albero DFS, backedge</span></div>
+  <p>Sia $\G$ connesso. Un albero ricoprente radicato $\T$ è un <b>albero DFS</b> se per ogni arco $vw\in\EG$ vale $w\anc v$ oppure $v\anc w$ (gli estremi sono sempre <b>confrontabili</b>: antenato/discendente). Un arco orientato $(v,w)$ è un <b>backedge</b> se $w\sanc v$ e $(w,v)\notin\ET$.</p>
+</div>
+<div class="intuition"><b>Perché le DFS sono magiche:</b> non esistono “archi trasversali” tra rami diversi. Ogni arco non dell'albero torna verso un antenato. Quindi tutta la struttura di connettività sta nel <b>quanto in alto</b> ogni sottoalbero riesce a risalire con un backedge.</div>
+
+<div class="box def" id="def-low">
+  <div class="label">Funzione low</div>
+  $$\low(v) := \begin{cases}\text{il } \anc\text{-minimo } w\anc v \text{ tale che esiste } x \text{ con } v\anc x \text{ e } (x,w) \text{ backedge}\\ v \quad\text{se tale } w \text{ non esiste}\end{cases}$$
+  <p><b>Calcolo in tempo lineare durante la DFS:</b></p>
+  <ol>
+    <li>inizializza $\low[v]\leftarrow v$;</li>
+    <li>quando scopri un backedge $(v,w)$: $\low[v]\leftarrow\min\{\low[v],w\}$;</li>
+    <li>quando la DFS torna dal figlio $x$ a $v$: $\low[v]\leftarrow\min\{\low[v],\low[x]\}$.</li>
+  </ol>
+  <p class="muted" style="margin:0">(il minimo è rispetto all'ordine di scoperta, che sugli antenati coincide con $\anc$)</p>
+</div>
+<details class="proof"><summary>Perché il calcolo è corretto <span class="tag">facile</span></summary><div class="proof-body">
+  <p>Il sottoalbero di $v$ è $\{v\}\cup$ i sottoalberi dei figli: le regole (2) e (3) calcolano esattamente il minimo sui backedge che partono dal sottoalbero. Tutti i candidati $w$ sono antenati di qualche $x$ nel sottoalbero e $v$ stesso è antenato di $x$, quindi $w$ e $v$ sono confrontabili; quelli sotto $v$ hanno numero di scoperta più grande di $v$ e vengono “battuti” dall'inizializzazione $\low[v]=v$.</p>
+</div></details>
+
+<div class="box lemma" id="lemma-2.12">
+  <div class="label">Lemma 2.12 <span class="name">test del cutvertex</span></div>
+  <p>Sia $(v,w)\in\ET$ con $v\anc\low(w)$. Allora $v$ è un cutvertex che separa $\{x\mid w\anc x\}$ (il sottoalbero di $w$) da $\VG\setminus\{x\mid w\anc x\}$.</p>
+</div>
+<div class="intuition"><b>Intuizione:</b> $\low(w)$ non sale sopra $v$ ⇒ dal sottoalbero di $w$ non c'è nessuna “scala di emergenza” che scavalca $v$. Tutti i cammini verso l'esterno passano per $v$: $v$ è un collo di bottiglia. (Per la radice serve che abbia ≥ 2 figli perché l'altro lato sia non vuoto.)</div>
+
+<div class="box lemma" id="lemma-2.13">
+  <div class="label">Lemma 2.13</div>
+  <p>Siano $v\anc w\anc x$ con $vx\in\EG$. Allora $v,w,x$ appartengono allo stesso blocco.</p>
+</div>
+<div class="intuition">Il cammino nell'albero $v\to w\to x$ più l'arco $xv$ chiude un <b>ciclo</b> (o è un arco / un vertice nei casi degeneri) — e ogni ciclo sta in un blocco.</div>
+
+<div class="box cor" id="cor-2.14">
+  <div class="label">Corollario 2.14</div>
+  <p>Siano $(v,w),(w,x)\in\ET$. Allora $vw$ e $wx$ sono nello stesso blocco $\iff$ $\low(x)\anc v$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">facile</span></summary><div class="proof-body">
+  <p>(⇐) $\low(x)\anc v$: c'è un backedge da un discendente $y$ di $x$ a un antenato $u\anc v$; per il Lemma 2.13 il ciclo $u\to v\to w\to x\to y\to u$ contiene entrambi gli archi. (⇒) Se $\low(x)$ non sale sopra $v$, cioè $w\anc\low(x)$, per il Lemma 2.12 $w$ è un cutvertex che separa il sottoalbero di $x$ dal resto: $wx$ e $vw$ stanno in blocchi diversi.</p>
+</div></details>
+
+<div class="box def" id="alg-colouring">
+  <div class="label">Algoritmo di colorazione</div>
+  <p>Colora gli archi di $\T$ partendo dalla radice:</p>
+  <ul>
+    <li>tutti gli archi incidenti alla radice ricevono colori <b>diversi</b>;</li>
+    <li>sia $(v,w)\in\ET$ di colore $c$ e $x$ un figlio di $w$: se $\low(x)\anc v$, l'arco $(w,x)$ riceve colore $c$; altrimenti un colore <b>nuovo</b>.</li>
+  </ul>
+  <p>Per un colore $c$ sia $V(c)$ l'insieme dei vertici incidenti ad archi di colore $c$.</p>
+</div>
+<div class="box lemma" id="lemma-2.15">
+  <div class="label">Lemma 2.15</div>
+  <p>Gli insiemi $V(c)$ sono esattamente i blocchi di $\G$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">media</span></summary><div class="proof-body">
+  <div class="step"><b>Claim 1:</b> per ogni colore $c$ c'è un blocco $B\supseteq V(c)$. Archi consecutivi dello stesso colore sono nello stesso blocco (Cor. 2.14); un colore forma un sottoalbero connesso di $\T$, quindi (unicità del blocco di un arco, Cor. 2.5) tutto il colore sta in un blocco.</div>
+  <div class="step"><b>Claim 2:</b> per ogni blocco $B$ c'è un colore $c$ con $B\subseteq V(c)$. Sia $v$ il primo vertice di $B$ visitato dalla DFS. Ogni $w\in B$ è discendente di $v$ e il cammino $P_w$ nell'albero da $v$ a $w$ ha tutti gli archi dello stesso colore: se due archi consecutivi $(x,y),(y,z)$ avessero colori diversi, $y$ sarebbe un cutvertex (Lemma 2.12) dentro $B$ — impossibile. Inoltre cammini verso $w,w'\in B$ diversi non possono partire da $v$ con colori diversi: un cammino $w$–$w'$ in $\G[B]\setminus v$ dovrebbe passare per un antenato di $v$, contro la scelta di $v$.</div>
+</div></details>
+
+<div class="demo" data-demo="blocks-dfs"></div>
+
+<div class="goal"><b>Riassunto cap. 2</b> — blocchi = insiemi connessi massimali senza cutvertex · sono vertici isolati, ponti o 2-connessi · formano una tree decomposition (adhesion ≤ 1) tramite i cutvertex · si calcola in tempo lineare con DFS + low. <br><b>Outlook:</b> la decomposizione in componenti <b>3-connesse</b> (SPQR) è più delicata; per $k\ge4$ servono tecniche diverse.</div>
+
+<!-- ===================================================================== -->
+<h1 class="chapter-title" id="ch3" data-toc="3 · Tree Width"><span class="num">3</span>Tree Width</h1>
+
+<h2 class="section" id="s3-1" data-toc="3.1 Definizione ed esempi">3.1 Definizione, esempi e fatti di base</h2>
+<div class="box def" id="def-3.1">
+  <div class="label">Definizione 3.1 <span class="name">tree width</span></div>
+  $$\tw(\G) := \min\{\,\wd\TD \mid \TD \text{ tree decomposition di } \G\,\},\qquad \wd\TD=\max_{t\in\VT}|\B(t)|-1.$$
+</div>
+<div class="box obs" id="obs-3.2">
+  <div class="label">Osservazione 3.2</div>
+  <p>$0\le\tw(\G)\le|G|-1$ (la decomposizione banale), e $\tw(\emptyset)=-1$.</p>
+  <p><b>Esempi:</b> $\tw(F)=1$ per ogni foresta con almeno un arco · $\tw(C)=2$ per ogni ciclo · $\tw(K_n)=n-1$.</p>
+</div>
+<div class="intuition"><b>Upper bound vs lower bound.</b> Per dire $\tw(\G)\le k$ basta <b>esibire</b> una decomposizione. Per dire $\tw(\G)\ge k$ bisogna escludere <b>tutte</b> le decomposizioni — molto più difficile! Come si dimostra $\tw(C_n)\ge2$? Strumenti: cricche (Lemma 1.6), <b>minori</b> (qui sotto), separatori bilanciati (§3.2), poliziotti e bramble (cap. 4).</div>
+
+<h3 id="tw-minors">Minori</h3>
+<div class="box def" id="def-minor">
+  <div class="label">Minori e minor model</div>
+  <p>$\H$ è un <b>minore</b> di $\G$ se si ottiene da $\G$ (1) cancellando archi, (2) cancellando vertici, (3) contraendo archi.</p>
+  <p>Un <b>minor model</b> di $\H$ in $\G$ consiste in: per ogni $u\in V(\H)$ un sottografo <b>connesso</b> $\Br{u}\subseteq\G$ (il <b>branch set</b>), con $\Br{u}\cap\Br{u'}=\emptyset$ per $u\neq u'$; per ogni arco $uu'\in E(\H)$ un arco $vv'\in\EG$ con $v\in V(\Br{u})$, $v'\in V(\Br{u'})$.</p>
+</div>
+<div class="box lemma" id="lemma-3.3"><div class="label">Lemma 3.3</div><p>$\H$ è un minore di $\G$ $\iff$ $\H$ ha un minor model in $\G$.</p></div>
+<div class="intuition"><b>Intuizione:</b> ogni vertice di $\H$ è un “continente” connesso di $\G$ che è stato schiacciato in un punto; gli archi di $\H$ sono ponti tra continenti. Contrarre = fondere, quindi i branch set registrano chi è stato fuso con chi.</div>
+
+<div class="box lemma" id="lemma-3.4">
+  <div class="label">Lemma 3.4 <span class="name">monotonia per sottografi</span></div>
+  <p>Se $\H\subseteq\G$ allora $\tw(\H)\le\tw(\G)$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">facile</span></summary><div class="proof-body"><p>Cancella da tutte le bag di una decomposizione di $\G$ i vertici di $\VG\setminus V(\H)$: (T.1) e (T.2) restano vere e le bag non crescono.</p></div></details>
+
+<div class="box lemma" id="lemma-3.5">
+  <div class="label">Lemma 3.5 <span class="name">monotonia per minori</span></div>
+  <p>Se $\H$ è un minore di $\G$ allora $\tw(\H)\le\tw(\G)$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">media</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> sostituisci in ogni bag ogni vertice di $\G$ con il vertice di $\H$ nel cui branch set sta. Le bag non crescono (ogni vertice di $\G$ sta in al più un branch set) e le condizioni restano vere grazie alla connessione dei branch set (Corollario 1.3!).</div>
+  <p>Siano $\TD$ una TD di $\G$ e $(\Br{u})_{u\in V(\H)}$ un minor model. Definisci $\beta'(t) := \{u\in V(\H)\mid V(\Br{u})\cap\B(t)\neq\emptyset\}$.</p>
+  <ul>
+    <li><b>(T.2):</b> $\beta'^{-1}(u)=\Binv(V(\Br{u}))$, connesso per il Cor. 1.3 perché $\Br{u}$ è connesso.</li>
+    <li><b>(T.1):</b> l'arco $uu'$ è realizzato da $vv'$ con $v\in\Br{u}$, $v'\in\Br{u'}$; la bag che contiene $vv'$ dà a $\beta'$ sia $u$ che $u'$.</li>
+    <li><b>Width:</b> $|\beta'(t)|\le|\B(t)|$ perché i branch set sono disgiunti.</li>
+  </ul>
+</div></details>
+
+<div class="demo" data-demo="minors"></div>
+
+<h3 id="tw-obstructions">Tree width piccolo e minori proibiti</h3>
+<div class="box def" id="def-hadwiger"><div class="label">Numero di Hadwiger</div><p>$\had(\G)$ è il massimo $n$ tale che $K_n$ è un minore di $\G$.</p></div>
+
+<div class="grid2">
+<div class="box thm" id="thm-tw1">
+  <div class="label">Tree width 1</div>
+  <p>Sono equivalenti:</p>
+  <ol><li>$\tw(\G)\le1$</li><li>$K_3$ non è minore di $\G$</li><li>$\G$ è una foresta</li><li>$\had(\G)\le2$</li></ol>
+</div>
+<div class="box thm" id="thm-tw2">
+  <div class="label">Tree width 2</div>
+  <p>Sono equivalenti:</p>
+  <ol><li>$\tw(\G)\le2$</li><li>$K_4$ non è minore di $\G$</li><li>ogni blocco proprio di $\G$ è <b>series-parallel</b> (Lemma 3.8)</li><li>$\had(\G)\le3$</li></ol>
+  <p class="muted" style="margin:0">(2)⇒(1): esercizio.</p>
+</div>
+</div>
+<details class="proof"><summary>Dimostrazione per tree width 1 <span class="tag">facile</span></summary><div class="proof-body">
+  <div class="step"><b>(1)⇒(2)</b> $\tw(K_3)=2$ (cricca, Lemma 1.6) e il tree width è minor-monotono (Lemma 3.5).</div>
+  <div class="step"><b>(2)⇒(3)</b> se $\G$ avesse un ciclo, contraendone gli archi fino a 3 vertici otterresti $K_3$.</div>
+  <div class="step"><b>(3)⇒(1)</b> una bag per arco, disposte come la foresta (più archi per collegare le componenti).</div>
+  <div class="step"><b>(2)⇔(4)</b> per definizione di $\had$ (e $K_3$ minore ⇒ $K_2$ minore).</div>
+</div></details>
+
+<div class="box warn" id="obs-tw3">
+  <div class="label">Tree width ≥ 3: la catena si rompe</div>
+  <p>Per ogni $k$ esiste un grafo $G_k$ con $\tw(G_k)=k$, $K_5$ <b>non</b> minore e $\had(G_k)=4$: le griglie $k\times k$ (planari, quindi senza minori $K_5$; contengono $K_4$). Quindi “nessun $K_{k+2}$ minore” <b>non</b> caratterizza tw ≤ k per $k\ge3$.</p>
+</div>
+
+<div class="box def" id="def-sp">
+  <div class="label">Grafi series-parallel</div>
+  <p>La classe dei grafi series-parallel $(\G,s,t)$ con sorgente $s$ e pozzo $t$ è definita induttivamente:</p>
+  <ul>
+    <li><b>base:</b> un singolo arco $st$;</li>
+    <li><b>composizione in serie:</b> da $(G_1,s_1,t_1)$ e $(G_2,s_2,t_2)$ identifica $t_1=s_2$; nuova sorgente $s_1$, nuovo pozzo $t_2$;</li>
+    <li><b>composizione in parallelo:</b> identifica $s_1=s_2$ e $t_1=t_2$.</li>
+  </ul>
+  <p>$\G$ è series-parallel se esistono $s,t$ con $(\G,s,t)$ series-parallel.</p>
+</div>
+<div class="box lemma" id="lemma-3.6">
+  <div class="label">Lemma 3.6</div>
+  <p>Se $\G$ è series-parallel allora $\tw(\G)\le2$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">facile</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> rafforza l'ipotesi induttiva: <b>esiste una decomposizione di width ≤ 2 con $s$ e $t$ nella stessa bag</b>. Questo invariante permette di incollare.</div>
+  <ul>
+    <li><b>Base:</b> la bag $\{s,t\}$.</li>
+    <li><b>Serie:</b> aggiungi una bag nuova $\{s_1,t_1{=}s_2,t_2\}$ (3 vertici!) collegata alla bag $\{s_1,t_1\}$ di $G_1$ e alla bag $\{s_2,t_2\}$ di $G_2$. La nuova bag contiene $s,t$.</li>
+    <li><b>Parallelo:</b> collega le due bag $\{s_1,t_1\}$ e $\{s_2,t_2\}$ (che ora sono lo stesso insieme $\{s,t\}$) con un arco.</li>
+  </ul>
+</div></details>
+
+<div class="box lemma" id="lemma-3.7">
+  <div class="label">Lemma 3.7</div>
+  <p>$\tw(\G)=k$ $\iff$ il massimo tree width dei blocchi di $\G$ è $k$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">facile</span></summary><div class="proof-body"><p>(⇒) monotonia per sottografi (i blocchi inducono sottografi). (⇐) Lemma 2.9: si incollano decomposizioni ottimali dei blocchi senza creare bag nuove, quindi $\wd\TD=\max_i\wd(T_i,\beta_i)$.</p></div></details>
+
+<div class="box lemma" id="lemma-3.8">
+  <div class="label">Lemma 3.8</div>
+  <p>$\tw(\G)\le2$ $\iff$ per ogni blocco proprio $B$ di $\G$ il grafo $\G[B]$ è series-parallel.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag hard">induzione “a ritroso”</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> in un grafo 2-connesso di tw ≤ 2, una foglia della decomposizione contiene un vertice $v$ di grado esattamente 2, con vicini $u,w$. Toglilo e aggiungi l'arco $uw$ (è una “serie” schiacciata). Per induzione il grafo più piccolo è series-parallel; nella sua costruzione l'arco $uw$ compare come caso base: rimpiazzalo con il triangolo $u,v,w$ costruito in serie/parallelo.</div>
+  <div class="step">Per il Lemma 3.7 possiamo assumere $\G$ 2-connesso. (⇐) è il Lemma 3.6.</div>
+  <div class="step">(⇒) Se $|G|\le3$: è un triangolo, series-parallel. Altrimenti prendi una decomposizione small di width ≤ 2 (≥ 2 bag); una foglia $t$ con genitore $s$ ha un $v\in\B(t)\setminus\B(s)$ con $\Nb(v)\subseteq\B(t)$. $|\B(t)|\lt3$ darebbe $\deg(v)\le1$, impossibile in un 2-connesso; quindi $\B(t)=\{u,v,w\}$ e $\Nb(v)=\{u,w\}$.</div>
+  <div class="step">$G':=\G\setminus\{v\}+\{uw\}$ ha ancora tw ≤ 2 ed è 2-connesso ⇒ (induzione) series-parallel. Nella sua costruzione l'arco $uw$ è un caso base: sostituiscilo con la costruzione di $\G[\{u,v,w\}]$ (serie $u$–$v$–$w$, eventualmente in parallelo con l'arco $uw$), mantenendo $u,w$ come sorgente e pozzo. Ottieni $\G$.</div>
+</div></details>
+
+<div class="demo" data-demo="series-parallel"></div>
+
+<h3 id="tw-grids">Griglie</h3>
+<div class="box def" id="def-grid">
+  <div class="label">Griglia $G_{m,n}$</div>
+  $$V(\Gmn{m}{n})=[m]\times[n],\qquad E(\Gmn{m}{n})=\Big\{(i,j)(k,\ell)\;\Big|\; (i=k \wedge |j-\ell|=1)\ \vee\ (|i-k|=1\wedge j=\ell)\Big\}.$$
+  <p>Upper bound: $\tw(\Gmn{m}{n})\le\min\{m,n\}$ — una <b>finestra scorrevole</b> di $m+1$ vertici che spazza la griglia colonna per colonna (una <i>path decomposition</i>). Vedremo che vale l'uguaglianza (bramble, §4.4).</p>
+</div>
+<div class="demo" data-demo="grid-td"></div>
+
+<h3 id="tw-ktrees">$k$-alberi: i grafi massimali di tree width $k$</h3>
+<div class="box def" id="def-3.9">
+  <div class="label">Definizione 3.9 <span class="name">$k$-albero</span></div>
+  <ol><li>Una $(k+1)$-cricca è un $k$-albero.</li><li>Se $\G$ è un $k$-albero, $u_1,\dots,u_k$ inducono una $k$-cricca in $\G$ e $v$ è un vertice nuovo, allora $\G+\{v\}+\{u_1v,\dots,u_kv\}$ è un $k$-albero.</li></ol>
+  <p>Un <b>$k$-albero parziale</b> è un sottografo di un $k$-albero. (I 1-alberi sono gli alberi.)</p>
+</div>
+<div class="box def" id="def-kmax">
+  <div class="label">Decomposizione $k$-massimale</div>
+  <p>$\TD$ è <b>$k$-massimale</b> se per ogni $t\in\VT$ e $ts\in\ET$: (1) $|\B(t)|=k+1$, (2) $\G[\B(t)]$ è una cricca, (3) $|\sep(st)|=k$. $\G$ è <i>tree-width-$k$-massimale</i> se ne ha una.</p>
+</div>
+<div class="box lemma" id="lemma-3.10">
+  <div class="label">Lemma 3.10</div>
+  <p>$\G$ è tree-width-$k$-massimale $\iff$ $\G$ è un $k$-albero.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">media</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> le due costruzioni sono la stessa: “attacca un vertice a una $k$-cricca” = “attacca una foglia con bag $\{v\}\cup$ cricca a una bag che contiene la cricca”.</div>
+  <div class="step"><b>(⇒)</b> Induzione su $|T|$. $|T|=1$: $K_{k+1}$. Altrimenti una foglia $t$ con genitore $s$ e $v\in\B(t)\setminus\B(s)$: $\Nb(v)\subseteq\B(t)$, $\B(t)$ è una $(k+1)$-cricca quindi $\Nb(v)=\B(t)\setminus v$ è una $k$-cricca; poiché $|\sep(st)|=k$ e $v\notin\B(s)$, $\Nb(v)=\sep(st)\subseteq\B(s)$. Togliendo $t$ resta una decomposizione $k$-massimale di $\G-v$, un $k$-albero per induzione; riattaccare $v$ a $\Nb(v)$ è il passo (2).</div>
+  <div class="step"><b>(⇐)</b> Induzione su $|G|$. Sia $v$ l'ultimo vertice aggiunto: $\G-v$ ha una decomposizione $k$-massimale; la $k$-cricca $\Nb(v)$ sta in una bag $\B(s)$ (Lemma 1.6!). Aggiungi una foglia $t$ sotto $s$ con $\B(t)=\{v\}\cup\Nb(v)$: è una $(k+1)$-cricca con $|\sep(st)|=k$.</div>
+</div></details>
+<div class="box lemma" id="lemma-3.11"><div class="label">Lemma 3.11</div><p>Ogni grafo con $\tw(\G)\le k$ è un $k$-albero parziale. <span class="muted">(esercizio)</span></p></div>
+<details class="proof"><summary>Schizzo <span class="tag">esercizio</span></summary><div class="proof-body">
+  <p>Prendi una decomposizione small di width ≤ k (se $|G|\le k$ aggiungi vertici fittizi). Completa ogni bag a una cricca (il grafo cresce: ok, cerchiamo un super-grafo). Per avere bag di taglia esattamente $k+1$ e separatori di taglia esattamente $k$, gonfia le bag con vertici del vicino (o con vertici nuovi) lungo gli archi dell'albero, eventualmente inserendo bag intermedie. Il risultato è $k$-massimale ⇒ un $k$-albero (Lemma 3.10) che contiene $\G$.</p>
+</div></details>
+<div class="box cor" id="cor-partial-ktree"><div class="label">Corollario</div><p>La classe dei grafi di tree width ≤ $k$ è esattamente la classe dei <b>$k$-alberi parziali</b>.</p></div>
+
+<div class="demo" data-demo="ktree"></div>
+
+<h3 id="tw-sparsity">Tree width piccolo ⇒ grafo sparso</h3>
+<div class="box thm" id="thm-3.12"><div class="label">Teorema 3.12</div><p>Ogni grafo soddisfa $|\EG|\le|G|\cdot\tw(\G)$.</p></div>
+<div class="box lemma" id="lemma-3.13"><div class="label">Lemma 3.13</div><p>Ogni grafo non vuoto ha un vertice $v$ con $\deg(v)\le\tw(\G)$.</p></div>
+<details class="proof"><summary>Dimostrazione <span class="tag">facile</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> nel $k$-albero che contiene $\G$, l'ultimo vertice aggiunto ha grado $k$. Toglierlo e ripetere: ogni vertice “paga” al più $k$ archi.</div>
+  <p><b>3.13:</b> sia $k=\tw(\G)$; $\G$ è sottografo di un $k$-albero (3.11), il cui ultimo vertice aggiunto ha grado $k$ e quindi grado ≤ $k$ in $\G$. (Alternativa diretta: in una decomposizione small, una foglia ha un vertice che vive solo lì, con tutti i vicini nella bag.)<br>
+  <b>3.12:</b> induzione su $|G|$: togli un vertice di grado ≤ tw; il tree width non cresce (sottografo).</p>
+</div></details>
+<div class="intuition">Il viceversa è <b>falso</b>: esistono grafi sparsi (grado 3!) con tree width enorme, gli <i>expander</i>. Tree width piccolo è molto più forte di “pochi archi”.</div>
+
+<h3 id="tw-structural">Due teoremi giganti (senza dimostrazione)</h3>
+<div class="box thm" id="thm-excluded-grid">
+  <div class="label">Excluded Grid Theorem <span class="name">Robertson & Seymour (1986)</span></div>
+  <p>Esiste una funzione $f:\mathbb N\to\mathbb N$ tale che ogni grafo di tree width almeno $f(n)$ contiene $\Gmn{n}{n}$ come minore. ($f$ può essere scelta polinomiale: Chekuri & Chuzhoy, 2014.)</p>
+</div>
+<div class="intuition"><b>La griglia è l'ostacolo universale:</b> le griglie hanno tree width grande, e il teorema dice che è <b>l'unico</b> motivo. Tree width grande ⇔ c'è una grande griglia “nascosta” come minore.</div>
+<div class="box thm" id="thm-graph-minor">
+  <div class="label">Graph Minor Theorem <span class="name">Robertson & Seymour (2004)</span></div>
+  <p>Una classe di grafi $\mathcal G$ è <b>chiusa per minori</b> $\iff$ esiste un insieme <b>finito</b> $\mathcal F_{\mathcal G}$ di minori proibiti, cioè $\G\in\mathcal G \iff$ nessun $\H\in\mathcal F_{\mathcal G}$ è minore di $\G$.</p>
+  <p><b>Corollario:</b> per ogni $k$ la classe $\mathcal T_k$ dei grafi di tree width ≤ $k$ ha un insieme finito di minori proibiti: $\mathcal F_{\mathcal T_1}=\{K_3\}$, $\mathcal F_{\mathcal T_2}=\{K_4\}$, $\mathcal F_{\mathcal T_3}=\{K_5,\ \text{ottaedro},\ \text{prisma pentagonale},\ \text{grafo di Wagner}\}$.</p>
+</div>
+
+<table class="nice">
+<tr><th>tree width</th><th>≤ 1</th><th>≤ 2</th><th>≤ 3</th><th>≤ k</th></tr>
+<tr><td>minori proibiti</td><td>$K_3$</td><td>$K_4$</td><td>4 grafi</td><td>insieme finito (esiste)</td></tr>
+<tr><td>struttura</td><td>foreste</td><td>blocchi series-parallel</td><td colspan="2">$k$-alberi parziali</td></tr>
+</table>
+
+<!-- ===================================================================== -->
+<h2 class="section" id="s3-2" data-toc="3.2 Separatori bilanciati">3.2 Separatori bilanciati</h2>
+<div class="box def" id="def-3.14">
+  <div class="label">Definizione 3.14 <span class="name">separatore bilanciato</span></div>
+  <p>Sia $\sy{W}{W}\subseteq\VG$. Un <b>$W$-separatore bilanciato</b> è un insieme $\sy{S}{S}\subseteq\VG$ tale che ogni componente $\sy{C}{C}$ di $\G-S$ soddisfa
+  $$|V(\sy{C}{C})\cap \sy{W}{W}|\le \sy{half}{\tfrac{|W|}{2}}.$$</p>
+</div>
+<div class="intuition"><b>Intuizione:</b> $W$ è un insieme di “cose importanti”. Un separatore bilanciato è un muro che le spezza in modo che <b>nessuna stanza</b> ne contenga più della metà. (Nota: $S$ può contenere elementi di $W$; quelli non contano in nessuna componente.)</div>
+
+<div class="box thm" id="thm-3.15">
+  <div class="label">Teorema 3.15 <span class="name">Robertson & Seymour (1991)</span></div>
+  <p>$\tw(\G)\le \sy{k}{k}\ \Rightarrow$ per ogni $W\subseteq\VG$ esiste un $W$-separatore bilanciato $S$ di ordine $|S|\le \sy{ksep}{k+1}$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag hard">di nuovo il trucco dell'orientamento</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> ogni bag è un candidato separatore. Su ogni arco $st$ dell'albero chiediti: “c'è un lato con più di metà di $W$ (fuori da $\sep(st)$)?”. Se no, $\sep(st)$ è già bilanciato. Se sì, <b>orienta l'arco verso il lato pesante</b>. Il pozzo (Lemma 1.5) è una bag dove tutte le frecce entrano: ogni ramo attorno ad essa è “leggero” ⇒ quella bag è un separatore bilanciato di taglia ≤ k+1. (Due lati non possono essere entrambi pesanti: insieme supererebbero |W|.)</div>
+  <div class="step">Sia $\TD$ di width $k$. Se esiste $st$ con $|(\cone(s,t)\setminus\sep(st))\cap W|\le|W|/2$ e $|(\cone(t,s)\setminus\sep(st))\cap W|\le|W|/2$, allora $\sep(st)$ è bilanciato (ogni componente di $\G-\sep(st)$ sta in un lato, Lemma 1.2) e $|\sep(st)|\le k+1$.</div>
+  <div class="step">Altrimenti orienta: $\omega(st)=(s,t)$ se il lato di $t$ è pesante, $(t,s)$ altrimenti. Per il Lemma 1.5 c'è un $s$ con tutti gli archi entranti; per ogni vicino $t$: $|(\cone(s,t)\setminus\sep(st))\cap W|\lt|W|/2$. Ogni componente di $\G-\B(s)$ sta in un unico ramo $\cone(s,t)\setminus\B(s)$, quindi $\B(s)$ è un $W$-separatore bilanciato con $|\B(s)|\le k+1$.</div>
+</div></details>
+
+<div class="box ex" id="ex-3.15-tight">
+  <div class="label">Il bound è stretto</div>
+  <p>Triangolo $1,2,3$ con due vertici attaccati ad ogni lato ($4,5$ a $\{1,3\}$; $6,7$ a $\{1,2\}$; $8,9$ a $\{2,3\}$). $\tw=2$ (bag $\{1,2,3\},\{1,3,5\},\{1,3,4\},\{1,2,6\},\dots$), ma $W=\{4,\dots,9\}$ non ha separatori bilanciati di ordine 2: serve $k+1=3$.</p>
+</div>
+
+<div class="box thm" id="thm-3.16">
+  <div class="label">Teorema 3.16 <span class="name">Robertson & Seymour (1991)</span></div>
+  <p>Se per ogni $W\subseteq\VG$ esiste un $W$-separatore bilanciato di ordine $\le k+1$, allora $\tw(\G)\le \sy{threek}{3k+3}$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag hard">induzione con bag radice</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> costruisci la decomposizione <b>dall'alto</b>. Tieni un insieme “di confine” $W$ di taglia ≤ 2k+3 che deve stare nella bag radice. Separa $W$ in modo bilanciato con $S$; la bag radice è $W\cup S$ (taglia ≤ 3k+4). Per ogni componente $C$ di $G-S$, il nuovo confine è $(C\cap W)\cup S$: ha taglia ≤ (k+1)+(k+1) = 2k+2 grazie al bilanciamento! Ricorri e appendi i sottoalberi alla radice. Il bilanciamento è esattamente ciò che impedisce al confine di crescere.</div>
+  <div class="step"><b>Enunciato rafforzato (⋆):</b> se ogni $W$ con $|W|=2k+3$ ha un separatore bilanciato di taglia ≤ k+1, allora per ogni $W$ con $|W|\le2k+3$ esiste una TD di width ≤ 3k+3 con $W$ contenuto nella bag radice. Induzione su $|G|$.</div>
+  <div class="step"><b>Base:</b> $|G|\le3k+4$: la decomposizione banale.</div>
+  <div class="step"><b>Passo:</b> wlog $|W|=2k+3$ (aggiungi vertici). Sia $S$ bilanciato, $|S|\le k+1$, e $C_1,\dots,C_m$ le componenti di $\G\setminus S$. Poni $V_i:=V(C_i)\cup S$, $G_i:=\G[V_i]$, $W_i:=(V(C_i)\cap W)\cup S$. Allora
+  $$|V_i\cap W|\le\lfloor|W|/2\rfloor+|S|\le (k+1)+(k+1)\lt 2k+3=|W|,$$
+  quindi $V_i\neq\VG$ (si applica l'induzione), e $|W_i|\le2k+2$. Per induzione $G_i$ ha una TD $(T_i,\beta_i)$ di width ≤ 3k+3 con $W_i$ nella radice $r_i$.</div>
+  <div class="step"><b>Incolla:</b> nuova radice $r$ con $\B(r)=W\cup S$ collegata a tutti gli $r_i$. Gli archi di $\G$ stanno nei $G_i$ (T.1). I $G_i$ condividono solo vertici di $S$, che stanno in tutti i $\beta_i(r_i)$ e in $\B(r)$ (T.2). $|\B(r)|\le(2k+3)+(k+1)=3k+4$ ⇒ width ≤ 3k+3.</div>
+</div></details>
+
+<div class="intuition"><b>Morale:</b> tree width e separatori bilanciati sono <b>la stessa cosa a meno di un fattore ~3</b>: $\tw\le k\Rightarrow$ separatori di ordine $k+1$ $\Rightarrow \tw\le3k+3$. Questo è il cuore degli algoritmi di approssimazione del tree width e del “divide et impera” sui grafi di tree width piccolo.</div>
+
+<div class="demo" data-demo="balanced-sep"></div>
+
+<!-- ===================================================================== -->
+<h1 class="chapter-title" id="ch4" data-toc="4 · Giochi"><span class="num">4</span>Giochi</h1>
+<div class="goal"><b>Obiettivo:</b> una caratterizzazione del tree width tramite un <b>gioco</b>. Dà dimostrazioni di lower bound molto più facili, introduce l'oggetto <b>duale</b> delle tree decomposition (i <b>bramble</b>) e porta a un <b>algoritmo</b> per calcolare il tree width.</div>
+
+<h2 class="section" id="s4-1" data-toc="4.1 Cops & Robber">4.1 Poliziotti e ladro</h2>
+<div class="intuition"><b>La storia.</b> Un ladro velocissimo e onnisciente scappa lungo gli archi di $\G$. I poliziotti viaggiano in <b>elicottero</b>: in un round alcuni restano a terra, altri decollano e atterrano altrove. Mentre gli elicotteri sono in volo il ladro vede dove atterreranno e può correre lungo qualunque cammino che non passi per un poliziotto <b>rimasto a terra</b>. I poliziotti vincono se un elicottero atterra sul ladro. Quanti poliziotti servono? Esattamente $\tw(\G)+1$!</div>
+
+<div class="box def" id="def-4.1">
+  <div class="label">Definizione 4.1 <span class="name">gioco $\CR(G,k)$ — Seymour & Thomas (1993)</span></div>
+  <ol>
+    <li><b>posizioni:</b> $(X,y)\in\binomset{\VG}{\le k}\times\VG$; posizioni iniziali $(\emptyset,y)$.</li>
+    <li><b>partita:</b> $(\sy{Xi}{X_0},\sy{yi}{y_0},X_1,y_1,\dots)$: il ladro sceglie $y_0$; al round $i\ge1$ si passa da $(X_{i-1},y_{i-1})$ a $(X_i,y_i)$:
+      <ul><li>i poliziotti scelgono $\sy{Xi}{X_i}\in\binomset{\VG}{\le k}$;</li>
+      <li>il ladro sceglie $\sy{yi}{y_i}$ tale che esiste un cammino da $y_{i-1}$ a $y_i$ in $\G\setminus(\sy{flight}{X_{i-1}\cap X_i})$.</li></ul></li>
+    <li>se si raggiunge $(X_i,y_i)$ con $y_i\in X_i$ vincono i poliziotti; altrimenti vince il ladro.</li>
+  </ol>
+</div>
+<div class="box def" id="def-4.2">
+  <div class="label">Definizione 4.2 <span class="name">strategie</span></div>
+  <p>Strategia dei poliziotti: $\strat:\binomset{\VG}{\le k}\times\VG\to\binomset{\VG}{\le k}$; vincente se ogni partita giocata secondo $\strat$ è vinta dai poliziotti. Strategia del ladro: $\strat:\binomset{\VG}{\le k}\times\VG\times\binomset{\VG}{\le k}\to\VG$. Queste strategie sono <b>posizionali</b> (dipendono solo dalla posizione corrente, non dalla storia); per Cops & Robber non è una restrizione.</p>
+</div>
+<div class="box def" id="def-4.3">
+  <div class="label">Definizione 4.3 <span class="name">cop number</span></div>
+  $$\cn(\G) := \min\{\,k\in\mathbb N \mid \text{i poliziotti vincono } \CR(\G,k)\,\}.$$
+</div>
+<div class="box ex" id="ex-cn">
+  <div class="label">Osservazioni ed esempi</div>
+  <ul>
+    <li>I poliziotti vincono $\CR(\G,|G|)$ (occupano tutto); il ladro vince $\CR(\G,0)$. Quindi $1\le\cn(\G)\le n$.</li>
+    <li>Albero con almeno un arco: $\cn(T)=2$ — un poliziotto blocca un nodo, l'altro avanza nel ramo del ladro.</li>
+    <li>Ciclo: $\cn(C)=3$ — con 2 poliziotti il ladro scappa sempre dall'altro lato del cerchio.</li>
+    <li>$\cn(K_n)=n$ — con $n-1$ poliziotti c'è sempre un vertice libero, adiacente a tutto.</li>
+    <li>Griglia: $\cn(\Gmn{m}{n})\le\min\{m,n\}+1$ — un “muro” di poliziotti che spazza la griglia colonna per colonna (e in realtà vale $=$, §4.4).</li>
+  </ul>
+</div>
+<div class="box lemma" id="lemma-4.4">
+  <div class="label">Lemma 4.4</div>
+  <p>Per ogni grafo $\G$: $\cn(\G)\le\tw(\G)+1$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">media — la strategia “insegui lungo l'albero”</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> i poliziotti occupano una bag. Il separatore tra la bag corrente e il figlio “giusto” resta a terra, quindi il ladro resta intrappolato in un cono. Scendono così lungo un ramo dell'albero: alla fine arrivano a una foglia, dove il ladro non ha più vie di fuga.</div>
+  <p>Sia $\TD$ small di width $k$ con radice $r$. Strategia per $\CR(\G,k+1)$:
+  $$\strat(X,y) := \begin{cases}\B(r) & X=\emptyset\\ \B(t) & X=\B(s),\ t\in N_T(s) \text{ figlio con } y\in\cone(s,t)\setminus\sep(st)\\ X & \text{altrimenti}\end{cases}$$
+  Passando da $\B(s)$ a $\B(t)$ restano fermi i poliziotti su $\sep(st)$, che separa $\cone(s,t)$ dal resto (Lemma 1.2): il ladro resta in $\cone(s,t)\setminus\sep(st)$. Per induzione la partita segue un cammino $r=t_1,t_2,\dots$ dalla radice verso il basso con $y_j\in\cone(t_j,t_{j+1})$. L'albero è finito: si arriva a una foglia $t$ e il ladro, che vive in $\B(t)$, è catturato.</p>
+</div></details>
+
+<div class="demo" data-demo="cops-robber"></div>
+
+<!-- ===================================================================== -->
+<h2 class="section" id="s4-2" data-toc="4.2 Monotonia">4.2 Monotonia</h2>
+<div class="box def" id="def-4.5">
+  <div class="label">Definizione 4.5 <span class="name">gioco monotono</span></div>
+  <ol>
+    <li><b>spazio di fuga</b> in $(X,y)$: $\comp(X,y)$ = componente connessa di $\G\setminus X$ che contiene $y$ ($\emptyset$ se $y\in X$).</li>
+    <li>una partita è <b>monotona</b> se $\comp(X_i,y_i)\subseteq\comp(X_{i-1},y_{i-1})$ per ogni $i\ge1$.</li>
+    <li>una strategia $\strat$ dei poliziotti è <b>monotona</b> se per ogni posizione $\comp(X,y)=\comp(X\cap\strat(X,y),y)$ (i poliziotti che decollano non “aprono” mai una via di fuga).</li>
+    <li>$\mcn(\G)$: il minimo $k$ tale che i poliziotti hanno una strategia <b>monotona</b> vincente per $\CR(\G,k)$.</li>
+  </ol>
+</div>
+<div class="intuition"><b>Intuizione:</b> “monotono” = i poliziotti <b>non perdono mai terreno</b>. Una zona ripulita resta ripulita. Una strategia non monotona può lasciare rientrare il ladro in zone già controllate — sembra uno spreco, ed è un teorema (difficile) che effettivamente non serve mai: $\cn=\mcn$.</div>
+<div class="box obs" id="obs-4.6"><div class="label">Osservazione 4.6</div><p>Per ogni $\G$ i poliziotti hanno una strategia monotona vincente per $\CR(\G,|G|)$.</p></div>
+<div class="box obs" id="obs-4.7"><div class="label">Osservazione 4.7</div><p>(1) Ogni partita giocata secondo una strategia monotona è monotona. (2) Se i poliziotti hanno una strategia vincente tale che ogni partita giocata con essa è monotona, allora hanno una strategia monotona vincente.</p></div>
+
+<div class="box thm" id="thm-4.8">
+  <div class="label">Teorema 4.8</div>
+  $$\mcn(\G)=\tw(\G)+1.$$
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag hard">strategia ⇒ tree decomposition</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> “≤” è la strategia del Lemma 4.4, che è monotona. Per “≥” si fa il percorso inverso: <b>l'albero di gioco di una strategia monotona È una tree decomposition</b>. Ogni nodo dell'albero di strategia corrisponde a “poliziotti in $X$, ladro chiuso nella componente $Y$”; i figli sono le componenti in cui il ladro può fuggire dopo la mossa; la bag è la posizione dei poliziotti. La monotonia garantisce (T.2): un vertice abbandonato dai poliziotti non rientra mai in gioco, quindi le bag che lo contengono formano un sottoalbero.</div>
+  <div class="step"><b>(≤)</b> La strategia (1) del Lemma 4.4 è monotona: lo spazio di fuga passa da $\cone(s,t)\setminus\sep(st)$ a un sottoinsieme di esso.</div>
+  <div class="step"><b>(≥) Normalizzazione.</b> Sia $\strat$ monotona vincente per $\CR(\G,k)$. Wlog $\strat$ dipende solo dalla componente del ladro (scriviamo $\strat(X,Y)$ con $Y=V(C)$) e $\strat(X,Y)\subseteq X\cup Y$ (inutile mandare poliziotti fuori dalla zona del ladro).</div>
+  <div class="step"><b>Albero di strategia.</b> Radice $r$ con $\lambda(r)=(\emptyset,\VG)$; i figli di $r$ sono le componenti $C_i$ di $\G$ con $\lambda=(\emptyset,V(C_i))$; se $\lambda(s)=(X,Y)$, $X':=\strat(X,Y)$ e $C_1,\dots,C_m$ sono le componenti di $\G[Y]\setminus X'$, allora $s$ ha figli $t_i$ con $\lambda(t_i)=(X',V(C_i))$. Bag: $\B(r)=\emptyset$, $\B(t)=\strat(\lambda(t))$. Fatto chiave: se $\lambda(t)=(X,Y)$, ogni bag nel sottoalbero di $t$ sta in $X\cup Y$.</div>
+  <div class="step"><b>(T.2) non vuoto:</b> se il ladro resta fermo su $v$, la strategia vincente prima o poi lo cattura ⇒ $v$ è in qualche bag.<br>
+  <b>(T.2) connesso:</b> supponiamo $v\in\B(t_1)\cap\B(t_2)$ ma non nelle bag in mezzo. Se $t_1,t_2$ sono incomparabili con ultimo antenato comune $s$, allora $v$ sta nelle componenti $Y_1,Y_2$ di due figli diversi di $s$ — disgiunte. ⚡ Se $t_1\anc t_2$: siano $s_1$ il figlio di $t_1$ verso $t_2$ e $s_2$ il figlio di $s_1$ verso $t_2$, con $\lambda(s_i)=(X_i,Y_i)$; quindi $X_1=\B(t_1)$ e $X_2=\B(s_1)$. Poiché $v\in\B(t_2)\setminus\B(s_1)$ e $\B(t_2)\subseteq X_2\cup Y_2\subseteq\B(s_1)\cup Y_1$, si ha $v\in Y_1$. Ma $v\in\B(t_1)=X_1$ e $Y_1\cap X_1=\emptyset$ (la zona del ladro è fuori dai poliziotti). ⚡ <i>In parole: un vertice occupato dai poliziotti in $t_1$ non appartiene alla zona di fuga sotto $t_1$, quindi non può “riapparire” più in basso dopo essere stato abbandonato.</i></div>
+  <div class="step"><b>(T.1):</b> per $vw\in\EG$ prendi il nodo $t$ più profondo con $v,w\in X\cup Y$ ($\lambda(t)=(X,Y)$). Usando la monotonia ($Y$ è anche una componente di $\G\setminus(X\cap X')$) si mostra che $v,w$ stanno entrambi nella bag del genitore, oppure in $\B(t)=X'$, altrimenti un figlio di $t$ li conterrebbe entrambi — contro la scelta di $t$.</div>
+  <div class="step"><b>Width:</b> ogni bag è una posizione dei poliziotti in $\CR(\G,k)$, quindi ha ≤ $k$ vertici: width ≤ $k-1$. ∎</div>
+</div></details>
+
+<div class="goal"><b>Riassunto 4.1–4.2</b>: $\cn(\G)\le\mcn(\G)=\tw(\G)+1$. Resta aperto: vale anche $\cn(\G)=\tw(\G)+1$? (Sì: §4.4.)</div>
+
+<!-- ===================================================================== -->
+<h2 class="section" id="s4-3" data-toc="4.3 Decomposizioni ottime">4.3 Decomposizioni ottime tramite strategie vincenti</h2>
+<div class="goal"><b>Obiettivo:</b> calcolare una strategia monotona vincente per $\CR(\G,k)$ (se esiste) e da questa una tree decomposition di width ≤ k. Trucco: rappresentare il gioco come un <b>gioco semplice su un grafo</b> (risolubile in tempo lineare). Per tenere piccolo il grafo del gioco, i poliziotti si muovono <b>uno alla volta</b>. Tempo: $n^{O(\tw(G))}$.</div>
+
+<div class="box def" id="def-4.9">
+  <div class="label">Definizione 4.9 <span class="name">giochi semplici su grafo</span></div>
+  <ol>
+    <li><b>arena:</b> $\arena=(V_0,V_1,E)$ con $V_0,V_1$ disgiunti, $E\subseteq(V_0\cup V_1)^2$;</li>
+    <li>$\Nout(v)$ = out-vicini, $\Nin(v)$ = in-vicini;</li>
+    <li><b>gioco semplice:</b> $(\arena,a)$ con $a\in V(\arena)$ posizione iniziale;</li>
+    <li>due giocatori 0 e 1; se la posizione è $v\in V_p$, il giocatore $p$ sceglie $w\in\Nout(v)$; se $\Nout(v)=\emptyset$ la partita finisce e <b>$p$ perde</b>;</li>
+    <li>le partite <b>infinite</b> sono vinte dal giocatore 0.</li>
+  </ol>
+</div>
+<div class="intuition"><b>Intuizione:</b> chi resta “bloccato” perde; il giocatore 0 vince se riesce a sopravvivere per sempre. Nel nostro uso: <b>0 = ladro</b> (vuole durare all'infinito), <b>1 = poliziotti</b> (vogliono bloccare il ladro).</div>
+
+<div class="demo" data-demo="simple-game"></div>
+
+<div class="box thm" id="thm-4.10"><div class="label">Teorema 4.10 <span class="name">determinatezza posizionale</span></div><p>In ogni gioco semplice esattamente uno dei due giocatori ha una strategia vincente <b>posizionale</b>. <span class="muted">(senza dimostrazione)</span></p></div>
+<div class="box thm" id="thm-4.11"><div class="label">Teorema 4.11</div><p>C'è un algoritmo che, dato $(\arena,a)$, decide chi vince e calcola una strategia posizionale vincente in tempo $\Oh(n+m)$, con $n=|V(\arena)|$, $m=|E(\arena)|$. <span class="muted">(senza dimostrazione — è il calcolo dell'<b>attrattore</b>: parti dalle posizioni bloccate di 0 e propaga all'indietro “1 può forzare la vittoria”.)</span></p></div>
+
+<div class="box def" id="def-arena">
+  <div class="label">L'arena $\arena(G,k)$ di Cops & Robber</div>
+  <p>Giocatore 0 = ladro, giocatore 1 = poliziotti.</p>
+  <ul>
+    <li>$V_1$: coppie $(X,y)$ con $X\in\binomset{\VG}{\le k}$, $y\in\VG\setminus X$ — tocca ai poliziotti.</li>
+    <li>$V_0$: triple $(X_\cap,X_{new},y)$ con $|X_\cap|\lt k$, $X_\cap\cap X_{new}=\emptyset$, $|X_{new}|\le1$, $y\notin X_\cap$ — i poliziotti in $X_\cap$ sono a terra, quello in $X_{new}$ sta atterrando; più una posizione iniziale $a$.</li>
+    <li>Mosse:
+      <ul>
+        <li>$(X,y)\to(X,\{x\},y)$ per $x\notin X$ se $|X|\lt k$ — <b>annuncia</b> un nuovo poliziotto;</li>
+        <li>$(X,y)\to(X\setminus\{x\},\emptyset,y)$ per $x\in X$ — <b>ritira</b> un poliziotto;</li>
+        <li>$(X,X',y)\to(X\cup X',y')$ se $y'\notin X\cup X'$ e $y,y'$ nella stessa componente di $\G\setminus X$ — il ladro corre;</li>
+        <li>$a\to(\emptyset,y)$ per ogni $y$.</li>
+      </ul></li>
+    <li>Versione monotona $\arena_m(G,k)$: stesse posizioni, solo le mosse dei poliziotti con $\comp(X,y)=\comp(X\cap X',y)$.</li>
+  </ul>
+</div>
+<div class="box obs" id="obs-4.12">
+  <div class="label">Osservazione 4.12</div>
+  <ol>
+    <li>Le posizioni $(X,X',y)\in V_0$ con $y\in X'$ non hanno mosse se il ladro non può andare altrove in $\G\setminus X$: il ladro perde (catturato).</li>
+    <li>$|V_1|=\sum_{i=0}^k(n-i)\binom ni=\Oh(n^{k+1})$, $|V_0|=1+\sum_{i=0}^{k-1}(n-i)(n+1-i)\binom ni=\Oh(n^{k+1})$.</li>
+    <li>$|E_m|\le|E|=\Oh(n^{k+2})$ (da $V_0$ al più $n$ mosse; da $V_1$ con $|X|=i$ al più $i+(n-i)$).</li>
+  </ol>
+</div>
+<div class="box lemma" id="lemma-4.13"><div class="label">Lemma 4.13</div><p>C'è un algoritmo che, dati $\G$ con $n=|G|$ e $k$, decide se $\mcn(\G)\le k$ e in tal caso calcola una strategia monotona vincente per i poliziotti in tempo $\Oh(n^{k+2})$.</p></div>
+<details class="proof"><summary>Idea <span class="tag">facile</span></summary><div class="proof-body"><p>Costruisci $\arena_m(G,k)$ in tempo lineare nella sua taglia $\Oh(n^{k+2})$ (precalcolando $\comp(X,y)$ per tutte le posizioni, in tempo $\Oh(n^{k+1})$, si verifica in $O(1)$ se una mossa è monotona: il poliziotto che si sposta non deve essere vicino alla componente) e applica il Teorema 4.11.</p></div></details>
+<div class="box thm" id="thm-4.14"><div class="label">Teorema 4.14</div><p>C'è un algoritmo che, dati $\G$ e $k$, decide se $\tw(\G)\le k$ e in tal caso calcola una tree decomposition di width ≤ $k$ in tempo $\Oh(n^{k+3})$.</p></div>
+<div class="box cor" id="cor-4.15"><div class="label">Corollario 4.15</div><p>Si calcola una tree decomposition di width $\tw(\G)$ in tempo $\Oh(n^{\tw(G)+3})$.</p></div>
+<details class="proof"><summary>Dimostrazione <span class="tag">facile</span></summary><div class="proof-body"><p><b>4.14:</b> $\tw(\G)\le k\iff\mcn(\G)\le k+1$ (Thm 4.8); Lemma 4.13 con $k+1$ poliziotti, poi la costruzione “strategia ⇒ TD” della dimostrazione del Thm 4.8 (tempo lineare). <b>4.15:</b> prova $k=0,1,2,\dots$: costo totale $\Oh(\sum_{i\le\tw}n^{i+3})=\Oh(n^{\tw(G)+3})$.</p></div></details>
+<div class="intuition">Questo è un algoritmo <b>XP</b>: polinomiale per ogni $k$ fissato, ma il grado dipende da $k$. (Esistono algoritmi FPT, $2^{O(k^3)}\cdot n$ — Bodlaender — ma non in questo corso.)</div>
+
+<!-- ===================================================================== -->
+<h2 class="section" id="s4-4" data-toc="4.4 Bramble">4.4 Bramble</h2>
+<div class="box thm" id="thm-4.16">
+  <div class="label">Teorema 4.16 <span class="name">Seymour & Thomas (1993)</span></div>
+  $$\tw(\G)+1 \;=\; \mcn(\G) \;=\; \cn(\G) \;=\; \bn(\G).$$
+</div>
+
+<div class="box def" id="def-4.17">
+  <div class="label">Definizione 4.17 <span class="name">bramble</span></div>
+  <ol>
+    <li>Un <b>bramble</b> in $\G$ è una collezione $\Bram\subseteq\pw{\VG}$ tale che
+      <b>(B.1)</b> ogni $B\in\Bram$ è connesso; <b>(B.2)</b> due elementi qualsiasi $B,B'\in\Bram$ <b>si toccano</b>: $B\cap B'\neq\emptyset$ oppure c'è un arco con un estremo in $B$ e uno in $B'$.</li>
+    <li>$X\subseteq\VG$ con $X\cap B\neq\emptyset$ per ogni $B\in\Bram$ è un <b>hitting set</b>. L'<b>ordine</b> è $\bord(\Bram):=\min\{|X|\mid X \text{ hitting set}\}$.</li>
+    <li>Il <b>bramble number</b> $\bn(\G)$ è il massimo ordine di un bramble in $\G$.</li>
+  </ol>
+</div>
+<div class="intuition"><b>Intuizione:</b> un bramble è una collezione di “rifugi” per il ladro, tutti collegati tra loro. Se i poliziotti non riescono a coprire tutti i rifugi (hitting set più grande di $k$), il ladro ha sempre un rifugio libero e, siccome i rifugi si toccano, può sempre spostarsi da quello vecchio a quello nuovo. Un bramble di ordine alto è un <b>certificato</b> che il tree width è alto — l'oggetto duale di una tree decomposition (che certifica che il tree width è basso).</div>
+
+<div class="box ex" id="ex-grid-bramble">
+  <div class="label">Il bramble della griglia</div>
+  <p>Wlog $m\le n$. Le <b>croci</b> (riga $i$ ∪ colonna $j$ nella sotto-griglia $(m-1)\times(m-1)$) più l'ultima riga e l'ultima colonna:
+  $$\Bram := \big\{\{(i',j),(i,j') \mid i',j'\in[m-1]\} \;\big|\; i,j\in[m-1]\big\}\ \cup\ \big\{\{(i,m)\mid i\in[m]\},\ \{(m,j)\mid j\in[m-1]\}\big\},\qquad \bord(\Bram)=\min(m,n)+1.$$</p>
+  <ul>
+    <li>Due croci si intersecano sempre (la riga dell'una incrocia la colonna dell'altra) ⇒ si toccano.</li>
+    <li>L'ultima riga e l'ultima colonna si toccano tramite l'arco $(m,m)(m,m-1)$ e toccano ogni croce tramite archi tra riga/colonna $m-1$ e $m$.</li>
+    <li>Un hitting set deve contenere un vertice per l'ultima riga e uno per l'ultima colonna (disgiunte dal resto) e, per il <b>principio dei cassetti</b>, almeno $m-1$ vertici nella sotto-griglia: se ne avesse meno, resterebbero una riga $i$ e una colonna $j$ libere, e la croce $(i,j)$ non sarebbe colpita.</li>
+    <li>La diagonale $\{(i,i)\mid i\in[m-1]\}$ più $(1,m)$ e $(m,1)$ è un hitting set di taglia $m+1$. <span class="muted">(La slide scrive $\{(i,i)\mid i\in[m]\}\cup\{(1,m)\}$, ma così l'ultima riga $\{(m,j)\mid j\in[m-1]\}$ non viene colpita.)</span></li>
+  </ul>
+  <p>Insieme all'upper bound: $\tw(\Gmn{m}{n})=\min(m,n)$.</p>
+</div>
+
+<div class="demo" data-demo="bramble-grid"></div>
+
+<div class="box lemma" id="lemma-4.18"><div class="label">Lemma 4.18</div><p>Ogni grafo soddisfa $\bn(\G)\le\cn(\G)$.</p></div>
+<details class="proof"><summary>Dimostrazione <span class="tag">facile — strategia del ladro</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> con un bramble di ordine $>k$, $k$ poliziotti non colpiscono mai tutti gli elementi: il ladro sta sempre in un elemento libero.</div>
+  <p>Sia $\Bram$ di ordine ≥ $k+1$. Strategia del ladro in $\CR(\G,k)$: quando i poliziotti passano da $X'$ a $X$, scegli $B\in\Bram$ con $B\cap X=\emptyset$ (esiste: $|X|\le k\lt\bord(\Bram)$) e corri in $B$. Il ladro sta in $B'\in\Bram$ con $B'\cap X'=\emptyset$. Allora $(B\cup B')\cap(X'\cap X)=\emptyset$, e poiché $B,B'$ sono connessi e si toccano, $B\cup B'$ è connesso: c'è un cammino da $y'$ a $y$ in $\G\setminus(X'\cap X)$. Il ladro non viene mai catturato.</p>
+</div></details>
+
+<h3 id="bramble-flaps">Decomposizioni parziali e flap</h3>
+<div class="box def" id="def-4.19">
+  <div class="label">Definizione 4.19 <span class="name">partial (&lt;k)-decomposition</span></div>
+  <p>Una tree decomposition $\TD$ di $\G$ tale che (PT.1) per ogni $t\in\VT\setminus\LT$ vale $|\B(t)|-1\lt k$ (le bag <b>interne</b> sono piccole); (PT.2) esiste qualche $s$ con $|\B(s)|-1\lt k$.</p>
+</div>
+<div class="box def" id="def-4.20">
+  <div class="label">Definizione 4.20 <span class="name">$k$-flap</span></div>
+  <p>Se $\ell\in\LT$ è una foglia con vicino $t$ e $|\B(\ell)|>k$, l'insieme $\B(\ell)\setminus\B(t)$ è un <b>$k$-flap</b> di $\TD$.</p>
+</div>
+<div class="box obs" id="obs-4.21"><div class="label">Osservazione 4.21</div><p>Una partial (&lt;k)-decomposition senza $k$-flap è una tree decomposition di width $\lt k$.</p></div>
+<div class="intuition"><b>Intuizione:</b> una decomposizione parziale è “quasi finita”: tutto è sistemato con bag piccole tranne alcune foglie troppo grandi — i <b>flap</b> sono i pezzi di grafo che restano da sistemare. Se il tree width è ≥ k, ogni tentativo lascia almeno un flap: i flap “inevitabili” formeranno il bramble.</div>
+<div class="box ex" id="ex-4.22">
+  <div class="label">Esempio 4.22 <span class="name">flap da un separatore</span></div>
+  <p>Sia $S\subseteq\VG$ con $|S|=k$ e $C_1,\dots,C_a$ le componenti di $\G-S$. La stella con centro $\B(t)=S$ e foglie $\B(\ell_i)=V(C_i)\cup S$ è una partial (&lt;k)-decomposition; i suoi $k$-flap sono le $V(C_i)$ (quelle con $|V(C_i)\cup S|>k$, cioè tutte).</p>
+</div>
+
+<div class="demo" data-demo="flaps"></div>
+
+<div class="box lemma" id="lemma-4.23">
+  <div class="label">Lemma 4.23 <span class="name">combinare decomposizioni parziali</span></div>
+  <p>Siano $(T_X,\beta_X),(T_Y,\beta_Y)$ partial (&lt;k)-decompositions con $k$-flap $X$ e $Y$ rispettivamente. Se $X$ e $Y$ <b>non si toccano</b>, esiste una partial (&lt;k)-decomposition $\TD$ tale che ogni suo $k$-flap $Z$ è contenuto in un $k$-flap $Z'\neq X$ di $(T_X,\beta_X)$ o in un $k$-flap $Z'\neq Y$ di $(T_Y,\beta_Y)$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag hard">Menger + incollaggio</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> la decomposizione $X$ “sistema bene” tutto tranne il flap $X$; quella $Y$ sistema tutto tranne $Y$. Siccome $X$ e $Y$ non si toccano, c'è un separatore minimo $S$ tra loro. Usa la decomposizione $Y$ <b>dal lato di $X$</b> e la decomposizione $X$ <b>dal lato di $Y$</b>, incollate su $S$: i flap problematici spariscono. Menger garantisce che restringere le bag e aggiungere $S$ lungo i cammini non le fa crescere.</div>
+  <div class="step">Sia $(A,B)$ una separazione di ordine minimo con $X\subseteq V(A)\setminus V(B)$, $Y\subseteq V(B)\setminus V(A)$ (esiste: $(\G[X\cup N(X)],\G-X)$ va bene), $S:=V(A)\cap V(B)$, $k_S:=|S|\le|N(X)|\le k$.</div>
+  <div class="step">Per ogni $s\in S$ scegli $t^X_s\in V(T_X)$, $t^Y_s\in V(T_Y)$ con $s$ nelle rispettive bag. Siano $x,y$ le foglie che contengono $X$, $Y$. $T$ è l'unione disgiunta di $T_X$ e $T_Y$ con $x$ e $y$ <b>identificati</b>, e
+  $$\B(t):=\begin{cases}S & t=x=y\\ (\beta_X(t)\cap V(B))\cup\{s\in S\mid t \text{ sul cammino da } x \text{ a } t^X_s\} & t\in V(T_X)\\ (\beta_Y(t)\cap V(A))\cup\{s\in S\mid t \text{ sul cammino da } y \text{ a } t^Y_s\} & t\in V(T_Y)\end{cases}$$</div>
+  <div class="step"><b>È una TD:</b> gli archi stanno in $A$ o in $B$; fuori da $S$ nulla cambia; ogni $s\in S$ vive su un cammino $t^X_s\to x=y\to t^Y_s$ più i suoi vecchi sottoalberi ⇒ connesso.</div>
+  <div class="step"><b>Le bag interne restano piccole:</b> per minimalità di $|S|$, Menger dà $k_S$ cammini disgiunti da $X\cup N(X)$ a $S$; ogni bag sul cammino da $t^X_s$ a $x$ interseca il cammino $P^X_s$ in un vertice di $V(A)\setminus V(B)$ che viene <b>tolto</b>. Quindi per ogni $s$ aggiunto se ne toglie almeno uno: $|\B(t)|\le|\beta_X(t)|\le k$.</div>
+  <div class="step"><b>I flap nuovi sono contenuti nei vecchi:</b> una foglia $z\neq x$ non è su nessun cammino interno verso $x$ (è una foglia), quindi $\B(z)\subseteq\beta_X(z)$.</div>
+</div></details>
+
+<div class="box lemma" id="lemma-4.24">
+  <div class="label">Lemma 4.24 <span class="name">Mazoit (2013)</span></div>
+  <p>Per ogni grafo $\G$: $\tw(\G)+1\le\bn(\G)$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag hard">la più difficile del capitolo</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> sia $k\le\tw(\G)$. Raccogli i $k$-flap “inevitabili”: una famiglia $\mathcal B^*$ <b>minimale</b>, chiusa verso l'alto, che contiene un flap di <b>ogni</b> decomposizione parziale (esiste perché, se tw ≥ k, ogni decomposizione parziale ha flap). Il bramble è $\Bram$ = i flap connessi di $\mathcal B^*$.<br>
+  — <b>Ordine > k:</b> un hitting set $S$ di taglia ≤ k darebbe la stella dell'Es. 4.22, i cui flap (componenti di $G-S$, connesse, disgiunte da $S$) — uno di essi è in $\Bram$ e non è colpito.<br>
+  — <b>Si toccano:</b> se $X,Y$ non si toccassero, per minimalità ci sono decomposizioni in cui $X$ (risp. $Y$) è l'unico flap in $\mathcal B^*$; il Lemma 4.23 le combina in una decomposizione i cui flap stanno in flap “vecchi” diversi da $X,Y$ — che non sono in $\mathcal B^*$, e (chiusura verso l'alto) neanche i loro sottoinsiemi lo sono. Ma la nuova decomposizione deve avere un flap in $\mathcal B^*$. ⚡</div>
+  <div class="step">Sia $\mathcal B'$ l'insieme di tutti i $k$-flap e $\mathcal B^*\subseteq\mathcal B'$ inclusione-minimale con (1) contiene un $k$-flap di ogni partial (&lt;k)-decomposition, (2) è chiuso verso l'alto ($C\in\mathcal B^*$, $D\supseteq C$ flap ⇒ $D\in\mathcal B^*$). Poni $\Bram:=\{B\in\mathcal B^*\mid B \text{ connesso}\}$.</div>
+  <div class="step"><b>Claim: $\bord(\Bram)>k$.</b> Se $S$ fosse un hitting set con $|S|\le k$, la decomposizione dell'Es. 4.22 ha flap = componenti di $\G-S$, connessi; uno di essi è in $\mathcal B^*$, quindi in $\Bram$, ma è disgiunto da $S$. ⚡</div>
+  <div class="step"><b>Claim: due elementi $X,Y\in\mathcal B^*$ si toccano.</b> Altrimenti scegli $X,Y$ minimali. $\mathcal B^*\setminus\{X\}$ è ancora chiuso verso l'alto e più piccolo, quindi viola (1): c'è $(T_X,\beta_X)$ il cui unico flap in $\mathcal B^*$ è $X$. Idem $(T_Y,\beta_Y)$. Il Lemma 4.23 dà $\TD$; ha flap (altrimenti tw &lt; k per l'Oss. 4.21); uno, $Z$, sta in $\mathcal B^*$, e $Z\subseteq Z'$ con $Z'$ flap di $(T_X,\beta_X)$ diverso da $X$ (wlog). Per chiusura verso l'alto $Z'\in\mathcal B^*$: contraddizione. ⚡</div>
+  <div class="step">Quindi $\Bram\subseteq\mathcal B^*$ è un bramble di ordine $>k$. Con $k=\tw(\G)$: $\bn(\G)\ge\tw(\G)+1$.</div>
+</div></details>
+
+<div class="box thm" id="thm-4.16-recap">
+  <div class="label">Chiusura del cerchio</div>
+  $$\tw(\G)+1 \overset{\text{Thm 4.8}}{=} \mcn(\G) \;\ge\; \cn(\G) \overset{\text{Lem 4.18}}{\ge} \bn(\G) \overset{\text{Lem 4.24}}{\ge} \tw(\G)+1$$
+  <p>Tutte le disuguaglianze sono uguaglianze. In particolare <b>la monotonia è gratis</b> ($\cn=\mcn$) e ogni grafo di tree width $k$ contiene un bramble di ordine esattamente $k+1$ che lo <b>certifica</b>.</p>
+</div>
+
+<!-- ===================================================================== -->
+<h1 class="chapter-title" id="playground-sec" data-toc="★ Playground"><span class="num">★</span>Playground: calcola il tree width</h1>
+<p>Disegna un grafo qualsiasi e guarda la sua tree decomposition ottimale: bag, width, adhesion, ordini di eliminazione. Prova a costruire grafi con tree width alto usando pochi archi (griglie!), o a verificare che aggiungere una corda a un ciclo non cambia il tree width.</p>
+<div class="demo" data-demo="playground"></div>
+
+<!-- ===================================================================== -->
+<h1 class="chapter-title" id="summary" data-toc="✔ Riepilogo"><span class="num">✔</span>Riepilogo da esame</h1>
+<table class="nice">
+<tr><th>Concetto</th><th>Formula / enunciato chiave</th><th>Dove</th></tr>
+<tr><td>Tree decomposition</td><td>(T.1) ogni arco in una bag · (T.2) $\Binv(v)$ non vuoto e connesso</td><td>Def 1.1</td></tr>
+<tr><td>Separatori</td><td>$\cone(s,t)\cap\cone(t,s)=\sep(st)$ e $\sep(st)$ separa</td><td>Lem 1.2</td></tr>
+<tr><td>Cricche</td><td>ogni cricca è in una bag (Helly) ⇒ $\tw\ge\omega-1$</td><td>Lem 1.4–1.6</td></tr>
+<tr><td>Simpliciale</td><td>somme lungo cricche ⇔ TD con separatori-cricca; atomi unici</td><td>Thm 1.13, 1.15</td></tr>
+<tr><td>Chordale</td><td>⇔ TD con bag-cricche ⇔ ordine di eliminazione perfetto</td><td>Thm 1.18, 1.22</td></tr>
+<tr><td>Blocchi</td><td>TD di adhesion ≤ 1 con bag = blocchi, in $\Oh(n+m)$ via DFS+low</td><td>Thm 2.8, 2.10</td></tr>
+<tr><td>Monotonia</td><td>sottografi e minori non aumentano tw</td><td>Lem 3.4, 3.5</td></tr>
+<tr><td>tw ≤ 1, ≤ 2</td><td>foreste / no $K_3$; blocchi SP / no $K_4$</td><td>§3.1</td></tr>
+<tr><td>$k$-alberi</td><td>tw ≤ k ⇔ $k$-albero parziale; $|E|\le n\cdot\tw$</td><td>Lem 3.10–3.13</td></tr>
+<tr><td>Griglie</td><td>$\tw(\Gmn{m}{n})=\min(m,n)$; Excluded Grid Theorem</td><td>§3.1, §4.4</td></tr>
+<tr><td>Separatori bilanciati</td><td>tw ≤ k ⇒ sep. bil. ≤ k+1 ⇒ tw ≤ 3k+3</td><td>Thm 3.15, 3.16</td></tr>
+<tr><td>Giochi</td><td>$\tw+1=\mcn=\cn=\bn$</td><td>Thm 4.8, 4.16</td></tr>
+<tr><td>Algoritmo</td><td>tw ≤ k decidibile in $\Oh(n^{k+3})$</td><td>Thm 4.14</td></tr>
+</table>
+<p style="text-align:center;margin-top:40px"><a class="btn primary" href="theorems.html" style="text-decoration:none;padding:10px 20px">🕸️ Apri la mappa dei teoremi →</a></p>
+
+<section class="study-review" id="quiz-ripasso" aria-labelledby="study-review-title" data-study-review hidden>
+  <h2 id="study-review-title">Ripasso</h2>
+  <p>Riprova le domande sbagliate e affronta quelle ancora aperte.</p>
+</section>
+</div>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="js/graphlib.js?v=4"></script>
+<script src="js/demos-ch1.js?v=5"></script>
+<script src="js/demos-ch234.js?v=5"></script>
+<script src="js/notes.js?v=4"></script>
+</body>
+</html>

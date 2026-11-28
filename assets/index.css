@@ -1,0 +1,95 @@
+:root {
+  color-scheme: light dark;
+  --background: #edf2f7;
+  --surface: #fff;
+  --ink: #18263a;
+  --muted: #465970;
+  --line: #ced9e6;
+  --links: #174e89;
+  --link-bg: #eaf1f9;
+  --data: #5451a5;
+  --decompositions: #136a90;
+  --learning: #8f3d59;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #121924;
+    --surface: #1c2635;
+    --ink: #eff4fc;
+    --muted: #b5c4d6;
+    --line: #36465c;
+    --links: #badbff;
+    --link-bg: #283b53;
+    --data: #aca9fa;
+    --decompositions: #75c7e9;
+    --learning: #f2a5be;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--ink);
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+
+.catalog {
+  width: min(100% - 2.5rem, 72rem);
+  margin: auto;
+  padding-block: clamp(2.5rem, 9vw, 7rem);
+}
+
+.catalog-header { margin-bottom: clamp(1.75rem, 5vw, 3.5rem); }
+.catalog-header p { margin: .55rem 0 0; color: var(--muted); }
+.catalog-header .university { font-weight: 700; color: var(--links); }
+
+h1 {
+  margin: .3rem 0 0;
+  font-size: clamp(2.35rem, 7vw, 5rem);
+  line-height: 1.05;
+  letter-spacing: -.055em;
+}
+
+.courses {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+}
+
+.course {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: .25rem solid var(--course-accent);
+  border-radius: .9rem;
+  padding: 1.35rem;
+}
+
+.course-data { --course-accent: var(--data); }
+.course-decompositions { --course-accent: var(--decompositions); }
+.course-learning { --course-accent: var(--learning); }
+.course h2 { margin: 0; font-size: 1.4rem; line-height: 1.25; letter-spacing: -.025em; }
+.course h2 a { color: inherit; text-underline-offset: .18em; text-decoration-color: var(--course-accent); }
+.course h2 a:hover { color: var(--course-accent); }
+.course p { margin: .8rem 0 1.25rem; color: var(--muted); }
+.course-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; }
+
+.course-links a {
+  padding: .42rem .68rem;
+  border-radius: .45rem;
+  background: var(--link-bg);
+  color: var(--links);
+  font-size: .9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.course-links a:hover { text-decoration: underline; }
+a:focus-visible { outline: 2px solid var(--links); outline-offset: 3px; }

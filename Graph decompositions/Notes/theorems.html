@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mappa dei teoremi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/theorems.css?v=10">
+</head>
+<body class="thm-page">
+  <header class="tbar">
+    <a class="btn course-home" href="../../index.html" aria-label="Torna al menu principale" title="Tutti i corsi">←</a>
+    <a class="back" href="index.html">← Appunti</a>
+    <a class="back" href="index.html#quiz-ripasso">Ripasso</a>
+    <button class="btn theme-toggle" type="button" data-theme-toggle aria-label="Tema scuro" aria-pressed="false" title="Tema scuro" hidden>☾</button>
+    <h1>Mappa dei teoremi</h1>
+    <div class="seg" role="tablist" aria-label="Vista">
+      <button class="seg-btn active" data-view="props" role="tab">Implicazioni tra proprietà</button>
+      <button class="seg-btn" data-view="deps" role="tab">Dipendenze tra risultati</button>
+    </div>
+    <div class="tools">
+      <div class="search">
+        <input id="search" type="search" placeholder="Cerca (es. 1.6, cricca, bramble)…" autocomplete="off">
+      </div>
+      <button class="btn" id="btn-chain" title="Mostra solo ciò da cui dipende e ciò che segue dal nodo selezionato">Solo catena</button>
+      <button class="btn" id="btn-path" title="Scegli due nodi e trova un percorso di implicazioni">Percorso</button>
+      <button class="btn" id="btn-fit" title="Adatta alla finestra">Adatta</button>
+      <button class="btn" id="btn-reset" title="Annulla selezione e filtri">Reset</button>
+    </div>
+  </header>
+  <div class="fbar" id="filters"></div>
+
+  <div class="stage">
+    <div id="cy"></div>
+    <div class="legend" id="legend"></div>
+    <div class="mode-banner" id="mode-banner" hidden></div>
+    <button class="panel-toggle" id="panel-toggle" aria-label="Mostra pannello">ⓘ</button>
+    <aside class="panel" id="panel"></aside>
+  </div>
+
+  <div id="loading" class="loading">Carico la mappa…</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.2/cytoscape.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dagre@0.8.5/dist/dagre.min.js"></script>
+  <script src="js/theorems-data.js?v=9"></script>
+  <script src="js/theorems.js?v=10"></script>
+</body>
+</html>
