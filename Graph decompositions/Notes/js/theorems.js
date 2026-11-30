@@ -575,7 +575,8 @@
     let html = "";
     if (state.view === "deps") {
       html += `<span class="flabel">Capitoli:</span>`;
-      for (const ch of ["0", "1.1", "1.2", "1.3", "1.4", "2", "3.1", "3.2", "4.1", "4.2", "4.3", "4.4"]) html += `<button class="chip ${state.off.has("g:" + ch) ? "off" : ""}" data-key="g:${ch}" style="--cc:${D.chapters[ch].color}"><span class="dot"></span>${esc(D.chapters[ch].label)}</button>`;
+      const chapters = Object.keys(D.chapters).sort((a, b) => Number(a) - Number(b));
+      for (const ch of chapters) html += `<button class="chip ${state.off.has("g:" + ch) ? "off" : ""}" data-key="g:${ch}" style="--cc:${D.chapters[ch].color}"><span class="dot"></span>${esc(D.chapters[ch].label)}</button>`;
       html += `<span class="flabel" style="margin-left:10px">Tipi:</span>`;
       for (const k in D.kinds) html += `<button class="chip small ${state.off.has("k:" + k) ? "off" : ""}" data-key="k:${k}" style="--cc:${D.kinds[k].color}"><span class="dot"></span>${esc(D.kinds[k].label)}</button>`;
     } else {

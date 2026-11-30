@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/demos-ch234.css?v=5">
 <link rel="stylesheet" href="../../assets/study-quizzes.css">
 <script defer src="../../assets/study-quizzes.js"></script>
-<script defer src="js/quizzes.js"></script>
+<script defer src="js/quizzes.js?v=2"></script>
 </head>
 <body>
 <div class="progress-bar"></div>
@@ -34,7 +34,7 @@
 
 <!-- ===================================================================== -->
 <header class="hero" id="top">
-  <h1>Graph Decompositions<br><span style="font-size:.62em;color:var(--ink-soft)">appunti interattivi · capitoli 1–4</span></h1>
+  <h1>Graph Decompositions<br><span style="font-size:.62em;color:var(--ink-soft)">appunti interattivi · capitoli 1–5</span></h1>
   <p class="lead">Una tree decomposition è un modo di <b>vedere un grafo come se fosse un albero</b>: lo spezzi in pezzetti (le <i>bag</i>) incollati tra loro lungo una struttura ad albero. Quanto grandi devono essere i pezzetti? Questo numero — il <b>tree width</b> — governa sia la struttura del grafo sia quanto è facile risolverci sopra problemi difficili.</p>
   <div class="goal">
     <b>Come usare questa pagina.</b>
@@ -45,7 +45,7 @@
   </div>
   <div class="intuition"><b>Il filo rosso del corso.</b> Tutto ruota intorno a una sola grandezza vista da quattro angolazioni diverse:
   $$\tw(\G)+1 \;=\; \mcn(\G) \;=\; \cn(\G) \;=\; \bn(\G)$$
-  <b>tree decomposition</b> (struttura) = <b>poliziotti che vincono in modo monotono</b> (gioco) = <b>poliziotti che vincono</b> = <b>bramble</b> (ostacolo). Le decomposizioni danno <i>upper bound</i> (“si può fare con width $k$”), i bramble danno <i>lower bound</i> (“non si può fare meglio”). Capitoli 1–3 costruiscono gli strumenti, il capitolo 4 chiude il cerchio.</div>
+  <b>tree decomposition</b> (struttura) = <b>poliziotti che vincono in modo monotono</b> (gioco) = <b>poliziotti che vincono</b> = <b>bramble</b> (ostacolo). Le decomposizioni danno <i>upper bound</i> (“si può fare con width $k$”), i bramble danno <i>lower bound</i> (“non si può fare meglio”). I capitoli 1–3 costruiscono gli strumenti, il capitolo 4 dimostra la dualità e il <a href="#ch5">capitolo 5</a> la usa per studiare la complessità del tree width.</div>
 </header>
 
 <div class="study-overview" data-study-overview hidden></div>
@@ -962,6 +962,132 @@ $\Binv(X)$ = i nodi che “toccano” $X$; $\B(S)$ = tutti i vertici che vivono 
 </div>
 
 <!-- ===================================================================== -->
+<h1 class="chapter-title" id="ch5" data-toc="5 · Calcolare il tree width"><span class="num">5</span>Calcolare le tree decompositions</h1>
+
+<p>Il <a href="#thm-4.14">Teorema 4.14</a> fornisce un algoritmo polinomiale in $n$ per ogni $k$ fissato. Qui $k$ fa parte dell’input: studiamo la complessità di decidere se $\tw(\G)\le k$. Il capitolo usa due certificati opposti: la decomposizione dà il limite superiore e il bramble dà quello inferiore.</p>
+<p class="muted">Fonti: gd-kap05-1-handout.pdf, pp. 1–4; gd-kap04-2-handout.pdf, pp. 13–16. Il riepilogo a p. 2 del nuovo handout riporta $O(n^{k+2})$ per il Teorema 4.14. Manteniamo $O(n^{k+3})$ come nell’enunciato del capitolo 4: il Lemma 4.13 usa $k+1$ poliziotti, quindi l’esponente è $(k+1)+2$.</p>
+
+<div class="box def" id="def-5-tw">
+  <div class="label">Problema TW <span class="name">decisione</span></div>
+  <p>Dati un grafo $\G$ e un intero $k$, decidere se esiste una tree decomposition di $\G$ di width al più $k$.</p>
+</div>
+
+<div class="box obs" id="obs-5.1">
+  <div class="label">Osservazione 5.1 <span class="name">certificato polinomiale</span></div>
+  <p>Per ogni grafo con $n$ vertici una tree decomposition <a href="#def-1.7">small</a> ha al più $n$ nodi, a parte il caso banale del grafo vuoto. Di conseguenza $\mathrm{TW}\in\mathrm{NP}$.</p>
+</div>
+<details class="proof"><summary>Perché bastano n bag?</summary><div class="proof-body">
+  <p>Prendi una decomposizione e rendila small con il <a href="#lemma-1.8">Lemma 1.8</a>: la width non aumenta. Radica l’albero in una bag non vuota. Ogni nodo non radice $t$ ha un vertice in $\B(t)$ assente nella bag del genitore. Per la connessione delle occorrenze di quel vertice, $t$ è il suo unico nodo più vicino alla radice. Scegli anche un vertice nella bag radice. Ottieni un vertice distinto per ogni nodo.</p>
+  <p>Il verificatore controlla che il grafo delle bag sia un albero, che ogni bag abbia cardinalità al più $k+1$, che ogni arco di $\G$ compaia in una bag e che le bag di ciascun vertice formino un sottoalbero connesso e non vuoto. Con al più $n$ bag, questi controlli sono polinomiali.</p>
+</div></details>
+<p class="muted">Fonte: gd-kap05-1-handout.pdf, p. 4.</p>
+
+<h2 class="section" id="s5-1" data-toc="5.1 Difficoltà computazionale">5.1 Difficoltà computazionale</h2>
+
+<div class="box def" id="def-5-sat">
+  <div class="label">Varianti di SAT <span class="name">quante variabili per clausola e quante occorrenze?</span></div>
+  <p>Una formula CNF è una congiunzione di clausole, ciascuna una disgiunzione di letterali. In $\le 3$-SAT ogni clausola ha <b>al più</b> tre letterali. In 3-SAT, nella notazione del corso, ogni clausola ha <b>esattamente</b> tre letterali distinti. Si possono eliminare le clausole tautologiche, quindi in quelle rimaste i letterali usano tre variabili distinte. In $(3,\le 4)$-SAT si impone anche che ogni variabile compaia al massimo quattro volte, contando entrambi i segni.</p>
+  <p>Max-SAT chiede se si può superare una soglia di clausole soddisfatte. Per esempio, 2-SAT è in P mentre Max-2-SAT è NP-completo. Anche il vincolo sulla lunghezza esatta può cambiare la difficoltà: $(3,\le 3)$-SAT è in P, mentre $(\le 3,\le 3)$-SAT è NP-completo. In alcune fonti «3-SAT» indica la versione con al più tre letterali.</p>
+</div>
+
+<div class="box thm" id="thm-5.2">
+  <div class="label">Teorema 5.2 <span class="name">3-SAT con clausole di lunghezza esatta</span></div>
+  <p>3-SAT è NP-completo.</p>
+</div>
+<details class="proof"><summary>Riduzione da ≤ 3-SAT</summary><div class="proof-body">
+  <p>Normalizza la formula rimuovendo tautologie e letterali ripetuti. Propaga le clausole unitarie: fissa il letterale vero, rimuovi le clausole soddisfatte e cancella il suo opposto dalle altre clausole. Se compare una clausola vuota, produci un’istanza fissa insoddisfacibile. Quando restano solo clausole di lunghezza due o tre, sostituisci ciascuna clausola binaria $C$ con $(C\lor Y)\land(C\lor\neg Y)$ per una variabile nuova $Y$. Entrambe le clausole possono essere vere esattamente quando $C$ è vera. Il numero di clausole cresce al più di un fattore due dopo la propagazione. La verifica di un assegnamento è polinomiale.</p>
+  <p>Questa sostituzione può aumentare le occorrenze di una variabile rispetto all’originale. Il <a href="#thm-5.6">Teorema 5.6</a> usa una costruzione che mantiene il vincolo di quattro occorrenze.</p>
+</div></details>
+<p class="muted">Fonte: gd-kap05-1-handout.pdf, pp. 5–8, 19–22. La sostituzione con due clausole è una dimostrazione didattica equivalente per il caso senza vincolo di occorrenza.</p>
+
+<div class="box def" id="def-5-gadget">
+  <div class="label">Da una formula al grafo <span class="name">tre cricche e archi tra cricche</span></div>
+  <p>Sia $\varphi$ una 3-CNF con $n$ variabili e $m>0$ clausole su tre variabili distinte ciascuna. In $G_\varphi$, la cricca $A$ contiene sette vertici per clausola, uno per ogni assegnamento <b>locale</b> che rende vera quella clausola. Le cricche $B,C$ contengono, per ciascuna variabile $X_i$, i blocchi $B_i,C_i$ di $\sy{repliche}{\gamma}$ vertici, rispettivamente per $X_i=1$ e $X_i=0$.</p>
+  <ul>
+    <li>Per ogni $i$ collega completamente $B_i$ a $C_i$.</li>
+    <li>Collega ogni vertice di $A$ a tutti i vertici dei tre blocchi che rappresentano i valori del suo assegnamento locale.</li>
+  </ul>
+  <p>Chiamiamo $F(G_\varphi)$ l’insieme di questi archi tra cricche. Scegli $\sy{repliche}{\gamma}$ almeno pari al massimo numero di vicini in $A$ di un vertice in $B\cup C$. Se ogni variabile compare al più $\lambda$ volte, $\gamma=4\lambda$ basta: in ciascuna clausola al massimo quattro assegnamenti locali usano uno stesso valore della variabile.</p>
+</div>
+<div class="intuition"><b>Esempio didattico.</b> Per la clausola $X_1\lor\neg X_2\lor X_3$, il vertice che rappresenta $(1,1,0)$ è collegato ai blocchi $B_1,B_2,C_3$. L’unica terna esclusa dai sette vertici della clausola è $(0,1,0)$.</div>
+<p class="muted">Fonte: gd-kap05-1-handout.pdf, pp. 8–10, 18.</p>
+
+<div class="box lemma" id="lemma-5.3">
+  <div class="label">Lemma 5.3 <span class="name">dall’assegnamento alla decomposizione</span></div>
+  <p>Dato un assegnamento che soddisfa $m'$ clausole, si costruisce una tree decomposition di $G_\varphi$ di width al più $\gamma(n+1)+7m-m'-1$.</p>
+</div>
+<details class="proof"><summary>Costruzione con tre rami</summary><div class="proof-body">
+  <p>Per ogni variabile scegli il blocco $U_i$ coerente con l’assegnamento. Sia $A'$ l’insieme ottenuto da $A$ omettendo, per ciascuna clausola soddisfatta, il solo vertice coerente con l’assegnamento. Metti nella bag centrale $S$ sia $A'$ sia tutti gli $U_i$. Si ha $|S|=\gamma n+7m-m'$. Inoltre $S$ copre tutti gli archi di $F(G_\varphi)$: ogni vertice omesso di $A$ ha in $S$ tutti i suoi vicini fuori da $A$.</p>
+  <ol>
+    <li><b>Ramo verso $B$.</b> Per ogni $i$, aggiungi $B_i$ se manca, poi togli $C_i$ se presente. Ogni modifica genera la bag successiva. Alla fine la bag contiene $B\cup A'$.</li>
+    <li><b>Ramo verso $C$.</b> Aggiungi prima $C_i$ e poi togli $B_i$ per ciascuna variabile. La bag finale contiene $C\cup A'$.</li>
+    <li><b>Ramo verso $A$.</b> Per ogni $i$ aggiungi i vicini di $U_i$ in $A$, poi togli $U_i$. La bag finale contiene $A$.</li>
+  </ol>
+  <p>Le bag finali coprono gli archi interni alle tre cricche. Gli archi $B_i$–$C_i$ sono coperti durante gli scambi di blocco, e gli archi incidenti ai vertici omessi di $A$ quando tali vertici vengono aggiunti nel terzo ramo. Gli altri archi tra cricche sono coperti al centro o nel ramo che aggiunge il loro blocco. In ogni ramo ciascun vertice entra o esce al più una volta, e chi appare in più rami è nella bag centrale. Questo verifica anche la connessione delle occorrenze.</p>
+  <p>Ogni aggiunta costa al più $\gamma$ vertici. Quando c’è uno scambio serve una bag intermedia con vecchio e nuovo blocco, mentre dopo lo scambio si torna alla taglia precedente o a una inferiore. La bag massima ha quindi taglia al più $|S|+\gamma$. Per la width si sottrae uno.</p>
+</div></details>
+<p class="muted">Fonte: gd-kap05-1-handout.pdf, pp. 11–14. Con la regola di p. 11, il passo del ramo verso $B$ è inattivo se è già stato scelto $B_i$, e quello verso $C$ se è stato scelto $C_i$. La nota a p. 12 scambia i due casi.</p>
+
+<div class="box obs" id="obs-5.5">
+  <div class="label">Osservazione 5.5 <span class="name">hitting set e vertex cover</span></div>
+  <p>Un hitting set della famiglia delle coppie di estremi di $F(G_\varphi)$ è esattamente un vertex cover del grafo con insieme di archi $F(G_\varphi)$. Ogni coppia va colpita prendendo almeno uno dei due estremi.</p>
+</div>
+<div class="box lemma" id="lemma-5.4">
+  <div class="label">Lemma 5.4 <span class="name">gli archi tra cricche formano un bramble</span></div>
+  <p>Sia $\sy{maxsat}{m^*}$ il massimo numero di clausole soddisfacibili simultaneamente. Le coppie di estremi degli archi di $F(G_\varphi)$ costituiscono un bramble di ordine $\gamma n+7m-m^*$. Quindi $\tw(G_\varphi)\ge \gamma n+7m-m^*-1$ per la <a href="#thm-4.16">dualità del capitolo 4</a>.</p>
+</div>
+<details class="proof"><summary>Dal hitting set all’assegnamento</summary><div class="proof-body">
+  <p>Ogni coppia è connessa perché è un arco. Due archi tra cricche usano due cricche ciascuno, quindi condividono almeno una delle tre cricche. I rispettivi estremi in quella cricca coincidono o sono adiacenti. Il bramble è dunque a contatto a coppie.</p>
+  <p>La bag centrale del Lemma 5.3 con un assegnamento ottimo è un vertex cover di $F(G_\varphi)$ di taglia $\gamma n+7m-m^*$. Per l’altro verso, prendi un cover minimo. Per coprire tutti gli archi tra $B_i$ e $C_i$, deve contenere interamente almeno uno dei due blocchi. Se include solo una parte dell’altro, quei vertici sono ridondanti: hanno gli stessi vicini in $A$ dei vertici già fuori dal cover. Se include entrambi i blocchi per intero, scarta uno dei due e aggiungi i suoi vicini in $A$. Ne aggiungi al più $\gamma$, perciò il costo non cresce.</p>
+  <p>Nel cover normalizzato $S'$ resta esattamente un blocco per variabile. Leggilo come un assegnamento. Un vertice di $A$ rimasto fuori da $S'$ deve avere tutti i suoi blocchi in $S'$: rappresenta quindi una clausola soddisfatta e non può esserci più di un tale vertice per clausola. Il numero di clausole così individuate è</p>
+  $$|A\setminus S'|=7m-(|S'|-\gamma n)\le m^*.$$
+  <p>Riordinando ottieni $|S'|\ge\gamma n+7m-m^*$. L’uguaglianza segue dal cover dato dalla bag centrale.</p>
+</div></details>
+<p class="muted">Fonte: gd-kap05-1-handout.pdf, pp. 15–18. L’uguaglianza per l’ordine usa il valore ottimo $m^*$; un semplice limite superiore su $m^*$ dà soltanto un limite inferiore per l’ordine.</p>
+
+<div class="box obs" id="obs-5-soglia">
+  <div class="label">Separare i due casi <span class="name">perché serve un gap di soddisfacibilità</span></div>
+  <p>Se $\varphi$ è soddisfacibile, il Lemma 5.3 dà $\tw(G_\varphi)\le k_\varphi$ con $k_\varphi=\gamma(n+1)+6m-1$. Se almeno $\sy{gap}{c}$ clausole restano false in ogni assegnamento, il Lemma 5.4 dà</p>
+  $$\tw(G_\varphi)\ge\gamma n+6m+c-1=k_\varphi+c-\gamma.$$
+  <p>La soglia separa i casi se $c\ge\gamma+1$. Con al più quattro occorrenze per variabile si può usare $\gamma=16$ e imporre $c=17$. Per esempio con $n=204$ e $m=272$ il limite superiore è 4911 e il limite inferiore del caso con gap 17 è 4912.</p>
+</div>
+<p class="muted">Fonte: gd-kap05-1-handout.pdf, p. 18. Applicando il Lemma 5.4 con $c=1$ si ottiene $\gamma n+6m$, un’unità più del limite riportato nel riepilogo.</p>
+
+<div class="box thm" id="thm-5.6">
+  <div class="label">Teorema 5.6 <span class="name">SAT con gap costante</span></div>
+  <p>Per ogni intero positivo $\sy{gap}{c}$ fissato, è NP-completo distinguere formule $(3,\le 4)$-CNF soddisfacibili da formule in cui qualsiasi assegnamento lascia almeno $c$ clausole non soddisfatte, sotto la promessa che l’input rientri in uno dei due casi.</p>
+</div>
+<details class="proof"><summary>Limitare le occorrenze e amplificare il gap</summary><div class="proof-body">
+  <div class="step"><b>Limitare le occorrenze.</b> Parti da $\le 3$-SAT e propaga le clausole unitarie. Sostituisci ogni variabile troppo frequente con una variabile distinta per occorrenza. Aggiungi un ciclo di implicazioni tra le copie. Se una è vera, per il ciclo sono tutte vere; altrimenti sono tutte false. Ciascuna copia compare una volta nella formula originale e in due implicazioni.</div>
+  <div class="step"><b>Portare le clausole a tre letterali.</b> Per ogni clausola binaria $\ell_1\lor\ell_2$, usa $\ell_1\lor\ell_2\lor\neg U$ con variabili nuove $U,P,Q,R$ e aggiungi le seguenti clausole:
+    $$\begin{aligned}
+    &(U\lor\neg P\lor Q)\ \land\ (U\lor\neg Q\lor R)\\
+    &{}\land(U\lor\neg R\lor P)\ \land\ (P\lor Q\lor R)\\
+    &{}\land(\neg P\lor\neg Q\lor\neg R).
+    \end{aligned}$$
+    Con $U$ falso le prime tre forzano $P=Q=R$, vietato dalle ultime due. Con $U$ vero puoi prendere $P$ vero e $Q,R$ falsi. La clausola allungata equivale quindi alla binaria. Le vecchie variabili conservano il loro numero di occorrenze e ciascuna delle nuove ne ha quattro.
+  </div>
+  <p>Se la propagazione decide già l’istanza, usa una clausola a tre letterali per il caso soddisfacibile. Per il caso insoddisfacibile usa tre gadget disgiunti che forzano $U_1,U_2,U_3$ a vero, insieme alla clausola $\neg U_1\lor\neg U_2\lor\neg U_3$.</p>
+  <div class="step"><b>Amplificare il gap.</b> Prendi $c$ copie della formula risultante su insiemi disgiunti di variabili e congiungile. Se l’originale è soddisfacibile lo sono tutte. Altrimenti ogni copia perde almeno una clausola, quindi l’assegnamento ne perde almeno $c$. Il costo cresce linearmente nel numero di copie, e $c$ è fissato.</div>
+</div></details>
+<p class="muted">Fonte: gd-kap05-1-handout.pdf, pp. 7, 23–24. Nella terza clausola del gadget a p. 7 va negata la variabile corrispondente a $R$ per chiudere il ciclo. Con il letterale stampato, $U=P=Q=0$ e $R=1$ soddisfano il gadget e $U$ non è forzata.</p>
+
+<div class="box thm" id="thm-5-tw-np">
+  <div class="label">Teorema <span class="name">TW è NP-completo</span></div>
+  <p>Decidere se $\tw(\G)\le k$ è NP-completo (Arnborg, Corneil e Proskurowski, 1987).</p>
+</div>
+<details class="proof"><summary>Comporre certificato e riduzione</summary><div class="proof-body">
+  <p>L’Osservazione 5.1 dà l’appartenenza a NP. Per la durezza usa il Teorema 5.6 con gap 17, costruisci $G_\varphi$ con $\gamma=16$ e fornisci all’oracolo TW la soglia $k_\varphi=16(n+1)+6m-1$. Il grafo ha $7m+32n$ vertici e la costruzione richiede tempo polinomiale. Nel caso soddisfacibile la risposta è sì per il Lemma 5.3. Nel caso con gap, il bramble del Lemma 5.4 forza $\tw(G_\varphi)\ge k_\varphi+1$. L’oracolo distingue così i due casi.</p>
+</div></details>
+
+<div class="box thm" id="thm-5.7">
+  <div class="label">Teorema 5.7 <span class="name">limite di approssimabilità (Bonnet)</span></div>
+  <p>Approssimare in tempo polinomiale il tree width entro un fattore $1{,}00005$ è NP-hard. Se $\mathrm P\ne\mathrm{NP}$, tale garanzia non è ottenibile in tempo polinomiale. L’handout enuncia il risultato senza dimostrazione.</p>
+</div>
+<p class="muted">Fonte: gd-kap05-1-handout.pdf, p. 25. Riferimenti: <a href="https://doi.org/10.1137/0608024">Arnborg, Corneil e Proskurowski</a> · <a href="https://doi.org/10.1145/3833387">Bonnet</a>.</p>
+<p class="muted">Il capitolo annuncia inoltre un algoritmo di approssimazione in tempo $2^{O(k)}n^2$ (p. 3). Questa dispensa si ferma alla difficoltà computazionale.</p>
+
+<!-- ===================================================================== -->
 <h1 class="chapter-title" id="playground-sec" data-toc="★ Playground"><span class="num">★</span>Playground: calcola il tree width</h1>
 <p>Disegna un grafo qualsiasi e guarda la sua tree decomposition ottimale: bag, width, adhesion, ordini di eliminazione. Prova a costruire grafi con tree width alto usando pochi archi (griglie!), o a verificare che aggiungere una corda a un ciclo non cambia il tree width.</p>
 <div class="demo" data-demo="playground"></div>
@@ -983,6 +1109,7 @@ $\Binv(X)$ = i nodi che “toccano” $X$; $\B(S)$ = tutti i vertici che vivono 
 <tr><td>Separatori bilanciati</td><td>tw ≤ k ⇒ sep. bil. ≤ k+1 ⇒ tw ≤ 3k+3</td><td>Thm 3.15, 3.16</td></tr>
 <tr><td>Giochi</td><td>$\tw+1=\mcn=\cn=\bn$</td><td>Thm 4.8, 4.16</td></tr>
 <tr><td>Algoritmo</td><td>tw ≤ k decidibile in $\Oh(n^{k+3})$</td><td>Thm 4.14</td></tr>
+<tr><td>Complessità</td><td>TW è NP-completo. La riduzione usa un gap di 17 clausole con $\gamma=16$.</td><td><a href="#thm-5-tw-np">§5.1</a></td></tr>
 </table>
 <p style="text-align:center;margin-top:40px"><a class="btn primary" href="theorems.html" style="text-decoration:none;padding:10px 20px">🕸️ Apri la mappa dei teoremi →</a></p>
 
@@ -999,6 +1126,6 @@ $\Binv(X)$ = i nodi che “toccano” $X$; $\B(S)$ = tutti i vertici che vivono 
 <script src="js/graphlib.js?v=4"></script>
 <script src="js/demos-ch1.js?v=5"></script>
 <script src="js/demos-ch234.js?v=5"></script>
-<script src="js/notes.js?v=4"></script>
+<script src="js/notes.js?v=5"></script>
 </body>
 </html>

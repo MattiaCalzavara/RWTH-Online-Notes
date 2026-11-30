@@ -21,8 +21,9 @@
     "4.2": { label: "4.2 · Monotonia",                     color: "#7a6fac" },
     "4.3": { label: "4.3 · Strategie ⇒ decomposizioni",    color: "#7a6fac" },
     "4.4": { label: "4.4 · Brambles",                      color: "#7a6fac" },
+    "5":   { label: "5 · Complessità del tree width",       color: "#0b7662" },
   };
-  const depRows = [["1.1", "1.2", "0"], ["1.3", "1.4", "2"], ["3.1", "3.2"], ["4.1", "4.2", "4.3", "4.4"]];
+  const depRows = [["1.1", "1.2", "0"], ["1.3", "1.4", "2"], ["3.1", "3.2"], ["4.1", "4.2", "4.3", "4.4"], ["5"]];
 
   const kinds = {
     def:   { label: "Definizione",   color: "#00549f", bg: "#e8f0fa" },
@@ -375,6 +376,52 @@
       st: R`Per ogni grafo $\mathrm{tw}(G)+1=\mathrm{mcn}(G)=\mathrm{cn}(G)=\mathrm{bn}(G)$.`,
       in: R`Catena chiusa: $\mathrm{tw}+1=\mathrm{mcn}\ge\mathrm{cn}\ge\mathrm{bn}\ge\mathrm{tw}+1$. Una bramble è un certificato di "tw grande", una TD di "tw piccola".`,
       uses: ["thm-4.8", "lemma-4.4", "lemma-4.18", "lemma-4.24"] },
+
+    /* ---------- 5 ---------- */
+    { id: "def-5-tw", kind: "def", ch: "5", num: "TW", name: "problema di decisione",
+      st: R`Dati $G$ e $k$, decidere se $\mathrm{tw}(G)\le k$.`,
+      in: R`La soglia $k$ è un dato dell'istanza.`, uses: ["def-3.1"] },
+    { id: "obs-5.1", kind: "obs", ch: "5", num: "Oss. 5.1", name: "TW appartiene a NP",
+      st: R`Per un grafo non vuoto, una tree decomposition small ha al più $n$ nodi.`,
+      in: R`Quando radichi l'albero, ciascuna bag ha un vertice che compare qui per la prima volta dalla radice. Puoi quindi verificare un certificato di dimensione polinomiale.`,
+      uses: ["def-5-tw", "lemma-1.8"] },
+    { id: "def-5-sat", kind: "def", ch: "5", num: "SAT", name: "lunghezza e occorrenze",
+      st: R`In $\le 3$-SAT le clausole hanno al più tre letterali. In 3-SAT ne hanno esattamente tre. In $(3,\le 4)$-SAT ogni variabile compare al più quattro volte.`,
+      in: R`I limiti riguardano due quantità: letterali per clausola e occorrenze per variabile.`, uses: [] },
+    { id: "thm-5.2", kind: "thm", ch: "5", num: "Thm 5.2", name: "3-SAT è NP-completo",
+      st: R`Anche con esattamente tre letterali distinti per clausola, decidere la soddisfacibilità è NP-completo.`,
+      in: R`Dopo aver propagato le unitarie, si allungano le clausole binarie con variabili nuove in modo equisoddisfacibile.`,
+      uses: ["def-5-sat"] },
+    { id: "def-5-gadget", kind: "def", ch: "5", num: "Grafo", name: "costruzione di Gφ",
+      st: R`Tre cricche: $7m$ vertici per gli assegnamenti locali in $A$ e $2\gamma n$ vertici per i blocchi dei letterali in $B,C$.`,
+      in: R`Un vertice di $A$ può essere escluso dal cover se i suoi tre blocchi sono già scelti. Ogni coppia di blocchi opposti è un bipartito completo.`,
+      uses: ["def-5-sat"] },
+    { id: "lemma-5.3", kind: "lemma", ch: "5", num: "Lemma 5.3", name: "assegnamento ⇒ decomposizione",
+      st: R`Un assegnamento che soddisfa $m'$ clausole dà una decomposizione di width al più $\gamma(n+1)+7m-m'-1$.`,
+      in: R`Al centro scegli un blocco per variabile. Nei tre rami raggiungi le tre cricche con scambi che aggiungono al più $\gamma$ vertici alla bag precedente.`,
+      uses: ["def-5-gadget", "def-1.1"] },
+    { id: "obs-5.5", kind: "obs", ch: "5", num: "Oss. 5.5", name: "hitting set ⇔ vertex cover",
+      st: R`Colpire tutte le coppie di estremi degli archi fra cricche equivale a coprire quegli archi con un vertex cover.`,
+      in: R`La coppia è colpita se almeno uno dei due estremi è scelto.`, uses: ["def-5-gadget"] },
+    { id: "lemma-5.4", kind: "lemma", ch: "5", num: "Lemma 5.4", name: "bramble dagli archi tra cricche",
+      st: R`Il bramble degli archi tra cricche ha ordine $\gamma n+7m-m^*$, dove $m^*$ è il massimo numero di clausole soddisfacibili.`,
+      in: R`Qualunque coppia di archi usa una cricca comune. Da un cover minimo si può ottenere un cover con esattamente un blocco per variabile e leggere un assegnamento.`,
+      uses: ["def-4.17", "obs-5.5", "lemma-5.3"] },
+    { id: "obs-5-soglia", kind: "obs", ch: "5", num: "Soglia", name: "separare i limiti con il gap",
+      st: R`Con $k_\varphi=\gamma(n+1)+6m-1$, un gap di $c$ clausole dà $\mathrm{tw}(G_\varphi)\ge k_\varphi+c-\gamma$ nel caso negativo.`,
+      in: R`Il limite superiore nel caso soddisfacibile è $k_\varphi$. Per separare i casi serve $c>\gamma$.`,
+      uses: ["lemma-5.3", "lemma-5.4", "thm-4.16"] },
+    { id: "thm-5.6", kind: "thm", ch: "5", num: "Thm 5.6", name: "SAT con gap costante",
+      st: R`Per ogni $c$ fissato, è NP-completo distinguere formule $(3,\le 4)$-CNF soddisfacibili da quelle in cui ogni assegnamento lascia almeno $c$ clausole false, sotto questa promessa.`,
+      in: R`Usa un ciclo di implicazioni per limitare le occorrenze e $c$ copie disgiunte per accumulare almeno una clausola falsa per copia.`,
+      uses: ["def-5-sat"] },
+    { id: "thm-5-tw-np", kind: "thm", ch: "5", num: "Teorema", name: "TW è NP-completo",
+      st: R`Decidere se $\mathrm{tw}(G)\le k$ è NP-completo.`,
+      in: R`Il certificato è una decomposizione small. Per la durezza si riduce da SAT a quattro occorrenze con $\gamma=16$ e gap $17$.`,
+      uses: ["obs-5.1", "obs-5-soglia", "thm-5.6"] },
+    { id: "thm-5.7", kind: "ext", ch: "5", num: "Thm 5.7", name: "inapprossimabilità (Bonnet)",
+      st: R`Approssimare il tree width entro fattore $1{,}00005$ in tempo polinomiale è NP-hard.`,
+      in: R`L'handout enuncia questo risultato separatamente, senza dimostrazione.`, uses: [] },
   ];
 
   /* ---------------- view B: properties ---------------- */
