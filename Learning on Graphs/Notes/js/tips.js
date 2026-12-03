@@ -179,6 +179,20 @@ window.TIPS = {
   lv: { s: '\\ell_{\\boldsymbol v,j}(C)', t: 'Conteggio locale della classe', d: 'Quanti rimpiazzi LOCALI della coordinata $j$ cadono in $C$.' },
   cp: { s: 'c_+', t: 'Colorazione local-plus stabile', d: 'La colorazione finale di $\\delta$-$k$-LWL$^+$.' },
 
+  /* ---------------- feedforward and message passing ---------------- */
+  fnWeight: { s: 'W_r', t: 'Matrice dei pesi', d: 'Trasforma lo stato del livello precedente. Ha $d_r$ righe e $d_{r-1}$ colonne.' },
+  fnBias: { s: '\\mathbf b_r', t: 'Bias', d: 'Un termine additivo per ciascuna delle $d_r$ unità del livello.' },
+  fnActivation: { s: '\\sigma_r', t: 'Attivazione', d: 'Funzione non lineare applicata separatamente a ogni componente dello stato.' },
+  mpState: { s: '\\mathbf h_v^{(t)}', t: 'Stato del vertice', d: 'Vettore associato a $v$ dopo $t$ round. Al round zero contiene le feature di input.' },
+  mpEdge: { s: '\\mathbf e_{uv}', t: 'Feature dell’arco', d: 'Informazione opzionale sull’arco da cui proviene il messaggio.' },
+  mpMsg: { s: '\\mathbf q_{u\\to v}^{(t)}', t: 'Messaggio', d: 'Vettore dal mittente $u$ al ricevente $v$, calcolato con gli stati al round $t$.' },
+  mpAgg: { s: '\\mathrm{AGG}_t', t: 'Aggregazione', d: 'Riduce il multinsieme dei messaggi in entrata a un vettore. L’ordine dei vicini è irrilevante.' },
+  mpUpd: { s: '\\mathrm{UPD}_t', t: 'Aggiornamento', d: 'Combina lo stato del centro e l’aggregato dei messaggi in entrata.' },
+  mpGraph: { s: '\\mathbf h_G', t: 'Rappresentazione del grafo', d: 'Vettore utilizzabile dalla testa di predizione per un compito graph-level.' },
+  mpReadout: { s: '\\mathrm{READOUT}', t: 'Readout', d: 'Mappa un multinsieme di stati dei vertici in un vettore invariante alla rinomina del grafo.' },
+  mpOneHot: { s: '\\mathbf e_i', t: 'Vettore one-hot', d: 'Ha un 1 alla coordinata $i$ e zeri altrove. La somma di questi vettori conta le occorrenze dei colori.' },
+  mpHist: { s: '\\boldsymbol\\mu_G^{(L)}', t: 'Istogramma dei colori', d: 'La coordinata $i$ conta i vertici di colore $i$ dopo $L$ round di 1-WL.' },
+
   /* ---------------- CFI ---------------- */
   Kb: { s: 'K', t: 'Grafo base', d: 'Il grafo completo $K_{k+1}$ su $\\{0,\\dots,k\\}$.' },
   EKv: { s: 'E_K(v)', t: 'Archi base incidenti', d: 'I $k$ archi del grafo base che toccano $v$.' },

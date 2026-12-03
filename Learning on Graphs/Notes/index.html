@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learning on Graphs — Appunti interattivi</title>
-<meta name="description" content="Appunti interattivi di Foundations of Learning on Graphs (lezioni 1–7): grafi, simmetria, kernel, SVM, graph kernel, Weisfeiler–Leman, k-WL, WL locali, CFI.">
+<meta name="description" content="Appunti interattivi di Foundations of Learning on Graphs (lezioni 1–9): simmetria, kernel, SVM, Weisfeiler–Leman, CFI, reti neurali e potere espressivo delle MPNN.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <link rel="stylesheet" href="css/style.css?v=9">
 <link rel="stylesheet" href="../../assets/study-quizzes.css">
-<script defer src="js/tips.js?v=8"></script>
+<script defer src="js/tips.js?v=9"></script>
 <script defer src="js/graphs.js?v=8"></script>
 <script defer src="js/wl.js?v=8"></script>
 <script defer src="js/draw.js?v=8"></script>
@@ -23,14 +23,14 @@
 <script defer src="js/demo_pairs.js?v=8"></script>
 <script defer src="js/core.js?v=8"></script>
 <script defer src="../../assets/study-quizzes.js"></script>
-<script defer src="js/quizzes.js"></script>
+<script defer src="js/quizzes.js?v=9"></script>
 </head>
 <body>
 <div id="progress"></div>
 <header class="topbar">
   <a class="icon-btn course-home" href="../../index.html" aria-label="Torna al menu principale" title="Tutti i corsi">←</a>
   <button class="icon-btn" id="toc-toggle" aria-label="Indice">☰ Indice</button>
-  <span class="brand">Learning on Graphs</span><span class="muted">· appunti interattivi, lezioni 1–7</span>
+  <span class="brand">Learning on Graphs</span><span class="muted">· appunti interattivi, lezioni 1–9</span>
   <span class="sp"></span>
   <button class="icon-btn" id="theme-toggle" title="Tema chiaro/scuro">◐ tema</button>
 </header>
@@ -41,7 +41,7 @@
 
 <section class="hero">
   <h1>Foundations of Learning on Graphs</h1>
-  <p class="sub">Tutto il corso fino alla lezione 7, riscritto per essere <em>capito</em>: ogni formula ha i simboli “parlanti”, ogni teorema ha un esempio concreto, ogni algoritmo si può far girare.</p>
+  <p class="sub">Lezioni 1–9, dalle simmetrie dei grafi al potere espressivo delle reti neurali, con formule, esempi e verifiche interattive.</p>
   <p class="meta">Basato su slide, script e note a mano del corso (C. Morris, RWTH Aachen, WS 2026/27). Le parti segnate «fuori dalle slide» sono aggiunte mie per dare contesto.</p>
 </section>
 
@@ -65,13 +65,17 @@
   <a href="#local"><b>8 · Lez. 5–6</b>WL locali</a>
   <a href="#cfi"><b>9 · Lez. 6–7</b>CFI e gerarchie</a>
   <a href="#confronto"><b>10</b>Tutti i WL a confronto</a>
+  <a href="#fnn"><b>11 · Lez. 8</b>Reti feedforward</a>
+  <a href="#mpnn"><b>12 · Lez. 8</b>Message passing</a>
+  <a href="#pyg"><b>13 · Lez. 9</b>PyTorch Geometric</a>
+  <a href="#mpnn-wl"><b>14 · Lez. 9</b>Espressività delle MPNN</a>
 </div>
 
 <div class="box note">
   <div class="bt">Il filo rosso del corso</div>
   <p>Un grafo non ha coordinate naturali: i nomi dei vertici sono arbitrari. Quindi qualsiasi modello deve <b>ignorare i nomi</b> (invarianza) — ma più ignora, meno grafi riesce a distinguere. Tutto il corso gira attorno a questa tensione:</p>
   <p style="text-align:center;font-family:var(--sans);font-weight:600">grafo <span class="m">G</span> &nbsp;→&nbsp; rappresentazione invariante <span class="m">\boldsymbol\phi(G)</span> &nbsp;→&nbsp; predizione <span class="m">h(G)</span></p>
-  <p>Kernel, Weisfeiler–Leman e (dopo la lezione 7) le GNN sono modi diversi di costruire <span class="m">\boldsymbol\phi</span>. La domanda ricorrente è sempre: <i>quali coppie di grafi non isomorfi finiscono sulla stessa rappresentazione?</i> Quelle coppie nessun modello costruito sopra potrà mai separarle.</p>
+  <p>Kernel, Weisfeiler–Leman e GNN sono modi diversi di costruire <span class="m">\boldsymbol\phi</span>. La domanda ricorrente è <i>quali coppie di grafi non isomorfi finiscono sulla stessa rappresentazione?</i> Quelle coppie ricevono la stessa predizione da qualunque modello deterministico che usi solo quella rappresentazione.</p>
 </div>
 
 <!-- ===================================================================== -->
@@ -1076,6 +1080,7 @@
 <tr><td><span class="m">k\text{-WL}\prec\delta\text{-}k\text{-WL}</span> (connessi)</td><td>Lez. 7</td><td>CFI: δ-k-LWL separa in 4 round</td></tr>
 <tr><td>1-WL ≢ isomorfismo</td><td>Lez. 4</td><td>grafi regolari: <span class="m">C_6</span> vs <span class="m">2C_3</span></td></tr>
 <tr><td>3-WL ≢ isomorfismo</td><td>Lez. 4</td><td>Rook 4×4 vs Shrikhande (16,6,2,2)</td></tr>
+<tr><td>1-WL e MPNN a <span class="m">L</span> round separano le stesse coppie, come classe di modelli</td><td>9_handout.pdf, pp. 17–22 e 25–38 del PDF</td><td><a href="#mpnn-bound">Limite superiore</a> per ogni rete e <a href="#mpnn-exact">simulazione esatta</a> su famiglie finite</td></tr>
 </table></div>
 
 <h3 id="cmp-lab">Il tabellone (calcolato dal vivo)</h3>
@@ -1113,8 +1118,163 @@
 <tr><td>CFI</td><td><span class="m">|V|=(k+1)2^{k-1}+2\binom{k+1}2</span>, <span class="m">\deg(v,S)=k</span>, <span class="m">\deg(e^b)=2^{k-1}+1</span></td></tr>
 </table></div>
 
-<div class="box note"><div class="bt">Prossima puntata (dopo la lezione 7)</div>
-<p>Le GNN message-passing aggiornano <span class="m">\mathbf h_v^{(t+1)}=\mathrm{UPD}\big(\mathbf h_v^{(t)},\mathrm{AGG}\{\!\{\mathbf h_u^{(t)}:u\in N(v)\}\!\}\big)</span>: è 1-WL con un HASH «appreso» e continuo. Tutto ciò che hai visto qui sui limiti di 1-WL (grafi regolari, cicli) diventerà un limite delle GNN.</p></div>
+<!-- ===================================================================== -->
+<h2 id="fnn" data-num="11" data-short="Reti feedforward"><span class="num">11</span>Reti neurali feedforward <span class="lecture-tag">Lez. 8</span></h2>
+<p class="lead">In una GNN la loss di predizione può addestrare sia la rappresentazione del grafo sia la testa di predizione che la usa. Le reti feedforward (FNN) forniscono le trasformazioni da apprendere, per esempio nell’aggiornamento di GIN.</p>
+<p><small>Fonte della sezione: 8_handout.pdf, pp. 3 e 6–14 del PDF.</small></p>
+
+<h3 id="fnn-forward">Forward pass, attivazioni e parametri</h3>
+<p>Una rete di profondità <span class="m">D</span> parte da <span class="m">\mathbf h_0=\mathbf x</span>. Il livello <span class="m">r</span> ha pesi <span class="m">W_r\in\R^{d_r\times d_{r-1}}</span> e bias <span class="m">\mathbf b_r\in\R^{d_r}</span>. I livelli nascosti applicano un’attivazione componente per componente, mentre l’uscita della FNN qui è affine.</p>
+<div class="eq">\begin{aligned}
+\mathbf z_r &= \T{fnWeight}{W_r}\mathbf h_{r-1}+\T{fnBias}{\mathbf b_r},\\
+\mathbf h_r &= \T{fnActivation}{\sigma_r}(\mathbf z_r) \qquad (1\le r&lt;D),\\
+F_\theta(\mathbf x) &= W_D\mathbf h_{D-1}+\mathbf b_D,\\
+P &= \sum_{r=1}^D d_r(d_{r-1}+1).
+\end{aligned}</div>
+<p>ReLU vale <span class="m">\max(0,a)</span> e la sigmoide vale <span class="m">1/(1+e^{-a})</span>. La composizione di sole mappe affini resta affine. ReLU ha pendenza 0 a sinistra dello zero e 1 a destra, e nel backward si può adottare 0 nel punto angoloso.</p>
+<div class="box ex"><div class="bt">Esempio della slide <span class="name">Rete 2 → 3 → 1</span></div>
+<p>Il livello nascosto usa <span class="m">3(2+1)=9</span> parametri e l’uscita <span class="m">1(3+1)=4</span>. In totale ci sono 9 pesi e 4 bias.</p></div>
+
+<h3 id="fnn-loss">Loss per regressione e classificazione</h3>
+<p>In regressione il target <span class="m">\mathbf y</span> e l’output <span class="m">\mathbf s</span> hanno la stessa dimensione. La loss quadratica <span class="m">\ell_{\rm sq}(\mathbf s,\mathbf y)=\tfrac12\|\mathbf s-\mathbf y\|_2^2</span> ha gradiente <span class="m">\mathbf s-\mathbf y</span> rispetto all’output.</p>
+<p>Per <span class="m">q</span> classi la rete produce <span class="m">q</span> punteggi, detti <b>logit</b>. Softmax li converte in probabilità e la cross-entropy penalizza una probabilità bassa per la classe vera <span class="m">y</span>.</p>
+<div class="eq">p_a=\frac{e^{s_a}}{\sum_{b=1}^{q}e^{s_b}},\qquad
+\ell_{\rm CE}(\mathbf s,y)=-\log p_y=\log\!\left(\sum_{a=1}^{q} e^{s_a}\right)-s_y.</div>
+<p>La classe con il logit massimo ha anche probabilità massima, dato che softmax usa lo stesso denominatore per tutte le classi.</p>
+
+<h3 id="fnn-training">Obiettivo e discesa del gradiente</h3>
+<p>Sia <span class="m">\mathcal L_i(\theta)=\ell(F_\theta(\mathbf x_i),y_i)</span> la loss dell’esempio <span class="m">i</span>. L’obiettivo somma il rischio empirico e una penalità sui pesi, pari a metà della somma dei quadrati delle loro entrate. Per l’aggiornamento si usano un batch non vuoto <span class="m">B_s</span> e un tasso di apprendimento <span class="m">\eta_s&gt;0</span>.</p>
+<div class="eq">\begin{aligned}
+J(\theta)&=\frac1N\sum_{i=1}^{N}\mathcal L_i(\theta)+\lambda\Omega(\theta),\\
+\Omega(\theta)&=\frac12\sum_{r=1}^{D}\|W_r\|_F^2,\quad \lambda\ge0,\\
+\mathbf g_s&=\frac{1}{|B_s|}\sum_{i\in B_s}\nabla\mathcal L_i(\theta^{(s)})+
+\lambda\nabla\Omega(\theta^{(s)}),\\
+\theta^{(s+1)}&=\theta^{(s)}-\eta_s\mathbf g_s.
+\end{aligned}</div>
+<p>Il batch completo dà il gradiente esatto. Con un solo esempio si ha la discesa stocastica (SGD). Un campionamento uniforme, condizionato ai parametri correnti, dà <span class="m">\mathbb E[\mathbf g_s\mid\theta^{(s)}]=\nabla J(\theta^{(s)})</span> dove esistono le derivate. Un’epoca è un passaggio sull’intero campione.</p>
+<p>Si parte da pesi casuali e bias a zero. Il forward conserva le quantità intermedie per la backpropagation, che applica la regola della catena per calcolare i gradienti. Per una rete densa ogni passaggio costa <span class="m">O(P)</span> per esempio. In predizione basta il forward con i parametri appresi.</p>
+
+<!-- ===================================================================== -->
+<h2 id="mpnn" data-num="12" data-short="Message passing"><span class="num">12</span>Message-passing neural networks <span class="lecture-tag">Lez. 8</span></h2>
+<p class="lead">Una MPNN aggiorna un vettore per vertice tramite messaggi lungo gli archi. Il readout trasforma questi vettori in una rappresentazione dell’intero grafo.</p>
+<p><small>Fonti della sezione: 8_handout.pdf, pp. 16–28 del PDF e 9_handout.pdf, pp. 3–7 del PDF.</small></p>
+
+<h3 id="mpnn-round">Un round: messaggio, aggregazione, aggiornamento</h3>
+<p>Inizializza <span class="m">\mathbf h_v^{(0)}=\mathbf x_v</span>. La riga <span class="m">v</span> della matrice <span class="m">H_G^{(t)}</span> è <span class="m">(\mathbf h_v^{(t)})^\top</span>. Le mappe sono condivise tra i vertici nello stesso round e possono cambiare al round seguente.</p>
+<div class="eq">\begin{aligned}
+\T{mpMsg}{\mathbf q^{(t)}_{u\to v}}&=\mathrm{MSG}_t\big(
+\T{mpState}{\mathbf h_v^{(t)}},\mathbf h_u^{(t)},\T{mpEdge}{\mathbf e_{uv}}\big)
+\qquad (u\in\T{N}{N_G(v)}),\\
+\mathbf m_v^{(t)}&=\T{mpAgg}{\mathrm{AGG}_t}
+\big(\mset{\mathbf q^{(t)}_{u\to v}\mid u\in N_G(v)}\big),\\
+\mathbf h_v^{(t+1)}&=\T{mpUpd}{\mathrm{UPD}_t}(\mathbf h_v^{(t)},\mathbf m_v^{(t)}).
+\end{aligned}</div>
+<p>Tutti i messaggi usano gli stati al round <span class="m">t</span>. Qui l’aggregato ha indice <span class="m">t</span> come nella lezione 9. Nella lezione 8 la stessa quantità è scritta <span class="m">\mathbf m_v^{(t+1)}</span> e la mappa di aggiornamento è chiamata COM. Le feature degli archi sono facoltative.</p>
+<p>L’aggregatore riceve un multinsieme e quindi tiene conto delle ripetizioni senza dipendere dall’ordine dei vicini. Per un isolato la somma è il vettore nullo. Per media e massimo occorre definire il valore sul multinsieme vuoto, per esempio zero.</p>
+<div class="box ex"><div class="bt">Esempio della slide <span class="name">Molteplicità dei messaggi</span></div>
+<p>Duplicando tutte le occorrenze di <span class="m">\mset{1,1,4}</span>, la somma passa da 6 a 12, la media resta 2 e il massimo resta 4.</p></div>
+<p>Un layer a somma usa come messaggio lo stato del mittente e pesa separatamente centro e vicini.</p>
+<div class="eq">\mathbf h_v^{(t+1)}=\sigma_t\!\left(
+W_{t,\rm self}\mathbf h_v^{(t)}+
+W_{t,\rm nbr}\sum_{u\in N_G(v)}\mathbf h_u^{(t)}+\mathbf b_t\right).</div>
+<p>Entrambe le matrici sono <span class="m">d_{t+1}\times d_t</span>. Per un isolato rimangono il contributo del centro e il bias.</p>
+
+<h3 id="mpnn-pooling">Equivarianza dei nodi e invarianza del readout</h3>
+<div class="box thm"><div class="bt">Teorema <span class="name">Gli stati seguono la rinomina</span></div>
+<div class="eq">\mathbf h_{\pi(v)}^{(t)}(\pi\cdot G)=\mathbf h_v^{(t)}(G)\qquad\text{per ogni }v,t.</div>
+<p>Al round 0 la rinomina sposta le feature insieme ai vertici. Se gli stati corrispondenti coincidono al round <span class="m">t</span>, la rinomina induce una biiezione tra i vicinati e preserva le feature degli archi. La funzione dei messaggi è condivisa, quindi gli aggregatori ricevono lo stesso multinsieme. L’aggiornamento condiviso riceve gli stessi argomenti e chiude l’induzione.</p></div>
+<div class="eq">\T{mpGraph}{\mathbf h_G}=\T{mpReadout}{\mathrm{READOUT}}\big(\mset{\mathbf h_v^{(L)}\mid v\in V_G}\big),
+\qquad \mathbf h_{\pi\cdot G}=\mathbf h_G.</div>
+<p>Su un grafo non vuoto si possono usare somma, media o massimo per componente. Si possono anche concatenare le somme dei round da 0 a <span class="m">L</span>, come il <a href="#wl-kernel">WL subtree kernel</a> concatena gli istogrammi. Il readout vede lo stesso multinsieme dopo ogni rinomina, perciò la rappresentazione del grafo è invariante.</p>
+
+<h3 id="mpnn-architectures">GCN, GraphSAGE, GAT e GIN</h3>
+<div class="box def"><div class="bt">GCN <span class="name">Somma normalizzata per grado</span></div>
+<p>Si aggiunge un autoarco per vertice, con <span class="m">\widetilde A=A_G+I</span> e <span class="m">\widetilde d_v=|N_G(v)|+1</span>. La diagonale di <span class="m">\widetilde D</span> contiene questi gradi.</p>
+<div class="eq">\begin{aligned}
+H_G^{(t+1)}&=\sigma\!\left(\widetilde D^{-1/2}\widetilde A\widetilde D^{-1/2} H_G^{(t)}W_t\right),\\
+\mathbf h_v^{(t+1)}&=\sigma\!\left(\sum_{u\in N_G(v)\cup\{v\}}
+\frac{W_t^\top\mathbf h_u^{(t)}}{\sqrt{\widetilde d_v\widetilde d_u}}\right).
+\end{aligned}</div>
+<p>Ogni contributo usa i gradi precomputati di entrambi gli estremi. In forma matriciale gli stati sono righe, mentre nella formula per il singolo vertice sono colonne.</p></div>
+<div class="box def"><div class="bt">GraphSAGE <span class="name">Variante con media</span></div>
+<p>Applica il layer con pesi separati per centro e vicini, sostituendo la somma dei vicini con <span class="m">\mathbf m_v^{(t)}=|N_G(v)|^{-1}\sum_{u\in N_G(v)}\mathbf h_u^{(t)}</span> se il grado è positivo e zero altrimenti. Spesso si stima la media campionando i vicini. Le mappe apprese si possono applicare a nuovi vertici e grafi.</p></div>
+<div class="box def"><div class="bt">GAT <span class="name">Pesi di attenzione</span></div>
+<p>Per una testa, proietta gli stati in <span class="m">\mathbf z_v=W_t\mathbf h_v^{(t)}</span> e calcola i punteggi per <span class="m">u\in S_v=N_G(v)\cup\{v\}</span>. I due vettori nell’input del punteggio sono concatenati in ordine ricevente, mittente.</p>
+<div class="eq">\begin{aligned}
+s_{vu}&=\operatorname{LeakyReLU}\!\left(\mathbf a_t^\top[\mathbf z_v\|\mathbf z_u]\right),\\
+\alpha_{vu}&=\frac{\exp(s_{vu})}{\sum_{w\in S_v}\exp(s_{vw})},\\
+\mathbf h_v^{(t+1)}&=\sigma\!\left(\sum_{u\in S_v}\alpha_{vu}\mathbf z_u\right).
+\end{aligned}</div>
+<p>Per ogni ricevente i pesi di attenzione sommano a uno. Più teste possono essere concatenate o mediate.</p></div>
+<div class="box def"><div class="bt">GIN <span class="name">Somma e FNN condivisa</span></div>
+<div class="eq">\mathbf h_v^{(t+1)}=\mathrm{FNN}_t\!\left((1+\varepsilon_t)\mathbf h_v^{(t)}
++\sum_{u\in N_G(v)}\mathbf h_u^{(t)}\right).</div>
+<p>Il centro ha un coefficiente dedicato, con <span class="m">\varepsilon_t</span> fisso o appreso. La simulazione di 1-WL della lezione 9 usa una costruzione specifica con <a href="#mpnn-code">concatenazione e somma di vettori one-hot</a>.</p></div>
+
+<!-- ===================================================================== -->
+<h2 id="pyg" data-num="13" data-short="PyTorch Geometric"><span class="num">13</span>MPNN in PyTorch Geometric <span class="lecture-tag">Lez. 9</span></h2>
+<p class="lead">L’esempio didattico della lezione implementa un layer a somma e lo usa per predire l’argomento degli articoli nel grafo di citazioni Cora.</p>
+<p><small>Fonte della sezione: 9_handout.pdf, pp. 10–15 del PDF.</small></p>
+
+<h3 id="pyg-tensors">Tensori del grafo e layer a somma</h3>
+<p>Nel contenitore <code>Data</code>, <code>x</code> ha una riga di feature per vertice e <code>edge_index</code> ha forma <span class="m">2\times M</span>, con una coppia sorgente–destinazione per colonna. Per il cammino <span class="m">0-1-2</span> una feature per vertice dà <code>x</code> di forma <span class="m">3\times1</span>, mentre le quattro direzioni <span class="m">0\to1,\ 1\to0,\ 1\to2,\ 2\to1</span> danno <code>edge_index</code> di forma <span class="m">2\times4</span>.</p>
+<p>Nel layer derivato da <code>MessagePassing</code>, <code>message(x_j)</code> restituisce la feature del mittente della colonna e <code>propagate(edge_index, x=x)</code> la somma al ricevente con <code>aggr="sum"</code>. Due mappe lineari distinte trasformano rispettivamente <code>x</code> e la somma dei vicini. Il bias è nella mappa del centro.</p>
+
+<h3 id="pyg-cora">Cora: classificazione dei nodi</h3>
+<p>Cora, caricato con <code>Planetoid</code> e <code>split="public"</code>, ha un solo grafo, 1433 feature di input per nodo e 7 classi. L’esempio applica un layer a somma con 16 uscite per nodo, ReLU e un secondo layer a somma con 7 logit per nodo.</p>
+<ol>
+<li>Il forward elabora l’intero grafo. Con <code>train_mask</code> si selezionano i logit e i target che entrano nella cross-entropy. Nell’esempio si usa Adam con learning rate 0,01 per 200 epoche.</li>
+<li>Le maschere booleane identificano i nodi di training, validazione e test. In valutazione il forward continua a usare l’intero grafo, con <code>eval()</code> e <code>no_grad()</code>.</li>
+<li>Per il test si prende l’<code>argmax</code> per riga e si calcola la frazione di predizioni corrette fra i nodi selezionati da <code>test_mask</code>.</li>
+</ol>
+
+<!-- ===================================================================== -->
+<h2 id="mpnn-wl" data-num="14" data-short="Espressività delle MPNN"><span class="num">14</span>Espressività delle MPNN e 1-WL <span class="lecture-tag">Lez. 9</span></h2>
+<p class="lead">Il confronto fissa il numero di round <span class="m">L</span> e confronta le rappresentazioni dei grafi con gli istogrammi di 1-WL allo stesso round.</p>
+<p><small>Fonte della sezione: 9_handout.pdf, pp. 17–23, 25–35 e 37–38 del PDF.</small></p>
+
+<h3 id="mpnn-bound">Limite superiore: uno stato per colore</h3>
+<p>Qui i grafi sono finiti, semplici, non orientati, con etichette sui nodi. La rete usa una codifica condivisa delle etichette, mappe deterministiche condivise tra vertici e grafi, messaggi basati sugli stati degli estremi e un aggregatore invariante all’ordine e definito sul multinsieme vuoto. Nel confronto non si usano feature aggiuntive degli archi. Anche 1-WL usa una codifica comune e iniettiva delle firme.</p>
+<div class="box thm"><div class="bt">Teorema <span class="name">Stesso colore, stesso stato</span></div>
+<div class="eq">c_G^{(t)}(v)=c_H^{(t)}(w)\quad\Longrightarrow\quad
+\mathbf h_{G,v}^{(t)}=\mathbf h_{H,w}^{(t)}.</div>
+<p>Al round 0 due etichette uguali producono lo stesso stato. Al round <span class="m">t+1</span> l’uguaglianza dei colori implica l’uguaglianza dei colori del centro al round <span class="m">t</span> e dei multinsiemi dei colori dei vicini. Per induzione, si possono accoppiare i vicini in modo da avere gli stessi stati. Si ottengono quindi gli stessi messaggi, lo stesso aggregato e lo stesso aggiornamento. Il ragionamento vale anche tra due vertici di uno stesso grafo.</p></div>
+<p>Scriviamo <span class="m">G\equiv_{1\text{-WL}}^{(L)}H</span> se gli istogrammi al round <span class="m">L</span> coincidono. In tal caso coincide il multinsieme di stati finali e qualunque readout condiviso produce lo stesso risultato. L’istogramma finale determina anche quelli precedenti, perché ogni colore conserva la firma da cui è nato.</p>
+<div class="box ex"><div class="bt">Controesempio della slide <span class="name">Prisma triangolare e grafo bipartito completo</span></div>
+<p>Il prisma e <span class="m">K_{3,3}</span> hanno sei vertici e grado tre ovunque. Con un’unica etichetta iniziale, ogni vertice vede a ogni round un centro e tre vicini dello stesso colore. Le MPNN del teorema danno la stessa rappresentazione a entrambi, anche se il prisma contiene triangoli e <span class="m">K_{3,3}</span> è bipartito.</p></div>
+
+<h3 id="mpnn-code">Codificare le firme WL con la somma</h3>
+<p>Indicizza i <span class="m">r_t</span> colori osservati al round <span class="m">t</span> con vettori della base canonica <span class="m">\mathbf e_i\in\R^{r_t}</span>. La firma ha un codice a due blocchi.</p>
+<div class="eq">\mathbf z_v^{(t)}=
+\left[\T{mpOneHot}{\mathbf e_{c^{(t)}(v)}}\;\middle\|\;
+\sum_{u\in N_G(v)}\mathbf e_{c^{(t)}(u)}\right]\in\R^{2r_t}.</div>
+<p>Il primo blocco identifica il colore del centro. La coordinata <span class="m">i</span> del secondo conta esattamente i vicini di colore <span class="m">i</span>. Due codici coincidono se e solo se coincidono le firme di 1-WL. Nell’esempio della slide, centro A e vicini A, B, B danno <span class="m">[1,0\|1,2]</span>.</p>
+
+<h3 id="mpnn-relu">Lemma: interpolazione ReLU su un insieme finito</h3>
+<div class="box thm"><div class="bt">Lemma <span class="name">Una FNN realizza qualsiasi tabella finita</span></div>
+<p>Dati <span class="m">q</span> input distinti <span class="m">\mathbf z_i</span> e target vettoriali arbitrari <span class="m">\mathbf y_i</span>, basta una FNN ReLU con uno strato nascosto di larghezza <span class="m">q-1</span> e uscita affine per <span class="m">q\ge2</span>. Per <span class="m">q=1</span> basta una funzione costante.</p></div>
+<ol>
+<li>Scegli una proiezione <span class="m">s_i=\mathbf a^\top\mathbf z_i</span> che separa tutti gli input. Ogni collisione impone un iperpiano proprio <span class="m">\mathbf a^\top(\mathbf z_i-\mathbf z_j)=0</span>, e una loro unione finita lascia almeno una direzione disponibile. Riordina in modo che <span class="m">s_1&lt;\cdots&lt;s_q</span>.</li>
+<li>Interpola con segmenti. Poni <span class="m">\mathbf m_0=0</span> e <span class="m">\mathbf m_i=(\mathbf y_{i+1}-\mathbf y_i)/(s_{i+1}-s_i)</span>. Ogni ReLU fa cambiare la pendenza nel proprio punto di rottura.
+<div class="eq">\mathbf f(s)=\mathbf y_1+\sum_{j=1}^{q-1}(\mathbf m_j-\mathbf m_{j-1})
+\operatorname{ReLU}(s-s_j).</div></li>
+<li>In <span class="m">s_1</span> la funzione vale <span class="m">\mathbf y_1</span>. Nell’interno dell’intervallo <span class="m">[s_i,s_{i+1}]</span> i contributi di pendenza telescopizzano a <span class="m">\mathbf m_i</span>, così si arriva esattamente al target seguente. La rete <span class="m">F(\mathbf z)=\mathbf f(\mathbf a^\top\mathbf z)</span> usa un neurone per punto di rottura, con peso di input <span class="m">\mathbf a^\top</span>, bias <span class="m">-s_j</span> e peso di uscita <span class="m">\mathbf m_j-\mathbf m_{j-1}</span>.</li>
+</ol>
+
+<h3 id="mpnn-exact">Simulazione esatta su una famiglia finita</h3>
+<div class="box thm"><div class="bt">Teorema <span class="name">Un layer simula un round di 1-WL</span></div>
+<p>Fissati una famiglia finita di grafi etichettati e <span class="m">L\ge0</span>, esegui 1-WL sull’unione disgiunta. Esiste una singola MPNN con aggregazione a somma e aggiornamenti FNN ReLU che restituisce <span class="m">\mathbf h_v^{(t)}=\mathbf e_{c^{(t)}(v)}</span> su tutta la famiglia per ogni <span class="m">0\le t\le L</span>. I parametri e le larghezze possono dipendere dalla famiglia e da <span class="m">L</span>.</p></div>
+<p>Inizializza con le basi canoniche dei colori iniziali. A ogni step usa la somma e la concatenazione per ottenere il codice della firma. L’insieme dei codici effettivamente osservati è finito. Il lemma costruisce una FNN condivisa che manda ciascun codice nella base canonica del suo nuovo colore. L’unione disgiunta serve a condividere la codifica, dato che ogni messaggio resta dentro il proprio grafo.</p>
+<div class="eq">\mathbf h_G=\sum_{v\in V_G}\mathbf h_v^{(L)}
+=\sum_{v\in V_G}\mathbf e_{c^{(L)}(v)}=\T{mpHist}{\boldsymbol\mu_G^{(L)}}.</div>
+<p>Il readout a somma restituisce esattamente l’istogramma finale. Per il grafo vuoto, sia la somma sia l’istogramma sono nulli.</p>
+
+<h3 id="mpnn-fixed">A parità di round: dominio limitato e separazione a coppie</h3>
+<div class="tblwrap"><table class="cmp">
+<tr><th>Dominio</th><th>Che cosa si può garantire con <span class="m">L</span> round</th></tr>
+<tr><td>Al più <span class="m">N</span> vertici e un alfabeto finito</td><td>Esiste una rete con readout a somma che realizza lo stesso criterio di uguaglianza di 1-WL su tutto il dominio. Si usa un rappresentante per ciascuna delle finitissime classi di isomorfismo e si estende per invarianza.</td></tr>
+<tr><td>Grafi di ordine finito arbitrario</td><td>Se gli istogrammi coincidono, ogni rete del modello dà la stessa rappresentazione. Se sono diversi, la costruzione sulla famiglia <span class="m">\{G,H\}</span> fornisce una rete che distingue la coppia. La rete del secondo enunciato può dipendere dalla coppia.</td></tr>
+</table></div>
 
 <section class="study-review" id="quiz-ripasso" aria-labelledby="study-review-title" data-study-review hidden>
   <h2 id="study-review-title">Ripasso</h2>
@@ -1122,7 +1282,7 @@
 </section>
 
 </div><!-- .col -->
-<footer>Appunti interattivi · Foundations of Learning on Graphs (lezioni 1–7) · costruiti da slide, script e annotazioni del corso. Formule con <a href="https://katex.org">KaTeX</a>; tutti i risultati delle demo sono calcolati nel browser.</footer>
+<footer>Appunti interattivi · Foundations of Learning on Graphs (lezioni 1–9) · costruiti da slide, script e annotazioni del corso. Formule con <a href="https://katex.org">KaTeX</a>; tutti i risultati delle demo sono calcolati nel browser.</footer>
 </main>
 </div>
 </body>

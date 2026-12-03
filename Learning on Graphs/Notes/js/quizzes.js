@@ -159,6 +159,48 @@
         "C₈ e 2C₄ hanno gli stessi conteggi per i 3-graphlet. Solo il secondo grafo ha copie indotte di C₄."),
       numeric("cmp-formulas", "Se l’istogramma shortest-path include diagonali e distanze infinite, quanto vale la somma delle sue coordinate per n = 7?", 49,
         "Ogni coppia ordinata contribuisce esattamente a una coordinata, quindi la somma vale 7².")
+    ]],
+    ["fnn", [
+      numeric("fnn-forward", "Una FNN ha 4 coordinate di input, 2 unità nascoste e 3 uscite. Quanti parametri ha, bias inclusi?", 19,
+        "Lo strato nascosto ha 2 × (4 + 1) = 10 parametri e quello di uscita ne ha 3 × (2 + 1) = 9."),
+      choice("fnn-loss", "Se aggiungi la stessa costante a tutti i logit, che cosa succede alle probabilità softmax?",
+        ["Aumentano tutte", "Restano uguali", "Diventano tutte uguali"], 1,
+        "Numeratore e denominatore vengono moltiplicati per lo stesso fattore, che si semplifica."),
+      choice("fnn-training", "Come si include la penalità sui pesi nel gradiente di un mini-batch?",
+        ["Si aggiunge λ volte il suo gradiente alla media dei gradienti delle loss", "Si divide il suo gradiente per il numero totale di esempi", "Si applica la penalità solo al gradiente dei bias"], 0,
+        "La media sul batch stima il contributo del rischio empirico. Il gradiente della penalità viene valutato sui parametri correnti e aggiunto una volta.")
+    ]],
+    ["mpnn", [
+      numeric("mpnn-round", "I messaggi scalari sono 2, 2 e 5. Se ogni occorrenza è ripetuta tre volte, quanto vale l’aggregazione a somma?", 27,
+        "Ogni messaggio contribuisce tre volte. La nuova somma è 3 × (2 + 2 + 5) = 27."),
+      choice("mpnn-pooling", "Dopo una rinomina dei vertici e delle loro feature, che cosa succede agli stati dei nodi e al readout a somma?",
+        ["Gli stati si permutano e il readout resta uguale", "Gli stati e il readout si permutano entrambi", "Ogni vertice assume lo stesso stato degli altri"], 0,
+        "Gli stati seguono i rispettivi vertici. La somma riceve lo stesso multinsieme di vettori."),
+      choice("mpnn-architectures", "Nel GAT a una testa, su quale insieme si normalizzano i pesi di attenzione per il vertice v?",
+        ["Su tutte le coppie di vertici", "Sui vicini di v e su v stesso", "Su tutti i vertici con lo stesso grado di v"], 1,
+        "Il denominatore del softmax è calcolato separatamente per ogni ricevente, sul suo vicinato con il centro incluso.")
+    ]],
+    ["pyg", [
+      numeric("pyg-tensors", "Un grafo non orientato con 5 archi è memorizzato in edge_index con entrambe le direzioni. Quante colonne ha il tensore?", 10,
+        "Ogni arco contribuisce due colonne, una per ciascuna direzione."),
+      choice("pyg-cora", "Nell’esempio Cora, dove viene applicata la maschera di training?",
+        ["Agli archi prima del forward", "Ai logit e ai target usati nella loss", "Ai pesi del secondo layer"], 1,
+        "Il forward passa messaggi nell’intero grafo. La maschera sceglie quali nodi contribuiscono alla cross-entropy.")
+    ]],
+    ["mpnn-wl", [
+      choice("mpnn-bound", "Nel modello della lezione 9, due vertici hanno lo stesso colore 1-WL al round t. Che cosa vale per i loro stati al round t?",
+        ["Coincidono per ogni MPNN del modello", "Coincidono solo se il readout usa la somma", "Coincidono soltanto dopo un ulteriore round"], 0,
+        "Il colore determina la firma, che per induzione determina gli stati del centro e il multinsieme di stati dei vicini. Le mappe sono condivise."),
+      numeric("mpnn-code", "Al round t compaiono 4 colori. Quante coordinate ha il codice formato concatenando il centro one-hot e la somma dei vicini one-hot?", 8,
+        "Ogni blocco ha 4 coordinate. Il primo identifica il centro e il secondo conta i vicini per colore."),
+      numeric("mpnn-relu", "Secondo il lemma, quale larghezza nascosta è sufficiente per interpolare 5 input distinti con una FNN ReLU?", 4,
+        "Dopo la proiezione si usano q − 1 punti di rottura, uno per ciascuna unità nascosta."),
+      choice("mpnn-exact", "Nella simulazione esatta, che cosa restituisce il readout a somma al round L?",
+        ["Il vettore dei gradi ordinati", "L’istogramma dei colori di 1-WL al round L", "Il numero di archi per ogni coppia di colori"], 1,
+        "Lo stato di ogni vertice è un vettore one-hot del suo colore. La somma conta quanti vertici hanno ciascun colore."),
+      choice("mpnn-fixed", "Due grafi finiti hanno istogrammi 1-WL diversi al round L. Che cosa garantisce il risultato di separazione a coppie?",
+        ["Ogni MPNN del modello li separa", "Serve almeno un round aggiuntivo", "Esiste una MPNN di L round che li separa, costruibile per quella coppia"], 2,
+        "Si applica la simulazione esatta alla famiglia formata dai due grafi. La rete così ottenuta può dipendere dalla coppia.")
     ]]
   ]);
 })();
