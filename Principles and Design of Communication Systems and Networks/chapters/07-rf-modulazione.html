@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 Modulazione vista dall'RF · Appunti PDCSN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/core.js"></script>
+<script defer src="07-rf-modulazione.js"></script>
+</head>
+<body data-root=".." data-chapter="07-rf-modulazione">
+<main id="content">
+
+<header class="chapter-head">
+  <p class="where">Capitolo 07 · Lezione RF-3 · Prof. Heinen</p>
+  <h1>La modulazione vista dall'RF</h1>
+  <p class="lede">Nel capitolo 04 la modulazione era un problema di punti nel piano complesso e di impulsi ben sagomati. Qui la guardiamo con gli occhi di chi deve costruire il trasmettitore: quanta banda occupa davvero il segnale, quanto sono alti i suoi picchi, quanto rumore entra nel filtro, quanta potenza sprechi nell'amplificatore. Sono queste domande, non l'eleganza matematica, a decidere quale modulazione finisce in un telefono.</p>
+  <div class="roadmap"><b>In questo capitolo</b>
+    <ol>
+      <li>Le misure che un ingegnere RF fa su un segnale: banda a $x$ dB, crest factor, SNR</li>
+      <li>L'equazione del modulatore e la rappresentazione I/Q</li>
+      <li>Rumore e banda equivalente: ENB, $E_b/N_0$ e la loro relazione con l'SNR</li>
+      <li>PSK, DQPSK, MSK, QAM con i loro pregi hardware</li>
+      <li>Emissioni indesiderate: filtro gaussiano, GMSK, raised cosine, criterio di Nyquist</li>
+      <li>L'OFDM visto dall'RF: ortogonalità, spettro, PAPR, amplificatore, Doppler</li>
+      <li>Esercizi del foglio 6 (punti 4.4–4.6) svolti</li>
+    </ol>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Misure di base">Le misure di base su un segnale modulato</h2>
+
+<p>Chi progetta un trasmettitore non vede bit: vede un segnale su un <span class="t" data-tip="Strumento che mostra la potenza di un segnale in funzione della frequenza, tipicamente in dBm su una scala logaritmica">analizzatore di spettro</span> e su un oscilloscopio. Le prime domande sono sempre tre: quanto è largo lo spettro, quanto sono alti i picchi rispetto alla media, quanto è grande il segnale rispetto al rumore.</p>
+
+<h3>Le ipotesi di partenza</h3>
+<p>Heinen fissa il quadro in cui ragiona per tutto il capitolo:</p>
+<ul>
+  <li>Il segnale d'informazione $s(t)$ (in <span class="t" data-tip="Il segnale prima di essere portato in alta frequenza: occupa frequenze attorno a 0 Hz">banda base</span>) è casuale, continuo nel tempo e nei valori, con larghezza di banda $BW_s$.</li>
+  <li>La portante è una sinusoide a radiofrequenza con frequenza molto più alta della banda del segnale.</li>
+  <li>Gli spettri sono disegnati <em>bilateri</em> (con le frequenze negative), come nel capitolo 00.</li>
+</ul>
+
+<div class="eq" data-name="Portante e ipotesi di banda stretta">
+  <div class="tex">\sy{sc}{s_c(t)} = \sy{Ac}{A_c}\cos(2\pi \sy{fc}{f_c}\, t), \qquad \sy{fc}{f_c} \gg \sy{BWs}{BW_s}</div>
+  <ul class="lg">
+    <li data-k="sc"><b>$s_c(t)$</b> la portante non modulata <i class="u">V</i></li>
+    <li data-k="Ac"><b>$A_c$</b> ampiezza della portante <i class="u">V</i></li>
+    <li data-k="fc"><b>$f_c$</b> frequenza portante, per esempio 940 MHz (GSM) o 2,44 GHz (Bluetooth) <i class="u">Hz</i></li>
+    <li data-k="BWs"><b>$BW_s$</b> banda del segnale d'informazione, per esempio 200 kHz (GSM) o 1 MHz (Bluetooth) <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<h3>Quanto è largo uno spettro? Dipende da dove misuri</h3>
+<p>Lo spettro di un segnale modulato non finisce di colpo: ha un lobo principale e poi code che decrescono lentamente. Dire "la banda è di 200 kHz" non significa niente se non si dice <em>a quale livello</em> si misura. Per questo si parla di banda a 3 dB, a 20 dB, a 60 dB, a 100 dB: la distanza tra le due frequenze più esterne in cui lo spettro scende di quel numero di dB sotto il picco.</p>
+<ul>
+  <li><strong>Banda a 3 dB</strong>: dove lo spettro scende a metà potenza. Descrive il lobo principale.</li>
+  <li><strong>Banda a 20 dB</strong>: per molti segnali contiene circa il <strong>99 % della potenza</strong>. È la misura "pratica" della banda occupata.</li>
+  <li><strong>Banda a 60 dB e 100 dB</strong>: contano per l'interferenza sui canali vicini. Un canale adiacente può essere ricevuto a −100 dBm mentre il tuo trasmettitore emette a +30 dBm: anche una coda a −60 dB rispetto al picco può coprire completamente il vicino.</li>
+</ul>
+
+<figure class="widget" id="w-bw">
+  <figcaption><b>Esploratore della banda a $x$ dB</b><span>Scegli il segnale e il livello: le linee verticali segnano la banda misurata a quel livello, e sotto leggi quanta potenza contiene. Prova 3, 20 e 60 dB sul segnale con impulsi rettangolari: le code lente fanno esplodere la banda a 60 dB.</span></figcaption>
+</figure>
+
+<div class="idea"><span class="h">L'idea</span>
+<p>Le misure a basso livello (60, 100 dB) dipendono quasi solo dalla <em>velocità con cui decadono le code</em>, cioè da quanto è "liscio" il segnale nel tempo. Un segnale con salti bruschi (impulsi rettangolari, salti di fase) ha code che scendono piano; un segnale ben filtrato ha code che crollano. È il filo conduttore della sezione sulle emissioni indesiderate.</p>
+</div>
+
+<h3>Crest factor: quanto sono alti i picchi</h3>
+<p>Il secondo numero che interessa all'RF è il rapporto tra il valore di picco e il valore efficace. L'amplificatore di potenza deve essere dimensionato per i picchi, ma ciò che arriva al ricevitore (e che paghi in batteria) è la potenza media.</p>
+
+<div class="eq key" data-name="Crest factor (rapporto picco/efficace)">
+  <div class="tex">\sy{C}{C} = \frac{\sy{xpk}{|x|_{\mathrm{peak}}}}{\sy{xrms}{x_{\mathrm{rms}}}}, \qquad C_{\mathrm{dB}} = 20\log_{10}\sy{C}{C} = 10\log_{10}\underbrace{\frac{|x|^2_{\mathrm{peak}}}{x^2_{\mathrm{rms}}}}_{\sy{papr}{\mathrm{PAPR}}}</div>
+  <ul class="lg">
+    <li data-k="C"><b>$C$</b> crest factor, adimensionale; in dB si usa 20 log perché è un rapporto di <em>ampiezze</em></li>
+    <li data-k="xpk"><b>$|x|_{\mathrm{peak}}$</b> valore assoluto massimo raggiunto dal segnale <i class="u">V</i></li>
+    <li data-k="xrms"><b>$x_{\mathrm{rms}}$</b> valore efficace: $\sqrt{\overline{x^2}}$, la radice della potenza media <i class="u">V</i></li>
+    <li data-k="papr"><b>PAPR</b> peak-to-average power ratio: lo stesso concetto espresso come rapporto di <em>potenze</em>. In dB coincide con $C_{\mathrm{dB}}$</li>
+  </ul>
+</div>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Forma d'onda</th><th class="num">Valor medio del modulo</th><th class="num">Valore RMS</th><th class="num">Crest factor</th><th class="num">in dB</th></tr></thead>
+  <tbody>
+    <tr><td>Continua (DC)</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0 dB</td></tr>
+    <tr><td>Sinusoide</td><td class="num">2/π ≈ 0,637</td><td class="num">1/√2 ≈ 0,707</td><td class="num">√2 ≈ 1,414</td><td class="num">3 dB</td></tr>
+    <tr><td>Sinusoide raddrizzata a doppia semionda</td><td class="num">2/π ≈ 0,637</td><td class="num">1/√2 ≈ 0,707</td><td class="num">√2 ≈ 1,414</td><td class="num">3 dB</td></tr>
+    <tr><td>Sinusoide raddrizzata a singola semionda</td><td class="num">1/π ≈ 0,318</td><td class="num">1/2 = 0,5</td><td class="num">2</td><td class="num">6 dB</td></tr>
+    <tr><td>Onda triangolare</td><td class="num">1/2 = 0,5</td><td class="num">1/√3 ≈ 0,577</td><td class="num">√3 ≈ 1,732</td><td class="num">5 dB</td></tr>
+    <tr><td>Onda quadra</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0 dB</td></tr>
+  </tbody>
+</table></div>
+<p class="small">Tutte le forme d'onda hanno ampiezza di picco 1. Il crest factor non dipende dall'ampiezza, solo dalla forma.</p>
+
+<figure class="widget" id="w-crest">
+  <figcaption><b>Crest factor di forme d'onda diverse</b><span>Le linee orizzontali segnano picco (rosso), valore efficace (verde) e valor medio del modulo (ambra). Prova "OFDM": somma di molte sinusoidi con fasi casuali. Aumentando il numero di sottoportanti il crest factor sale ben oltre quello di una sinusoide.</span></figcaption>
+</figure>
+
+<h3>L'SNR di un sistema ideale</h3>
+<p>Il rumore termico è bianco: ha densità spettrale costante $N_0$. Un ricevitore lo raccoglie solo nella banda $B$ del suo filtro, e la potenza di rumore è l'area di un rettangolo.</p>
+
+<div class="eq key" data-name="Potenza di rumore e rapporto segnale/rumore">
+  <div class="tex">\sy{Pn}{P_n} = \int_{-\sy{B}{B}/2}^{\sy{B}{B}/2} \sy{N0}{N_0}\, df = \sy{B}{B}\cdot \sy{N0}{N_0}, \qquad \sy{snr}{snr} = \frac{\sy{Ps}{P_s}}{\sy{Pn}{P_n}} = \frac{\sy{Ps}{P_s}}{\sy{B}{B}\cdot\sy{N0}{N_0}}, \qquad \sy{SNR}{SNR} = 10\log\!\left(\frac{\sy{Ps}{P_s}}{\sy{Pn}{P_n}}\right)</div>
+  <ul class="lg">
+    <li data-k="Pn"><b>$P_n$</b> potenza di rumore raccolta nella banda del ricevitore <i class="u">W</i></li>
+    <li data-k="B"><b>$B$</b> banda (bilatera, da $-B/2$ a $+B/2$) del filtro di ricezione <i class="u">Hz</i></li>
+    <li data-k="N0"><b>$N_0$</b> densità spettrale di potenza del rumore bianco <i class="u">W/Hz</i></li>
+    <li data-k="Ps"><b>$P_s$</b> potenza del segnale utile <i class="u">W</i></li>
+    <li data-k="snr"><b>$snr$</b> rapporto segnale/rumore lineare (Heinen usa le minuscole per il lineare) <i class="u">—</i></li>
+    <li data-k="SNR"><b>$SNR$</b> lo stesso rapporto in decibel, $SNR = \mathrm{dB}(snr)$ <i class="u">dB</i></li>
+  </ul>
+</div>
+
+<div class="warn"><span class="h">Notazione di Heinen</span>
+<p>Nella parte RF le lettere minuscole indicano grandezze lineari ($snr$, $f$ per il noise factor) e le maiuscole le stesse in dB ($SNR$, $NF$). La funzione $\mathrm{dB}(x) = 10\log_{10}x$ compare spesso scritta proprio così.</p>
+</div>
+
+<details class="check"><summary>Verifica veloce <span class="sub">misure di base</span></summary><div class="body">
+<p>1. Perché la banda a 60 dB di un segnale con impulsi rettangolari è molto più larga di quella a 20 dB? <em>Perché lo spettro sinc² decade lentamente ($\propto 1/f^2$, cioè 20 dB per decade): per scendere di 60 dB servono frequenze molto lontane.</em></p>
+<p>2. Una sinusoide di picco 2 V: crest factor? <em>Sempre √2 (3 dB): il crest factor non dipende dall'ampiezza.</em></p>
+<p>3. Raddoppio la banda del filtro di ricezione con lo stesso segnale. Cosa succede all'SNR? <em>Il rumore raddoppia ($P_n = BN_0$), l'SNR cala di 3 dB.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Modulatore e I/Q">L'equazione del modulatore e la rappresentazione I/Q</h2>
+
+<p>Ogni modulazione, analogica o digitale, si può scrivere con una sola equazione: una sinusoide i cui tre parametri cambiano nel tempo seguendo l'informazione.</p>
+
+<div class="eq key" data-name="Equazione generale del modulatore">
+  <div class="tex">\sy{v}{v(t)} = \sy{A}{A(t)}\cos\!\big(\sy{w}{\omega(t)}\, t + \sy{phi}{\varphi(t)}\big)</div>
+  <ul class="lg">
+    <li data-k="v"><b>$v(t)$</b> il segnale modulato in uscita dal trasmettitore <i class="u">V</i></li>
+    <li data-k="A"><b>$A(t)$</b> ampiezza istantanea: se porta l'informazione è modulazione d'ampiezza (AM, ASK, parte della QAM) <i class="u">V</i></li>
+    <li data-k="w"><b>$\omega(t)$</b> frequenza angolare istantanea: se porta l'informazione è modulazione di frequenza (FM, FSK, MSK) <i class="u">rad/s</i></li>
+    <li data-k="phi"><b>$\varphi(t)$</b> fase istantanea: se porta l'informazione è modulazione di fase (PM, PSK) <i class="u">rad</i></li>
+  </ul>
+</div>
+
+<p>Si può usare un parametro alla volta o una combinazione (la QAM usa ampiezza e fase insieme). Frequenza e fase sono parenti stretti: la frequenza istantanea è la velocità con cui cresce la fase, quindi modulare la frequenza equivale a modulare la fase con l'<em>integrale</em> del messaggio.</p>
+
+<figure class="widget" id="w-amfmpm">
+  <figcaption><b>AM, FM e PM a confronto</b><span>Lo stesso messaggio (traccia tratteggiata) modula ampiezza, frequenza o fase della portante. Nota che in FM la portante è più fitta dove il messaggio è alto, in PM dove il messaggio <em>cresce</em> più in fretta.</span></figcaption>
+</figure>
+
+<h3>La rappresentazione in quadratura</h3>
+<p>Scrivere $A(t)$ e $\varphi(t)$ è naturale, ma un circuito non sa "girare la fase" direttamente. Sa però sommare e moltiplicare. Usando l'identità $\cos(a+b) = \cos a\cos b - \sin a \sin b$, ogni segnale modulato diventa la somma di un coseno e di un seno alla frequenza portante, con ampiezze lente $I(t)$ e $Q(t)$:</p>
+
+<div class="eq key" data-name="Segnale modulato in forma I/Q (forma complessa)">
+  <div class="tex">\begin{aligned}\sy{sb}{\bar s(t)} &amp;= \sy{I}{I(t)} + j\,\sy{Q}{Q(t)}\\ \sy{sm}{s_{\mathrm{mod}}(t)} &amp;= \Re\{\sy{sb}{\bar s(t)}\cdot e^{j2\pi \sy{fc}{f_c} t}\} = \Re\{(\sy{I}{I(t)} + j\sy{Q}{Q(t)})(\cos(2\pi \sy{fc}{f_c} t) + j\sin(2\pi \sy{fc}{f_c} t))\}\\ &amp;= \sy{I}{I(t)}\cos(2\pi \sy{fc}{f_c} t) - \sy{Q}{Q(t)}\sin(2\pi \sy{fc}{f_c} t)\end{aligned}</div>
+  <ul class="lg">
+    <li data-k="sb"><b>$\bar s(t)$</b> inviluppo complesso (segnale in banda base complesso): un punto che si muove nel piano I/Q</li>
+    <li data-k="I"><b>$I(t)$</b> componente in fase: ampiezza del coseno <i class="u">V</i></li>
+    <li data-k="Q"><b>$Q(t)$</b> componente in quadratura: ampiezza del seno (sfasato di 90°) <i class="u">V</i></li>
+    <li data-k="sm"><b>$s_{\mathrm{mod}}(t)$</b> segnale reale a radiofrequenza che esce dal modulatore <i class="u">V</i></li>
+    <li data-k="fc"><b>$f_c$</b> frequenza portante <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">L'idea</span>
+<p>Ampiezza e fase sono le coordinate <em>polari</em> del punto nel piano complesso; $I$ e $Q$ sono le coordinate <em>cartesiane</em> dello stesso punto: $A = \sqrt{I^2+Q^2}$, $\varphi = \arctan(Q/I)$. Il modulatore I/Q è comodo perché lavora in cartesiane: due moltiplicatori, uno sfasatore di 90°, un sommatore. Qualsiasi modulazione (PSK, QAM, FSK, OFDM) si ottiene scegliendo cosa mettere in $I(t)$ e $Q(t)$.</p>
+</div>
+
+<figure class="diagram">
+<svg viewBox="0 0 920 270" role="img" aria-label="Trasmettitore e ricevitore I/Q">
+  <defs><marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>
+  <text x="20" y="20" class="muted">Trasmettitore: up-conversion complessa</text>
+  <text x="500" y="20" class="muted">Ricevitore: down-conversion complessa</text>
+  <text x="20" y="78" class="f1" style="fill:var(--c1)">I(t)</text>
+  <text x="20" y="198" class="f2" style="fill:var(--c2)">Q(t)</text>
+  <path class="wire" d="M50 74 H120" marker-end="url(#a7)"/>
+  <path class="wire" d="M50 194 H120" marker-end="url(#a7)"/>
+  <g data-tip="Moltiplicatore (mixer): $I(t)\cdot\cos(2\pi f_c t)$ copia lo spettro di $I$ attorno a $\pm f_c$"><circle class="blk a" cx="140" cy="74" r="18"/><text x="140" y="79" text-anchor="middle">×</text></g>
+  <g data-tip="Moltiplicatore per $-\sin(2\pi f_c t)$, cioè la stessa portante sfasata di 90°"><circle class="blk b" cx="140" cy="194" r="18"/><text x="140" y="199" text-anchor="middle">×</text></g>
+  <g data-tip="Oscillatore locale con uscite a 0° (coseno) e 90° (seno)"><rect class="blk" x="100" y="114" width="80" height="40" rx="5"/><text x="140" y="132" text-anchor="middle">LO f<tspan baseline-shift="sub" font-size="10">c</tspan></text><text x="140" y="147" text-anchor="middle" class="muted">0° / 90°</text></g>
+  <path class="wire" d="M140 114 V94" marker-end="url(#a7)"/>
+  <path class="wire" d="M140 154 V174" marker-end="url(#a7)"/>
+  <path class="wire" d="M158 74 H240 V118" marker-end="url(#a7)"/>
+  <path class="wire" d="M158 194 H240 V150" marker-end="url(#a7)"/>
+  <g data-tip="Sommatore: $s_{mod}(t) = I\cos - Q\sin$"><circle class="blk" cx="240" cy="134" r="16"/><text x="240" y="139" text-anchor="middle">+</text></g>
+  <path class="wire" d="M256 134 H330" marker-end="url(#a7)"/>
+  <text x="290" y="125" text-anchor="middle" class="muted">s_mod(t)</text>
+  <g data-tip="Canale radio: attenuazione, rumore"><rect class="blk d" x="332" y="114" width="120" height="40" rx="5"/><text x="392" y="139" text-anchor="middle">canale</text></g>
+  <path class="wire" d="M452 134 H520" marker-end="url(#a7)"/>
+  <path class="wire" d="M520 134 V74 H568" marker-end="url(#a7)"/>
+  <path class="wire" d="M520 134 V194 H568" marker-end="url(#a7)"/>
+  <g data-tip="Moltiplica il ricevuto per $2\cos(2\pi f_c t)$: nasce una copia in banda base e una a $2f_c$"><circle class="blk a" cx="588" cy="74" r="18"/><text x="588" y="79" text-anchor="middle">×</text></g>
+  <g data-tip="Moltiplica per $-2\sin(2\pi f_c t)$: estrae la componente in quadratura"><circle class="blk b" cx="588" cy="194" r="18"/><text x="588" y="199" text-anchor="middle">×</text></g>
+  <g data-tip="Oscillatore locale del ricevitore: idealmente stessa frequenza e fase di quello del trasmettitore"><rect class="blk" x="548" y="114" width="80" height="40" rx="5"/><text x="588" y="132" text-anchor="middle">LO f<tspan baseline-shift="sub" font-size="10">c</tspan></text><text x="588" y="147" text-anchor="middle" class="muted">2cos / −2sin</text></g>
+  <path class="wire" d="M588 114 V94" marker-end="url(#a7)"/>
+  <path class="wire" d="M588 154 V174" marker-end="url(#a7)"/>
+  <path class="wire" d="M606 74 H660" marker-end="url(#a7)"/>
+  <path class="wire" d="M606 194 H660" marker-end="url(#a7)"/>
+  <g data-tip="Passa-basso: elimina i termini a $2f_c$ e lascia $I(t)$"><rect class="blk c" x="662" y="56" width="100" height="36" rx="5"/><text x="712" y="79" text-anchor="middle">passa-basso</text></g>
+  <g data-tip="Passa-basso: elimina i termini a $2f_c$ e lascia $Q(t)$"><rect class="blk c" x="662" y="176" width="100" height="36" rx="5"/><text x="712" y="199" text-anchor="middle">passa-basso</text></g>
+  <path class="wire" d="M762 74 H830" marker-end="url(#a7)"/>
+  <path class="wire" d="M762 194 H830" marker-end="url(#a7)"/>
+  <text x="836" y="78" style="fill:var(--c1)">i_r(t) = I(t)</text>
+  <text x="836" y="198" style="fill:var(--c2)">q_r(t) = Q(t)</text>
+</svg>
+<figcaption>Passa il mouse sui blocchi. Il trasmettitore fa l'up-conversion complessa ($\bar s\cdot e^{j2\pi f_c t}$), il ricevitore la down-conversion complessa ($\cdot e^{-j2\pi f_c t}$ e filtro).</figcaption>
+</figure>
+
+<details class="proof"><summary>Perché il ricevitore I/Q riottiene proprio $I(t)$ e $Q(t)$ <span class="sub">due righe di trigonometria</span></summary><div class="body">
+<p><strong>Intuizione.</strong> Il coseno e il seno della stessa frequenza sono "perpendicolari": se moltiplichi il segnale per il coseno, la parte in seno dà in media zero. Così ogni ramo del ricevitore "vede" solo la sua componente. È lo stesso principio di ortogonalità che ritroveremo nell'OFDM.</p>
+<div class="step"><span class="sn">1</span><div>Ramo I: $s_{\mathrm{mod}}\cdot 2\cos(\omega_c t) = 2I\cos^2(\omega_c t) - 2Q\sin(\omega_c t)\cos(\omega_c t) = I(1+\cos 2\omega_c t) - Q\sin 2\omega_c t$.</div></div>
+<div class="step"><span class="sn">2</span><div>Il passa-basso elimina tutto ciò che sta a $2\omega_c$: resta $i_r(t) = I(t)$.</div></div>
+<div class="step"><span class="sn">3</span><div>Ramo Q: $s_{\mathrm{mod}}\cdot(-2\sin\omega_c t) = -2I\cos\sin + 2Q\sin^2 = -I\sin 2\omega_c t + Q(1-\cos 2\omega_c t)$; dopo il filtro resta $q_r(t) = Q(t)$. Il fattore 2 nell'oscillatore compensa l'$\tfrac12$ di $\cos^2$. (Nella figura della slide i due oscillatori del ricevitore sono indicati come $2\cos$ e $2\sin$; il segno del seno cambia solo il segno di $Q$ e va concordato con il trasmettitore.)</div></div>
+</div></details>
+
+<p>La trattazione completa dell'inviluppo complesso (con il fattore $\sqrt2$, lo spettro passa-banda, il modello di canale e gli errori di oscillatore) è nel <a href="04-modulazione.html">capitolo 04</a>. Qui ci basta l'idea: un modulatore I/Q è un apparecchio che trasforma due segnali lenti in un segnale RF, e un demodulatore I/Q fa il contrario.</p>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="ENB e Eb/N0">Rumore e banda: ENB, $E_b/N_0$ e SNR</h2>
+
+<h3>Banda equivalente di rumore (ENB)</h3>
+<p>Nella formula $P_n = BN_0$ abbiamo finto che il filtro di ricezione fosse un rettangolo perfetto. I filtri veri hanno fianchi in discesa graduale e lasciano passare un po' di rumore anche fuori dalla banda a 3 dB. Per non portarsi dietro la forma esatta del filtro si definisce una banda "fittizia": la larghezza del rettangolo che, con la stessa altezza, lascerebbe passare la <em>stessa potenza di rumore</em> del filtro vero.</p>
+
+<div class="eq key" data-name="Equivalent noise bandwidth (ENB)">
+  <div class="tex">\sy{N0}{N_0}\int_0^{\infty} \sy{S}{S(f)}\,df \;=\; \sy{N0}{N_0}\cdot \sy{ENB}{ENB} \;=\; \sy{Pn}{P_{\mathrm{noise}}}</div>
+  <ul class="lg">
+    <li data-k="N0"><b>$N_0$</b> densità spettrale del rumore bianco in ingresso <i class="u">W/Hz</i></li>
+    <li data-k="S"><b>$S(f)$</b> risposta in potenza del filtro, $|H(f)|^2$, normalizzata a 1 nel massimo <i class="u">—</i></li>
+    <li data-k="ENB"><b>$ENB$</b> equivalent noise bandwidth: larghezza del rettangolo di altezza 1 con la stessa area di $S(f)$ <i class="u">Hz</i></li>
+    <li data-k="Pn"><b>$P_{\mathrm{noise}}$</b> potenza di rumore all'uscita del filtro (misurata con un rilevatore di potenza) <i class="u">W</i></li>
+  </ul>
+</div>
+
+<p>La misura descritta nella slide è proprio questa: un generatore di rumore bianco, il filtro, un rilevatore di potenza. Il rettangolo di uguale area ha base ENB. Due esempi delle slide: un filtro passa-basso di Chebyshev del 4° ordine ha $ENB = 1{,}07\,B_{3\mathrm{dB}}$; un filtro di Bessel dell'8° ordine ha $ENB = 1{,}46\,B_{3\mathrm{dB}}$. In generale: più i fianchi del filtro sono ripidi, più ENB si avvicina alla banda a 3 dB.</p>
+
+<figure class="widget" id="w-enb">
+  <figcaption><b>Il rettangolo di uguale area</b><span>La curva è $|H(f)|^2$ di un filtro passa-basso con banda a 3 dB pari a 1. L'area colorata sotto la curva è uguale all'area del rettangolo tratteggiato: la sua base è l'ENB. Alza l'ordine del filtro di Butterworth e guarda il rettangolo stringersi verso $B_{3\mathrm{dB}}$.</span></figcaption>
+</figure>
+
+<h3>$E_b/N_0$: l'energia di un bit contro il rumore</h3>
+<p>L'SNR dipende dalla banda in cui misuri il rumore, quindi dal filtro. Per confrontare modulazioni diverse in modo equo, i libri usano una grandezza che non dipende dalla banda: il rapporto tra l'energia di un bit e la densità spettrale del rumore.</p>
+
+<div class="eq key" data-name="Energia di bit ed energia di rumore">
+  <div class="tex">\sy{Eb}{E_b} = \int_0^{\sy{Ts}{T_s}} \sy{Psig}{P_{\mathrm{signal}}}\,dt, \qquad \sy{En}{E_n} = \int_0^{\sy{Ts}{T_s}} \sy{Pnoise}{P_{\mathrm{noise}}}\,dt = \sy{N0}{N_0}\cdot \sy{B}{B}\cdot \sy{Ts}{T_s} = \sy{N0}{N_0}\cdot\frac{\sy{Ts}{T_s}}{\sy{Ts}{T_s}} = \sy{N0}{N_0}</div>
+  <ul class="lg">
+    <li data-k="Eb"><b>$E_b$</b> energia di un singolo bit d'informazione: potenza del segnale per la durata del bit <i class="u">W·s = J</i></li>
+    <li data-k="Ts"><b>$T_s$</b> durata del simbolo (qui un simbolo = un bit) <i class="u">s</i></li>
+    <li data-k="Psig"><b>$P_{\mathrm{signal}}$</b> potenza del segnale <i class="u">W</i></li>
+    <li data-k="En"><b>$E_n$</b> energia di rumore raccolta durante un bit <i class="u">W·s</i></li>
+    <li data-k="Pnoise"><b>$P_{\mathrm{noise}}$</b> potenza di rumore nella banda $B$ <i class="u">W</i></li>
+    <li data-k="N0"><b>$N_0$</b> densità spettrale del rumore; ha le stesse unità di un'energia: W/Hz = W·s <i class="u">W/Hz</i></li>
+    <li data-k="B"><b>$B$</b> banda minima necessaria per trasmettere un simbolo ogni $T_s$: $B = 1/T_s$ <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<p>Quindi l'energia di rumore "per bit" è proprio $N_0$: ecco perché si confronta $E_b$ con $N_0$. Il passaggio chiave è che la banda minima per trasmettere $1/T_s$ simboli al secondo vale $B = 1/T_s$, e le due cose si semplificano.</p>
+
+<div class="eq key" data-name="Relazione tra SNR e Eb/N0">
+  <div class="tex">\frac{\sy{Eb}{E_b}}{\sy{N0}{N_0}} = \frac{\sy{Ps}{P_S}\,\sy{Ts}{T_S}}{\sy{PN}{P_N}/\sy{ENB}{ENB}} = \frac{\sy{Ps}{P_S}}{\sy{PN}{P_N}}\cdot\frac{\sy{Ts}{T_S}}{1/\sy{ENB}{ENB}} = \sy{snr}{snr}\cdot\frac{\sy{ENB}{ENB}}{\sy{fs}{f_s}}</div>
+  <ul class="lg">
+    <li data-k="Eb"><b>$E_b/N_0$</b> energia per bit su densità di rumore: indipendente dalla banda <i class="u">—</i></li>
+    <li data-k="Ps"><b>$P_S$</b> potenza del segnale <i class="u">W</i></li>
+    <li data-k="PN"><b>$P_N$</b> potenza di rumore misurata dopo il filtro di ricezione <i class="u">W</i></li>
+    <li data-k="ENB"><b>$ENB$</b> banda equivalente di rumore del ricevitore: $N_0 = P_N/ENB$ <i class="u">Hz</i></li>
+    <li data-k="Ts"><b>$T_S$</b> durata del simbolo $=1/f_s$ <i class="u">s</i></li>
+    <li data-k="snr"><b>$snr$</b> rapporto segnale/rumore lineare, misurato nella banda ENB <i class="u">—</i></li>
+    <li data-k="fs"><b>$f_s$</b> symbol rate (simboli al secondo) <i class="u">Hz</i></li>
+    <li data-k="N0"><b>$N_0$</b> densità spettrale del rumore <i class="u">W/Hz</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">L'idea</span>
+<p>$E_b/N_0$ e SNR raccontano la stessa cosa da due punti di vista. L'SNR è "quanto segnale c'è rispetto al rumore <em>nel filtro</em>"; $E_b/N_0$ è "quanta energia investo in ogni bit rispetto al rumore <em>per hertz</em>". Si passa dall'uno all'altro moltiplicando per $ENB/f_s$. Un ricevitore reale ha sempre $ENB > f_s$ (il filtro lascia passare un po' più del minimo), quindi $ENB/f_s > 1$ e <strong>l'SNR misurato è più basso di $E_b/N_0$</strong>.</p>
+</div>
+
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>SNR</th><th>$E_b/N_0$</th></tr></thead>
+  <tbody>
+    <tr><td>Chi lo usa</td><td>tecniche di misura in alta frequenza (HF)</td><td>simulazioni e teoria</td></tr>
+    <tr><td>Dove ha senso</td><td>qualunque segnale, anche analogico</td><td>solo comunicazioni digitali (serve un "bit")</td></tr>
+    <tr><td>Dipende dalla banda?</td><td>sì, dalla banda del filtro</td><td>no</td></tr>
+    <tr><td>Si misura direttamente?</td><td>sì, con un analizzatore</td><td>no, si ricava dall'SNR</td></tr>
+  </tbody>
+</table></div>
+
+<p>Con più bit per simbolo ($k = \log_2 M$) l'energia di un simbolo si divide tra $k$ bit, e la relazione diventa $E_b/N_0 = snr\cdot ENB/(k f_s) = snr\cdot ENB/R_b$, che è la stessa formula vista nel <a href="02-link-budget.html">capitolo 02</a> scritta al contrario: $SNR = (E_b/N_0)\cdot R_b/B$.</p>
+
+<figure class="widget" id="w-ebn0">
+  <figcaption><b>Convertitore SNR ↔ $E_b/N_0$</b><span>Imposta l'SNR misurato, il symbol rate, i bit per simbolo e la banda di rumore del ricevitore. Nota che con $k=1$ e $ENB = f_s$ i due numeri coincidono.</span></figcaption>
+</figure>
+
+<details class="check"><summary>Verifica veloce <span class="sub">ENB e Eb/N0</span></summary><div class="body">
+<p>1. Un filtro ha $B_{3\mathrm{dB}} = 200$ kHz ed è un Bessel dell'8° ordine. Quanta potenza di rumore raccoglie a temperatura ambiente? <em>$ENB = 1{,}46\cdot 200$ kHz $= 292$ kHz; $P_n = -174 + 10\log_{10}(292\,000) \approx -174 + 54{,}7 = -119{,}3$ dBm.</em></p>
+<p>2. Si misura $SNR = 10$ dB su un segnale binario a 270,8 kbit/s con $ENB = 300$ kHz. Quanto vale $E_b/N_0$? <em>$10 + 10\log_{10}(300/270{,}8) = 10 + 0{,}44 \approx 10{,}4$ dB.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="PSK e DQPSK">Modulazioni di fase: PSK e DQPSK</h2>
+
+<p>Nella <span class="t" data-tip="Phase Shift Keying: i bit scelgono la fase della portante, l'ampiezza resta (idealmente) costante">PSK</span> i simboli sono punti sul cerchio unitario del piano I/Q. Per massimizzare la distanza tra loro (e quindi la robustezza al rumore) si distribuiscono a intervalli uguali:</p>
+
+<div class="eq key" data-name="Fasi della M-PSK">
+  <div class="tex">\sy{phin}{\varphi_n} = \frac{2\pi \sy{n}{n}}{\sy{M}{M}}, \qquad \sy{n}{n} \in \{0, \dots, \sy{M}{M}-1\}</div>
+  <ul class="lg">
+    <li data-k="phin"><b>$\varphi_n$</b> fase assoluta del simbolo $n$ <i class="u">rad</i></li>
+    <li data-k="n"><b>$n$</b> indice del simbolo (corrisponde a un gruppo di $\log_2 M$ bit)</li>
+    <li data-k="M"><b>$M$</b> numero di simboli: 2 (BPSK, 1 bit), 4 (QPSK, 2 bit), 8 (8-PSK, 3 bit)</li>
+  </ul>
+</div>
+
+<p>Le fasi sono definite in modo <em>assoluto</em>: il ricevitore deve sapere esattamente dov'è lo zero della fase, cioè avere un oscillatore agganciato in fase a quello del trasmettitore. Questo rende il ricevitore più complesso. Esempio d'uso: la 8-PSK di <span class="t" data-tip="Enhanced Data rates for GSM Evolution: estensione del GSM che passa da GMSK (1 bit/simbolo) a 8-PSK (3 bit/simbolo) a parità di symbol rate">EDGE</span>.</p>
+
+<h3>Confini di decisione</h3>
+<p>Il ricevitore campiona $I$ e $Q$ una volta per simbolo e decide in quale "fetta di torta" (settore angolare largo $2\pi/M$) cade il punto. Nella slide sull'8-PSK si vedono le forme d'onda $I(t)$ e $Q(t)$ in uscita dal ricevitore: tra un istante di campionamento e l'altro il segnale si muove liberamente, conta solo il valore all'istante di campionamento.</p>
+
+<figure class="widget" id="w-psk">
+  <figcaption><b>Costellazioni PSK con rumore ed errore di frequenza</b><span>I settori colorati sono le regioni di decisione. Aumenta il rumore e conta gli errori; poi introduci un errore di frequenza della portante: la costellazione ruota simbolo dopo simbolo e i punti escono dalle loro fette anche senza rumore.</span></figcaption>
+</figure>
+
+<div class="example"><span class="h">Effetto di una variazione della portante (dalla slide)</span>
+<p>La slide mostra la costellazione 3π/8-8PSK di un segnale EDGE a 940 MHz con la portante spostata di 1,75 ‰. L'oscillatore del ricevitore non è più alla stessa frequenza: la differenza fa ruotare continuamente il piano I/Q, e i punti si spalmano su archi di cerchio. Per questo ogni ricevitore PSK coerente ha bisogno di una sincronizzazione di portante (capitolo 04).</p>
+</div>
+
+<h3>DQPSK: l'informazione sta nei salti, non nella posizione</h3>
+<p>Nella <strong>PSK differenziale</strong> i bit non scelgono la fase assoluta ma il <em>salto</em> di fase rispetto al simbolo precedente. Il ricevitore deve solo confrontare due simboli consecutivi: non serve sapere dov'è lo zero, e l'implementazione è più semplice.</p>
+
+<div class="eq key" data-name="DQPSK: fase come somma dei salti">
+  <div class="tex">\sy{phik}{\varphi_k} = \sy{phik1}{\varphi_{k-1}} + \sy{dphi}{\Delta\varphi_k}, \qquad \sy{dphi}{\Delta\varphi_k} \in \left\{+\tfrac34\pi,\; +\tfrac14\pi,\; -\tfrac14\pi,\; -\tfrac34\pi\right\}</div>
+  <ul class="lg">
+    <li data-k="phik"><b>$\varphi_k$</b> fase trasmessa al simbolo $k$ <i class="u">rad</i></li>
+    <li data-k="phik1"><b>$\varphi_{k-1}$</b> fase del simbolo precedente <i class="u">rad</i></li>
+    <li data-k="dphi"><b>$\Delta\varphi_k$</b> salto di fase scelto dai 2 bit del simbolo. Nella slide: '00' → $+\tfrac34\pi$, '01' → $+\tfrac14\pi$, '11' → $-\tfrac14\pi$, '10' → $-\tfrac34\pi$ <i class="u">rad</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Perché proprio $\pm\pi/4$ e $\pm 3\pi/4$</span>
+<p>Nessuno dei quattro salti vale 180°. Un salto di 180° costringe la traiettoria I/Q a passare per l'origine, dove l'ampiezza della portante va a zero: l'inviluppo fa un "buco" profondo, e un amplificatore non lineare lo deforma, allargando lo spettro. Con salti di al massimo 135° la traiettoria resta lontana dall'origine e <strong>l'ampiezza è più stabile</strong>. Le fasi possibili diventano 8 (due QPSK ruotate di 45° che si alternano), ma ogni simbolo porta sempre 2 bit. Esempio: Bluetooth EDR a 2 Mbit/s ($\pi/4$-DQPSK).</p>
+</div>
+
+<div class="warn"><span class="h">Attenzione alla tabella di codifica</span>
+<p>L'associazione bit → salto è una convenzione. La slide usa '00' → $+3\pi/4$, '01' → $+\pi/4$; l'esercizio 4.5 del foglio 6 usa invece '00' → +45°, '01' → +135°, '10' → −135°, '11' → −45°. All'esame usa sempre la tabella data nel testo.</p>
+</div>
+
+<figure class="widget" id="w-dqpsk">
+  <figcaption><b>QPSK e DQPSK, simbolo per simbolo</b><span>Scrivi una sequenza di simboli 0–3 (codifica dell'esercizio 4.5). A sinistra le fasi assolute della QPSK, a destra le fasi cumulative della DQPSK. I segmenti sono le traiettorie tra un simbolo e l'altro: guarda quale delle due passa per l'origine.</span></figcaption>
+</figure>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="MSK e QAM">MSK e QAM</h2>
+
+<h3>Il problema delle transizioni brusche</h3>
+<p>In una FSK "ingenua" la frequenza salta da $f_1$ a $f_2$ a ogni cambio di bit e la fase può saltare insieme a lei. Ogni salto è un fronte ripido, e i fronti ripidi hanno spettri larghi (capitolo 00): nascono grandi lobi laterali che invadono i canali adiacenti.</p>
+
+<p>La <strong>Minimum Shift Keying</strong> è una FSK costruita apposta per non avere salti:</p>
+<ul>
+  <li>è una FSK con <strong>indice di modulazione esattamente 0,5</strong>: la distanza tra le due frequenze è $\Delta f = f_2 - f_1 = \frac{1}{2T_b}$, la minima che rende i due toni ortogonali (da qui "minimum");</li>
+  <li>in ogni bit la fase avanza o arretra di esattamente $\pi/2$;</li>
+  <li>la fase è <strong>continua</strong>: il cambio di frequenza avviene quando il segnale passa per lo zero, senza discontinuità;</li>
+  <li>le componenti $I$ e $Q$ sono ortogonali (si alternano, sfasate di mezzo simbolo) e l'inviluppo è <strong>costante</strong>.</li>
+</ul>
+
+<div class="eq key" data-name="MSK: fase continua che avanza di ±π/2 per bit">
+  <div class="tex">\sy{phi}{\varphi(t)} = \sy{phik}{\varphi_k} + \sy{ak}{a_k}\,\frac{\pi}{2}\,\frac{t - k\sy{Tb}{T_b}}{\sy{Tb}{T_b}}, \quad k\sy{Tb}{T_b} \le t &lt; (k+1)\sy{Tb}{T_b}, \qquad \sy{df}{\Delta f} = \sy{f2}{f_2} - \sy{f1}{f_1} = \frac{1}{2\sy{Tb}{T_b}}</div>
+  <ul class="lg">
+    <li data-k="phi"><b>$\varphi(t)$</b> fase istantanea rispetto alla portante centrale <i class="u">rad</i></li>
+    <li data-k="phik"><b>$\varphi_k$</b> fase accumulata all'inizio del bit $k$: è la fine del bit precedente, per questo la fase è continua <i class="u">rad</i></li>
+    <li data-k="ak"><b>$a_k$</b> bit $k$ in forma $\pm1$: $+1$ fa crescere la fase (frequenza più alta), $-1$ la fa calare</li>
+    <li data-k="Tb"><b>$T_b$</b> durata di un bit <i class="u">s</i></li>
+    <li data-k="df"><b>$\Delta f$</b> separazione tra le due frequenze: indice di modulazione $h = \Delta f\cdot T_b = 0{,}5$ <i class="u">Hz</i></li>
+    <li data-k="f2"><b>$f_2$</b> frequenza usata per il bit "1" <i class="u">Hz</i></li>
+    <li data-k="f1"><b>$f_1$</b> frequenza usata per il bit "0" <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">L'idea</span>
+<p>Pensa alla fase come a un'auto su una strada circolare: ogni bit è un tratto di guida a velocità costante, in avanti o indietro, che percorre esattamente un quarto di giro. L'auto non si teletrasporta mai: la posizione (la fase) è continua, cambia solo la velocità (la frequenza). Nel piano I/Q il punto scivola lungo il cerchio da un quadrante al successivo, senza tagliare per l'interno: inviluppo costante.</p>
+</div>
+
+<p>Il modulatore MSK della slide è fatto così: i dati entrano in un <strong>integratore</strong> (la frequenza integrata dà la fase $\varphi(t)$), la fase indirizza due tabelle (<span class="t" data-tip="Look-Up Table: memoria che restituisce il valore precalcolato di una funzione, qui seno e coseno">LUT</span>) di seno e coseno che generano $Q(t)$ e $I(t)$, due DAC li convertono in analogico, e un modulatore I/Q (con il 90° ottenuto da un divisore per 2 di un oscillatore a $2f_0$) li porta a RF.</p>
+
+<p>Anche senza salti, però, lo spettro MSK ha ancora lobi laterali troppo alti: la misura della slide a 940 MHz mostra a +300 kHz dalla portante solo 23,2 dB di attenuazione. Per il GSM non basta: serve un filtro (sezione successiva).</p>
+
+<h3>QAM</h3>
+<p>La <span class="t" data-tip="Quadrature Amplitude Modulation: I e Q prendono valori indipendenti su una griglia, quindi cambiano sia ampiezza sia fase">QAM</span> mette i punti su una griglia del piano I/Q invece che su un cerchio: a parità di potenza media, con molti punti (16, 64, 256) la distanza minima è maggiore di quella della PSK. Il prezzo è che l'ampiezza non è più costante: servono un modulatore I/Q lineare e un amplificatore lineare (capitolo 08). La costruzione delle costellazioni QAM e la loro potenza media sono nel <a href="04-modulazione.html">capitolo 04</a>.</p>
+
+<details class="check"><summary>Verifica veloce <span class="sub">PSK, DQPSK, MSK</span></summary><div class="body">
+<p>1. Perché la DQPSK non ha bisogno di conoscere la fase assoluta? <em>Perché i bit sono nei salti tra simboli consecutivi: un errore di fase costante si cancella nella differenza.</em></p>
+<p>2. MSK con $T_b = 50\,\mu$s e $f_1 = 20$ kHz: quanto vale $f_2$? <em>$f_2 = f_1 + 1/(2T_b) = 20 + 10 = 30$ kHz.</em></p>
+<p>3. Perché l'8-PSK non ha inviluppo costante nella pratica anche se i punti stanno sul cerchio? <em>Perché le transizioni filtrate tra un punto e l'altro passano per l'interno del cerchio.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Emissioni e filtri">Emissioni indesiderate: filtrare prima di modulare</h2>
+
+<p>Problema: l'energia dei lobi laterali superiori va ridotta, perché disturba i canali vicini. Soluzione: <strong>filtrare i dati prima della modulazione</strong>, così che il segnale cambi in modo dolce. Si usano due famiglie di filtri: i filtri a coseno rialzato (in versione radice, RRC) e i filtri gaussiani.</p>
+
+<h3>Il filtro gaussiano</h3>
+<div class="eq key" data-name="Risposta all'impulso del filtro gaussiano">
+  <div class="tex">\sy{h}{h(t)} = \sy{BT}{BT}\sqrt{\frac{2\pi}{\ln 2}}\cdot e^{-\frac{2}{\ln 2}\left(\pi\cdot \sy{BT}{BT}\cdot \sy{t}{t}\right)^2}, \qquad \sy{BT}{BT} = \frac{\sy{B3}{B_{3\mathrm{dB}}}}{\text{bit rate}} &gt; 0</div>
+  <ul class="lg">
+    <li data-k="h"><b>$h(t)$</b> risposta all'impulso del filtro: una campana di Gauss (area unitaria)</li>
+    <li data-k="BT"><b>$BT$</b> prodotto banda × durata di bit: banda a 3 dB del filtro divisa per il bit rate. Più è piccolo, più il filtro è stretto in frequenza e largo nel tempo</li>
+    <li data-k="t"><b>$t$</b> tempo misurato in durate di bit <i class="u">$T_b$</i></li>
+    <li data-k="B3"><b>$B_{3\mathrm{dB}}$</b> banda a 3 dB del filtro gaussiano <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<p>Proprietà del filtro gaussiano: <strong>nessuna sovraelongazione</strong> (la risposta a un gradino sale senza oscillare), pendenza massima limitata, ed è un filtro a <em>risposta parziale</em>: la risposta a un singolo simbolo dura più di un simbolo, quindi ogni simbolo si sovrappone ai vicini. Valori tipici: $BT = 0{,}3$ nel GSM, $BT = 0{,}5$ nel Bluetooth.</p>
+
+<div class="idea"><span class="h">L'idea dietro la formula</span>
+<p>Ignora le costanti: è $e^{-(\text{costante}\cdot BT\cdot t)^2}$, una campana la cui larghezza nel tempo è inversamente proporzionale a $BT$. Il fattore davanti, $BT\sqrt{2\pi/\ln2}$, serve solo a mantenere l'area uguale a 1 (il filtro non cambia l'ampiezza dei bit lunghi). Ai due estremi: $BT\to\infty$ la campana diventa un impulso e il filtro sparisce (si torna alla MSK); $BT\to 0$ la campana si allarga su tanti bit e li mescola tutti.</p>
+</div>
+
+<h3>GMSK: MSK con filtro gaussiano</h3>
+<p>La <strong>GMSK</strong> è una MSK in cui i dati passano per un filtro gaussiano prima dell'integratore: la frequenza non salta più tra due valori ma scivola, la traiettoria di fase si arrotonda e lo spettro si stringe. Le misure della slide a +300 kHz dalla portante: MSK 23,2 dB di attenuazione, GMSK ($BT=0{,}3$) 37,5 dB. È la modulazione del GSM.</p>
+
+<p>Il prezzo è l'<strong>interferenza intersimbolica</strong> (ISI): più si stringe il filtro, più ogni bit "sbava" sui vicini. Il diagramma a occhio della MSK è pulito; quello della GMSK con $BT = 0{,}15$ è chiaramente chiuso. Il compromesso è tra banda (lobi laterali) e ISI.</p>
+
+<figure class="widget" id="w-msk">
+  <figcaption><b>MSK contro GMSK: fase, ISI, spettro</b><span>Sopra la fase nel tempo (tratteggiata la MSK, piena la GMSK). Al centro l'occhio della frequenza istantanea: con $BT$ piccolo i livelli non raggiungono più ±1 (ISI). Sotto lo spettro di potenza, calcolato con una FFT su migliaia di bit casuali. Abbassa $BT$ e guarda lo scambio tra lobi laterali e apertura dell'occhio.</span></figcaption>
+</figure>
+
+<h3>Il filtro a coseno rialzato</h3>
+<p>Il filtro di Nyquist più popolare. La sua banda di transizione in frequenza è regolata dal <strong>fattore di roll-off</strong> $\alpha$.</p>
+
+<div class="eq key" data-name="Impulso a coseno rialzato">
+  <div class="tex">\sy{p}{p(t)} = \frac{\sin(\pi \sy{t}{t}/\sy{Ts}{T_s})}{\pi \sy{t}{t}/\sy{Ts}{T_s}}\cdot\frac{\cos(\pi\sy{a}{\alpha} \sy{t}{t}/\sy{Ts}{T_s})}{1 - 4\sy{a}{\alpha}^2 \sy{t}{t}^2/\sy{Ts}{T_s}^2}, \qquad 0 \le \sy{a}{\alpha} \le 1</div>
+  <ul class="lg">
+    <li data-k="p"><b>$p(t)$</b> impulso trasmesso per ogni simbolo (vale 1 in $t=0$)</li>
+    <li data-k="t"><b>$t$</b> tempo <i class="u">s</i></li>
+    <li data-k="Ts"><b>$T_s$</b> durata del simbolo: gli zeri di $p(t)$ cadono a tutti i multipli di $T_s$ <i class="u">s</i></li>
+    <li data-k="a"><b>$\alpha$</b> roll-off: frazione di banda "in più" rispetto al minimo. Tipico $0{,}3\le\alpha\le0{,}5$</li>
+  </ul>
+</div>
+
+<div class="eq" data-name="Spettro del coseno rialzato e banda occupata">
+  <div class="tex">\sy{P}{P(f)} = \begin{cases} \sy{Ts}{T_s} &amp; |f| \le \frac{1-\sy{a}{\alpha}}{2\sy{Ts}{T_s}}\\[2pt] \frac{\sy{Ts}{T_s}}{2}\left[1 + \cos\!\left(\frac{\pi \sy{Ts}{T_s}}{\sy{a}{\alpha}}\left(|f| - \frac{1-\sy{a}{\alpha}}{2\sy{Ts}{T_s}}\right)\right)\right] &amp; \frac{1-\sy{a}{\alpha}}{2\sy{Ts}{T_s}} &lt; |f| \le \frac{1+\sy{a}{\alpha}}{2\sy{Ts}{T_s}}\\[2pt] 0 &amp; \text{altrove}\end{cases} \qquad \sy{B}{B} = \frac{1+\sy{a}{\alpha}}{2\sy{Ts}{T_s}}</div>
+  <ul class="lg">
+    <li data-k="P"><b>$P(f)$</b> spettro dell'impulso: piatto al centro, transizione "a coseno" sui fianchi, zero oltre</li>
+    <li data-k="Ts"><b>$T_s$</b> durata del simbolo <i class="u">s</i></li>
+    <li data-k="a"><b>$\alpha$</b> roll-off: $\alpha=0$ filtro a mattone (rettangolo), $\alpha=1$ quasi un triangolo</li>
+    <li data-k="B"><b>$B$</b> banda in banda base (frequenza più alta); a RF il segnale occupa $2B = (1+\alpha)/T_s$ <i class="u">Hz</i></li>
+  </ul>
+</div>
+<p class="small">La slide disegna lo spettro con la parte piatta fino a $\frac{1-\alpha}{2T_s}$, il livello 0,5 esattamente a $\frac{1}{2T_s}$ e la fine a $\frac{1+\alpha}{2T_s}$; la formula esplicita di $P(f)$ è quella standard che descrive quel disegno.</p>
+
+<h3>Interferenza intersimbolica e criterio di Nyquist</h3>
+<p>L'<strong>ISI</strong> è la distorsione creata da un simbolo che interferisce con i successivi. Cause: propagazione multipath, canali a banda limitata, non linearità nel canale. Contromisure: rallentare il segnale, rispettare il criterio di Nyquist, usare un filtro adatto (coseno rialzato), cambiare modulazione (per esempio da GMSK a QPSK con filtro RRC).</p>
+
+<p>Requisito per i filtri di trasmissione: i campioni dell'impulso presi agli istanti di campionamento devono essere non nulli <strong>in un solo istante</strong>. Se $p(kT_s) = 0$ per ogni $k\neq0$, all'istante di campionamento di un simbolo tutti gli altri impulsi passano per zero e non disturbano. La sinc soddisfa questo criterio, il coseno rialzato anche.</p>
+
+<div class="eq key" data-name="Criterio di Nyquist per l'assenza di ISI">
+  <div class="tex">\sy{p}{p}(k\sy{Ts}{T_s}) = \begin{cases}1 &amp; k = 0\\ 0 &amp; k\neq 0\end{cases} \qquad\Longleftrightarrow\qquad \sum_{m=-\infty}^{+\infty} \sy{P}{P}\!\left(f - \frac{m}{\sy{Ts}{T_s}}\right) = \text{costante}</div>
+  <ul class="lg">
+    <li data-k="p"><b>$p(kT_s)$</b> l'impulso campionato agli istanti di decisione</li>
+    <li data-k="Ts"><b>$T_s$</b> periodo di simbolo <i class="u">s</i></li>
+    <li data-k="P"><b>$P(f)$</b> spettro dell'impulso. A destra: lo spettro "ripiegato", cioè la somma delle sue copie spostate di multipli di $1/T_s$</li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Perché a sinistra c'è il tempo e a destra la frequenza</span>
+<p>Campionare $p(t)$ con un treno di impulsi di periodo $T_s$ equivale, in frequenza, a sommare copie di $P(f)$ spostate di $1/T_s$ (moltiplicazione nel tempo ↔ convoluzione in frequenza). Se il risultato del campionamento deve essere un singolo impulso, il suo spettro deve essere <em>piatto</em> (la trasformata di un impulso è una costante). Quindi le copie sovrapposte devono "incastrarsi" e dare una somma piatta. La sinc ($\alpha=0$) ci riesce perché le copie rettangolari si toccano senza sovrapporsi; il coseno rialzato perché i fianchi a coseno sono simmetrici attorno a $\frac{1}{2T_s}$: dove una copia scende, la vicina sale della stessa quantità.</p>
+</div>
+
+<figure class="widget" id="w-rc">
+  <figcaption><b>Coseno rialzato e criterio di Nyquist</b><span>Sopra l'impulso nel tempo: i punti sono i campioni a multipli di $T_s$, tutti zero tranne quello centrale. Sotto lo spettro (blu), le sue copie spostate di $\pm1/T_s$ (tratteggiate) e la loro somma (verde): resta piatta per ogni $\alpha$. Con $\alpha$ piccolo la banda è minima ma le code nel tempo sono lunghe (sensibilità all'errore di temporizzazione).</span></figcaption>
+</figure>
+
+<p>Nella pratica il coseno rialzato si divide tra trasmettitore e ricevitore: ciascuno usa la sua "radice" (root raised cosine, RRC), e la cascata dei due dà il coseno rialzato completo dopo il filtro adattato (<a href="04-modulazione.html">capitolo 04</a>). La slide mostra anche una MSK filtrata con un RRC con $\alpha = 0{,}2$: l'occhio è più aperto di quello della GMSK con $BT=0{,}15$.</p>
+
+<h3>Vantaggi della modulazione digitale (dal punto di vista RF)</h3>
+<ul>
+  <li>Requisiti di qualità radio bassi rispetto alla trasmissione analogica: se il BER è sufficiente, l'audio è perfettamente pulito.</li>
+  <li>Migliore integrazione: niente filtri esterni ingombranti.</li>
+  <li>Trasmissione uniforme di voce, immagini e dati.</li>
+  <li>Metodi di cifratura efficienti e possibilità di correggere gli errori.</li>
+  <li>Possibilità di multiplazione a divisione di tempo.</li>
+</ul>
+
+<details class="check"><summary>Verifica veloce <span class="sub">filtri e ISI</span></summary><div class="body">
+<p>1. Cosa succede alla GMSK abbassando $BT$ da 0,5 a 0,3? <em>Lo spettro si stringe (lobi laterali più bassi), ma aumenta l'ISI e l'occhio si chiude parzialmente.</em></p>
+<p>2. Un segnale a 1 Msimbolo/s con coseno rialzato $\alpha=0{,}35$: quanta banda occupa a RF? <em>$(1+\alpha)/T_s = 1{,}35$ MHz.</em></p>
+<p>3. Il filtro gaussiano rispetta il criterio di Nyquist? <em>No: la sua risposta non si annulla ai multipli di $T_b$, è un filtro a risposta parziale e introduce ISI controllata.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="OFDM dall'RF">L'OFDM visto dall'RF</h2>
+
+<p>Il <a href="05-ofdm.html">capitolo 05</a> spiega l'OFDM con la matematica della DFT. Heinen lo guarda invece da progettista RF (la sezione è adattata da una presentazione di Earl McCune) e arriva a una conclusione volutamente provocatoria: l'OFDM risolve molto bene il problema del multipath, ma quasi tutto il resto, dal punto di vista dell'hardware, peggiora.</p>
+
+<h3>Motivazione: simboli lunghi</h3>
+<p>Negli ambienti con ritardi di multipath lunghi funzionano bene i segnali con <strong>simboli lunghi</strong>: l'eco occupa solo una piccola frazione del simbolo. Ma simboli lunghi significano o un data rate bassissimo, o simboli di ordine altissimo (moltissimi punti nella costellazione), poco tolleranti alla distorsione. La soluzione è una struttura <strong>a bus</strong>, come nei computer: tanti segnali paralleli, ognuno lento, su frequenze diverse, con la modulazione coordinata. Un bus da 64 bit corrisponde a 64 segnali separati. L'uso originale fu l'ADSL sulla linea telefonica.</p>
+
+<h3>Perché non è una modulazione convenzionale</h3>
+<p>Una modulazione normale di una portante produce una banda laterale superiore e una inferiore che sono immagini speculari, con lo stesso contenuto informativo. Nell'OFDM serve che ogni sottoportante, sopra e sotto il centro, porti informazione <em>indipendente</em>. Nel modello a fasori: le sottoportanti sopra la frequenza centrale ruotano in un verso, quelle sotto nel verso opposto, ognuna a una velocità pari alla sua distanza dal centro; ampiezza e fase di partenza sono decise dal simbolo di modulazione. Questo si ottiene solo con un modulatore I/Q (complesso), non con una semplice modulazione di ampiezza.</p>
+
+<h3>La spaziatura speciale $\Delta f = 1/T_S$</h3>
+<p>La modulazione "allarga" ogni sottoportante con le sue bande laterali: con un simbolo rettangolare di durata $T_S$ lo spettro di ogni sottoportante è una sinc che si annulla ogni $1/T_S$. Le bande laterali di una sottoportante interferiscono con le vicine, tranne per una scelta di spaziatura molto speciale:</p>
+
+<div class="eq key" data-name="Spaziatura ortogonale delle sottoportanti">
+  <div class="tex">\sy{df}{\Delta f} = \frac{1}{\sy{Ts}{T_S}}, \qquad \sy{f}{f} = \pm\frac{\sy{k}{k}}{\sy{Ts}{T_S}}, \qquad \int_{\sy{k}{k}\sy{Ts}{T_S}}^{(\sy{k}{k}+1)\sy{Ts}{T_S}} \sy{s1}{s_1(t)}\,\sy{s2}{s_2(t)}\,dt = 0</div>
+  <ul class="lg">
+    <li data-k="df"><b>$\Delta f$</b> distanza in frequenza tra sottoportanti adiacenti <i class="u">Hz</i></li>
+    <li data-k="Ts"><b>$T_S$</b> durata del simbolo OFDM (parte utile, senza prefisso ciclico) <i class="u">s</i></li>
+    <li data-k="f"><b>$f$</b> frequenze delle sottoportanti rispetto al centro <i class="u">Hz</i></li>
+    <li data-k="k"><b>$k$</b> intero: indice della sottoportante (o del simbolo, negli estremi dell'integrale)</li>
+    <li data-k="s1"><b>$s_1(t)$</b> una sottoportante modulata</li>
+    <li data-k="s2"><b>$s_2(t)$</b> un'altra sottoportante: il prodotto integrato su un intero simbolo è zero</li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Perché questa spaziatura è speciale</span>
+<p>Con $\Delta f = 1/T_S$ ogni sottoportante compie un <strong>numero intero di cicli</strong> in un simbolo. Il prodotto di due sinusoidi con un numero intero di cicli di differenza, integrato su tutto il simbolo, dà zero: le aree positive e negative si cancellano esattamente. In frequenza: il picco di ogni sinc cade esattamente sugli zeri di tutte le altre. Il ricevitore può quindi leggere ogni sottoportante senza sentire le altre, anche se gli spettri si sovrappongono.</p>
+</div>
+
+<div class="warn"><span class="h">Ortogonale non vuol dire "a 90°"</span>
+<p>Qui ortogonalità <em>non</em> significa seno contro coseno o I contro Q. Ha il significato matematico di prodotto scalare nullo, calcolato integrando su un intero simbolo OFDM.</p>
+</div>
+
+<figure class="widget" id="w-ofdm">
+  <figcaption><b>Costruzione di un simbolo OFDM</b><span>Quattro sottoportanti QPSK (come nell'esempio della slide, a $f_{-2}, f_{-1}, f_1, f_2$). Sopra le sottoportanti e la loro somma, cioè la forma d'onda OFDM (parte reale). Sotto gli spettri sinc: con la spaziatura giusta ogni picco cade sugli zeri delle altre. Prova a rompere l'ortogonalità.</span></figcaption>
+</figure>
+
+<p>McCune insiste che "Orthogonal Frequency Division <em>Multiplexing</em>" è un brutto nome: non stiamo multiplando segnali indipendenti con scopi diversi. La modulazione sulle sottoportanti è indipendente, ma tutte servono allo stesso scopo. Lui preferiva parlare di una <em>modulazione speciale</em>: Orthogonal Frequency Division <em>Modulation</em>.</p>
+
+<h3>Il simbolo OFDM e il suo ordine</h3>
+<p>Un simbolo OFDM è la somma dei simboli di tutte le sottoportanti. Cambiare la modulazione cambia la forma d'onda, ma non sempre in modo visibile a occhio: la forma d'onda è sensibile alla fase. Con 4 sottoportanti in 4-QAM, un simbolo OFDM porta 8 bit.</p>
+
+<div class="eq" data-name="Ordine del segnale OFDM">
+  <div class="tex">\text{ordine} = \sy{Msub}{M_{\mathrm{sub}}}^{\,\sy{N}{N}} \qquad\Rightarrow\qquad \text{bit per simbolo OFDM} = \sy{N}{N}\log_2 \sy{Msub}{M_{\mathrm{sub}}}</div>
+  <ul class="lg">
+    <li data-k="Msub"><b>$M_{\mathrm{sub}}$</b> stati disponibili su ogni sottoportante (4 per QPSK, 64 per 64-QAM)</li>
+    <li data-k="N"><b>$N$</b> numero di sottoportanti attive (che portano dati)</li>
+  </ul>
+</div>
+<p>L'ordine di un segnale digitale è il numero di stati disponibili. Nell'OFDM gli stati delle sottoportanti si combinano: con $M_{\mathrm{sub}} = 64$ e $N = 52$ si arriva a $64^{52} = 2^{312}$ stati. Più stati significa forme d'onda più fitte, che si distinguono per differenze minuscole: il segnale tollera pochissima distorsione.</p>
+
+<h3>Discontinuità e spettro</h3>
+<p>Senza memoria e senza filtraggio niente obbliga la forma d'onda OFDM a essere continua al confine tra un simbolo e il successivo. Ogni confine è un salto, e i salti allargano lo spettro (proprio ciò che negli altri segnali si combatte con il filtraggio). Conseguenza: confrontato alla banda a 60 dB (BW60), l'OFDM sembra ridicolo; la maggior parte delle persone lo valuta solo alla banda a 10 dB (BW10), il che è fuorviante. Si può filtrare l'OFDM? Sì, ma filtrare introduce memoria e forza la continuità, quindi <strong>distorce ogni forma d'onda</strong> (aumenta l'<span class="t" data-tip="Error Vector Magnitude: distanza media tra il punto ricevuto e il punto ideale della costellazione, rispetto all'ampiezza del segnale. Si esprime in % o in dB">EVM</span>) e distorce tutte le sottoportanti insieme, senza selettività in frequenza.</p>
+
+<h3>Prefisso ciclico ed efficienza spettrale</h3>
+<p>Il prefisso ciclico serve a rendere il segnale robusto al multipath, e la sua durata deve superare il delay spread del canale. Dal punto di vista RF ha due effetti: elimina la proprietà ciclica della forma d'onda del simbolo, e allunga il simbolo senza aggiungere dati, quindi <strong>riduce il throughput</strong>.</p>
+
+<div class="eq key" data-name="Efficienza spettrale dell'OFDM">
+  <div class="tex">\sy{eta}{\eta_{BW,\mathrm{OFDM}}} = \frac{\sy{N}{N}\log_2\sy{M}{M_{\mathrm{SUB}}}\big/\sy{Ts}{T_S}(1+\sy{cp}{cp})}{\sy{N}{N}\,\sy{df}{\Delta f}} = \frac{\sy{N}{N}\log_2\sy{M}{M_{\mathrm{SUB}}}}{\sy{N}{N}\sy{df}{\Delta f}\left(\frac{1+\sy{cp}{cp}}{\sy{df}{\Delta f}}\right)} = \frac{\log_2 \sy{M}{M_{\mathrm{SUB}}}}{1+\sy{cp}{cp}}</div>
+  <ul class="lg">
+    <li data-k="eta"><b>$\eta_{BW,\mathrm{OFDM}}$</b> efficienza spettrale: bit al secondo per ogni hertz di banda <i class="u">bit/s/Hz</i></li>
+    <li data-k="N"><b>$N$</b> numero di sottoportanti</li>
+    <li data-k="M"><b>$M_{\mathrm{SUB}}$</b> ordine della modulazione su ogni sottoportante</li>
+    <li data-k="Ts"><b>$T_S$</b> durata utile del simbolo, $=1/\Delta f$ <i class="u">s</i></li>
+    <li data-k="cp"><b>$cp$</b> durata del prefisso ciclico come frazione di $T_S$ (per esempio 0,25) <i class="u">—</i></li>
+    <li data-k="df"><b>$\Delta f$</b> spaziatura delle sottoportanti; la banda totale è circa $N\Delta f$ <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">L'idea</span>
+<p>Il numero di sottoportanti si semplifica: l'efficienza è quella della singola sottoportante ($\log_2 M$ bit per simbolo in $1/\Delta f$ secondi su $\Delta f$ hertz), ridotta dal prefisso ciclico. Il prefisso ciclico gioca lo stesso ruolo del fattore di eccesso di banda $(1+\alpha)$ di un filtro di Nyquist per la QAM. Quindi l'efficienza dell'OFDM <strong>non è migliore</strong> di quella della QAM: al massimo è uguale. E le portanti pilota (che non portano dati) la riducono ancora.</p>
+</div>
+
+<p>Il confronto della slide: valutata a BW10 l'efficienza dell'OFDM sembra buona; a BW40 sembra scarsa; e siccome gli altri segnali sono di solito valutati a BW60, a BW60 l'efficienza dell'OFDM è pessima.</p>
+
+<h3>PAPR: il vero problema</h3>
+<p>Un simbolo OFDM è la somma di $N$ sinusoidi con fasi decise dai dati. Di solito le fasi sono "a caso" e le sottoportanti si compensano a vicenda; ma ogni tanto molte si allineano e producono un picco enorme. Il rapporto tra potenza di picco e potenza media (<strong>PAPR</strong>) si descrive con la <span class="t" data-tip="Complementary Cumulative Distribution Function: per ogni soglia x, la probabilità che la potenza istantanea superi la media di x dB">CCDF</span> e si legge di solito al livello $10^{-4}$.</p>
+
+<div class="eq key" data-name="Limite teorico del PAPR dell'OFDM">
+  <div class="tex">\sy{papr}{\mathrm{PAPR}} \le 10\log_{10}\!\left(\frac{\sy{N}{N}^2 \sy{A}{A}^2}{\sy{N}{N}\frac{\sy{A}{A}^2}{2}}\right) = 10\log_{10}(2\sy{N}{N}), \qquad \text{ampiezza rms} = \sqrt{\sy{N}{N}\frac{\sy{A}{A}^2}{2}} = \sy{A}{A}\sqrt{\frac{\sy{N}{N}}{2}}</div>
+  <ul class="lg">
+    <li data-k="papr"><b>PAPR</b> rapporto tra potenza di picco e potenza media del segnale RF <i class="u">dB</i></li>
+    <li data-k="N"><b>$N$</b> numero di sottoportanti</li>
+    <li data-k="A"><b>$A$</b> ampiezza di ogni sottoportante <i class="u">V</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Da dove viene $2N$</span>
+<p>Nel caso peggiore tutte le $N$ sottoportanti sono in fase: l'ampiezza di picco è $NA$, la potenza di picco $N^2A^2$. La potenza media di $N$ sinusoidi indipendenti è la somma delle potenze, $N\cdot A^2/2$. Il rapporto è $2N$: con 52 sottoportanti, 20 dB; con 1024, oltre 33 dB. Ma questo caso peggiore si verifica solo in una condizione, con probabilità bassissima. Con dati casuali i segnali reali raramente superano <strong>15 dB</strong>, e il valore tipico al livello $10^{-4}$ della CCDF è attorno a <strong>12 dB</strong>, quasi un fattore 20:1. Il PAPR cresce con il numero di sottoportanti.</p>
+</div>
+
+<figure class="widget" id="w-papr">
+  <figcaption><b>PAPR dell'OFDM con il metodo Monte Carlo</b><span>Il widget genera migliaia di simboli OFDM con dati QPSK casuali (IFFT sovracampionata 4 volte) e disegna la CCDF della potenza istantanea rispetto alla media. Cambia il numero di sottoportanti: la curva si sposta a destra, ma resta molto lontana dal limite teorico.</span></figcaption>
+</figure>
+
+<div class="warn"><span class="h">Due definizioni di PAPR</span>
+<p>Il limite $10\log_{10}(2N)$ della slide si riferisce al segnale RF reale (la portante ha un crest factor di 3 dB in più). Se si misura sull'inviluppo complesso in banda base, come fa il widget, il limite è $10\log_{10}N$: le due definizioni differiscono di 3 dB. All'esame usa la formula della slide.</p>
+</div>
+
+<h3>Efficienza dell'amplificatore di potenza</h3>
+<p>L'efficienza di un amplificatore di potenza (PA) è massima vicino alla saturazione e crolla quando lo si fa lavorare molto sotto (<span class="t" data-tip="Output Back-Off: di quanti dB la potenza media di uscita sta sotto la potenza di saturazione dell'amplificatore">back-off</span>). Con un segnale ad alto PAPR il PA deve avere margine per i picchi: la potenza media sta molto sotto la saturazione e l'efficienza è bassissima. Tagliare i picchi (<em>clipping</em>) non è una buona idea, perché i picchi dell'OFDM contengono molta informazione.</p>
+<ul>
+  <li>Il PA deve essere progettato per una potenza 30 volte superiore a quella richiesta dall'analisi di propagazione: per un trasmettitore da 0,1 W serve un PA da 3 W.</li>
+  <li>La linearità del PA deve essere eccellente per mantenere bassa l'EVM.</li>
+  <li>Il costo è molto più alto che per la QAM.</li>
+</ul>
+
+<figure class="widget" id="w-pa">
+  <figcaption><b>Back-off e efficienza</b><span>Scegli il PAPR del segnale e la potenza media da trasmettere: il widget calcola la potenza di saturazione necessaria per non tagliare i picchi e l'efficienza di un PA ideale in classe A o B. Con 15 dB di PAPR e 0,1 W servono circa 3 W.</span></figcaption>
+</figure>
+
+<h3>QAM contro OFDM</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Aspetto</th><th>QAM a portante singola</th><th>OFDM</th></tr></thead>
+  <tbody>
+    <tr><td>PAPR</td><td>moderato</td><td>circa il doppio (in dB): forte impatto sul costo del PA</td></tr>
+    <tr><td>Ordine del segnale</td><td>$M$</td><td>$M^N$: molto meno tollerante alla distorsione, serve più linearità nel PA</td></tr>
+    <tr><td>Efficienza spettrale</td><td>$\log_2 M/(1+\alpha)$</td><td>uguale, nel migliore dei casi</td></tr>
+    <tr><td>Equalizzazione con multipath lungo</td><td>difficile</td><td>facile, una sottoportante alla volta</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Sensibilità al Doppler</h3>
+<p>L'effetto Doppler (dovuto al movimento) sposta la frequenza di ogni sottoportante, ma la durata del simbolo non cambia: la fase accumulata in un simbolo cambia, il numero di cicli non è più intero, e l'ortogonalità si perde. Ogni sottoportante "perde" un po' di energia sulle vicine (<span class="t" data-tip="Inter-Carrier Interference: interferenza tra sottoportanti dovuta alla perdita di ortogonalità">ICI</span>). Secondo la slide, per rispettare un requisito di EVM di −30 dB lo spostamento Doppler deve essere inferiore al 5 % del symbol rate. Ma l'OFDM è progettato apposta per avere simboli lunghi, cioè un symbol rate basso: sono ammessi solo Doppler molto piccoli, e alle frequenze portanti alte è possibile solo una mobilità molto lenta.</p>
+
+<figure class="widget" id="w-doppler">
+  <figcaption><b>Doppler e perdita di ortogonalità</b><span>Imposta velocità, portante e spaziatura delle sottoportanti. Sopra: gli spettri sinc spostati dal Doppler, campionati dal ricevitore alle frequenze nominali (i punti non cadono più sugli zeri). Sotto: il livello di interferenza tra sottoportanti in funzione di $f_D T_S$.</span></figcaption>
+</figure>
+
+<h3>Generazione e ricezione del segnale</h3>
+<p>Costruire un modulatore separato per ogni sottoportante non è pratico. Per fortuna, con la spaziatura ortogonale, il segnale OFDM si costruisce con la <strong>DFT inversa</strong> (IFFT). Funziona solo per la parte utile del simbolo, non per il prefisso. I passi del trasmettitore:</p>
+<ol>
+  <li>costruzione dei simboli (mappatura dei bit sulla costellazione);</li>
+  <li>assegnazione dei simboli alle sottoportanti;</li>
+  <li>modulazione delle pilota;</li>
+  <li>IFFT;</li>
+  <li>calcolo e inserimento del prefisso ciclico;</li>
+  <li>separazione nei flussi $I$ e $Q$;</li>
+  <li>solo ora si modula la portante RF con un modulatore I/Q.</li>
+</ol>
+
+<p><strong>LTE e lo "scrambler" DFT.</strong> In uplink LTE i simboli 4-QAM passano prima per una DFT e poi per l'IFFT dell'OFDM (DFT-spread OFDM, o SC-FDMA). Dopo la DFT i simboli effettivi sulle sottoportanti hanno moduli e fasi molto più casuali: diventa meno probabile che tutte le sottoportanti si allineino in fase con ampiezza grande, e quindi ci si aspetta un PAPR più basso, utile per il PA del telefono.</p>
+
+<p><strong>Il ricevitore OFDM</strong>: normalizza il livello con un controllo automatico di guadagno lineare (AGC), demodula in quadratura, converte con due ADC, recupera la temporizzazione dei simboli, rimuove con precisione il prefisso ciclico, e fa la FFT per demodulare le sottoportanti.</p>
+
+<div class="exam"><span class="h">Le conclusioni di Heinen (da saper ripetere)</span>
+<p>L'OFDM è progettato per tollerare multipath lunghi ed è facile da equalizzare sottoportante per sottoportante, molto più della QAM. Per il resto, le conseguenze sono problemi: efficienza spettrale pari o inferiore alla QAM; PAPR molto più alto, con un enorme costo in capacità di potenza del PA; bassa tolleranza alla distorsione (PA molto lineare, EVM basso, perché errori di forma d'onda cambiano i dati); discontinuità della forma d'onda che allargano molto la banda; poca tolleranza al Doppler; massima linearità RF richiesta.</p>
+</div>
+
+<details class="check"><summary>Verifica veloce <span class="sub">OFDM e RF</span></summary><div class="body">
+<p>1. Calcola l'efficienza di un OFDM 16-QAM con prefisso ciclico del 25 %. <em>$\eta = 4/1{,}25 = 3{,}2$ bit/s/Hz.</em></p>
+<p>2. Limite teorico del PAPR con 64 sottoportanti (formula della slide)? <em>$10\log_{10}(128) \approx 21$ dB; i segnali reali stanno sotto i 15 dB.</em></p>
+<p>3. Perché il Doppler danneggia più l'OFDM della QAM a portante singola? <em>Perché lo spostamento va confrontato con la spaziatura tra sottoportanti (pochi kHz), non con la banda totale.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Esercizi">Esercizi svolti dal foglio 6 (punti 4.4–4.6)</h2>
+<p class="small">Il foglio di esercizi della parte RF non ha soluzioni ufficiali: le soluzioni che seguono sono nostre, verificate con le formule delle slide.</p>
+
+<div class="example"><span class="h">4.4 · Bande a 3, 20 e 60 dB di uno spettro Bluetooth</span>
+<p><strong>Dati.</strong> Uno spettro Bluetooth misurato con un analizzatore: centro 2,44 GHz, span 5 MHz (500 kHz per divisione), riferimento −20 dBm, 10 dB per divisione verticale, marker sul picco a −45,48 dBm.</p>
+<p><strong>Metodo.</strong> Si traccia una linea orizzontale a (picco − $x$ dB) e si legge la distanza tra le due intersezioni più esterne con lo spettro:</p>
+<ul>
+  <li>3 dB: linea a $-45{,}5 - 3 \approx -48{,}5$ dBm;</li>
+  <li>20 dB: linea a $\approx -65{,}5$ dBm;</li>
+  <li>60 dB: linea a $\approx -105{,}5$ dBm. Il pavimento di rumore dello strumento in figura è attorno a −100 dBm, quindi la banda a 60 dB <em>non è misurabile</em> con quella impostazione: va dichiarato come risultato.</li>
+</ul>
+<p>Le larghezze si contano in divisioni da 500 kHz sulla figura dell'esercizio. Per un segnale GFSK da 1 Mbit/s ci si aspetta una banda a 20 dB attorno a 1 MHz (il requisito Bluetooth è proprio ≤ 1 MHz).</p>
+</div>
+
+<div class="example"><span class="h">4.5 · Fasi QPSK e DQPSK per la sequenza 0, 3, 1, 0, 1, 0</span>
+<p><strong>Tabella di codifica (dal testo):</strong> simbolo 0 = '00' → QPSK +45°, transizione DQPSK +45°; 1 = '01' → +135°, +135°; 2 = '10' → +225°, −135°; 3 = '11' → +315°, −45°. Fase iniziale 0°.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Simbolo</th><th>Bit</th><th class="num">Fase QPSK</th><th class="num">Transizione DQPSK</th><th class="num">Fase DQPSK</th></tr></thead>
+  <tbody>
+    <tr><td>—</td><td>—</td><td class="num">0°</td><td class="num">—</td><td class="num">0°</td></tr>
+    <tr><td>0</td><td>00</td><td class="num">45°</td><td class="num">+45°</td><td class="num">45°</td></tr>
+    <tr><td>3</td><td>11</td><td class="num">315°</td><td class="num">−45°</td><td class="num">0°</td></tr>
+    <tr><td>1</td><td>01</td><td class="num">135°</td><td class="num">+135°</td><td class="num">135°</td></tr>
+    <tr><td>0</td><td>00</td><td class="num">45°</td><td class="num">+45°</td><td class="num">180°</td></tr>
+    <tr><td>1</td><td>01</td><td class="num">135°</td><td class="num">+135°</td><td class="num">315°</td></tr>
+    <tr><td>0</td><td>00</td><td class="num">45°</td><td class="num">+45°</td><td class="num">360° = 0°</td></tr>
+  </tbody>
+</table></div>
+<p>Osservazione: nella QPSK le fasi stanno sempre sui 4 punti a 45°, 135°, 225°, 315°; nella DQPSK la fase cumulativa usa 8 posizioni (multipli di 45°) e nessun salto vale 180°. Il widget QPSK/DQPSK più sopra parte già con questa sequenza.</p>
+</div>
+
+<div class="example"><span class="h">4.6 · Forme d'onda ASK e MSK per 11010010 ed energia</span>
+<p><strong>Dati.</strong> $T_s = 50\,\mu$s per bit, $R = 1\,\Omega$, ampiezza 1 V. ASK: portante a 20 kHz accesa per i bit '1', spenta per i '0'. MSK: $f_1 = 20$ kHz per il bit '0', $f_2$ da trovare per il bit '1'.</p>
+<p><strong>Frequenza MSK.</strong> Indice di modulazione 0,5: $f_2 = f_1 + \frac{1}{2T_s} = 20\,\text{kHz} + \frac{1}{100\,\mu\text{s}} = 30$ kHz. In un bit da 50 µs la portante a 20 kHz compie 1 ciclo, quella a 30 kHz 1,5 cicli.</p>
+<p><strong>Energia per bit con portante accesa.</strong> $E = \frac{1}{R}\int_0^{T_s} A^2\cos^2(\omega t)\,dt = \frac{A^2 T_s}{2R} = \frac{1\cdot 50\cdot10^{-6}}{2} = 25\,\mu$J (vale anche per 1,5 cicli, perché $\cos^2$ ha periodo di mezzo ciclo).</p>
+<p><strong>ASK.</strong> La sequenza 11010010 contiene quattro '1': $E_{ASK} = 4\cdot 25 = 100\,\mu$J.</p>
+<p><strong>MSK.</strong> Inviluppo costante, portante sempre accesa per tutti gli 8 bit: $E_{MSK} = 8\cdot25 = 200\,\mu$J.</p>
+</div>
+
+<figure class="widget" id="w-askmsk">
+  <figcaption><b>ASK e MSK per una sequenza di bit</b><span>Le forme d'onda dell'esercizio 4.6 con l'energia calcolata numericamente. Cambia la sequenza di bit e osserva che l'energia ASK dipende dal numero di '1', quella MSK no.</span></figcaption>
+</figure>
+
+<div class="exam"><span class="h">Cosa portare all'esame da questo capitolo</span>
+<ul>
+  <li>Definizioni di banda a $x$ dB e crest factor, con la tabella dei valori tipici.</li>
+  <li>$P_n = BN_0$, definizione di ENB, $E_b/N_0 = snr\cdot ENB/f_s$ e perché $snr &lt; E_b/N_0$.</li>
+  <li>$s_{\mathrm{mod}} = I\cos - Q\sin$ e lo schema del modulatore/demodulatore I/Q.</li>
+  <li>PSK ($\varphi_n = 2\pi n/M$), DQPSK (salti, niente 180°), MSK ($h=0{,}5$, $\Delta f = 1/2T_b$, fase continua), GMSK ($BT$, compromesso banda/ISI).</li>
+  <li>Coseno rialzato, roll-off, criterio di Nyquist nel tempo e in frequenza.</li>
+  <li>OFDM: $\Delta f = 1/T_S$, ortogonalità come prodotto scalare, $\eta = \log_2M/(1+cp)$, PAPR $\le 10\log_{10}2N$ (tipico 12–15 dB), conseguenze sul PA, sensibilità al Doppler.</li>
+</ul>
+</div>
+</section>
+
+</main>
+</body>
+</html>

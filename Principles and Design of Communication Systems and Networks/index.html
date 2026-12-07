@@ -1,370 +1,132 @@
 <!doctype html>
 <html lang="it">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Appunti di comunicazioni digitali con formule, esempi, demo e quiz dalle lezioni 1–4.">
-  <title>Principles and Design of Communication Systems and Networks · Appunti</title>
-  <link rel="stylesheet" href="../Algorimic%20Foundation%20of%20Data%20Science/vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="../assets/study-quizzes.css">
-  <script defer src="../Algorimic%20Foundation%20of%20Data%20Science/vendor/katex/katex.min.js"></script>
-  <script defer src="../assets/study-quizzes.js"></script>
-  <script defer src="quizzes.js"></script>
-  <script defer src="app.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appunti interattivi · Principles and Design of Communication Systems and Networks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/study-quizzes.css?v=2">
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/core.js"></script>
+<script defer src="assets/home.js"></script>
+<script defer src="../assets/study-quizzes.js?v=2"></script>
+<script defer src="quizzes.js?v=2"></script>
 </head>
-<body>
-  <a class="skip" href="#main">Salta agli appunti</a>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a href="../index.html">← Tutti i corsi</a>
-      <a href="#quiz-ripasso">Ripasso</a>
+<body data-root="." data-chapter="">
+<main id="content">
+
+<header class="home-hero">
+  <h1>Dai bit all'antenna, e ritorno</h1>
+  <p class="lede">Appunti interattivi per chi segue <em>Principles and Design of Communication Systems and Networks</em> senza un passato in signal processing. Ogni formula si spiega da sola se ci passi sopra; ogni concetto ha un grafico da manipolare.</p>
+
+  <div class="scope" id="scope">
+    <canvas aria-label="Animazione: bit, segnale modulato in QPSK e segnale ricevuto con rumore"></canvas>
+    <div class="scope-bar">
+      <span>CH1 <b>bit</b></span>
+      <span>CH2 <b>portante modulata (QPSK)</b></span>
+      <span>CH3 <b>ricevuto: attenuato + rumore</b></span>
+      <span id="scope-snr">SNR <b>12 dB</b></span>
     </div>
-  </header>
-
-  <div class="layout">
-    <nav class="toc" aria-label="Indice del corso">
-      <a href="#mappa">Mappa del corso</a>
-      <a href="#sistemi">Sistemi e requisiti</a>
-      <a href="#link-budget">Link budget</a>
-      <a href="#codifica">Codifica di canale</a>
-      <a href="#modulazione">Modulazione e ricezione</a>
-      <a href="#formulario">Formulario</a>
-      <a href="#quiz-ripasso">Quiz di ripasso</a>
-      <a href="#fonti">Fonti</a>
-    </nav>
-
-    <main id="main">
-      <header class="hero" id="mappa">
-        <p class="eyebrow">RWTH Aachen · Lezioni 1–4</p>
-        <h1>Principles and Design of Communication Systems and Networks</h1>
-        <p class="lead">Dai requisiti dell’applicazione alla decisione sul simbolo ricevuto. Segui il percorso dei bit e prova cosa cambia quando vari potenza, distanza, ridondanza o fase.</p>
-        <ol class="course-map" aria-label="Percorso di studio">
-          <li><a href="#sistemi">Sistemi e requisiti</a><span>Dai pacchetti ai segnali</span></li>
-          <li><a href="#link-budget">Link budget</a><span>Dal rumore al margine</span></li>
-          <li><a href="#codifica">Codifica di canale</a><span>Rilevazione e correzione</span></li>
-          <li><a href="#modulazione">Modulazione e ricezione</a><span>Dalla costellazione al rivelatore</span></li>
-        </ol>
-      </header>
-      <div class="study-overview" data-study-overview hidden></div>
-
-      <section class="chapter" aria-labelledby="sistemi">
-        <h2 id="sistemi" data-short="Sistemi e requisiti">1. Sistemi e requisiti</h2>
-
-        <article>
-          <h3 id="catena">Che cosa succede tra due applicazioni?</h3>
-          <p>Quando invii un messaggio, la rete lo trasporta come pacchetto attraverso uno o più collegamenti. Su ogni collegamento il modem codifica i bit, li associa a simboli e produce un segnale adatto al mezzo. Il ricevitore sincronizza e demodula il segnale, decide i simboli e ricostruisce i bit. Un router può quindi inoltrare il pacchetto sul collegamento successivo.</p>
-          <p>La <strong>codifica di sorgente</strong> rappresenta l’informazione, per esempio comprimendo la voce. La <strong>codifica di canale</strong> aggiunge bit di controllo per affrontare gli errori. L’accesso multiplo coordina terminali diversi che condividono una risorsa fisica.</p>
-          <p class="source">L1..1.pdf · pp. 5–7, 23–26, 44–46</p>
-        </article>
-
-        <article>
-          <h3 id="strati">Quale strato risolve quale problema?</h3>
-          <ul>
-            <li><strong>Fisico.</strong> Rappresenta i bit come segnali su radio, cavo o fibra.</li>
-            <li><strong>Collegamento.</strong> Gestisce i frame sul collegamento locale, l’accesso al mezzo e gli eventuali controlli d’errore.</li>
-            <li><strong>Rete.</strong> Usa indirizzi IP e inoltra pacchetti tra reti.</li>
-            <li><strong>Trasporto.</strong> Identifica gli endpoint con le porte. TCP fornisce un flusso affidabile con controllo di flusso. UDP offre un servizio a datagrammi.</li>
-            <li><strong>Applicazione.</strong> Definisce lo scambio specifico del servizio, per esempio una richiesta HTTP.</li>
-          </ul>
-          <p>Ogni livello aggiunge le proprie informazioni di controllo in trasmissione. Una porta TCP o UDP identifica un endpoint di trasporto, un indirizzo IP serve a raggiungere l’host e l’indirizzo di collegamento vale sul tratto locale. IP è il punto comune che permette a molte applicazioni di usare tecnologie fisiche diverse.</p>
-          <p class="source">L1..1.pdf · pp. 10–13, 46</p>
-        </article>
-
-        <article>
-          <h3 id="qos">Quale prestazione deve garantire il sistema?</h3>
-          <p>La <strong>QoS</strong> descrive prestazioni misurabili come throughput, latenza, jitter e perdite. La <strong>QoE</strong> riguarda l’esperienza percepita. Per esempio un buffer può assorbire il jitter durante la riproduzione di un video, ma aumenta l’attesa. Una chiamata interattiva risente subito di quell’attesa.</p>
-          <p>La latenza comprende il tempo di serializzazione del pacchetto, la propagazione, l’attesa in coda e l’elaborazione. Le ritrasmissioni aggiungono altro tempo. BER, BLER e PER contano errori su bit, blocchi e pacchetti rispettivamente. Il throughput utile è inferiore alla velocità lorda del PHY quando parte della trasmissione è dedicata a ridondanza, intestazioni o ritrasmissioni.</p>
-          <p>Il multiplexing statistico sfrutta il fatto che le sorgenti raramente raggiungono il picco insieme. In radio contano anche spettro disponibile, interferenza, movimento e copertura. Tecniche come celle più piccole, antenne multiple e adattamento di modulazione e codifica rispondono a vincoli diversi.</p>
-          <p class="source">L1..1.pdf · pp. 16–33, 34–37</p>
-        </article>
-
-        <article>
-          <h3 id="shannon">Quanti bit al secondo può portare il canale?</h3>
-          <p>Per il modello AWGN, con banda <span data-math>B</span> e rapporto segnale-rumore lineare <span data-math>\gamma</span>, la capacità di Shannon è il limite teorico del tasso affidabile. Il rumore è additivo, bianco e gaussiano.</p>
-          <div class="formula" data-math="display">C=B\log_2(1+\gamma), \qquad \gamma=10^{\gamma_{\mathrm{dB}}/10}</div>
-          <p>Con 5 MHz e 10 dB, il rapporto lineare vale 10 e la capacità ideale è circa 17,30 Mbit/s. Una modulazione finita, il tasso del codice e l’overhead riducono il tasso raggiungibile. Con potenza ricevuta fissa e densità di rumore fissa, aumentare la banda fa crescere anche il rumore raccolto nella banda.</p>
-          <div class="demo" id="demo-capacita">
-            <h4>Capacità AWGN</h4>
-            <p>Varia banda e SNR separatamente. Al crescere della banda il modello qui tiene fisso lo SNR selezionato.</p>
-            <div class="controls">
-              <label for="capacity-band">Banda</label>
-              <input id="capacity-band" type="range" min="1" max="40" value="5">
-              <output for="capacity-band"></output>
-              <label for="capacity-snr">SNR</label>
-              <input id="capacity-snr" type="range" min="-15" max="35" value="10">
-              <output for="capacity-snr"></output>
-            </div>
-            <p class="result" id="capacity-result" aria-live="polite"></p>
-          </div>
-          <p class="source">L1..1.pdf · pp. 38–43</p>
-        </article>
-
-        <article>
-          <h3 id="efficienza">Spettro ed energia si misurano allo stesso modo?</h3>
-          <p>L’efficienza spettrale divide il tasso utile per la banda occupata. L’efficienza energetica divide lo stesso tasso per la potenza consumata. Un sistema a 36 Mbit/s su 12 MHz che assorbe 3 W opera a 3 bit/s/Hz e 12 Mbit/J.</p>
-          <div class="formula" data-math="display">\eta_{\mathrm{SE}}=\frac{R}{B}, \qquad \eta_{\mathrm{EE}}=\frac{R}{P_{\mathrm{cons}}}</div>
-          <p>Per confrontare due soluzioni occorre specificare a quale livello si misura il tasso e quale potenza si include. Una costellazione più fitta può aumentare i bit per simbolo, ma richiede maggiore qualità del segnale a parità di affidabilità.</p>
-          <p class="source">L1..1.pdf · pp. 39–43</p>
-        </article>
-      </section>
-
-      <section class="chapter" aria-labelledby="link-budget">
-        <h2 id="link-budget" data-short="Link budget">2. Link budget</h2>
-
-        <article>
-          <h3 id="decibel">Come si sommano potenze, guadagni e perdite?</h3>
-          <p>Il dB esprime un rapporto di potenze. Il dBm esprime una potenza rispetto a 1 mW. Il dBi esprime il guadagno di antenna rispetto a un’antenna isotropa nella direzione considerata. Una perdita si può riportare come valore positivo da sottrarre.</p>
-          <div class="formula" data-math="display">P_{\mathrm{dBm}}=10\log_{10}(P/1\,\mathrm{mW}), \qquad G_{\mathrm{dB}}=10\log_{10}G</div>
-          <p><strong>Esempio.</strong> 10 mW sono 10 dBm. Con un’antenna da 6 dBi e 1 dB di perdita di cavo la potenza isotropa irradiata equivalente (EIRP) è 15 dBm nella direzione di massimo guadagno.</p>
-          <p class="source">L2 - Link capacity.pdf · pp. 7–9, 11–16</p>
-        </article>
-
-        <article>
-          <h3 id="sensibilita">Quanto segnale serve al ricevitore?</h3>
-          <p>La <strong>sensibilità</strong> è la potenza ricevuta minima che permette di raggiungere un tasso d’errore specificato. Dipende dal modo di modulazione e codifica, dal bit rate e dalla cifra di rumore del ricevitore. A circa 290 K la densità termica è −174 dBm/Hz. Con banda di rumore <span data-math>B</span> in Hz e cifra di rumore <span data-math>NF</span> in dB, il rumore in ingresso equivalente vale <span data-math>-174+10\log_{10}B+NF</span> dBm.</p>
-          <div class="formula" data-math="display">\begin{aligned}
-            \mathrm{SNR}_{\mathrm{req}}&=(E_b/N_0)_{\mathrm{req}}\frac{R_b}{B} \quad\text{(rapporti lineari)},\\
-            P_{\min}[\mathrm{dBm}]&=-174+NF+10\log_{10}(R_b)+(E_b/N_0)_{\mathrm{req,dB}} .
-          \end{aligned}</div>
-          <p><span data-math>R_b</span> è espresso in bit/s e deve riferirsi alla stessa definizione di bit usata per <span data-math>E_b</span>. Con 2 Mbit/s, 6 dB di cifra di rumore e 7 dB richiesti di <span data-math>E_b/N_0</span>, si ottiene circa −98 dBm.</p>
-          <p class="source">L2 - Link capacity.pdf · pp. 3–5</p>
-        </article>
-
-        <article>
-          <h3 id="friis">Come si stima la perdita in spazio libero?</h3>
-          <p>A distanza <span data-math>d</span> da un radiatore isotropo la potenza si distribuisce sulla superficie <span data-math>4\pi d^2</span>. L’antenna ricevente intercetta una parte di quel flusso. In campo lontano, con puntamento e polarizzazione allineati e senza ostacoli, Friis lega potenze trasmessa e ricevuta.</p>
-          <div class="formula" data-math="display">\begin{aligned}
-            P_{\mathrm{rx}}&=P_{\mathrm{tx}}G_{\mathrm{tx}}G_{\mathrm{rx}}
-              \left(\frac{\lambda}{4\pi d}\right)^2,\\
-            L_{\mathrm{FS}}[\mathrm{dB}]&=20\log_{10}\left(\frac{4\pi df}{c_0}\right).
-          \end{aligned}</div>
-          <p><span data-math>c_0</span> è la velocità della luce e <span data-math>\lambda=c_0/f</span>. A guadagni fissi raddoppiare distanza o frequenza aggiunge circa 6 dB di perdita. Se si tengono fisse le aperture efficaci, i guadagni cambiano con <span data-math>G=4\pi A_e/\lambda^2</span>. È quindi essenziale dichiarare quali quantità restano fisse nel confronto.</p>
-          <p class="source">L2 - Link capacity.pdf · pp. 6–10</p>
-        </article>
-
-        <article>
-          <h3 id="margine">Il collegamento chiude il bilancio?</h3>
-          <div class="formula" data-math="display">\begin{aligned}
-            P_{\mathrm{rx}}&=P_{\mathrm{tx}}+G_{\mathrm{tx}}+G_{\mathrm{rx}}-L_{\mathrm{FS}}-L_{\mathrm{extra}},\\
-            M_{\mathrm{link}}&=P_{\mathrm{rx}}-P_{\min}.
-          \end{aligned}</div>
-          <p>Nel primo rigo l’unica potenza assoluta in ingresso è <span data-math>P_{\mathrm{tx}}</span> in dBm. Il margine è una differenza in dB. Come verifica di progetto, il margine previsto deve coprire la riserva richiesta per effetti come perdite di penetrazione, ombreggiamento e interferenza. I due versi di un collegamento possono avere budget diversi.</p>
-          <div class="demo" id="demo-link">
-            <h4>Bilancio di un collegamento in spazio libero</h4>
-            <p>Ipotesi della demo: guadagni TX/RX di 6/4 dBi, perdite fisse di 2 dB, cifra di rumore 6 dB e <span data-math>E_b/N_0</span> richiesto pari a 7 dB.</p>
-            <div class="controls">
-              <label for="link-distance">Distanza</label>
-              <input id="link-distance" type="range" min="0.5" max="20" step="0.5" value="2">
-              <output for="link-distance"></output>
-              <label for="link-frequency">Frequenza</label>
-              <input id="link-frequency" type="range" min="0.8" max="6" step="0.1" value="2.4">
-              <output for="link-frequency"></output>
-              <label for="link-power">Potenza TX</label>
-              <input id="link-power" type="range" min="0" max="30" value="16">
-              <output for="link-power"></output>
-              <label for="link-rate">Bit rate</label>
-              <input id="link-rate" type="range" min="0.5" max="30" step="0.5" value="2">
-              <output for="link-rate"></output>
-            </div>
-            <p class="result" id="link-result" aria-live="polite"></p>
-          </div>
-          <p class="source">L2 - Link capacity.pdf · pp. 11–16, 21</p>
-        </article>
-
-        <article>
-          <h3 id="fading">Perché il livello misurato può oscillare?</h3>
-          <p>Il <strong>path loss</strong> descrive il decadimento medio con la distanza. Lo <strong>shadowing</strong> aggiunge variazioni lente, per esempio entrando dietro un edificio. Su distanze più brevi, traiettorie multiple possono sommarsi o cancellarsi in base alla fase, producendo <strong>fading su piccola scala</strong>. Il moto cambia le fasi nel tempo e può produrre spostamenti Doppler.</p>
-          <p>La potenza in spazio libero è proporzionale a <span data-math>d^{-2}</span>. In altri ambienti si usa spesso un esponente empirico diverso. In dB quel decadimento segue il logaritmo della distanza. Ritardi diversi delle copie possono produrre attenuazioni diverse lungo la banda.</p>
-          <p class="source">L2 - Link capacity.pdf · pp. 17–21</p>
-        </article>
-      </section>
-
-      <section class="chapter" aria-labelledby="codifica">
-        <h2 id="codifica" data-short="Codifica di canale">3. Codifica di canale</h2>
-
-        <article>
-          <h3 id="parita">Quali errori vede un bit di parità?</h3>
-          <p>In <span data-math>\mathrm{GF}(2)</span> la somma è XOR e il prodotto è AND. Con la parità pari, si aggiunge un bit affinché lo XOR di tutto il frame valga zero. Ogni inversione cambia lo XOR, quindi la parità segnala tutti gli errori di peso dispari. Due inversioni si cancellano nel controllo.</p>
-          <p>Per un frame di <span data-math>F</span> bit con errori indipendenti di probabilità <span data-math>p_b</span>, la probabilità di nessun errore è <span data-math>(1-p_b)^F</span>. Gli eventi complementari comprendono errori rilevati e non rilevati. Senza controllo, qualunque frame corrotto passa inosservato a questo livello.</p>
-          <p class="source">L3 - Channel Coding.pdf · pp. 3–9</p>
-        </article>
-
-        <article>
-          <h3 id="crc">Come si costruisce un CRC?</h3>
-          <p>Interpreta i bit del messaggio come coefficienti di un polinomio <span data-math>D(x)</span>. Per un generatore <span data-math>P(x)</span> di grado <span data-math>r</span>, accoda <span data-math>r</span> zeri e dividi per <span data-math>P(x)</span> usando XOR. Sostituisci gli zeri con il resto <span data-math>A(x)</span>.</p>
-          <div class="formula" data-math="display">A(x)=x^rD(x)\bmod P(x), \qquad T(x)=x^rD(x)+A(x)</div>
-          <p>Il frame trasmesso è divisibile per <span data-math>P(x)</span> perché in <span data-math>\mathrm{GF}(2)</span> il resto si annulla sommato a se stesso. Il ricevitore scarta, o chiede di ritrasmettere, un frame con resto non nullo. Un errore il cui polinomio è multiplo del generatore passa il controllo.</p>
-          <details class="worked">
-            <summary>Esempio di divisione XOR</summary>
-            <p>Con dati <code>1101</code> e divisore <code>1011</code>, si parte da <code>1101000</code>. Allineando il divisore a ogni 1 guida, i risultati successivi dello XOR sono <code>0110000</code>, <code>0011100</code>, <code>0001010</code> e <code>0000001</code>. Il resto su tre bit è <code>001</code>. Il frame è <code>1101001</code>.</p>
-          </details>
-          <p class="source">L3 - Channel Coding.pdf · pp. 10–13</p>
-        </article>
-
-        <article>
-          <h3 id="distanza-hamming">Quando la correzione è garantita?</h3>
-          <p>Un codice a blocchi <span data-math>(n,k)</span> usa <span data-math>n</span> bit trasmessi per <span data-math>k</span> bit informativi. La distanza di Hamming conta le posizioni diverse fra due parole. Il minimo <span data-math>d_{\min}</span> fra parole del codice distinte stabilisce quante inversioni il ricevitore può gestire nel caso peggiore.</p>
-          <div class="formula" data-math="display">R_c=\frac{k}{n}, \qquad t=\left\lfloor\frac{d_{\min}-1}{2}\right\rfloor</div>
-          <p>Le sfere di raggio <span data-math>t</span> intorno alle parole valide sono disgiunte. Entro quella soglia il vicino più prossimo è univoco e coincide con la parola trasmessa. Usando il solo test di validità si rilevano fino a <span data-math>d_{\min}-1</span> errori. Un decoder che corregge automaticamente può invece interpretare errori multipli come un errore singolo su un’altra parola.</p>
-          <p class="source">L3 - Channel Coding.pdf · pp. 14–20</p>
-        </article>
-
-        <article>
-          <h3 id="sindrome">Perché la sindrome indica la posizione?</h3>
-          <p>Per un codice lineare sistematico, la matrice generatrice è <span data-math>G=[I_k\mid P]</span> e la matrice di controllo è <span data-math>H=[P^{\mathsf T}\mid I_{n-k}]</span>. Con messaggio riga <span data-math>d</span> si trasmette <span data-math>c=dG</span>. Poiché <span data-math>GH^{mathsf T}=0</span>, per una parola ricevuta <span data-math>r=c+e</span> risulta:</p>
-          <div class="formula" data-math="display">s=Hr^{\mathsf T}=He^{\mathsf T}.</div>
-          <p>Nel codice di Hamming con <span data-math>m</span> controlli le colonne di <span data-math>H</span> sono tutti i vettori non nulli di <span data-math>m</span> bit. Con <span data-math>m=3</span> si ottiene <span data-math>(7,4)</span>. La convenzione posizionale numera le colonne da 1 a 7 in binario. Con una sola inversione, la sindrome è proprio la colonna del bit invertito. Aggiungendo una parità globale si ottiene il codice esteso con distanza 4, capace di correggere un errore e riconoscere due errori nello stesso schema di decodifica (SEC–DED).</p>
-          <div class="demo" id="demo-hamming">
-            <h4>Decodifica Hamming (7,4)</h4>
-            <p>I controlli stanno nelle posizioni 1, 2, 4. Scegli il messaggio e la posizione da invertire.</p>
-            <fieldset class="data-bits">
-              <legend>Bit informativi</legend>
-              <label><input type="checkbox" checked> d₁</label>
-              <label><input type="checkbox"> d₂</label>
-              <label><input type="checkbox" checked> d₃</label>
-              <label><input type="checkbox" checked> d₄</label>
-            </fieldset>
-            <label for="hamming-error">Bit invertito</label>
-            <select id="hamming-error">
-              <option value="0">Nessuno</option>
-              <option value="1">1 · controllo</option>
-              <option value="2">2 · controllo</option>
-              <option value="3">3 · d₁</option>
-              <option value="4">4 · controllo</option>
-              <option value="5" selected>5 · d₂</option>
-              <option value="6">6 · d₃</option>
-              <option value="7">7 · d₄</option>
-            </select>
-            <dl class="bit-result">
-              <div><dt>Trasmessi</dt><dd id="hamming-sent"></dd></div>
-              <div><dt>Ricevuti</dt><dd id="hamming-received"></dd></div>
-              <div><dt>Corretti</dt><dd id="hamming-corrected"></dd></div>
-            </dl>
-            <p class="result" id="hamming-result" aria-live="polite"></p>
-          </div>
-          <p class="source">L3 - Channel Coding.pdf · pp. 21–28</p>
-        </article>
-
-        <article>
-          <h3 id="fec-arq">Quando conviene correggere o ritrasmettere?</h3>
-          <p><strong>FEC</strong> usa simboli ridondanti affinché il ricevitore corregga una parte degli errori senza chiedere subito un nuovo invio. Il guadagno di codifica si misura come riduzione del rapporto segnale-rumore richiesto per una BER fissata, mantenendo coerente la metrica di confronto. L’<strong>interleaver</strong> permuta i bit di parole diverse affinché una raffica di errori si distribuisca su più parole dopo la permutazione inversa.</p>
-          <p><strong>ARQ</strong> usa un controllo d’errore e un canale di ritorno per gestire le ritrasmissioni. Ha un costo di latenza legato al feedback. In un collegamento con lungo ritardo di andata e ritorno può convenire spendere più ridondanza in FEC. I due meccanismi si possono combinare.</p>
-          <p class="source">L3 - Channel Coding.pdf · pp. 14–17, 29–31</p>
-        </article>
-      </section>
-
-      <section class="chapter" aria-labelledby="modulazione">
-        <h2 id="modulazione" data-short="Modulazione e ricezione">4. Modulazione e ricezione</h2>
-
-        <article>
-          <h3 id="inviluppo">Come si usa una rappresentazione complessa per un segnale reale?</h3>
-          <p>Descrivi le componenti in fase e in quadratura con l’inviluppo complesso <span data-math>u(t)=I(t)+jQ(t)</span>. Il segnale fisico in banda passante si ottiene modulando due portanti ortogonali. Il fattore <span data-math>\sqrt{2}</span> segue la convenzione delle slide.</p>
-          <div class="formula" data-math="display">\begin{aligned}
-            s_{\mathrm{BP}}(t)
-              &=\sqrt{2}\operatorname{Re}\{u(t)e^{j2\pi f_c t}\}\\
-              &=\sqrt{2}\,[I(t)\cos(2\pi f_c t)-Q(t)\sin(2\pi f_c t)].
-          \end{aligned}</div>
-          <p>In frequenza, la banda base viene traslata attorno a <span data-math>+f_c</span>. La copia coniugata e riflessa attorno a <span data-math>-f_c</span> serve a ottenere un segnale reale. Nel ricevitore i due mixer riportano il segnale verso zero e i passa-basso eliminano le componenti attorno al doppio della frequenza portante.</p>
-          <p class="source">L4 - Modulation, Transmission, Demodulation (1).pdf · pp. 4–8, 20–24, 31–40</p>
-        </article>
-
-        <article>
-          <h3 id="costellazioni">Che cosa rappresenta un punto della costellazione?</h3>
-          <p>Il mapper associa ogni gruppo di <span data-math>\log_2 M</span> bit a un simbolo complesso di un alfabeto di <span data-math>M</span> punti. PSK distingue i simboli per la fase e usa lo stesso modulo per tutti i punti. Una QAM quadrata dispone i punti su una griglia di valori I e Q. Il modulo dei simboli e l’inviluppo continuo dopo il filtraggio sono proprietà distinte.</p>
-          <p>Con 16-QAM si inviano 4 bit lordi per simbolo. A parità di energia media, aumentare <span data-math>M</span> avvicina i punti nelle QAM quadrate, lasciando un margine più piccolo rispetto al rumore. Per esempio a 1 Msym/s e tasso di codice 3/4, 16-QAM produce 3 Mbit/s informativi prima degli altri overhead.</p>
-          <p class="source">L4 - Modulation, Transmission, Demodulation (1).pdf · pp. 9–12</p>
-        </article>
-
-        <article>
-          <h3 id="nyquist">Perché servono impulsi di Nyquist?</h3>
-          <p>Il simbolo <span data-math>a_k</span> moltiplica un impulso traslato di <span data-math>kT</span>. Il modulatore sovrappone i contributi. Nel ricevitore l’impulso complessivo, incluso il filtro adattato, deve avere valore unitario in zero e annullarsi negli altri istanti multipli di <span data-math>T</span> per eliminare l’interferenza intersimbolica (ISI) ai campioni ideali.</p>
-          <div class="formula" data-math="display">\begin{aligned}
-            u(t)&=\sum_k a_k\, g_T(t-kT),\\
-            g(t)&=g_T*g_{\mathrm{MF}}, \qquad g(nT)=\delta_{n,0}.
-          \end{aligned}</div>
-          <p>Due filtri root raised cosine adattati producono una risposta raised cosine complessiva. Con tasso simbolico <span data-math>1/T</span> e roll-off <span data-math>\alpha</span>, la banda base va da <span data-math>-(1+\alpha)/(2T)</span> a <span data-math>+(1+\alpha)/(2T)</span>. La larghezza totale della corrispondente banda RF positiva è <span data-math>(1+\alpha)/T</span>. L’<strong>eye diagram</strong> sovrappone tracce allineate ai simboli: l’apertura orizzontale mostra la tolleranza allo scarto di campionamento e quella verticale la separazione dei livelli.</p>
-          <p class="source">L4 - Modulation, Transmission, Demodulation (1).pdf · pp. 13–19, 42, 55</p>
-        </article>
-
-        <article>
-          <h3 id="canale-accesso">Quando basta un solo coefficiente di canale?</h3>
-          <p>Un canale piatto ha una risposta approssimativamente uniforme sulla banda del segnale. In banda base, si descrive con un coefficiente complesso che può variare nel tempo. Un canale selettivo in frequenza modifica in modo diverso parti diverse della banda. Per un canale tempo-invariante, il modello naturale è la convoluzione con la risposta impulsiva. Un canale mobile può essere contemporaneamente selettivo e tempo-variante.</p>
-          <p>Se il mezzo è condiviso, si possono assegnare agli utenti slot di tempo (TDMA), bande (FDMA), codici (CDMA) o flussi spaziali (SDMA). L’accesso multiplo decide come si separano gli utenti. Il modello di canale determina come il segnale di ciascuno cambia lungo il collegamento.</p>
-          <p class="source">L4 - Modulation, Transmission, Demodulation (1).pdf · pp. 25–29, 40</p>
-        </article>
-
-        <article>
-          <h3 id="rivelazione">Come sceglie il simbolo il ricevitore?</h3>
-          <p>In rumore bianco, il filtro adattato al segnale trasmesso usa l’impulso coniugato e ribaltato nel tempo. Con risposta complessiva Nyquist, canale piatto e sincronizzazione ideale, il campione <span data-math>z_k</span> contiene il simbolo moltiplicato per il guadagno complesso <span data-math>h_k</span>, più rumore.</p>
-          <div class="formula" data-math="display">\begin{aligned}
-            g_{\mathrm{MF}}(t)&=g_T^*(-t), \qquad z_k=h_k a_k+n_k,\\
-            \hat a_k&=\arg\min_{a\in\mathcal{A}} |z_k-h_k a|^2 .
-          \end{aligned}</div>
-          <p>La regola sceglie il punto previsto più vicino per rumore gaussiano circolare e guadagno noto. Un ritardo non compensato sposta il campione fuori dagli zeri dell’impulso. Una fase errata ruota i punti. Un disallineamento nelle frequenze di portante produce una rotazione che accumula angolo a ogni simbolo.</p>
-          <div class="demo" id="demo-qam">
-            <h4>Costellazione con errore di fase e frequenza</h4>
-            <p>I cerchi vuoti sono i punti nominali a energia media unitaria. I punti pieni sono ricevuti. Le croci indicano le decisioni errate di un ricevitore che usa la griglia nominale.</p>
-            <div class="controls">
-              <label for="qam-order">Costellazione</label>
-              <select id="qam-order"><option value="4">QPSK</option><option value="16" selected>16-QAM</option><option value="64">64-QAM</option></select>
-              <label for="qam-phase">Fase iniziale</label>
-              <input id="qam-phase" type="range" min="-45" max="45" value="12">
-              <output for="qam-phase"></output>
-              <label for="qam-drift">Rotazione per simbolo</label>
-              <input id="qam-drift" type="range" min="-6" max="6" step="0.5" value="0">
-              <output for="qam-drift"></output>
-            </div>
-            <canvas id="qam-plot" width="420" height="420" role="img" aria-label="Costellazione I/Q con punti ideali e ricevuti"></canvas>
-            <p class="result" id="qam-result" aria-live="polite"></p>
-            <p class="source">Serie illustrativa deterministica senza rumore, con un campione per punto ideale.</p>
-          </div>
-          <p class="source">L4 - Modulation, Transmission, Demodulation (1).pdf · pp. 31–33, 41–47</p>
-        </article>
-
-        <article>
-          <h3 id="sincronizzazione">Come si passa dai campioni ADC ai bit?</h3>
-          <p>Il front-end seleziona la banda e amplifica il segnale. Può convertire direttamente in I/Q, passare per una frequenza intermedia o, con un ADC adeguato, campionare in RF. Il campionamento ADC può usare un clock indipendente dal ritmo dei simboli.</p>
-          <ol>
-            <li><strong>Portante.</strong> Si stima inizialmente la frequenza e si correggono in digitale frequenza residua e fase ruotando i campioni.</li>
-            <li><strong>Simboli.</strong> Si stimano ritmo e istante ottimo di campionamento. Il filtro adattato integra l’energia utile. Interpolazione e decimazione producono i campioni aggiornati alla cadenza dei simboli.</li>
-            <li><strong>Decisione.</strong> Il rivelatore stima i simboli, il demapper recupera i bit e la sincronizzazione di frame identifica i confini dei blocchi.</li>
-          </ol>
-          <p>Un errore di fase produce una rotazione comune. Un errore di frequenza della portante fa variare la rotazione nel tempo. Un errore di frequenza del clock simbolico fa slittare progressivamente l’istante di decisione.</p>
-          <p class="source">L4 - Modulation, Transmission, Demodulation (1).pdf · pp. 44–56</p>
-        </article>
-      </section>
-
-      <section class="chapter" aria-labelledby="formulario">
-        <h2 id="formulario">Formulario</h2>
-        <dl class="formula-list">
-          <div><dt>Capacità AWGN</dt><dd><span data-math>C=B\log_2(1+\gamma)</span> con <span data-math>\gamma</span> lineare.</dd></div>
-          <div><dt>Sensibilità a 290 K</dt><dd><span data-math>-174+NF+10\log_{10}R_b+(E_b/N_0)_{\mathrm{req,dB}}</span> in dBm.</dd></div>
-          <div><dt>Margine</dt><dd>Potenza ricevuta in dBm meno sensibilità in dBm.</dd></div>
-          <div><dt>Codici a blocchi</dt><dd>Tasso <span data-math>k/n</span>, correzione garantita di <span data-math>\lfloor(d_{\min}-1)/2\rfloor</span> errori.</dd></div>
-          <div><dt>Modulazione</dt><dd><span data-math>\log_2 M</span> bit lordi per simbolo, banda RF <span data-math>(1+\alpha)/T</span> con raised cosine.</dd></div>
-          <div><dt>Decisione</dt><dd>Minimizza <span data-math>|z_k-h_k a|^2</span> sull’alfabeto.</dd></div>
-        </dl>
-      </section>
-
-      <section class="study-review" id="quiz-ripasso" data-study-review hidden aria-labelledby="review-title">
-        <h2 id="review-title">Quiz di ripasso</h2>
-        <p>Scegli un capitolo o ripassa tutte le verifiche. Le risposte da rivedere vengono proposte per prime.</p>
-      </section>
-      <noscript><p>Attiva JavaScript per visualizzare le formule tipografiche, usare le demo e rispondere ai quiz.</p></noscript>
-
-      <section class="chapter sources" aria-labelledby="fonti">
-        <h2 id="fonti">Fonti</h2>
-        <p>Appunti rielaborati dalle lezioni di Marina Petrova. Le citazioni indicano le pagine fisiche dei PDF a partire da 1. Gli esempi numerici e le demo sono didattici.</p>
-        <ul>
-          <li><strong>L1..1.pdf</strong> · 47 pagine · introduzione, requisiti e capacità.</li>
-          <li><strong>L2 - Link capacity.pdf</strong> · 22 pagine · sensibilità, propagazione e link budget.</li>
-          <li><strong>L3 - Channel Coding.pdf</strong> · 32 pagine · rilevazione, correzione e ritrasmissione.</li>
-          <li><strong>L4 - Modulation, Transmission, Demodulation (1).pdf</strong> · 56 pagine · modulazione, canale e ricevitore.</li>
-        </ul>
-      </section>
-      <footer><a href="#mappa">Torna alla mappa del corso ↑</a></footer>
-    </main>
   </div>
+</header>
+
+<div class="study-overview" data-study-overview hidden></div>
+
+<section>
+<h2 id="mappa" data-short="La mappa">La mappa del corso è la catena di comunicazione</h2>
+<p>Tutto il corso segue un messaggio digitale lungo il suo viaggio. In alto il trasmettitore, in basso il ricevitore che rifà il percorso al contrario. Clicca un blocco per aprire il capitolo che lo spiega.</p>
+
+<figure class="diagram wide" id="chain">
+<svg viewBox="0 0 960 330" role="img" aria-label="Catena di comunicazione: trasmettitore, canale, ricevitore">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  </defs>
+  <text x="20" y="22" class="muted">Trasmettitore</text>
+  <text x="20" y="318" class="muted">Ricevitore</text>
+
+  <!-- riga TX -->
+  <a href="chapters/01-intro.html"><g data-tip="Che cosa deve garantire il sistema: velocità, ritardo, jitter, perdita di pacchetti (cap. 01)">
+    <rect class="blk" x="20" y="40" width="128" height="64" rx="6"/><text x="84" y="68" text-anchor="middle">Applicazione</text><text x="84" y="86" text-anchor="middle" class="muted">requisiti · 01</text></g></a>
+  <a href="chapters/03-codifica.html"><g data-tip="Aggiunge bit di ridondanza per scoprire e correggere errori (cap. 03)">
+    <rect class="blk a" x="180" y="40" width="128" height="64" rx="6"/><text x="244" y="68" text-anchor="middle">Codifica</text><text x="244" y="86" text-anchor="middle" class="muted">di canale · 03</text></g></a>
+  <a href="chapters/04-modulazione.html"><g data-tip="Trasforma i bit in simboli e i simboli in una forma d'onda (cap. 04, 07)">
+    <rect class="blk a" x="340" y="40" width="128" height="64" rx="6"/><text x="404" y="68" text-anchor="middle">Modulazione</text><text x="404" y="86" text-anchor="middle" class="muted">PSK, QAM · 04 07</text></g></a>
+  <a href="chapters/05-ofdm.html"><g data-tip="Divide il flusso veloce in tanti flussi lenti su sottoportanti ortogonali (cap. 05)">
+    <rect class="blk a" x="500" y="40" width="128" height="64" rx="6"/><text x="564" y="68" text-anchor="middle">OFDM</text><text x="564" y="86" text-anchor="middle" class="muted">multiportante · 05</text></g></a>
+  <a href="chapters/08-trasmettitori.html"><g data-tip="Porta il segnale in banda base fino alla frequenza radio e lo amplifica (cap. 06, 08)">
+    <rect class="blk b" x="660" y="40" width="128" height="64" rx="6"/><text x="724" y="68" text-anchor="middle">Trasmettitore RF</text><text x="724" y="86" text-anchor="middle" class="muted">PLL, mixer, PA · 08</text></g></a>
+
+  <!-- canale -->
+  <a href="chapters/02-link-budget.html"><g data-tip="Attenuazione con la distanza, fading, rumore termico: qui si fa il link budget (cap. 02)">
+    <rect class="blk d" x="826" y="40" width="118" height="250" rx="6"/>
+    <text x="885" y="150" text-anchor="middle">Canale</text><text x="885" y="168" text-anchor="middle" class="muted">path loss</text><text x="885" y="184" text-anchor="middle" class="muted">fading, rumore</text><text x="885" y="202" text-anchor="middle" class="muted">02</text></g></a>
+
+  <!-- riga RX -->
+  <a href="chapters/09-ricevitori.html"><g data-tip="Amplifica a basso rumore, filtra, riporta in banda base senza farsi accecare dagli interferenti (cap. 06, 09)">
+    <rect class="blk b" x="660" y="226" width="128" height="64" rx="6"/><text x="724" y="254" text-anchor="middle">Ricevitore RF</text><text x="724" y="272" text-anchor="middle" class="muted">LNA, rumore · 06 09</text></g></a>
+  <a href="chapters/05-ofdm.html"><g data-tip="Toglie il prefisso ciclico, FFT, equalizza ogni sottoportante (cap. 05)">
+    <rect class="blk a" x="500" y="226" width="128" height="64" rx="6"/><text x="564" y="254" text-anchor="middle">FFT ed equalizz.</text><text x="564" y="272" text-anchor="middle" class="muted">05</text></g></a>
+  <a href="chapters/04-modulazione.html"><g data-tip="Filtro adattato, recupero di tempo, fase e frequenza, decisione sul simbolo (cap. 04)">
+    <rect class="blk a" x="340" y="226" width="128" height="64" rx="6"/><text x="404" y="254" text-anchor="middle">Demodulazione</text><text x="404" y="272" text-anchor="middle" class="muted">sincronizzazione · 04</text></g></a>
+  <a href="chapters/03-codifica.html"><g data-tip="Calcola la sindrome, corregge o chiede la ritrasmissione (cap. 03)">
+    <rect class="blk a" x="180" y="226" width="128" height="64" rx="6"/><text x="244" y="254" text-anchor="middle">Decodifica</text><text x="244" y="272" text-anchor="middle" class="muted">correzione · 03</text></g></a>
+  <a href="chapters/01-intro.html"><g data-tip="I bit arrivano: con quale ritardo, quanti errori? (cap. 01)">
+    <rect class="blk" x="20" y="226" width="128" height="64" rx="6"/><text x="84" y="254" text-anchor="middle">Applicazione</text><text x="84" y="272" text-anchor="middle" class="muted">QoS · 01</text></g></a>
+
+  <!-- fili -->
+  <path class="wire" d="M148 72 H178" marker-end="url(#ar)"/>
+  <path class="wire" d="M308 72 H338" marker-end="url(#ar)"/>
+  <path class="wire" d="M468 72 H498" marker-end="url(#ar)"/>
+  <path class="wire" d="M628 72 H658" marker-end="url(#ar)"/>
+  <path class="wire" d="M788 72 H824" marker-end="url(#ar)"/>
+  <path class="wire" d="M826 258 H790" marker-end="url(#ar)"/>
+  <path class="wire" d="M660 258 H630" marker-end="url(#ar)"/>
+  <path class="wire" d="M500 258 H470" marker-end="url(#ar)"/>
+  <path class="wire" d="M340 258 H310" marker-end="url(#ar)"/>
+  <path class="wire" d="M180 258 H150" marker-end="url(#ar)"/>
+
+  <!-- domini -->
+  <path class="wire s1" d="M180 140 H628" stroke-dasharray="3 4"/>
+  <text x="404" y="160" text-anchor="middle" class="muted">dominio digitale: bit, simboli, campioni (Petrova)</text>
+  <path class="wire s2" d="M660 140 H788" stroke-dasharray="3 4"/>
+  <text x="724" y="160" text-anchor="middle" class="muted">dominio analogico RF</text>
+  <text x="724" y="176" text-anchor="middle" class="muted">(Heinen)</text>
+</svg>
+<figcaption>Il blocco "Fondamenti RF" (06) non è un pezzo della catena: sono gli strumenti (rumore, guadagno, non linearità) che servono per progettare entrambi i blocchi RF.</figcaption>
+</figure>
+
+<h2 data-short="Capitoli">Tutti i capitoli</h2>
+<p>Se parti da zero, comincia davvero dal capitolo 00: contiene i quattro o cinque strumenti matematici che il corso usa senza mai introdurli.</p>
+<div id="chapter-list"></div>
+
+<h2 data-short="Come si usa">Come leggere questi appunti</h2>
+<div class="eq" data-name="Una formula di esempio">
+  <div class="tex">\sy{C}{C} = \sy{B}{B}\,\log_2\!\left(1 + \sy{s}{\snr}\right)</div>
+  <ul class="lg">
+    <li data-k="C"><b>$C$</b> capacità: il massimo numero di bit al secondo che il canale può portare senza errori <i class="u">bit/s</i></li>
+    <li data-k="B"><b>$B$</b> larghezza di banda occupata dal segnale <i class="u">Hz</i></li>
+    <li data-k="s"><b>SNR</b> rapporto tra potenza del segnale e potenza del rumore, in lineare (non in dB) <i class="u">adimensionale</i></li>
+  </ul>
+</div>
+<ul>
+  <li><strong>Formule.</strong> Passa il mouse (o tocca) su ogni simbolo: si illumina e compare cosa significa, con l'unità di misura. Le formule con il bordo più spesso e la scritta <em>da sapere</em> sono quelle da portare all'esame.</li>
+  <li><strong>Riquadri verdi</strong>: l'idea intuitiva dietro una formula. <strong>Ambra</strong>: esempi numerici, spesso presi dalle slide o dagli esercizi. <strong>Magenta</strong>: cosa ricordare per l'esame. <strong>Rosso</strong>: errori tipici.</li>
+  <li><strong>Tendine viola</strong>: dimostrazioni e derivazioni. Sono chiuse: aprile solo se vuoi capire da dove viene una formula.</li>
+  <li><strong>Strumenti</strong>: i riquadri con grafici e cursori. Muovi i cursori e guarda cosa succede, è il modo più veloce per costruirsi l'intuizione.</li>
+  <li>Dal menu a sinistra puoi nascondere le legende sotto le formule (per ripassare a memoria) e passare al tema scuro.</li>
+</ul>
+</section>
+
+<section class="study-review" id="quiz-ripasso" aria-labelledby="study-review-title" data-study-review hidden>
+  <h2 id="study-review-title">Quiz di ripasso</h2>
+  <p>Riprendi le verifiche dei capitoli o scegli un argomento dall’elenco.</p>
+</section>
+
+</main>
 </body>
 </html>

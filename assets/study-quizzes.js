@@ -25,9 +25,9 @@
     return control;
   }
 
-  function link(label, target) {
+  function link(label, href) {
     const anchor = node("a", label);
-    anchor.href = "#" + target;
+    anchor.href = href;
     return anchor;
   }
 
@@ -184,42 +184,52 @@
     const summary = node("span");
     const warning = node("span", "I progressi si conservano per questa sessione.", "study-warning");
     warning.hidden = Boolean(storage);
-    overview.append(summary, link("Vai al ripasso", review.id), warning);
-    overview.hidden = false;
+    if (overview && review) {
+      overview.append(summary, link("Vai al ripasso", "#" + review.id), warning);
+      overview.hidden = false;
+    }
 
     const filter = node("select");
     filter.id = "study-chapter-filter";
     filter.append(new Option("Tutti i capitoli", ""));
-    for (const [chapter, quizzes] of chapters) {
+    for (const [chapter, quizzes, page] of chapters) {
       const heading = document.getElementById(chapter);
-      filter.append(new Option(heading.dataset.short || heading.dataset.toc || heading.textContent, chapter));
+      const title = page?.title || (heading && (heading.dataset.short || heading.dataset.toc || heading.textContent));
+      if (review && title) filter.append(new Option(title, chapter));
       for (const quiz of quizzes) {
         const anchor = document.getElementById(quiz.topic);
+        if (!anchor && !(review && page)) continue;
         let saved;
         try { saved = storage?.getItem(prefix + quiz.topic); }
         catch { warning.hidden = false; }
         if (saved === "pass" || saved === "retry") progress.set(quiz.topic, saved);
 
-        const details = node("details", "", "study-check");
-        const header = node("summary", "Verifica · " + formats[quiz.type]);
-        const badge = node("span", "", "study-state");
-        header.append(badge);
-        details.append(header, buildQuiz(quiz, result => save(quiz, result)));
-        let end = anchor;
-        if (anchor.matches("h1, h2, h3")) {
-          while (end.nextElementSibling && !end.nextElementSibling.matches("h1, h2, h3, [data-study-review]")) {
-            end = end.nextElementSibling;
+        const href = (page?.href || "") + "#" + quiz.topic;
+        let badge;
+        if (anchor) {
+          const details = node("details", "", "study-check");
+          const header = node("summary", "Verifica · " + formats[quiz.type]);
+          badge = node("span", "", "study-state");
+          header.append(badge);
+          details.append(header, buildQuiz(quiz, result => save(quiz, result)));
+          let end = anchor;
+          if (anchor.matches("h1, h2, h3")) {
+            while (end.nextElementSibling && !end.nextElementSibling.matches("h1, h2, h3, [data-study-review]")) {
+              end = end.nextElementSibling;
+            }
+          } else {
+            while (end.nextElementSibling?.matches("details.proof, .intuition")) {
+              end = end.nextElementSibling;
+            }
           }
-        } else {
-          while (end.nextElementSibling?.matches("details.proof, .intuition")) {
-            end = end.nextElementSibling;
-          }
+          end.after(details);
         }
-        end.after(details);
-        items.push({ quiz, chapter, badge });
+        items.push({ quiz, chapter, href, badge });
       }
     }
-    items.sort((a, b) => a.badge.compareDocumentPosition(b.badge) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+    if (items.every(item => item.badge)) {
+      items.sort((a, b) => a.badge.compareDocumentPosition(b.badge) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+    }
 
     function save(quiz, result) {
       progress.set(quiz.topic, result);
@@ -248,6 +258,7 @@
 
     function update() {
       for (const { quiz, badge } of items) {
+        if (!badge) continue;
         const state = progress.get(quiz.topic) || "fresh";
         badge.textContent = labels[state];
         badge.dataset.state = state;
@@ -284,7 +295,7 @@
         next.hidden = false;
       });
       const navigation = node("div", "", "study-controls");
-      navigation.append(link("Rileggi la spiegazione", item.quiz.topic), next);
+      navigation.append(link("Rileggi la spiegazione", item.href), next);
       region.replaceChildren(kind, form, navigation);
       kind.focus();
     }
@@ -305,9 +316,11 @@
       } else return;
       update();
     });
-    controls.append(label, filter, start);
-    review.append(controls, reviewSummary, region);
-    review.hidden = false;
+    if (review) {
+      controls.append(label, filter, start);
+      review.append(controls, reviewSummary, region);
+      review.hidden = false;
+    }
     update();
   }
 

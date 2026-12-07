@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 Il quadro generale · Appunti PDCSN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../../assets/study-quizzes.css?v=2">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/core.js"></script>
+<script defer src="01-intro.js"></script>
+<script defer src="../../assets/study-quizzes.js?v=2"></script>
+<script defer src="../quizzes.js?v=2"></script>
+<style>
+  .qos-hl { background: var(--c4-soft); }
+  #qos-table td, #qos-table th { font-size: 0.88rem; padding: 0.3rem 0.5rem; }
+  #qos-table tr { cursor: default; }
+</style>
+</head>
+<body data-root=".." data-chapter="01-intro">
+<main id="content">
+
+<header class="chapter-head">
+  <p class="where">Capitolo 01 · Lezione 1 e inizio lezione 2 · Prof. Petrova</p>
+  <h1>Il quadro generale</h1>
+  <p class="lede">Prima di entrare nei dettagli, vediamo la foresta: quali pezzi compongono un sistema di comunicazione, perché la radio è un mezzo così difficile, cosa chiedono le applicazioni e qual è il limite teorico che nessun ingegnere può superare.</p>
+  <div class="roadmap"><b>In questo capitolo</b>
+    <ol>
+      <li>La catena di comunicazione, vista dal dispositivo e vista dalla rete</li>
+      <li>L'architettura a strati (OSI, TCP/IP) e l'overhead</li>
+      <li>Pregi e difetti del canale radio, e le tecniche per combatterli</li>
+      <li>Ingegneria di sistema, sfide e tendenze (5G, 6G, IoT)</li>
+      <li>Requisiti delle applicazioni: QoS, ritardo, jitter, perdite</li>
+      <li>La capacità di Shannon: il limite teorico</li>
+      <li>Efficienza spettrale ed efficienza energetica</li>
+      <li>Perché digitale, e perché l'analogico non sparisce</li>
+    </ol>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<section>
+<h2 id="catena" data-short="La catena">La catena di comunicazione</h2>
+
+<p>Un sistema di comunicazione ha un compito solo: prendere dei bit prodotti da un'<strong>applicazione</strong> in un punto e consegnarli, il più possibile intatti e in tempo, a un'altra applicazione altrove. Per farlo i bit attraversano una catena di trasformazioni nel trasmettitore, un <strong>canale</strong> fisico (l'aria, una fibra ottica, un cavo coassiale), e poi le stesse trasformazioni al contrario nel ricevitore. Ogni blocco della catena è un capitolo di questo corso.</p>
+
+<figure class="diagram wide">
+<svg viewBox="0 0 960 300" role="img" aria-label="Catena di comunicazione end-to-end vista dal dispositivo">
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  </defs>
+  <text x="10" y="22" class="muted">Trasmettitore</text>
+  <text x="10" y="290" class="muted">Ricevitore</text>
+  <g data-tip="Genera i dati e fissa i requisiti: quanti bit al secondo, con quale ritardo, con quanti errori ammessi."><rect class="blk" x="10" y="40" width="114" height="56" rx="6"/><text x="67" y="64" text-anchor="middle">Applicazione</text><text x="67" y="81" text-anchor="middle" class="muted">bit di sorgente</text></g>
+  <g data-tip="Opzionale. Comprime i dati togliendo la ridondanza naturale (MP3, JPEG, H.264): meno bit da spedire."><rect class="blk" x="142" y="40" width="114" height="56" rx="6" style="stroke-dasharray:5 4"/><text x="199" y="64" text-anchor="middle">Codifica</text><text x="199" y="81" text-anchor="middle" class="muted">di sorgente</text></g>
+  <g data-tip="Opzionale. Rende i dati illeggibili a chi non ha la chiave."><rect class="blk" x="274" y="40" width="114" height="56" rx="6" style="stroke-dasharray:5 4"/><text x="331" y="72" text-anchor="middle">Cifratura</text></g>
+  <g data-tip="Aggiunge ridondanza controllata per scoprire e correggere gli errori del canale (capitolo 03). Dopo questo blocco si parla di bit di canale."><rect class="blk a" x="406" y="40" width="114" height="56" rx="6"/><text x="463" y="64" text-anchor="middle">Codifica</text><text x="463" y="81" text-anchor="middle" class="muted">di canale</text></g>
+  <g data-tip="Trasforma i bit in simboli e i simboli in una forma d'onda adatta al canale (capitoli 04, 05, 07)."><rect class="blk a" x="538" y="40" width="114" height="56" rx="6"/><text x="595" y="72" text-anchor="middle">Modulazione</text></g>
+  <g data-tip="Permette a più utenti o più flussi di condividere lo stesso mezzo: separazione in tempo, frequenza, spazio o codice."><rect class="blk a" x="670" y="40" width="114" height="56" rx="6"/><text x="727" y="64" text-anchor="middle">Accesso multiplo</text><text x="727" y="81" text-anchor="middle" class="muted">multiplex</text></g>
+  <g data-tip="Il mezzo fisico: radio (RF), fibra ottica o cavo coassiale. Può essere un singolo collegamento, una rete o un percorso a più salti."><rect class="blk d" x="806" y="40" width="144" height="210" rx="6"/><text x="878" y="130" text-anchor="middle">Canale</text><text x="878" y="148" text-anchor="middle" class="muted">RF, ottico, coassiale</text><text x="878" y="166" text-anchor="middle" class="muted">link, rete, multihop</text></g>
+
+  <g data-tip="Separa il proprio segnale da quello degli altri utenti."><rect class="blk a" x="670" y="194" width="114" height="56" rx="6"/><text x="727" y="218" text-anchor="middle">Accesso multiplo</text><text x="727" y="235" text-anchor="middle" class="muted">demultiplex</text></g>
+  <g data-tip="Ritrova tempo, frequenza e fase del trasmettitore, poi decide quali simboli sono stati inviati (capitolo 04)."><rect class="blk a" x="538" y="194" width="114" height="56" rx="6"/><text x="595" y="218" text-anchor="middle">Sincronizzazione</text><text x="595" y="235" text-anchor="middle" class="muted">demodulazione</text></g>
+  <g data-tip="Usa la ridondanza per correggere gli errori o almeno scoprirli (capitolo 03)."><rect class="blk a" x="406" y="194" width="114" height="56" rx="6"/><text x="463" y="218" text-anchor="middle">Decodifica</text><text x="463" y="235" text-anchor="middle" class="muted">di canale</text></g>
+  <g data-tip="Opzionale."><rect class="blk" x="274" y="194" width="114" height="56" rx="6" style="stroke-dasharray:5 4"/><text x="331" y="226" text-anchor="middle">Decifratura</text></g>
+  <g data-tip="Opzionale: ricostruisce i dati originali dalla versione compressa."><rect class="blk" x="142" y="194" width="114" height="56" rx="6" style="stroke-dasharray:5 4"/><text x="199" y="218" text-anchor="middle">Decodifica</text><text x="199" y="235" text-anchor="middle" class="muted">di sorgente</text></g>
+  <g data-tip="Riceve i bit: sono arrivati in tempo e senza errori?"><rect class="blk" x="10" y="194" width="114" height="56" rx="6"/><text x="67" y="226" text-anchor="middle">Applicazione</text></g>
+
+  <path class="wire" d="M124 68 H140" marker-end="url(#a1)"/><path class="wire" d="M256 68 H272" marker-end="url(#a1)"/><path class="wire" d="M388 68 H404" marker-end="url(#a1)"/><path class="wire" d="M520 68 H536" marker-end="url(#a1)"/><path class="wire" d="M652 68 H668" marker-end="url(#a1)"/><path class="wire" d="M784 68 H804" marker-end="url(#a1)"/>
+  <path class="wire" d="M806 222 H786" marker-end="url(#a1)"/><path class="wire" d="M670 222 H654" marker-end="url(#a1)"/><path class="wire" d="M538 222 H522" marker-end="url(#a1)"/><path class="wire" d="M406 222 H390" marker-end="url(#a1)"/><path class="wire" d="M274 222 H258" marker-end="url(#a1)"/><path class="wire" d="M142 222 H126" marker-end="url(#a1)"/>
+
+  <path class="wire s1" d="M10 128 H388" stroke-dasharray="3 4"/><text x="199" y="146" text-anchor="middle" class="muted">flusso di bit di sorgente</text>
+  <path class="wire s3" d="M406 128 H520" stroke-dasharray="3 4"/><text x="463" y="146" text-anchor="middle" class="muted">bit di canale</text>
+  <path class="wire s2" d="M538 128 H784" stroke-dasharray="3 4"/><text x="661" y="146" text-anchor="middle" class="muted">forma d'onda digitale</text>
+</svg>
+<figcaption>La catena vista dal dispositivo (dalle slide, rielaborata). I blocchi tratteggiati sono opzionali, gli altri obbligatori. Passa il mouse sui blocchi.</figcaption>
+</figure>
+
+<p>Le slide mostrano anche una seconda prospettiva, quella delle <strong>reti a pacchetto</strong>. Qui i bit vengono impacchettati in <span class="t" data-tip="Blocchi di bit con un'intestazione che dice da dove vengono, dove vanno e come vanno trattati">pacchetti</span> da una pila di protocolli; il "modem digitale" (lo strato fisico, PHY) è solo l'ultimo gradino, e tra sorgente e destinazione ci sono <span class="t" data-tip="Dispositivi che inoltrano i pacchetti tra reti diverse scegliendo il percorso">router</span>, switch e una rete di trasporto (<em>core network</em>) che fa anche <span class="t" data-tip="Regolare il ritmo con cui i pacchetti vengono immessi in rete, per evitare congestione">traffic shaping</span>. Le due viste sono complementari: Petrova parte dal dispositivo e dal segnale, la seconda metà del corso tornerà sulle reti.</p>
+
+<div class="idea"><span class="h">L'idea</span>
+<p>Ogni blocco del trasmettitore ha il suo "gemello" nel ricevitore, che fa l'operazione inversa. Il ricevitore però ha un compito in più, che il trasmettitore non ha: la <strong>sincronizzazione</strong>. Il trasmettitore sa quando inizia ogni simbolo e a che frequenza oscilla; il ricevitore deve indovinarlo dal segnale stesso.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 id="strati" data-short="Strati">L'architettura a strati</h2>
+
+<p>Le reti sono progettate a <strong>strati</strong> (<em>layer</em>): ogni strato offre un servizio a quello sopra e usa il servizio di quello sotto, senza preoccuparsi di come è fatto. Il corso dà per noti i nomi, ma vale la pena ripassarli perché le slide li usano continuamente.</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Strato</th><th>Cosa fa</th><th>Esempi</th></tr></thead>
+<tbody>
+<tr><td>Applicazione</td><td>Protocolli usati dai programmi sugli host finali</td><td>HTTP, SMTP, SSH, FTP</td></tr>
+<tr><td>Trasporto</td><td>Comunicazione end-to-end tra processi. UDP: datagrammi senza garanzie. TCP: connessione, controllo di flusso, consegna affidabile</td><td>TCP, UDP</td></tr>
+<tr><td>Rete (Internet)</td><td>Trasferimento tra reti diverse: indirizzamento globale e instradamento (<em>routing</em>)</td><td>IP</td></tr>
+<tr><td>Collegamento (Data link, MAC)</td><td>Trasferimento tra dispositivi della stessa rete: indirizzi locali, accesso al mezzo condiviso, rilevazione e talvolta correzione degli errori</td><td>Ethernet, Wi-Fi MAC</td></tr>
+<tr><td>Fisico (PHY)</td><td>Trasmettere bit come segnale fisico: tensioni su un cavo, onde elettromagnetiche nell'aria</td><td>modulazione, codifica, RF</td></tr>
+</tbody></table></div>
+
+<p>Quando un dato scende la pila, ogni strato aggiunge la propria <strong>intestazione</strong> (<em>header</em>): è l'<em>incapsulamento</em>. Le slide lo riassumono con una freccia: <em>increasing overhead and delay</em>. Ogni header sono byte che viaggiano ma non sono dati utili, e ogni strato aggiunge un po' di elaborazione. Per questo la velocità che "vede" l'applicazione è sempre più bassa del bit rate grezzo dello strato fisico.</p>
+
+<figure class="widget" id="w-encap">
+  <figcaption><b>Incapsulamento e overhead</b><span>Scegli quanti byte di dati utili spedisce l'applicazione. Ogni strato aggiunge il suo header (valori tipici TCP/IPv4 su Ethernet). Con pacchetti piccoli, come quelli dei sensori IoT o della voce, l'overhead diventa enorme.</span></figcaption>
+</figure>
+
+<p>Gli <strong>indirizzi</strong> cambiano strato per strato: porte nel trasporto, indirizzi IP nella rete, indirizzi MAC nel collegamento. È lo stesso principio di una lettera dentro una busta dentro un pacco: chi gestisce il pacco non apre la lettera.</p>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Wireless">Perché la radio è bella e difficile</h2>
+
+<p>Il wireless è comodo, facile da installare e spesso meno costoso del cavo, ma non è perfetto. I limiti sono sia tecnici sia politici (lo spettro radio è regolamentato e assegnato dagli stati). La buona notizia, dicono le slide, è che esistono molte tecniche per superarli.</p>
+
+<h3>Cosa succede a un'onda radio</h3>
+<p>La linea di vista (<em>line-of-sight</em>, LOS) tra trasmettitore e ricevitore è la situazione migliore ma non è necessaria: il segnale arriva anche grazie a</p>
+<ul>
+  <li><strong>trasmissione</strong> attraverso gli oggetti (muri, vetri), con attenuazione;</li>
+  <li><strong>riflessione</strong> su superfici grandi (edifici, terreno);</li>
+  <li><strong>scattering</strong> (diffusione) su oggetti piccoli e irregolari, che sparpagliano l'energia in molte direzioni;</li>
+  <li><strong>diffrazione</strong> attorno agli spigoli.</li>
+</ul>
+<p>Il prezzo di tutto questo:</p>
+<ul>
+  <li><strong>Multipath fading.</strong> Le riflessioni fanno arrivare più copie dello stesso segnale, in tempi diversi e con attenuazioni diverse. Le copie si sommano, a volte rinforzandosi, a volte cancellandosi. Lo vedremo nel capitolo 02 (fading) e nel 05 (OFDM).</li>
+  <li><strong>Interferenza</strong> da altri utenti che usano le stesse frequenze.</li>
+  <li><strong>Rumore</strong>, prima di tutto quello termico (capitolo 00).</li>
+  <li><strong>Doppler spread</strong>: se trasmettitore, ricevitore o riflettori si muovono, la frequenza ricevuta si sposta un po', e ogni copia di un valore diverso.</li>
+</ul>
+
+<h3>Le contromisure</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Tecnica</th><th>Idea</th><th>Dove nel corso</th></tr></thead>
+<tbody>
+<tr><td>Modulazione</td><td>Scegliere una forma del segnale che porti più bit possibile</td><td>04, 07</td></tr>
+<tr><td>Codifica di correzione d'errore</td><td>Aggiungere bit extra per rilevare e correggere gli errori</td><td>03</td></tr>
+<tr><td>Modulazione e codifica adattive (AMC)</td><td>Cambiare dinamicamente modulazione e codifica secondo le condizioni del canale</td><td>05 (esempio 802.11)</td></tr>
+<tr><td>Equalizzazione</td><td>Compensare gli effetti del multipath</td><td>04, 05</td></tr>
+<tr><td>MIMO (più antenne)</td><td>Concentrare il segnale in certe direzioni, o inviare flussi paralleli</td><td>cenni</td></tr>
+<tr><td>Spread spectrum a sequenza diretta</td><td>Allargare apposta la banda del segnale per renderlo robusto</td><td>cenni</td></tr>
+<tr><td>OFDM</td><td>Spezzare il segnale in tanti flussi lenti, ognuno poco sensibile al multipath</td><td>05, 07</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Sistema e trend">Ingegneria di sistema, sfide, tendenze</h2>
+
+<p>Progettare un prodotto di comunicazione significa trovare un equilibrio tra quattro forze che tirano in direzioni diverse:</p>
+<ul>
+  <li><strong>requisiti dell'utente e del servizio</strong> (velocità, ritardo, affidabilità);</li>
+  <li><strong>vincoli tecnologici</strong> (cosa si riesce a costruire);</li>
+  <li><strong>vincoli economici</strong> (costo, tempo per arrivare sul mercato);</li>
+  <li><strong>regolamentazione</strong>, soprattutto dello spettro.</li>
+</ul>
+
+<p>Le sfide si dividono in due famiglie. <strong>Di rete</strong>: spettro scarso, applicazioni esigenti e diverse tra loro, affidabilità, copertura ovunque, passaggio senza interruzioni tra interno ed esterno. <strong>Di dispositivo</strong>: dimensione, consumo, costo, più antenne nel silicio, integrazione di molte radio (cellulare, Wi-Fi, Bluetooth, GPS, FM...) nello stesso telefono, e la loro coesistenza senza disturbarsi. Quest'ultimo punto è il cuore della parte di Heinen.</p>
+
+<h3>Le generazioni cellulari</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Generazione</th><th>Novità</th></tr></thead>
+<tbody>
+<tr><td>1G</td><td>Analogica</td></tr>
+<tr><td>2G (GSM)</td><td>Voce digitale, dati a bassa velocità</td></tr>
+<tr><td>3G (UMTS, CDMA2000)</td><td>Reti a pacchetto</td></tr>
+<tr><td>4G (LTE, LTE-Advanced)</td><td>Nuovo approccio radio basato su OFDM, efficienza spettrale più alta: 100 Mbps in mobilità, 1 Gbps per utenti fermi</td></tr>
+<tr><td>5G</td><td>In diffusione: banda larga mobile, IoT massivo, comunicazioni a bassissima latenza</td></tr>
+</tbody></table></div>
+<p>Una nuova generazione arriva circa ogni 10 anni. Gli utenti cellulari erano 11 milioni nel 1990, oggi sono oltre 8 miliardi. La tendenza storica: frequenze più alte, velocità più alte, passaggio a IP.</p>
+
+<h3>Dove si va</h3>
+<ul>
+  <li><strong>Machine-to-machine (M2M) e Internet of Things.</strong> Dispositivi che parlano tra loro: sanità, energia, industria, sicurezza. Cento volte più dispositivi, tanti messaggi brevi, e per il controllo industriale ritardi molto più stringenti di quelli tollerati da un essere umano.</li>
+  <li><strong>Traffico</strong> previsto in crescita fino a mille volte; il 6G è già in fase di ricerca.</li>
+  <li><strong>Densificazione</strong>: tante piccole celle invece di poche grandi.</li>
+  <li><strong>Massive MIMO</strong>: decine o centinaia di antenne per puntare fasci stretti verso i singoli dispositivi.</li>
+  <li><strong>Onde millimetriche (mmWave, 30–300 GHz)</strong>: tantissima banda disponibile, ma servono più potenza e l'attenuazione dovuta agli ostacoli è molto più alta (lo quantificheremo con Friis nel capitolo 02).</li>
+  <li><strong>Satelliti</strong> in orbita bassa e media (LEO, MEO) per la banda larga, <strong>intelligenza artificiale</strong> nella rete, <strong>sensing e comunicazione integrati</strong>.</li>
+</ul>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 id="qos" data-short="Requisiti (QoS)">Requisiti delle applicazioni</h2>
+
+<p>Un sistema si progetta partendo da cosa deve fare. Le esigenze di un servizio si esprimono come <strong>QoS</strong> (<em>Quality of Service</em>, parametri tecnici misurabili) e <strong>QoE</strong> (<em>Quality of Experience</em>, la qualità percepita dall'utente). Nelle reti e nei servizi critici si firmano anche dei <strong>SLA</strong> (<em>Service Level Agreement</em>), contratti che fissano questi valori. Il lavoro dell'ingegnere è tradurre i requisiti dell'applicazione in requisiti tecnici, tenendo conto che i requisiti del singolo utente sono diversi da quelli aggregati di tutti gli utenti.</p>
+
+<p>I parametri tecnici da mappare sono:</p>
+<ul>
+  <li><strong>Data rate</strong> (bit/s): sempre più basso del bit rate "grezzo" dello strato fisico, ed è legato direttamente alla banda e alla tecnologia del modem.</li>
+  <li><strong>Efficienza spettrale</strong> (bit/s/Hz): quanti bit al secondo si riescono a spremere da ogni hertz di banda.</li>
+  <li><strong>Ritardo</strong> (<em>delay</em>, latenza): quanto tempo impiega la consegna.</li>
+  <li><strong>Jitter</strong>: quanto fluttua il ritardo da un pacchetto all'altro.</li>
+  <li><strong>Loss rate</strong>: quanti pacchetti non arrivano mai.</li>
+  <li><strong>Error rate</strong>: quanti bit, blocchi o pacchetti arrivano corrotti (<span class="t" data-tip="Bit Error Rate: bit sbagliati / bit totali">BER</span>, <span class="t" data-tip="Block Error Rate: blocchi con almeno un errore / blocchi totali">BLER</span>, <span class="t" data-tip="Packet Error Rate: pacchetti con almeno un errore / pacchetti totali">PER</span>).</li>
+  <li><strong>Tempo di risposta</strong>: il tempo totale di una transazione richiesta-risposta.</li>
+</ul>
+
+<div class="eq key" data-name="Tempo di risposta">
+  <div class="tex">\sy{Tr}{T_{\text{risposta}}} = \sy{Dc}{D_{\text{comunicazione}}} + \sy{Tp}{T_{\text{elaborazione}}} + \sy{Tq}{T_{\text{coda}}}, \qquad \sy{Dc}{D_{\text{comunicazione}}} = \sy{Dt}{D_{\text{trasmissione}}} + \sy{Dp}{D_{\text{propagazione}}} + \sy{Dr}{D_{\text{ritrasmissione}}}</div>
+  <ul class="lg">
+    <li data-k="Tr"><b>Response time</b> tempo totale di una transazione richiesta-risposta <i class="u">s</i></li>
+    <li data-k="Dc"><b>Communication delay</b> tempo speso a spostare i bit <i class="u">s</i></li>
+    <li data-k="Tp"><b>Processing time</b> tempo di elaborazione negli apparati e nel server <i class="u">s</i></li>
+    <li data-k="Tq"><b>Queuing time</b> attesa nelle code dei router quando la rete è carica <i class="u">s</i></li>
+    <li data-k="Dt"><b>Transmission delay</b> tempo per "spingere" tutti i bit sul canale: dimensione / data rate <i class="u">s</i></li>
+    <li data-k="Dp"><b>Propagation delay</b> tempo di volo del segnale: distanza / velocità della luce nel mezzo <i class="u">s</i></li>
+    <li data-k="Dr"><b>Retransmission delay</b> tempo perso a rispedire i pacchetti arrivati sbagliati <i class="u">s</i></li>
+  </ul>
+</div>
+
+<figure class="widget" id="w-delay">
+  <figcaption><b>Da dove viene il ritardo</b><span>Una richiesta di dimensione fissata viaggia su un collegamento. Cambia velocità del collegamento e distanza: per file grandi su link lenti domina la trasmissione, per link veloci e lunghi (satellite) domina la propagazione.</span></figcaption>
+</figure>
+
+<h3>Cosa chiedono le diverse applicazioni</h3>
+<p>La tabella delle slide riassume i requisiti tipici. Notate che l'email tollera 5 secondi, mentre il controllo di movimento in una fabbrica chiede pochi millisecondi con una perdita di pacchetti di uno su un milione: sono mondi diversi, e un'unica rete (il 5G) prova a servirli tutti.</p>
+
+<figure class="widget" id="w-qos">
+  <figcaption><b>La mappa delle applicazioni</b><span>Ogni applicazione è un segmento: orizzontalmente la banda tipica, verticalmente il ritardo massimo tollerato (scale logaritmiche). Il colore indica quanto è severo il requisito sulla perdita di pacchetti. Passa il mouse sul grafico o sulle righe della tabella.</span></figcaption>
+</figure>
+
+<div class="table-wrap"><table id="qos-table">
+<thead><tr><th>Applicazione</th><th>Ritardo max</th><th>Jitter max</th><th>Perdita pacchetti</th><th>Banda tipica</th></tr></thead>
+<tbody></tbody>
+</table></div>
+
+<h3>Come si garantisce la QoS?</h3>
+<p>Internet fissa funziona grazie al <strong>sovradimensionamento</strong> (<em>over-provisioning</em>): si installa molta più capacità di quella necessaria e si sfrutta il <span class="t" data-tip="Molti utenti con traffico a raffiche condividono un link: raramente trasmettono tutti insieme, quindi la capacità media necessaria è molto inferiore alla somma dei picchi">multiplexing statistico</span>. Nel wireless questo trucco non funziona: lo spettro è scarso e costoso, e il collegamento radio non è nativamente un "canale a pacchetti". Abbiamo segnali che vengono trasformati in flussi di bit, e solo dopo in pacchetti; ogni errore sul segnale si propaga verso l'alto. Da qui nascono molte delle sfide di progetto del corso.</p>
+
+<details class="check"><summary>Verifica <span class="sub">requisiti</span></summary><div class="body">
+<p>1. Che differenza c'è tra ritardo e jitter? <em>Il ritardo è quanto ci mette un pacchetto; il jitter è quanto varia il ritardo da un pacchetto all'altro. Una videochiamata tollera 150 ms di ritardo ma solo 20 ms di jitter, perché le variazioni rendono il flusso a scatti.</em></p>
+<p>2. Perché lo streaming audio tollera 1 s di ritardo ma la telefonia VoIP solo 150 ms? <em>Lo streaming è unidirezionale e usa un buffer; in una conversazione oltre circa 150 ms le persone iniziano a parlarsi sopra.</em></p>
+<p>3. Il data rate visto dall'applicazione è uguale al bit rate dello strato fisico? <em>No, è sempre più basso: header, ritrasmissioni, segnali di controllo e codifica consumano una parte dei bit.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 id="shannon" data-short="Shannon">La capacità di Shannon</h2>
+
+<p>Nel 1948 Claude Shannon rispose a una domanda che sembrava senza risposta: su un canale con banda limitata e rumore, quanti bit al secondo si possono trasmettere <em>senza errori</em>? La risposta è un numero preciso, la <strong>capacità</strong> del canale. Sotto la capacità esiste (in teoria) un modo di codificare che rende gli errori piccoli a piacere; sopra, nessuno schema può funzionare.</p>
+
+<div class="eq key" data-name="Capacità di Shannon (limite teorico)">
+  <div class="tex">\sy{C}{C} = \sy{B}{B}\,\log_2\!\left(1 + \sy{s}{\snr}\right)</div>
+  <ul class="lg">
+    <li data-k="C"><b>$C$</b> capacità: il massimo bit rate trasmissibile senza errori su quel canale <i class="u">bit/s</i></li>
+    <li data-k="B"><b>$B$</b> larghezza di banda del canale <i class="u">Hz</i></li>
+    <li data-k="s"><b>SNR</b> rapporto segnale/rumore al ricevitore, $P_{\text{segnale}}/P_{\text{rumore}}$, in <em>lineare</em> <i class="u">adimensionale</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Perché proprio questa forma</span>
+<p><strong>Il fattore $B$.</strong> Una banda $B$ permette di inviare circa $B$ "simboli indipendenti" al secondo (lo vedremo con gli impulsi di Nyquist). Raddoppiare la banda raddoppia i simboli e quindi la capacità.</p>
+<p><strong>Il logaritmo.</strong> Ogni simbolo è un livello di tensione. Il rumore ha un'ampiezza tipica $\sigma$; se il segnale ha ampiezza $A$, si possono distinguere circa $\sqrt{1+\snr}$ livelli diversi senza confonderli (livelli più vicini di $\sigma$ verrebbero mescolati dal rumore). Distinguere $L$ livelli vale $\log_2 L$ bit. Combinando le due dimensioni (I e Q) si ottiene $\log_2(1+\snr)$ bit per ogni hertz.</p>
+<p><strong>Gli estremi.</strong> Ad SNR alto il logaritmo cresce lentamente: raddoppiare la potenza (+3 dB) aggiunge solo circa 1 bit/s/Hz. Ad SNR basso $\log_2(1+x)\approx x/\ln 2$: la capacità è proporzionale alla potenza. Morale: quando hai poca potenza, la potenza è preziosa; quando ne hai tanta, conviene di più avere banda.</p>
+</div>
+
+<div class="warn"><span class="h">Errore tipico</span>
+<p>L'SNR nella formula è <strong>lineare</strong>. Con SNR = 30 dB si usa 1000, non 30. $C = B\log_2(1+1000) \approx 10\,B$, non $B\log_2(31)\approx 5B$.</p>
+</div>
+
+<figure class="widget" id="w-shannon">
+  <figcaption><b>Esplora la capacità di Shannon</b><span>A sinistra: efficienza $C/B$ in funzione dell'SNR. A destra: cosa succede se allarghi la banda tenendo fissa la potenza ricevuta. Il rumore cresce con la banda ($N_0B$), quindi la capacità non cresce all'infinito: si satura.</span></figcaption>
+</figure>
+
+<details class="proof"><summary>Il limite a banda infinita <span class="sub">perché la curva di destra si appiattisce</span></summary><div class="body">
+<p><strong>Intuizione.</strong> Se allarghi la banda, la stessa potenza di segnale si spalma su più hertz mentre il rumore, che è bianco, cresce in proporzione alla banda. Oltre un certo punto stai solo raccogliendo più rumore: la capacità tende a un tetto che dipende solo da potenza ricevuta e densità di rumore. Esempio: con $P/N_0 = 10^6$ Hz il tetto è $1{,}44$ Mbit/s, per quanta banda tu usi.</p>
+<div class="step"><span class="sn">1</span><div>Con potenza ricevuta $P$ e rumore bianco di densità $N_0$: $\snr = \dfrac{P}{N_0 B}$, quindi $C(B) = B\log_2\!\left(1+\dfrac{P}{N_0B}\right)$.</div></div>
+<div class="step"><span class="sn">2</span><div>Per $B\to\infty$ l'argomento $x = P/(N_0B)\to 0$ e $\log_2(1+x) = \dfrac{\ln(1+x)}{\ln 2}\approx \dfrac{x}{\ln 2}$.</div></div>
+<div class="step"><span class="sn">3</span><div>Quindi $C_\infty = B\cdot\dfrac{P}{N_0 B\ln2} = \dfrac{P}{N_0\ln 2} \approx 1{,}44\,\dfrac{P}{N_0}$. Da qui anche il famoso limite di Shannon $E_b/N_0 \ge \ln 2 = -1{,}59$ dB: sotto questo valore nessuna comunicazione affidabile è possibile.</div></div>
+</div></details>
+
+<p>Le slide sottolineano che nella pratica le velocità raggiunte sono molto più basse del limite: la formula assume rumore bianco termico e non tiene conto della distorsione di attenuazione e di ritardo (canali selettivi in frequenza, multipath), né delle imperfezioni del ricevitore.</p>
+
+<div class="example"><span class="h">Esempio (esercitazione 1, esercizio 1)</span>
+<p>Un ricevitore ha banda $B = 20$ MHz, densità di rumore $N_0 = -174$ dBm/Hz, potenza ricevuta $P_{rx} = -50$ dBm.</p>
+<p><strong>Rumore.</strong> $P_n = N_0 + 10\log_{10}B = -174 + 10\log_{10}(2\cdot10^7) = -174 + 73 = -101$ dBm, cioè $8\cdot10^{-14}$ W.</p>
+<p><strong>SNR.</strong> In dB si sottrae: $\snr = -50 - (-101) = 51$ dB, cioè $1{,}26\cdot10^5$ in lineare.</p>
+<p><strong>Capacità.</strong> $C = 2\cdot10^7\cdot\log_2(1+1{,}26\cdot10^5) = 2\cdot10^7\cdot 16{,}94 \approx 339$ Mbit/s.</p>
+<p>Il seguito dell'esercizio (energia per bit e $E_b/N_0$) è svolto nel capitolo 02, dove serve per la sensibilità.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 id="efficienza" data-short="Efficienza">Efficienza spettrale ed energetica</h2>
+
+<p>Lo spettro è una risorsa scarsa: la capacità di un canale va divisa tra molti utenti, e la condivisione non è mai efficiente quanto il limite teorico. L'obiettivo di progetto è quasi sempre massimizzare la capacità del sistema sotto vincoli di costo e di banda disponibile, cioè massimizzare l'<strong>efficienza spettrale</strong>. In molte applicazioni (dispositivi a batteria, IoT) conta anche l'<strong>efficienza energetica</strong>.</p>
+
+<div class="eq key" data-name="Efficienza spettrale">
+  <div class="tex">\sy{eta}{\eta_{SE}} = \frac{\sy{R}{R}}{\sy{B}{B}}</div>
+  <ul class="lg">
+    <li data-k="eta"><b>$\eta_{SE}$</b> efficienza spettrale: bit al secondo trasportati per ogni hertz di banda <i class="u">bit/s/Hz</i></li>
+    <li data-k="R"><b>$R$</b> data rate <i class="u">bit/s</i></li>
+    <li data-k="B"><b>$B$</b> banda occupata <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Efficienza energetica">
+  <div class="tex">\sy{ee}{\eta_{EE}} = \frac{\sy{R}{R}}{\sy{P}{P}}</div>
+  <ul class="lg">
+    <li data-k="ee"><b>$\eta_{EE}$</b> efficienza energetica: bit trasmessi per ogni joule consumato <i class="u">bit/J</i></li>
+    <li data-k="R"><b>$R$</b> data rate <i class="u">bit/s</i></li>
+    <li data-k="P"><b>$P$</b> potenza consumata (1 W = 1 J/s) <i class="u">W</i></li>
+  </ul>
+</div>
+
+<div class="example"><span class="h">Esempio dalle slide</span>
+<p>Data rate 100 Mbps su una banda di 20 MHz: $\eta_{SE} = \dfrac{100\cdot10^6}{20\cdot10^6} = 5$ bit/s/Hz.</p>
+<p>Il limite di Shannon dice che servirebbe almeno $\snr = 2^5-1 = 31$, cioè circa 15 dB, per farlo (in teoria, senza margini).</p>
+</div>
+
+<figure class="widget" id="w-eff">
+  <figcaption><b>Calcolatore di efficienza</b><span>Imposta data rate, banda, potenza consumata e SNR del canale. Il grafico confronta la tua efficienza spettrale con il limite di Shannon a quell'SNR.</span></figcaption>
+</figure>
+
+<p>L'unità "bit/s/Hz" è una semplificazione comoda. Attenzione però: con il <strong>MIMO</strong> (più antenne in trasmissione e ricezione, più flussi in parallelo nello stesso spettro) l'efficienza può superare quella di un singolo collegamento <span class="t" data-tip="Single Input Single Output: una antenna in trasmissione e una in ricezione">SISO</span>; per questo le tabelle la riportano separata.</p>
+
+<h3>Trent'anni di crescita</h3>
+<p>Le slide mostrano l'evoluzione dell'efficienza spettrale per diversi standard. Per ogni riga vale la relazione $R = \eta\cdot B$: per esempio LTE, $4{,}08\cdot 20\text{ MHz} = 81{,}6$ Mbit/s per singolo flusso.</p>
+
+<figure class="widget" id="w-std">
+  <figcaption><b>Standard a confronto</b><span>Efficienza spettrale (scala logaritmica) per anno di introduzione. Scegli uno standard per vedere banda, bit rate e la verifica $R=\eta B$. Attiva il MIMO per vedere quanto cresce con più antenne.</span></figcaption>
+</figure>
+
+<div class="idea"><span class="h">Come leggere la tabella</span>
+<p>Il valore basso del WCDMA (0,077 bit/s/Hz) è l'efficienza del singolo collegamento: il 3G condivide i 5 MHz tra molti utenti con codici diversi, e la prestazione del sistema intero era comunque superiore al GSM. ADSL2+ ha un valore altissimo (13,6) perché il doppino telefonico è un canale quasi privo di disturbi e con SNR elevato: il wireless non può permetterselo.</p>
+</div>
+
+<details class="check"><summary>Verifica <span class="sub">Shannon ed efficienza</span></summary><div class="body">
+<p>1. Banda 10 MHz, SNR 20 dB. Capacità? <em>$10^7\log_2(101) \approx 66{,}6$ Mbit/s.</em></p>
+<p>2. Si vuole raddoppiare la capacità di un link con SNR alto. Conviene raddoppiare la banda o la potenza? <em>La banda: raddoppia $C$. Raddoppiare la potenza aggiunge solo ~1 bit/s/Hz (+3 dB nel logaritmo).</em></p>
+<p>3. 802.11ac: 5,42 bit/s/Hz su 80 MHz. Bit rate? <em>433 Mbit/s.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Digitale e analogico">Perché digitale, e il ruolo dell'analogico</h2>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Vantaggio del digitale</th><th>Perché conta</th></tr></thead>
+<tbody>
+<tr><td>Efficienza spettrale più alta</td><td>Le modulazioni digitali (QPSK, QAM, OFDM) mettono più bit in ogni Hz</td></tr>
+<tr><td>Codifica di correzione d'errore</td><td>Gli errori si possono rilevare e correggere (Turbo, LDPC, Polar): affidabilità molto maggiore</td></tr>
+<tr><td>Immunità al rumore</td><td>Un segnale digitale si può rigenerare esattamente; uno analogico accumula rumore e distorsione a ogni passaggio</td></tr>
+<tr><td>Compressione</td><td>Voce, audio, immagini, video si comprimono (MP3, JPEG, H.264): meno banda</td></tr>
+<tr><td>Cifratura e sicurezza</td><td>I dati digitali si cifrano in modo efficiente</td></tr>
+<tr><td>Flessibilità di multiplazione</td><td>Commutazione di pacchetto e condivisione delle risorse tra molti utenti</td></tr>
+<tr><td>Integrazione dei servizi</td><td>Voce, video, dati, sensori e controllo sulla stessa infrastruttura</td></tr>
+<tr><td>Configurabilità software</td><td>Funzioni in software (SDR, Open RAN): aggiornamenti senza cambiare l'hardware</td></tr>
+<tr><td>Reti e instradamento</td><td>I dati si possono impacchettare e instradare su reti complesse come Internet</td></tr>
+<tr><td>Scalabilità</td><td>Milioni di utenti gestiti con algoritmi sofisticati</td></tr>
+</tbody></table></div>
+
+<p><strong>L'analogico serve ancora?</strong> Moltissimo: il mondo fisico è analogico. In trasmissione bisogna convertire i dati digitali in segnali analogici che il canale possa trasportare; in ricezione bisogna riconvertire il segnale ricevuto in dati digitali. Il <em>front-end</em> del ricevitore (antenna, filtri, amplificatori, mixer, convertitori) è analogico ed è l'argomento della seconda metà del corso. Una domanda che Heinen porrà esplicitamente: perché non mettere semplicemente un convertitore analogico-digitale direttamente sull'antenna?</p>
+
+<h3>Cosa spinge la tecnologia</h3>
+<figure class="diagram">
+<svg viewBox="0 0 640 300" role="img" aria-label="La vita stretta di Internet: IP al centro">
+  <g data-tip="Innovazione libera: nuove app senza toccare la rete"><path class="blk c" d="M120 20 H520 L470 70 H170 Z"/><text x="320" y="50" text-anchor="middle">Applicazioni</text></g>
+  <g data-tip="TCP, UDP"><path class="blk" d="M170 76 H470 L400 120 H240 Z"/><text x="320" y="103" text-anchor="middle">Trasporto</text></g>
+  <g data-tip="IP: l'unico protocollo comune a tutti. È la vita stretta della clessidra (commutazione di pacchetto)"><rect class="blk d" x="240" y="126" width="160" height="40" rx="4"/><text x="320" y="151" text-anchor="middle">Rete (IP)</text></g>
+  <g data-tip="Accesso al mezzo: Ethernet, Wi-Fi, cellulare"><path class="blk" d="M240 172 H400 L470 216 H170 Z"/><text x="320" y="199" text-anchor="middle">MAC / collegamento</text></g>
+  <g data-tip="Innovazione libera: nuove modulazioni, nuove radio, senza toccare le applicazioni"><path class="blk a" d="M170 222 H470 L520 272 H120 Z"/><text x="320" y="252" text-anchor="middle">Strato fisico</text></g>
+  <text x="540" y="50" class="muted">spazio per innovare</text>
+  <text x="540" y="252" class="muted">spazio per innovare</text>
+  <text x="420" y="151" class="muted">vita stretta</text>
+</svg>
+<figcaption>La "vita stretta" di TCP/IP separa le applicazioni (mondo dell'informatica) dai segnali e dai bit (mondo dell'elettronica).</figcaption>
+</figure>
+<ul>
+  <li><strong>Internet</strong>: la vita stretta di TCP/IP permette di innovare sopra (app) e sotto (radio) indipendentemente, e separa bene l'elaborazione dei segnali dalle reti a pacchetto. La domanda continua a crescere (video, social).</li>
+  <li><strong>Wireless</strong>: la crescita maggiore è ai bordi di Internet, cellulare e Wi-Fi. Smartphone e M2M potrebbero causare una crisi di capacità: servono grandi idee.</li>
+  <li><strong>Legge di Moore</strong> e calcolo digitale a basso costo: architetture di ricetrasmettitore basate sul DSP. Per comunicazioni multi-gigabit serve innovazione nel progetto a segnali misti per superare il collo di bottiglia dell'ADC.</li>
+</ul>
+
+<div class="exam"><span class="h">Per l'esame, da questo capitolo</span>
+<p>Saper usare la formula di Shannon (con SNR lineare!) e il passaggio dBm → SNR; saper calcolare efficienza spettrale ed energetica con le unità giuste; saper elencare i parametri di QoS e distinguere ritardo, jitter, perdita ed error rate; conoscere le cause dei problemi del canale radio e le contromisure.</p>
+</div>
+</section>
+
+</main>
+</body>
+</html>

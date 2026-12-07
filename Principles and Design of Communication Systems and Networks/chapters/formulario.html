@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formulario · Appunti PDCSN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .review-bar { position: sticky; top: 0; z-index: 20; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap;
+    padding: .6rem 0; background: var(--paper); border-bottom: 1px solid var(--rule); font-family: var(--sans); font-size: .92rem; color: var(--ink-2); }
+  body.review .eq .tex { filter: blur(9px); cursor: pointer; transition: filter .15s; user-select: none; }
+  body.review .eq.shown .tex { filter: none; }
+  body.review .eq .lg { display: none; }
+  body.review .eq.shown .lg { display: grid; }
+  body.review .eq .eq-name > span:first-child::before { content: "Clic per scoprire: "; color: var(--ink-3); }
+  body.review .eq.shown .eq-name > span:first-child::before { content: ""; }
+  .eq .eq-name .tag a { color: var(--c2); text-decoration: none; }
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/core.js"></script>
+<script defer src="formulario.js"></script>
+</head>
+<body data-root=".." data-chapter="formulario">
+<main id="content">
+
+<header class="chapter-head">
+  <p class="where">Ripasso · tutte e due le parti del corso</p>
+  <h1>Formulario</h1>
+  <p class="lede">Le formule che servono all'esame, raggruppate per argomento, con la stessa legenda interattiva dei capitoli. Il cartellino a destra di ogni formula porta al capitolo dove è spiegata.</p>
+  <div class="review-bar">
+    <button class="btn" id="review-btn" type="button">Modalità ripasso: spenta</button>
+    <button class="btn" id="reveal-btn" type="button">Scopri tutte</button>
+    <span id="review-count"></span>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="dB e rumore">Decibel e rumore termico</h2>
+
+<div class="eq key" data-name="Decibel e dBm" data-tag="00">
+  <div class="tex">\sy{X}{X_{\mathrm{dB}}} = 10\log_{10}\frac{\sy{P1}{P_1}}{\sy{P2}{P_2}} \qquad \sy{Pdbm}{P_{\mathrm{dBm}}} = 10\log_{10}\frac{\sy{P}{P}}{1\,\mathrm{mW}} \qquad 20\log_{10}\frac{\sy{V1}{V_1}}{\sy{V2}{V_2}}</div>
+  <ul class="lg">
+    <li data-k="X"><b>$X_{\mathrm{dB}}$</b> rapporto di potenze in decibel <i class="u">dB</i></li>
+    <li data-k="P1"><b>$P_1,P_2$</b> potenze confrontate <i class="u">W</i></li>
+    <li data-k="P2"><b>$P_2$</b> potenza di riferimento <i class="u">W</i></li>
+    <li data-k="Pdbm"><b>$P_{\mathrm{dBm}}$</b> potenza assoluta riferita a 1 mW <i class="u">dBm</i></li>
+    <li data-k="P"><b>$P$</b> potenza <i class="u">W</i></li>
+    <li data-k="V1"><b>$V_1,V_2$</b> tensioni: si usa 20 log perché $P\propto V^2$ <i class="u">V</i></li>
+    <li data-k="V2"><b>$V_2$</b> tensione di riferimento <i class="u">V</i></li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Potenza di rumore termico" data-tag="00 · 02 · 06">
+  <div class="tex">\sy{Pn}{P_n} = \sy{N0}{N_0}\sy{B}{B} = \sy{k}{k}\sy{T}{T}\sy{B}{B} \qquad \sy{Pn}{P_{n,\mathrm{dBm}}} = -174\ \tfrac{\mathrm{dBm}}{\mathrm{Hz}} + 10\log_{10}\sy{B}{B} \qquad \sy{Vn}{V_n^2} = 4\sy{k}{k}\sy{T}{T}\sy{R}{R}</div>
+  <ul class="lg">
+    <li data-k="Pn"><b>$P_n$</b> potenza di rumore nella banda $B$ (sorgente adattata) <i class="u">W, dBm</i></li>
+    <li data-k="N0"><b>$N_0$</b> densità spettrale del rumore $=kT$ <i class="u">W/Hz</i></li>
+    <li data-k="k"><b>$k$</b> costante di Boltzmann $1{,}38\cdot10^{-23}$ <i class="u">J/K</i></li>
+    <li data-k="T"><b>$T$</b> temperatura, di riferimento $T_0=290$ K <i class="u">K</i></li>
+    <li data-k="B"><b>$B$</b> banda di rumore <i class="u">Hz</i></li>
+    <li data-k="Vn"><b>$V_n^2$</b> quadrato della tensione di rumore (RMS) di una resistenza, per Hz <i class="u">V²/Hz</i></li>
+    <li data-k="R"><b>$R$</b> resistenza che genera il rumore <i class="u">Ω</i></li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Capacità">Requisiti, capacità, efficienza</h2>
+
+<div class="eq key" data-name="Capacità di Shannon" data-tag="01">
+  <div class="tex">\sy{C}{C} = \sy{B}{B}\log_2\!\left(1 + \sy{s}{\snr}\right)</div>
+  <ul class="lg">
+    <li data-k="C"><b>$C$</b> massimo bit rate senza errori (limite teorico) <i class="u">bit/s</i></li>
+    <li data-k="B"><b>$B$</b> banda <i class="u">Hz</i></li>
+    <li data-k="s"><b>SNR</b> rapporto segnale/rumore <em>lineare</em> <i class="u">–</i></li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Efficienza spettrale ed energetica" data-tag="01">
+  <div class="tex">\sy{nse}{\eta_{SE}} = \frac{\sy{R}{R}}{\sy{B}{B}} \qquad \sy{nee}{\eta_{EE}} = \frac{\sy{R}{R}}{\sy{P}{P}}</div>
+  <ul class="lg">
+    <li data-k="nse"><b>$\eta_{SE}$</b> efficienza spettrale <i class="u">bit/s/Hz</i></li>
+    <li data-k="nee"><b>$\eta_{EE}$</b> efficienza energetica <i class="u">bit/J</i></li>
+    <li data-k="R"><b>$R$</b> data rate <i class="u">bit/s</i></li>
+    <li data-k="B"><b>$B$</b> banda <i class="u">Hz</i></li>
+    <li data-k="P"><b>$P$</b> potenza consumata <i class="u">W</i></li>
+  </ul>
+</div>
+
+<div class="eq" data-name="Tempo di risposta" data-tag="01">
+  <div class="tex">\sy{rt}{\text{Response time}} = \sy{cd}{\text{Communication delay}} + \sy{pt}{\text{Processing time}} + \sy{qt}{\text{Queuing time}}</div>
+  <ul class="lg">
+    <li data-k="rt"><b>Response time</b> tempo totale di una transazione richiesta-risposta <i class="u">s</i></li>
+    <li data-k="cd"><b>Communication delay</b> trasmissione + propagazione + ritrasmissioni <i class="u">s</i></li>
+    <li data-k="pt"><b>Processing time</b> elaborazione nei nodi <i class="u">s</i></li>
+    <li data-k="qt"><b>Queuing time</b> attesa nelle code <i class="u">s</i></li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Link budget">Sensibilità e link budget</h2>
+
+<div class="eq key" data-name="SNR richiesto e sensibilità del ricevitore" data-tag="02">
+  <div class="tex">\sy{snr}{\snr_{reqd}} = \left(\frac{\sy{Eb}{E_b}}{\sy{N0}{N_0}}\right)_{reqd}\frac{\sy{Rb}{R_b}}{\sy{B}{B}} \qquad \sy{Pmin}{P_{RX}(\min)} = \sy{snr}{\snr_{reqd}}\,\sy{Pn}{P_n} = \left(\frac{\sy{Eb}{E_b}}{\sy{N0}{N_0}}\right)_{reqd}\sy{Rb}{R_b}\,\sy{N0n}{N_{0,nom}}\,10^{\sy{F}{F}/10}</div>
+  <ul class="lg">
+    <li data-k="snr"><b>$\snr_{reqd}$</b> SNR necessario per la probabilità d'errore desiderata <i class="u">–</i></li>
+    <li data-k="Eb"><b>$E_b/N_0$</b> energia per bit su densità di rumore richiesta dallo schema di modulazione e codifica <i class="u">–</i></li>
+    <li data-k="N0"><b>$N_0$</b> densità di rumore del ricevitore $=N_{0,nom}10^{F/10}$ <i class="u">W/Hz</i></li>
+    <li data-k="Rb"><b>$R_b$</b> bit rate <i class="u">bit/s</i></li>
+    <li data-k="B"><b>$B$</b> banda <i class="u">Hz</i></li>
+    <li data-k="Pmin"><b>$P_{RX}(\min)$</b> sensibilità: minima potenza ricevuta <i class="u">W</i></li>
+    <li data-k="Pn"><b>$P_n$</b> potenza di rumore $N_0B$ <i class="u">W</i></li>
+    <li data-k="N0n"><b>$N_{0,nom}$</b> $kT$ a temperatura ambiente, −174 dBm/Hz <i class="u">W/Hz</i></li>
+    <li data-k="F"><b>$F$</b> noise figure del ricevitore <i class="u">dB</i></li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Sensibilità in dBm" data-tag="02 · 06">
+  <div class="tex">\sy{Pmin}{P_{RX,\mathrm{dBm}}(\min)} = \left(\frac{\sy{Eb}{E_b}}{\sy{N0}{N_0}}\right)_{reqd,\mathrm{dB}} + 10\log_{10}\sy{Rb}{R_b} - 174 + \sy{F}{F} \;=\; -174 + 10\log_{10}\sy{B}{B} + \sy{NF}{NF} + \sy{SNR}{SNR_{min}}</div>
+  <ul class="lg">
+    <li data-k="Pmin"><b>$P_{RX,\mathrm{dBm}}(\min)$</b> sensibilità <i class="u">dBm</i></li>
+    <li data-k="Eb"><b>$(E_b/N_0)_{reqd}$</b> in dB <i class="u">dB</i></li>
+    <li data-k="N0"><b>$N_0$</b> densità di rumore</li>
+    <li data-k="Rb"><b>$R_b$</b> bit rate <i class="u">bit/s</i></li>
+    <li data-k="F"><b>$F$</b> noise figure <i class="u">dB</i></li>
+    <li data-k="B"><b>$B$</b> banda <i class="u">Hz</i></li>
+    <li data-k="NF"><b>$NF$</b> noise figure (notazione di Heinen) <i class="u">dB</i></li>
+    <li data-k="SNR"><b>$SNR_{min}$</b> SNR minimo in uscita per la BER richiesta <i class="u">dB</i></li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Guadagno e apertura di un'antenna" data-tag="02">
+  <div class="tex">\sy{G}{G} = \frac{\sy{A}{A}}{A_{iso}} = \frac{4\pi \sy{A}{A}}{\sy{l}{\lambda}^2} \qquad \sy{l}{\lambda} = \frac{\sy{c}{c}}{\sy{f}{f}}</div>
+  <ul class="lg">
+    <li data-k="G"><b>$G$</b> guadagno d'antenna (lineare) <i class="u">–</i></li>
+    <li data-k="A"><b>$A$</b> apertura efficace dell'antenna <i class="u">m²</i></li>
+    <li data-k="l"><b>$\lambda$</b> lunghezza d'onda <i class="u">m</i></li>
+    <li data-k="c"><b>$c$</b> velocità della luce $3\cdot10^8$ <i class="u">m/s</i></li>
+    <li data-k="f"><b>$f$</b> frequenza della portante <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Equazione di Friis (spazio libero)" data-tag="02">
+  <div class="tex">\sy{Prx}{P_{RX}} = \sy{Ptx}{P_{TX}}\,\sy{Gt}{G_{TX}}\,\sy{Gr}{G_{RX}}\,\frac{\sy{l}{\lambda}^2}{16\pi^2 \sy{R}{R}^2} = \sy{Ptx}{P_{TX}}\,\frac{\sy{At}{A_{TX}}\sy{Ar}{A_{RX}}}{\sy{l}{\lambda}^2 \sy{R}{R}^2}</div>
+  <ul class="lg">
+    <li data-k="Prx"><b>$P_{RX}$</b> potenza ricevuta <i class="u">W</i></li>
+    <li data-k="Ptx"><b>$P_{TX}$</b> potenza trasmessa <i class="u">W</i></li>
+    <li data-k="Gt"><b>$G_{TX}$</b> guadagno antenna trasmittente <i class="u">–</i></li>
+    <li data-k="Gr"><b>$G_{RX}$</b> guadagno antenna ricevente <i class="u">–</i></li>
+    <li data-k="l"><b>$\lambda$</b> lunghezza d'onda <i class="u">m</i></li>
+    <li data-k="R"><b>$R$</b> distanza <i class="u">m</i></li>
+    <li data-k="At"><b>$A_{TX}$</b>, <b>$A_{RX}$</b> aperture delle antenne <i class="u">m²</i></li>
+    <li data-k="Ar"><b>$A_{RX}$</b> apertura antenna ricevente <i class="u">m²</i></li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Link budget in dB e path loss in spazio libero" data-tag="02">
+  <div class="tex">\begin{aligned}\sy{Prx}{P_{RX,\mathrm{dBm}}} &amp;= \sy{Ptx}{P_{TX,\mathrm{dBm}}} + \sy{Gt}{G_{TX,\mathrm{dBi}}} + \sy{Gr}{G_{RX,\mathrm{dBi}}} - \sy{L}{L_{pathloss,\mathrm{dB}}}(\sy{R}{R}) \\ \sy{L}{L_{pathloss,\mathrm{dB}}}(\sy{R}{R}) &amp;= 10\log_{10}\frac{16\pi^2\sy{R}{R}^2}{\sy{l}{\lambda}^2} = 20\log_{10}\frac{4\pi \sy{R}{R}\sy{f}{f}}{\sy{c}{c}} \\ \sy{Ptx}{P_{TX,\mathrm{dBm}}} &amp;= \sy{Pmin}{P_{RX,\mathrm{dBm}}(\min)} - \sy{Gt}{G_{TX,\mathrm{dBi}}} - \sy{Gr}{G_{RX,\mathrm{dBi}}} + \sy{L}{L_{pathloss,\mathrm{dB}}}(\sy{R}{R}) + \sy{Lm}{L_{margin,\mathrm{dB}}}\end{aligned}</div>
+  <ul class="lg">
+    <li data-k="Prx"><b>$P_{RX}$</b> potenza ricevuta <i class="u">dBm</i></li>
+    <li data-k="Ptx"><b>$P_{TX}$</b> potenza trasmessa <i class="u">dBm</i></li>
+    <li data-k="Gt"><b>$G_{TX}$</b> guadagno antenna TX <i class="u">dBi</i></li>
+    <li data-k="Gr"><b>$G_{RX}$</b> guadagno antenna RX <i class="u">dBi</i></li>
+    <li data-k="L"><b>$L_{pathloss}$</b> attenuazione di percorso <i class="u">dB</i></li>
+    <li data-k="R"><b>$R$</b> distanza <i class="u">m</i></li>
+    <li data-k="l"><b>$\lambda$</b> lunghezza d'onda <i class="u">m</i></li>
+    <li data-k="f"><b>$f$</b> frequenza <i class="u">Hz</i></li>
+    <li data-k="c"><b>$c$</b> velocità della luce <i class="u">m/s</i></li>
+    <li data-k="Pmin"><b>$P_{RX}(\min)$</b> sensibilità <i class="u">dBm</i></li>
+    <li data-k="Lm"><b>$L_{margin}$</b> margine di sicurezza (fading, imprevisti) <i class="u">dB</i></li>
+  </ul>
+</div>
+<p class="small">Margine = potenza ricevuta attesa − sensibilità. Il collegamento è fattibile se il margine è positivo (e abbastanza grande). Le perdite dei cavi si sottraggono come ogni altra perdita.</p>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Codifica">Codifica di canale</h2>
+
+<div class="eq key" data-name="Probabilità di trama corretta, senza codice" data-tag="03">
+  <div class="tex">\sy{P1}{P_1} = (1-\sy{Pb}{P_b})^{\sy{F}{F}} \qquad \sy{P2}{P_2} = 1-\sy{P1}{P_1} \qquad \sy{P3}{P_3} = 0</div>
+  <ul class="lg">
+    <li data-k="P1"><b>$P_1$</b> probabilità che una trama arrivi senza errori</li>
+    <li data-k="Pb"><b>$P_b$</b> probabilità di errore sul singolo bit (BER)</li>
+    <li data-k="F"><b>$F$</b> numero di bit per trama</li>
+    <li data-k="P2"><b>$P_2$</b> probabilità di errori non rilevati</li>
+    <li data-k="P3"><b>$P_3$</b> probabilità di errori rilevati (zero, se non c'è un codice)</li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="CRC" data-tag="03">
+  <div class="tex">\sy{T}{T} = 2^{\sy{n}{n}-\sy{k}{k}}\sy{D}{D} + \sy{R}{R}, \qquad \frac{2^{n-k}\sy{D}{D}}{\sy{P}{P}} = \sy{Q}{Q} + \frac{\sy{R}{R}}{\sy{P}{P}} \qquad \sy{T}{T(X)} = X^{n-k}\sy{D}{D(X)} + \sy{R}{R(X)} \qquad \sy{r}{R_c} = \frac{\sy{k}{k}}{\sy{n}{n}}</div>
+  <ul class="lg">
+    <li data-k="T"><b>$T$</b> trama trasmessa di $n$ bit, esattamente divisibile per $P$</li>
+    <li data-k="n"><b>$n$</b> lunghezza della trama</li>
+    <li data-k="k"><b>$k$</b> bit di dati</li>
+    <li data-k="D"><b>$D$</b> blocco di dati (primi $k$ bit)</li>
+    <li data-k="R"><b>$R$</b> resto della divisione modulo 2: diventa la FCS di $n-k$ bit</li>
+    <li data-k="P"><b>$P$</b> divisore (generatore) di $n-k+1$ bit</li>
+    <li data-k="Q"><b>$Q$</b> quoziente</li>
+    <li data-k="r"><b>$R_c$</b> code rate (nelle slide indicato con $R$) <i class="u">≤ 1</i></li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Distanza di Hamming e capacità di un codice a blocchi" data-tag="03">
+  <div class="tex">\sy{dmin}{d_{\min}} = \min_{i\neq k} \sy{dH}{d_H}(\mathbf v_i,\mathbf v_k) \qquad \sy{t}{t} = \left\lfloor \frac{\sy{dmin}{d_{\min}}-1}{2}\right\rfloor \qquad \text{rileva fino a } \sy{dmin}{d_{\min}}-1 \text{ errori}</div>
+  <ul class="lg">
+    <li data-k="dmin"><b>$d_{\min}$</b> distanza minima tra due parole di codice diverse</li>
+    <li data-k="dH"><b>$d_H$</b> distanza di Hamming: numero di posizioni diverse $=\omega_H(\mathbf v_i\oplus\mathbf v_k)$</li>
+    <li data-k="t"><b>$t$</b> numero di errori correggibili</li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Codici lineari sistematici e codici di Hamming" data-tag="03">
+  <div class="tex">\mathbf c = \mathbf d\,\sy{G}{\mathbf G},\quad \sy{G}{\mathbf G} = [\mathbf I_k\ \ \mathbf P],\quad \sy{H}{\mathbf H} = [\mathbf P^T\ \ \mathbf I_{n-k}],\quad \sy{G}{\mathbf G}\sy{H}{\mathbf H}^T = \mathbf 0,\quad \sy{s}{\mathbf s} = \sy{H}{\mathbf H}\mathbf r^T \\[4pt] \sy{n}{n} = 2^{\sy{m}{m}}-1,\quad \sy{k}{k} = 2^{\sy{m}{m}}-\sy{m}{m}-1,\quad \sy{n}{n}-\sy{k}{k} = \sy{m}{m},\quad d_{\min}=3,\quad \sy{Rc}{R} = \frac{2^m-m-1}{2^m-1}</div>
+  <ul class="lg">
+    <li data-k="G"><b>$\mathbf G$</b> matrice generatrice $k\times n$</li>
+    <li data-k="H"><b>$\mathbf H$</b> matrice di controllo di parità $(n-k)\times n$</li>
+    <li data-k="s"><b>$\mathbf s$</b> sindrome: nulla se $\mathbf r$ è una parola di codice; altrimenti indica l'errore</li>
+    <li data-k="n"><b>$n$</b> lunghezza della parola di codice</li>
+    <li data-k="k"><b>$k$</b> bit di informazione</li>
+    <li data-k="m"><b>$m$</b> bit di controllo del codice di Hamming</li>
+    <li data-k="Rc"><b>$R$</b> code rate</li>
+  </ul>
+</div>
+
+<div class="eq" data-name="Guadagno di codifica" data-tag="03">
+  <div class="tex">\sy{G}{G_{\mathrm{dB}}} = \left(\frac{E_b}{N_0}\right)_{\mathrm{dB},\,\text{no coding}} - \left(\frac{E_b}{N_0}\right)_{\mathrm{dB},\,\text{coding}} \quad\text{a parità di BER}</div>
+  <ul class="lg">
+    <li data-k="G"><b>$G_{\mathrm{dB}}$</b> quanti dB di $E_b/N_0$ si risparmiano grazie al codice, a BER fissata <i class="u">dB</i></li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Modulazione">Modulazione e rivelazione</h2>
+
+<div class="eq key" data-name="Segnale passa-banda e inviluppo complesso" data-tag="04">
+  <div class="tex">\sy{sbp}{s_{BP}(t)} = \sqrt2\,\sy{A}{A(t)}\cos(\sy{w}{\omega_0} t + \sy{phi}{\phi_0(t)}) = \sqrt2\left[\sy{sI}{s_I(t)}\cos\sy{w}{\omega_0} t - \sy{sQ}{s_Q(t)}\sin \sy{w}{\omega_0} t\right] = \sqrt2\,\Re\{\sy{s}{s(t)}\,e^{j\sy{w}{\omega_0} t}\}</div>
+  <ul class="lg">
+    <li data-k="sbp"><b>$s_{BP}(t)$</b> segnale reale a radiofrequenza (passa-banda)</li>
+    <li data-k="A"><b>$A(t)$</b> inviluppo $=\sqrt{s_I^2+s_Q^2}$</li>
+    <li data-k="w"><b>$\omega_0$</b> pulsazione della portante $2\pi f_0$ <i class="u">rad/s</i></li>
+    <li data-k="phi"><b>$\phi_0(t)$</b> fase $=\arctan(s_Q/s_I)$ <i class="u">rad</i></li>
+    <li data-k="sI"><b>$s_I(t)$</b> componente in fase</li>
+    <li data-k="sQ"><b>$s_Q(t)$</b> componente in quadratura</li>
+    <li data-k="s"><b>$s(t)$</b> inviluppo complesso $s_I+js_Q$ (segnale equivalente in banda base)</li>
+  </ul>
+</div>
+
+<div class="eq" data-name="Spettro del segnale passa-banda" data-tag="04">
+  <div class="tex">\sy{Sbp}{S_{BP}(f)} = \frac{1}{\sqrt2}\left[\sy{S}{S}(f-\sy{f0}{f_0}) + \sy{S}{S}^*(-f-\sy{f0}{f_0})\right]</div>
+  <ul class="lg">
+    <li data-k="Sbp"><b>$S_{BP}(f)$</b> spettro del segnale a RF: due copie, a $\pm f_0$</li>
+    <li data-k="S"><b>$S(f)$</b> spettro dell'inviluppo complesso</li>
+    <li data-k="f0"><b>$f_0$</b> frequenza portante <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="M-QAM, M-PSK e potenza media dell'alfabeto" data-tag="04">
+  <div class="tex">\sy{u}{u_{BP}(t)} = \sqrt2\,\Re\Big\{\sum_n \sy{a}{a(n)}\,\sy{g}{g_T}(t-n\sy{T}{T})\,e^{j\omega_0 t}\Big\},\quad \sy{a}{a}_{\text{QAM}} = A_{I}+jA_{Q},\ A\in\{\pm(2k+1)\},\quad \sy{a}{a}_{\text{PSK}} = e^{j\frac{2\pi}{\sy{M}{M}}m} \\[4pt] \sy{sa}{\sigma_A^2} = \frac{1}{\sy{M}{M}}\sum\left(A_{I}^2+A_{Q}^2\right), \qquad \sy{M}{M} = 2^{\sy{nb}{n}}</div>
+  <ul class="lg">
+    <li data-k="u"><b>$u_{BP}(t)$</b> segnale trasmesso</li>
+    <li data-k="a"><b>$a(n)$</b> simbolo complesso dell'alfabeto (punto della costellazione)</li>
+    <li data-k="g"><b>$g_T$</b> impulso di trasmissione (filtro di sagomatura)</li>
+    <li data-k="T"><b>$T$</b> durata di un simbolo <i class="u">s</i></li>
+    <li data-k="M"><b>$M$</b> numero di simboli dell'alfabeto</li>
+    <li data-k="nb"><b>$n$</b> bit per simbolo</li>
+    <li data-k="sa"><b>$\sigma_A^2$</b> potenza media dell'alfabeto: 2, 10, 42, 170 per 4-, 16-, 64-, 256-QAM</li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Impulsi di Nyquist, filtro adattato, decisione" data-tag="04">
+  <div class="tex">\sy{GN}{G_{Nyquist}(f)} = \sy{GT}{G_T(f)}\,\sy{GMF}{G_{MF}(f)} = |\sy{GT}{G_T(f)}|^2,\quad \sy{GMF}{G_{MF}(f)} = \sy{GT}{G_T}^*(f) \\[4pt] \sy{z}{z(k)} = \sy{c}{c(kT)}\,\sy{a}{a(k)} + \sy{n}{n_{MF}(kT)}, \qquad \hat a(k) = \arg\min_{a(k)} \left|\sy{z}{z(k)} - \sy{c}{c(kT)}\sy{a}{a(k)}\right|^2</div>
+  <ul class="lg">
+    <li data-k="GN"><b>$G_{Nyquist}$</b> risposta complessiva con zeri a tutti i $kT$, $k\ne0$ (niente ISI)</li>
+    <li data-k="GT"><b>$G_T$</b> filtro di trasmissione (radice di Nyquist, es. root raised cosine)</li>
+    <li data-k="GMF"><b>$G_{MF}$</b> filtro adattato nel ricevitore</li>
+    <li data-k="z"><b>$z(k)$</b> campione all'uscita del filtro adattato</li>
+    <li data-k="c"><b>$c(kT)$</b> guadagno complesso del canale (piatto)</li>
+    <li data-k="a"><b>$a(k)$</b> simbolo trasmesso</li>
+    <li data-k="n"><b>$n_{MF}$</b> rumore filtrato</li>
+  </ul>
+</div>
+
+<div class="eq" data-name="Sincronizzazione di fase" data-tag="04">
+  <div class="tex">\sy{z}{z}(kT+\varepsilon T)\,e^{-j\sy{phi}{\phi(kT)}} = \sy{c}{c(kT)}\,\sy{a}{a(k)} + n'_{MF}(kT), \qquad \sy{phi}{\phi(t)} = \sy{tT}{\theta_T(t)} - \sy{tR}{\theta_R(t)}</div>
+  <ul class="lg">
+    <li data-k="z"><b>$z$</b> uscita del filtro adattato campionata nell'istante corretto</li>
+    <li data-k="phi"><b>$\phi$</b> errore di fase tra oscillatori di TX e RX</li>
+    <li data-k="c"><b>$c(kT)$</b> canale</li>
+    <li data-k="a"><b>$a(k)$</b> simbolo</li>
+    <li data-k="tT"><b>$\theta_T$</b> imperfezione dell'oscillatore di trasmissione</li>
+    <li data-k="tR"><b>$\theta_R$</b> imperfezione dell'oscillatore di ricezione; con offset di frequenza $\theta(t)=2\pi f t+\theta_0$</li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Esercizi: tasso di simbolo, banda raised cosine, M-PAM" data-tag="04 · 07">
+  <div class="tex">\sy{Rs}{R_s} = \frac{\sy{Rb}{R_b}}{\log_2 \sy{M}{M}} \qquad \sy{B}{B} = \frac{(1+\sy{al}{\alpha})}{2\sy{Ts}{T_s}} \qquad \sy{Pe}{P_e} = \frac{2(\sy{M}{M}-1)}{\sy{M}{M}}\,Q\!\left(\frac{\sy{d}{d}}{2\sy{sn}{\sigma_n}}\right)</div>
+  <ul class="lg">
+    <li data-k="Rs"><b>$R_s$</b> simboli al secondo <i class="u">baud</i></li>
+    <li data-k="Rb"><b>$R_b$</b> bit al secondo <i class="u">bit/s</i></li>
+    <li data-k="M"><b>$M$</b> ordine della modulazione</li>
+    <li data-k="B"><b>$B$</b> banda (unilatera, in banda base) di un impulso raised cosine <i class="u">Hz</i></li>
+    <li data-k="al"><b>$\alpha$</b> roll-off, tra 0 e 1</li>
+    <li data-k="Ts"><b>$T_s$</b> durata del simbolo <i class="u">s</i></li>
+    <li data-k="Pe"><b>$P_e$</b> probabilità di errore sul simbolo di una M-PAM</li>
+    <li data-k="d"><b>$d$</b> distanza tra livelli adiacenti</li>
+    <li data-k="sn"><b>$\sigma_n$</b> deviazione standard del rumore</li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="OFDM">Canale multipath e OFDM</h2>
+
+<div class="eq key" data-name="Delay spread e banda di coerenza" data-tag="05">
+  <div class="tex">\bar{\sy{tau}{\tau}} = \frac{\int_0^\infty \tau \sy{A}{A(\tau)}\,d\tau}{\int_0^\infty \sy{A}{A(\tau)}\,d\tau} \qquad \sy{trms}{\tau_{rms}} = \sqrt{\frac{\int_0^\infty (\tau-\bar\tau)^2 \sy{A}{A(\tau)}\,d\tau}{\int_0^\infty \sy{A}{A(\tau)}\,d\tau}} \qquad \sy{Bc}{B_c} = \frac{1}{\sy{trms}{\tau_{rms}}}</div>
+  <ul class="lg">
+    <li data-k="tau"><b>$\bar\tau$</b> ritardo medio (mean excess delay) <i class="u">s</i></li>
+    <li data-k="A"><b>$A(\tau)$</b> potenza media che arriva con ritardo $\tau$ ($|a_\tau|^2$)</li>
+    <li data-k="trms"><b>$\tau_{rms}$</b> rms delay spread: quanto sono "sparpagliati" gli echi <i class="u">s</i></li>
+    <li data-k="Bc"><b>$B_c$</b> banda di coerenza: se la banda del segnale $W\ll B_c$ il fading è piatto, altrimenti selettivo <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Simbolo OFDM e ortogonalità" data-tag="05">
+  <div class="tex">\sy{s}{s}(kT+(m-1)T_{sym}) = \frac{1}{\sqrt{\sy{N}{N}}}\sum_{n=0}^{N-1}\sy{a}{a_{m,n}}\,e^{\,i2\pi \frac{nk}{N}}, \qquad \sy{df}{\Delta f}\,\sy{T}{T} = \frac{1}{\sy{N}{N}} \;\Leftrightarrow\; \sy{df}{\Delta f} = \frac{1}{\sy{N}{N}\sy{T}{T}}</div>
+  <ul class="lg">
+    <li data-k="s"><b>$s$</b> campione $k$ del simbolo OFDM $m$ (uscita della IDFT)</li>
+    <li data-k="N"><b>$N$</b> numero di sottoportanti = dimensione della (I)DFT</li>
+    <li data-k="a"><b>$a_{m,n}$</b> simbolo QAM/PSK sulla sottoportante $n$</li>
+    <li data-k="df"><b>$\Delta f$</b> spaziatura tra sottoportanti <i class="u">Hz</i></li>
+    <li data-k="T"><b>$T$</b> periodo di campionamento; $NT$ = durata utile del simbolo <i class="u">s</i></li>
+  </ul>
+</div>
+
+<div class="eq" data-name="DFT e IDFT" data-tag="05">
+  <div class="tex">\sy{X}{X_N(n)} = \sum_{k=0}^{N-1} \sy{x}{x(kT)}\,e^{-i2\pi\frac{nk}{N}} \qquad \sy{x}{x(kT)} = \frac{1}{N}\sum_{n=0}^{N-1}\sy{X}{X_N(n)}\,e^{+i2\pi\frac{nk}{N}}</div>
+  <ul class="lg">
+    <li data-k="X"><b>$X_N(n)$</b> componente alla frequenza $n\Delta f$</li>
+    <li data-k="x"><b>$x(kT)$</b> campioni nel tempo</li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Ricevitore OFDM con prefisso ciclico" data-tag="05">
+  <div class="tex">\sy{Y}{Y_N(m,n)} = \sy{a}{a_{m,n}}\,\sy{H}{H}\!\left(mT_{sym};\tfrac{n}{NT}\right) + \sy{W}{W}\!\left(mT_{sym};\tfrac{n}{NT}\right), \qquad \sy{Tsym}{T_{sym}} = \sy{N}{N}\sy{T}{T} + \sy{Tcp}{T_{CP}},\quad \sy{Tcp}{T_{CP}} \geq \text{durata del canale}</div>
+  <ul class="lg">
+    <li data-k="Y"><b>$Y_N(m,n)$</b> uscita della DFT sulla sottoportante $n$</li>
+    <li data-k="a"><b>$a_{m,n}$</b> simbolo trasmesso</li>
+    <li data-k="H"><b>$H$</b> risposta in frequenza del canale alla frequenza $n\Delta f$: un solo numero complesso per sottoportante</li>
+    <li data-k="W"><b>$W$</b> rumore: gaussiano, indipendente, varianza $\sigma^2$</li>
+    <li data-k="Tsym"><b>$T_{sym}$</b> durata totale del simbolo OFDM <i class="u">s</i></li>
+    <li data-k="N"><b>$N$</b> numero di sottoportanti</li>
+    <li data-k="T"><b>$T$</b> periodo di campionamento <i class="u">s</i></li>
+    <li data-k="Tcp"><b>$T_{CP}$</b> durata del prefisso ciclico <i class="u">s</i></li>
+  </ul>
+</div>
+
+<div class="eq" data-name="Effetti di tempo, fase e frequenza sull'OFDM" data-tag="05">
+  <div class="tex">S_d(n) = S(n)\,e^{-i2\pi\frac{n\sy{e}{e}}{N}} \qquad S_p(n) = e^{j\sy{th}{\theta}}S(n) \qquad \sy{df}{\Delta f}T = \sy{m}{m} + \sy{mu}{\mu},\ -0{,}5\le\mu&lt;0{,}5</div>
+  <ul class="lg">
+    <li data-k="e"><b>$e$</b> ritardo in campioni: rampa di fase che cresce con l'indice di sottoportante</li>
+    <li data-k="th"><b>$\theta$</b> errore di fase: stesso fattore su tutte le sottoportanti</li>
+    <li data-k="df"><b>$\Delta f$</b> offset di frequenza normalizzato</li>
+    <li data-k="m"><b>$m$</b> parte intera: sposta ciclicamente le sottoportanti</li>
+    <li data-k="mu"><b>$\mu$</b> parte frazionaria: distrugge l'ortogonalità (interferenza tra sottoportanti)</li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Data rate OFDM con intervallo di guardia" data-tag="05 · 07">
+  <div class="tex">\sy{R}{R} = \frac{\sy{Nd}{N_{data}}\cdot \log_2\sy{M}{M}\cdot \sy{rc}{r_c}}{\sy{Ts}{T_S}+\sy{Tg}{T_G}} \qquad \sy{eta}{\eta_{BW,OFDM}} = \frac{\log_2 \sy{M}{M_{SUB}}}{1+\sy{cp}{cp}}</div>
+  <ul class="lg">
+    <li data-k="R"><b>$R$</b> bit rate utile <i class="u">bit/s</i></li>
+    <li data-k="Nd"><b>$N_{data}$</b> sottoportanti che portano dati (es. 48 su 64 in 802.11)</li>
+    <li data-k="M"><b>$M$</b> ordine della modulazione su ogni sottoportante</li>
+    <li data-k="rc"><b>$r_c$</b> code rate del codice convoluzionale</li>
+    <li data-k="Ts"><b>$T_S$</b> durata utile del simbolo $=N/B = 1/\Delta f$ <i class="u">s</i></li>
+    <li data-k="Tg"><b>$T_G$</b> durata del prefisso ciclico <i class="u">s</i></li>
+    <li data-k="eta"><b>$\eta_{BW}$</b> efficienza di banda dell'OFDM <i class="u">bit/s/Hz</i></li>
+    <li data-k="cp"><b>$cp$</b> durata del CP come frazione di $T_S$</li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Fondamenti RF">Fondamenti RF</h2>
+
+<div class="eq key" data-name="Guadagno di potenza e di tensione" data-tag="06">
+  <div class="tex">\sy{G}{G} = \frac{\sy{Po}{P_{out}}}{\sy{Pi}{P_{in}}} = \sy{Av}{A_V}^2\,\frac{\sy{Rs}{R_S}}{\sy{RL}{R_L}} \qquad \sy{Av}{A_V} = \sqrt{\sy{G}{G}\,\frac{\sy{RL}{R_L}}{\sy{Rs}{R_S}}} \qquad \hat v_{in} = \frac{\hat v_S}{2}\ \text{(adattamento)}</div>
+  <ul class="lg">
+    <li data-k="G"><b>$G$</b> guadagno di potenza</li>
+    <li data-k="Po"><b>$P_{out}$</b> potenza sul carico <i class="u">W</i></li>
+    <li data-k="Pi"><b>$P_{in}$</b> potenza in ingresso <i class="u">W</i></li>
+    <li data-k="Av"><b>$A_V$</b> guadagno di tensione</li>
+    <li data-k="Rs"><b>$R_S$</b> resistenza di sorgente (= ingresso, se adattato) <i class="u">Ω</i></li>
+    <li data-k="RL"><b>$R_L$</b> resistenza di carico <i class="u">Ω</i></li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Mixer e frequenza immagine" data-tag="06 · 09">
+  <div class="tex">\cos(\omega_{LO}t)\cos(\omega_{in}t) = \tfrac12\left[\cos(\omega_{LO}-\omega_{in})t + \cos(\omega_{LO}+\omega_{in})t\right] \qquad \sy{fif}{f_{IF}} = |\sy{frf}{f_{RF}} - \sy{flo}{f_{LO}}|, \quad \sy{fim}{f_{im}} = \sy{frf}{f_{RF}} \mp 2\sy{fif}{f_{IF}}</div>
+  <ul class="lg">
+    <li data-k="fif"><b>$f_{IF}$</b> frequenza intermedia <i class="u">Hz</i></li>
+    <li data-k="frf"><b>$f_{RF}$</b> frequenza del segnale utile <i class="u">Hz</i></li>
+    <li data-k="flo"><b>$f_{LO}$</b> oscillatore locale <i class="u">Hz</i></li>
+    <li data-k="fim"><b>$f_{im}$</b> frequenza immagine: simmetrica a $f_{RF}$ rispetto a $f_{LO}$, finisce sulla stessa IF <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Image rejection ratio" data-tag="06">
+  <div class="tex">\sy{IRR}{IRR} = 10\log\left[\frac{1+(1+\sy{D}{\Delta})^2+2(1+\sy{D}{\Delta})\cos\sy{e}{\epsilon}}{1+(1+\sy{D}{\Delta})^2-2(1+\sy{D}{\Delta})\cos\sy{e}{\epsilon}}\right]</div>
+  <ul class="lg">
+    <li data-k="IRR"><b>$IRR$</b> quanto meglio passa il segnale utile rispetto all'immagine (tipico 30–40 dB) <i class="u">dB</i></li>
+    <li data-k="D"><b>$\Delta$</b> errore relativo di ampiezza tra i due rami I e Q</li>
+    <li data-k="e"><b>$\epsilon$</b> errore di fase rispetto ai 90° ideali <i class="u">rad</i></li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Fattore di rumore" data-tag="06">
+  <div class="tex">\sy{F}{F} = \frac{\sy{si}{snr_{in}}}{\sy{so}{snr_{out}}} = 1 + \frac{1}{\sy{G}{G}}\frac{\sy{Pint}{P_{n,int}}}{\sy{Pnin}{P_{n,in}}} = 1+F_{add} \qquad \sy{Pno}{P_{n,out}} = \sy{G}{G}\sy{F}{F}kTB \qquad NF = 10\log \sy{F}{F} \qquad T_e = T_0(\sy{F}{F}-1)</div>
+  <ul class="lg">
+    <li data-k="F"><b>$F$</b> fattore di rumore (lineare, ≥ 1); in dB si chiama noise figure $NF$</li>
+    <li data-k="si"><b>$snr_{in}$</b> SNR all'ingresso del blocco (lineare)</li>
+    <li data-k="so"><b>$snr_{out}$</b> SNR all'uscita</li>
+    <li data-k="G"><b>$G$</b> guadagno di potenza del blocco</li>
+    <li data-k="Pint"><b>$P_{n,int}$</b> rumore generato internamente, misurato all'uscita <i class="u">W</i></li>
+    <li data-k="Pnin"><b>$P_{n,in}$</b> rumore in ingresso $=kTB$ <i class="u">W</i></li>
+    <li data-k="Pno"><b>$P_{n,out}$</b> rumore totale in uscita <i class="u">W</i></li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Friis per il rumore (stadi in cascata)" data-tag="06">
+  <div class="tex">\sy{F}{F} = \sy{F1}{F_1} + \frac{\sy{F2}{F_2}-1}{\sy{G1}{G_1}} + \frac{\sy{F3}{F_3}-1}{\sy{G1}{G_1}\sy{G2}{G_2}} + \frac{F_4-1}{G_1G_2G_3} + \dots</div>
+  <ul class="lg">
+    <li data-k="F"><b>$F$</b> fattore di rumore della catena (lineare!)</li>
+    <li data-k="F1"><b>$F_1$</b> fattore di rumore del primo stadio: fissa il minimo, per questo si parte con un LNA</li>
+    <li data-k="F2"><b>$F_2$</b>, <b>$F_3$</b> fattori degli stadi successivi, divisi per il guadagno che li precede</li>
+    <li data-k="F3"><b>$F_3$</b> fattore del terzo stadio</li>
+    <li data-k="G1"><b>$G_1$</b>, <b>$G_2$</b> guadagni di potenza lineari (un filtro passivo ha $G=1/L$ e $F=L$)</li>
+    <li data-k="G2"><b>$G_2$</b> guadagno del secondo stadio</li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Compressione e intercetta di terzo ordine" data-tag="06">
+  <div class="tex">\sy{vo}{v_{out}} \approx \sy{a1}{\alpha_1}v_{in} + \sy{a2}{\alpha_2}v_{in}^2 + \sy{a3}{\alpha_3}v_{in}^3 \qquad \hat v_{in,1dB} \approx \sqrt{0{,}145\left|\frac{\sy{a1}{\alpha_1}}{\sy{a3}{\alpha_3}}\right|} \qquad \hat v_{IP3} = \sqrt{\frac43\left|\frac{\sy{a1}{\alpha_1}}{\sy{a3}{\alpha_3}}\right|} \\[4pt] \sy{PIP3}{P_{IP3}} \;\hat=\; \sy{P1dB}{P_{1dB}} + 9{,}6\,\mathrm{dB} \qquad P_{1dB,desens} = P_{1dB} - 3\,\mathrm{dB} \qquad IM_3:\ \tfrac34\sy{a3}{\alpha_3}\hat v_1^2\hat v_2 \text{ a } 2\omega_1-\omega_2</div>
+  <ul class="lg">
+    <li data-k="vo"><b>$v_{out}$</b> uscita di un amplificatore non lineare (modello polinomiale)</li>
+    <li data-k="a1"><b>$\alpha_1$</b> guadagno lineare di tensione</li>
+    <li data-k="a2"><b>$\alpha_2$</b> termine di secondo ordine: DC, $2\omega$, $\omega_2\pm\omega_1$</li>
+    <li data-k="a3"><b>$\alpha_3$</b> termine di terzo ordine, segno opposto ad $\alpha_1$: compressione e IM3</li>
+    <li data-k="PIP3"><b>$P_{IP3}$</b> punto di intercetta del terzo ordine <i class="u">dBm</i></li>
+    <li data-k="P1dB"><b>$P_{1dB}$</b> potenza d'ingresso alla quale il guadagno scende di 1 dB <i class="u">dBm</i></li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Misura di IIP3 e IIP2" data-tag="06 · 09">
+  <div class="tex">\sy{IIP3}{IIP3} = P_{in} + \frac{P_{\omega_1} - P_{2\omega_1-\omega_2}}{2} \quad\Longleftrightarrow\quad P_{IM3,in} = 3P_{in} - 2\,\sy{IIP3}{IIP3} \qquad \sy{IIP2}{IIP2} = P_{in} + \left(P_{\omega_0} - P_{2\omega_0}\right) \quad\Longleftrightarrow\quad P_{IM2,in} = 2P_{in} - \sy{IIP2}{IIP2}</div>
+  <ul class="lg">
+    <li data-k="IIP3"><b>$IIP3$</b> intercetta di terzo ordine riferita all'ingresso: l'IM3 sale di 3 dB per ogni dB di ingresso <i class="u">dBm</i></li>
+    <li data-k="IIP2"><b>$IIP2$</b> intercetta di secondo ordine: l'IM2 sale di 2 dB per dB <i class="u">dBm</i></li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="IP3 e IP2 in cascata (in lineare, non in dB)" data-tag="06">
+  <div class="tex">\frac{1}{\sy{P}{P_{IIP3}}} = \frac{1}{P_{IIP3,1}} + \frac{\sy{G1}{G_1}}{P_{IIP3,2}} + \frac{\sy{G1}{G_1}\sy{G2}{G_2}}{P_{IIP3,3}} + \dots \qquad \sy{P2}{P_{IP2}} = \frac{P_{IP2,1}}{\left(1+\sqrt{\sy{G1}{G_{P1}}\frac{P_{IP2,1}}{P_{IP2,2}}}\right)^2}</div>
+  <ul class="lg">
+    <li data-k="P"><b>$P_{IIP3}$</b> IIP3 della catena, in mW: gli stadi finali contano di più, moltiplicati dal guadagno che li precede</li>
+    <li data-k="G1"><b>$G_1$</b>, <b>$G_2$</b> guadagni di potenza lineari degli stadi precedenti</li>
+    <li data-k="G2"><b>$G_2$</b> guadagno del secondo stadio</li>
+    <li data-k="P2"><b>$P_{IP2}$</b> IP2 di due stadi in cascata</li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Modulazione RF">Modulazione vista dall'RF</h2>
+
+<div class="eq key" data-name="Crest factor e PAPR" data-tag="07">
+  <div class="tex">\sy{C}{C} = \frac{|x|_{peak}}{x_{rms}} \qquad \sy{PAPR}{PAPR} \leq 10\log_{10}(2\sy{N}{N})\ \text{(OFDM, N sottoportanti)}</div>
+  <ul class="lg">
+    <li data-k="C"><b>$C$</b> crest factor: picco su valore efficace (sinusoide $\sqrt2$, 3 dB; onda quadra 1, 0 dB)</li>
+    <li data-k="PAPR"><b>$PAPR$</b> rapporto potenza di picco / potenza media; in pratica l'OFDM sta sui 12–15 dB <i class="u">dB</i></li>
+    <li data-k="N"><b>$N$</b> numero di sottoportanti</li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Banda equivalente di rumore e Eb/N0" data-tag="07">
+  <div class="tex">\sy{N0}{N_0}\int_0^\infty \sy{S}{S(f)}\,df = \sy{N0}{N_0}\cdot\sy{ENB}{ENB} = P_{noise} \qquad \frac{\sy{Eb}{E_b}}{\sy{N0}{N_0}} = \frac{P_S\,T_S}{P_N/\sy{ENB}{ENB}} = \sy{snr}{snr}\cdot\frac{\sy{ENB}{ENB}}{\sy{fs}{f_s}}</div>
+  <ul class="lg">
+    <li data-k="N0"><b>$N_0$</b> densità spettrale del rumore <i class="u">W/Hz</i></li>
+    <li data-k="S"><b>$S(f)$</b> risposta (in potenza) del filtro</li>
+    <li data-k="ENB"><b>$ENB$</b> equivalent noise bandwidth: larghezza del rettangolo con la stessa area <i class="u">Hz</i></li>
+    <li data-k="Eb"><b>$E_b$</b> energia per bit <i class="u">J</i></li>
+    <li data-k="snr"><b>$snr$</b> rapporto segnale/rumore lineare misurato nella banda ENB</li>
+    <li data-k="fs"><b>$f_s$</b> symbol rate (per modulazioni a 1 bit/simbolo coincide con il bit rate) <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<div class="eq" data-name="PSK, DQPSK, MSK" data-tag="07">
+  <div class="tex">\sy{phin}{\phi_n} = \frac{2\pi \sy{n}{n}}{\sy{M}{M}},\ n\in\{0,\dots,M-1\} \qquad \Delta\phi_{DQPSK}\in\left\{\pm\tfrac{\pi}{4},\pm\tfrac{3\pi}{4}\right\} \qquad \Delta f_{MSK} = \frac{1}{2\sy{Ts}{T_s}}\ (h=0{,}5)</div>
+  <ul class="lg">
+    <li data-k="phin"><b>$\phi_n$</b> fase del simbolo $n$ in una M-PSK</li>
+    <li data-k="n"><b>$n$</b> indice del simbolo</li>
+    <li data-k="M"><b>$M$</b> numero di fasi</li>
+    <li data-k="Ts"><b>$T_s$</b> durata di un bit/simbolo <i class="u">s</i></li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Filtro gaussiano e raised cosine" data-tag="07">
+  <div class="tex">\sy{h}{h(t)} = \sy{BT}{BT}\sqrt{\frac{2\pi}{\ln 2}}\;e^{-\frac{2}{\ln 2}(\pi\, \sy{BT}{BT}\, t)^2},\quad \sy{BT}{BT} = \frac{B_{3dB}}{\text{bit rate}} \qquad \sy{p}{p(t)} = \frac{\sin(\pi t/T_s)}{\pi t/T_s}\cdot\frac{\cos(\pi\sy{al}{\alpha} t/T_s)}{1-4\sy{al}{\alpha}^2t^2/T_s^2}</div>
+  <ul class="lg">
+    <li data-k="h"><b>$h(t)$</b> risposta all'impulso del filtro gaussiano ($t$ in tempi di bit)</li>
+    <li data-k="BT"><b>$BT$</b> banda a −3 dB normalizzata al bit rate: 0,3 in GSM, 0,5 in Bluetooth</li>
+    <li data-k="p"><b>$p(t)$</b> impulso raised cosine: zeri a tutti i multipli di $T_s$</li>
+    <li data-k="al"><b>$\alpha$</b> roll-off $0\le\alpha\le1$, tipico 0,3–0,5</li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="TX e RX">Trasmettitori e ricevitori</h2>
+
+<div class="eq key" data-name="Sintesi di frequenza con PLL" data-tag="08">
+  <div class="tex">\sy{fv}{f_{VCO}} = \sy{N}{N}\cdot \sy{fr}{f_{ref}} \qquad \text{fractional-}N:\ \sy{fv}{f_{VCO}} = (\sy{N}{N} + \tfrac{K}{L})\,\sy{fr}{f_{ref}}\ \text{in media}</div>
+  <ul class="lg">
+    <li data-k="fv"><b>$f_{VCO}$</b> frequenza d'uscita dell'oscillatore controllato in tensione <i class="u">Hz</i></li>
+    <li data-k="N"><b>$N$</b> rapporto del divisore nella retroazione</li>
+    <li data-k="fr"><b>$f_{ref}$</b> frequenza di riferimento (quarzo); in integer-N è anche il passo di canale <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Modulatore sigma-delta e noise shaping" data-tag="08">
+  <div class="tex">\sy{Y}{Y(z)} = \sy{X}{X(z)}\,z^{-1} + \sy{E}{E(z)}\,(1-z^{-1}) \qquad |H_k(e^{j\omega T})| = |1-e^{-j\omega T}|^{\sy{k}{k}} = 2^{\sy{k}{k}}\sin^{\sy{k}{k}}\!\left(\frac{\omega T}{2}\right)</div>
+  <ul class="lg">
+    <li data-k="Y"><b>$Y(z)$</b> uscita quantizzata</li>
+    <li data-k="X"><b>$X(z)$</b> ingresso: passa solo ritardato</li>
+    <li data-k="E"><b>$E(z)$</b> errore di quantizzazione: filtrato da un passa-alto, spinto alle alte frequenze</li>
+    <li data-k="k"><b>$k$</b> ordine del modulatore</li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Rumore di fase come spuria equivalente" data-tag="09">
+  <div class="tex">\frac{\sy{Pn}{P_{nx}}}{\sy{Pc}{P_C}} = \sy{L}{\mathcal L}(f_x)\cdot \sy{B}{B} \qquad \Rightarrow\qquad \mathrm{dB}\!\left(\frac{P_{nx}}{P_C}\right) = \sy{X}{X_x} + 10\log_{10}\sy{B}{B}\ \ \mathrm{dBc}</div>
+  <ul class="lg">
+    <li data-k="Pn"><b>$P_{nx}$</b> potenza di rumore di fase nella banda del canale a quell'offset <i class="u">W</i></li>
+    <li data-k="Pc"><b>$P_C$</b> potenza della portante (LO) <i class="u">W</i></li>
+    <li data-k="L"><b>$\mathcal L(f)$</b> densità del rumore di fase <i class="u">1/Hz</i></li>
+    <li data-k="B"><b>$B$</b> banda del canale <i class="u">Hz</i></li>
+    <li data-k="X"><b>$X_x$</b> livello del rumore di fase <i class="u">dBc/Hz</i></li>
+  </ul>
+</div>
+<p class="small">Mescolamento reciproco (esercizio GSM): un bloccante a potenza $P_{blk}$ viene convertito sul canale utile con potenza $P_{blk} + X + 10\log B$; per non degradare il segnale serve $X \le P_{sig} - SNR - P_{blk} - 10\log B$.</p>
+
+<div class="eq" data-name="Offset DC dinamici nel ricevitore omodina" data-tag="09">
+  <div class="tex">A_{FT}A_{LO}\cos^2(\omega_{LO}t) = \frac{A_{FT}A_{LO}}{2}\left(1+\cos(2\omega_{LO}t)\right) \qquad k A_{INT}\cos^2(\omega_{INT}t+\varphi) = \frac{kA_{INT}}{2}\left(1+\cos(2\omega_{INT}t+2\varphi)\right)</div>
+</div>
+<p class="small">L'LO che rientra nel mixer (self-mixing) e un interferente forte attraverso la non linearità di secondo ordine producono una componente continua che cade proprio in banda base: per questo i ricevitori a conversione diretta hanno bisogno di IIP2 alto.</p>
+</section>
+
+</main>
+</body>
+</html>

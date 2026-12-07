@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 Modulazione, trasmissione, ricezione · Appunti PDCSN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../../assets/study-quizzes.css?v=2">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/core.js"></script>
+<script defer src="04-modulazione.js"></script>
+<script defer src="../../assets/study-quizzes.js?v=2"></script>
+<script defer src="../quizzes.js?v=2"></script>
+</head>
+<body data-root=".." data-chapter="04-modulazione">
+<main id="content">
+
+<header class="chapter-head">
+  <p class="where">Capitolo 04 · Lezione 4 · Prof. Petrova</p>
+  <h1>Modulazione, trasmissione, ricezione</h1>
+  <p class="lede">Abbiamo dei bit, protetti dalla codifica di canale. Adesso bisogna trasformarli in un'onda elettromagnetica che viaggi nell'aria e, dall'altra parte, ritrasformare l'onda ricevuta (attenuata, rumorosa, sfasata, in ritardo) negli stessi bit. Questo capitolo segue il segnale lungo tutto il percorso, con un solo strumento matematico che fa quasi tutto il lavoro: l'inviluppo complesso.</p>
+  <div class="roadmap"><b>In questo capitolo</b>
+    <ol>
+      <li>Cosa vuol dire modulare, e perché serve una portante</li>
+      <li>Segnale passa-banda e inviluppo complesso (con il misterioso $\sqrt2$)</li>
+      <li>Metodi di modulazione: PSK e QAM, e come si progetta l'alfabeto</li>
+      <li>Impulsi di Nyquist, raised cosine e diagramma a occhio</li>
+      <li>Il modello del trasmettitore, con le imperfezioni degli oscillatori</li>
+      <li>Il canale e l'accesso multiplo</li>
+      <li>Il ricevitore: conversione in banda base e demodulatore IQ</li>
+      <li>Il filtraggio equivalente in banda base</li>
+      <li>Rivelazione ottima con il filtro adattato</li>
+      <li>Sincronizzazione di tempo, fase e frequenza</li>
+      <li>Il ricevitore digitale</li>
+    </ol>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Cos'è la modulazione">Cosa vuol dire modulare</h2>
+
+<p>La definizione delle slide è asciutta: la <strong>modulazione</strong> è il processo con cui si codificano i dati della sorgente su un <strong>segnale portante</strong> di frequenza $f_c$. La portante è una sinusoide ad alta frequenza (centinaia di MHz o qualche GHz) che da sola non trasporta nulla: è il "camion". La modulazione è il modo in cui ci carichiamo sopra i dati, cambiando nel tempo la sua ampiezza, la sua fase o la sua frequenza.</p>
+
+<p>Perché non trasmettere direttamente i bit come impulsi di tensione? Per tre motivi molto concreti:</p>
+<ul>
+  <li><strong>Le antenne</strong> funzionano bene solo per lunghezze d'onda paragonabili alle loro dimensioni. A 2,4 GHz $\lambda$ è 12,5 cm: un'antenna di qualche centimetro va benissimo. Un segnale a 1 kHz avrebbe $\lambda = 300$ km.</li>
+  <li><strong>Lo spettro è condiviso</strong>: ogni servizio (radio FM, Wi-Fi, LTE...) ha la sua fetta di frequenze. Spostare il segnale attorno a $f_c$ permette di metterlo nella fetta assegnata.</li>
+  <li><strong>Efficienza</strong>: con la modulazione digitale (PSK, QAM) si possono mandare più bit per ogni hertz di banda.</li>
+</ul>
+
+<figure class="diagram wide">
+<svg viewBox="0 0 960 230" role="img" aria-label="Catena di trasmissione digitale">
+  <defs><marker id="a04" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>
+  <g data-tip="Bit d'informazione prodotti dall'applicazione"><rect class="blk" x="10" y="30" width="110" height="50" rx="5"/><text x="65" y="60" text-anchor="middle">Bit sorgente</text></g>
+  <g data-tip="Aggiunge ridondanza (capitolo 03)"><rect class="blk" x="150" y="30" width="110" height="50" rx="5"/><text x="205" y="53" text-anchor="middle">Codifica</text><text x="205" y="69" text-anchor="middle" class="muted">di canale</text></g>
+  <g data-tip="Bit → simboli complessi → forma d'onda sulla portante. È questo capitolo."><rect class="blk a" x="290" y="30" width="110" height="50" rx="5"/><text x="345" y="60" text-anchor="middle">Modulazione</text></g>
+  <g data-tip="Più utenti sullo stesso mezzo: tempo, frequenza, spazio, codici"><rect class="blk" x="430" y="30" width="110" height="50" rx="5"/><text x="485" y="53" text-anchor="middle">Accesso</text><text x="485" y="69" text-anchor="middle" class="muted">multiplo</text></g>
+  <g data-tip="Radio, fibra, cavo coassiale: dove il segnale viene attenuato, ritardato, distorto e sommato al rumore"><rect class="blk d" x="580" y="30" width="130" height="150" rx="5"/><text x="645" y="100" text-anchor="middle">Canale</text><text x="645" y="118" text-anchor="middle" class="muted">wireless, ottico,</text><text x="645" y="134" text-anchor="middle" class="muted">coassiale</text></g>
+  <g data-tip="Separa il proprio segnale da quello degli altri utenti"><rect class="blk" x="430" y="130" width="110" height="50" rx="5"/><text x="485" y="153" text-anchor="middle">Accesso</text><text x="485" y="169" text-anchor="middle" class="muted">multiplo</text></g>
+  <g data-tip="Forma d'onda → simboli → bit. Include filtro adattato e sincronizzazione. È questo capitolo."><rect class="blk a" x="290" y="130" width="110" height="50" rx="5"/><text x="345" y="160" text-anchor="middle">Demodulazione</text></g>
+  <g data-tip="Corregge o rivela gli errori"><rect class="blk" x="150" y="130" width="110" height="50" rx="5"/><text x="205" y="153" text-anchor="middle">Decodifica</text><text x="205" y="169" text-anchor="middle" class="muted">di canale</text></g>
+  <g><rect class="blk" x="10" y="130" width="110" height="50" rx="5"/><text x="65" y="160" text-anchor="middle">Bit sorgente</text></g>
+  <path class="wire" d="M120 55 H148" marker-end="url(#a04)"/><path class="wire" d="M260 55 H288" marker-end="url(#a04)"/><path class="wire" d="M400 55 H428" marker-end="url(#a04)"/><path class="wire" d="M540 55 H578" marker-end="url(#a04)"/>
+  <path class="wire" d="M580 155 H542" marker-end="url(#a04)"/><path class="wire" d="M430 155 H402" marker-end="url(#a04)"/><path class="wire" d="M290 155 H262" marker-end="url(#a04)"/><path class="wire" d="M150 155 H122" marker-end="url(#a04)"/>
+  <text x="275" y="110" class="muted" text-anchor="middle">flusso di bit</text>
+  <text x="485" y="110" class="muted" text-anchor="middle">forma d'onda digitale</text>
+  <text x="820" y="60" class="muted">bit sorgente → bit di canale</text>
+  <text x="820" y="80" class="muted">→ forma d'onda</text>
+</svg>
+<figcaption>Il sistema di trasmissione digitale delle slide. Passa il mouse sui blocchi.</figcaption>
+</figure>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Inviluppo complesso">Segnale passa-banda e inviluppo complesso</h2>
+
+<p>Un segnale modulato reale, quello che esce dall'antenna, è una sinusoide a frequenza $f_0$ (le slide usano $f_0$ e $f_c$ come sinonimi) la cui ampiezza e fase cambiano lentamente nel tempo. Si chiama <strong>segnale passa-banda</strong> (<em>bandpass</em>, BP) perché il suo spettro occupa una banda attorno a $f_0$, lontana dallo zero.</p>
+
+<div class="eq key" data-name="Segnale passa-banda: forma ampiezza-fase e forma I/Q">
+  <div class="tex">\sy{sbp}{s_{BP}(t)} = \sqrt2\,\sy{A}{A(t)}\cos\!\big(\sy{w0}{\omega_0} t + \sy{phi}{\phi_0(t)}\big) = \sqrt2\big[\sy{sI}{s_I(t)}\cos\sy{w0}{\omega_0} t - \sy{sQ}{s_Q(t)}\sin\sy{w0}{\omega_0} t\big]</div>
+  <ul class="lg">
+    <li data-k="sbp"><b>$s_{BP}(t)$</b> il segnale reale a radiofrequenza, quello fisico <i class="u">V</i></li>
+    <li data-k="A"><b>$A(t)$</b> ampiezza istantanea (inviluppo): varia lentamente rispetto alla portante <i class="u">V</i></li>
+    <li data-k="w0"><b>$\omega_0$</b> pulsazione della portante, $\omega_0 = 2\pi f_0$ <i class="u">rad/s</i></li>
+    <li data-k="phi"><b>$\phi_0(t)$</b> fase istantanea, anch'essa lenta <i class="u">rad</i></li>
+    <li data-k="sI"><b>$s_I(t)$</b> componente in fase (<em>in-phase</em>): quanto coseno c'è <i class="u">V</i></li>
+    <li data-k="sQ"><b>$s_Q(t)$</b> componente in quadratura: quanto seno c'è (il seno è il coseno sfasato di 90°, "in quadratura") <i class="u">V</i></li>
+  </ul>
+</div>
+
+<p>Le due forme sono equivalenti: basta sviluppare il coseno di una somma, $\cos(a+b)=\cos a\cos b-\sin a\sin b$. Le relazioni tra le due coppie di parametri sono quelle tra coordinate polari e cartesiane:</p>
+
+<div class="eq" data-name="Dalle componenti I/Q ad ampiezza e fase">
+  <div class="tex">\sy{A}{A(t)} = \sqrt{\sy{sI}{s_I^2(t)} + \sy{sQ}{s_Q^2(t)}}, \qquad \sy{phi}{\phi_0(t)} = \arctan\frac{\sy{sQ}{s_Q(t)}}{\sy{sI}{s_I(t)}}</div>
+  <ul class="lg">
+    <li data-k="A"><b>$A(t)$</b> ampiezza: lunghezza del vettore $(s_I, s_Q)$</li>
+    <li data-k="phi"><b>$\phi_0(t)$</b> fase: angolo del vettore $(s_I, s_Q)$</li>
+    <li data-k="sI"><b>$s_I$</b> coordinata orizzontale</li>
+    <li data-k="sQ"><b>$s_Q$</b> coordinata verticale</li>
+  </ul>
+</div>
+
+<h3 id="inviluppo">L'inviluppo complesso</h3>
+<p>Ora il trucco del capitolo 00: mettiamo le due componenti in un unico numero complesso.</p>
+
+<div class="eq key" data-name="Inviluppo complesso (equivalente in banda base)">
+  <div class="tex">\sy{s}{s(t)} = \sy{sI}{s_I(t)} + j\,\sy{sQ}{s_Q(t)}, \qquad \sy{sbp}{s_{BP}(t)} = \sqrt2\,\Re\big\{\sy{s}{s(t)}\,\sy{ej}{e^{j\omega_0 t}}\big\}, \qquad \omega_0 = 2\pi f_0</div>
+  <ul class="lg">
+    <li data-k="s"><b>$s(t)$</b> inviluppo complesso, o segnale equivalente in banda base: un numero complesso che varia lentamente e contiene tutta l'informazione</li>
+    <li data-k="sI"><b>$s_I(t)$</b> parte reale dell'inviluppo</li>
+    <li data-k="sQ"><b>$s_Q(t)$</b> parte immaginaria dell'inviluppo</li>
+    <li data-k="sbp"><b>$s_{BP}(t)$</b> il segnale reale trasmesso</li>
+    <li data-k="ej"><b>$e^{j\omega_0 t}$</b> la portante complessa: una freccia che gira a $f_0$ giri al secondo</li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">L'idea</span>
+<p>Il segnale vero è "freccia lenta che contiene i dati" × "rotazione velocissima della portante", e poi se ne prende la parte reale. La rotazione è la stessa per tutti i segnali e non porta informazione, quindi possiamo dimenticarla e fare tutti i conti sulla freccia lenta $s(t)$, che vive a frequenze basse (in <strong>banda base</strong>). Moltiplicare per $e^{j\omega_0 t}$ significa spostare lo spettro di $f_0$ (capitolo 00): ecco perché passare da $s(t)$ a $s_{BP}(t)$ si chiama <em>up-conversion</em>. Verifica: $\Re\{(s_I+js_Q)(\cos\omega_0t+j\sin\omega_0t)\} = s_I\cos\omega_0t - s_Q\sin\omega_0 t$, cioè proprio la forma I/Q sopra.</p>
+</div>
+
+<h3>Gli spettri: in banda base e in banda passante</h3>
+<p>Lo spettro $S(f)$ dell'inviluppo complesso sta attorno a $f=0$ e ha larghezza $W$. Usando $\Re\{z\}=\tfrac12(z+z^*)$ si vede come appare lo spettro del segnale passa-banda:</p>
+
+<div class="eq key" data-name="Spettro del segnale passa-banda">
+  <div class="tex">\sy{sbp}{s_{BP}(t)} = \frac{\sqrt2}{2}\Big[\sy{s}{s(t)}e^{j\omega_0 t} + \sy{sc}{s^*(t)}e^{-j\omega_0 t}\Big] \quad\Longrightarrow\quad \sy{SBP}{S_{BP}(f)} = \frac{1}{\sqrt2}\Big[\sy{S}{S(f-f_0)} + \sy{Sc}{S^*(-f-f_0)}\Big]</div>
+  <ul class="lg">
+    <li data-k="sbp"><b>$s_{BP}(t)$</b> segnale passa-banda</li>
+    <li data-k="s"><b>$s(t)$</b> inviluppo complesso</li>
+    <li data-k="sc"><b>$s^*(t)$</b> il suo coniugato</li>
+    <li data-k="SBP"><b>$S_{BP}(f)$</b> spettro del segnale passa-banda: due "gobbe" a $\pm f_0$</li>
+    <li data-k="S"><b>$S(f-f_0)$</b> copia dello spettro in banda base, spostata a $+f_0$</li>
+    <li data-k="Sc"><b>$S^*(-f-f_0)$</b> copia specchiata e coniugata, centrata in $-f_0$: c'è perché il segnale fisico è reale, e lo spettro di un segnale reale è sempre simmetrico (in modulo)</li>
+  </ul>
+</div>
+
+<p>Viceversa, se il segnale passa-banda è <strong>limitato in banda</strong> (occupa solo la fascia larga $W$ attorno a $\pm f_0$), dal suo spettro si ricava quello in banda base prendendo la gobba a $+f_0$, riportandola a zero e moltiplicando per $\sqrt2$:</p>
+
+<div class="eq" data-name="Inviluppo complesso di un segnale limitato in banda">
+  <div class="tex">\sy{S}{S(f)} = \begin{cases} \sqrt2\, \sy{SBP}{S_{BP}(f+f_0)} & \text{per } |\sy{f}{f}| \le \sy{W}{W}/2 \\ 0 & \text{altrimenti}\end{cases}</div>
+  <ul class="lg">
+    <li data-k="S"><b>$S(f)$</b> spettro dell'inviluppo complesso</li>
+    <li data-k="SBP"><b>$S_{BP}(f+f_0)$</b> spettro passa-banda spostato verso sinistra di $f_0$</li>
+    <li data-k="f"><b>$f$</b> frequenza <i class="u">Hz</i></li>
+    <li data-k="W"><b>$W$</b> larghezza di banda del segnale <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<figure class="widget" id="w-spectrum">
+  <figcaption><b>Dalla banda base alla banda passante</b><span>Sopra lo spettro dell'inviluppo complesso (volutamente asimmetrico: può esserlo, perché $s(t)$ è complesso). Sotto lo spettro del segnale reale trasmesso. Sposta $f_0$ e guarda la copia a $-f_0$: è lo specchio coniugato di quella a $+f_0$.</span></figcaption>
+</figure>
+
+<h3>Perché quel $\sqrt2$?</h3>
+<p>Nelle slide la portante è sempre $\sqrt2\cos(\omega_0 t)$ invece di $\cos(\omega_0 t)$. Non è un vezzo: serve a fare in modo che il segnale modulato abbia la <strong>stessa energia</strong> dell'inviluppo. Il ragionamento della nota "Explanation lecture 4":</p>
+
+<div class="eq" data-name="Energia di un segnale modulato DSB">
+  <div class="tex">\int_{-\infty}^{\infty}\!|\sy{x}{x(t)}\cos(2\pi \sy{fc}{f_c} t)|^2 dt = \frac12\int_{-\infty}^{\infty}\!|\sy{x}{x(t)}|^2\big[1+\cos(2\pi\, 2\sy{fc}{f_c} t)\big]dt = \frac12 \sy{Ex}{E_x} + \sy{R}{\frac12\int_{-\infty}^{\infty}\!|x(t)|^2\cos(2\pi\,2f_c t)\,dt}</div>
+  <ul class="lg">
+    <li data-k="x"><b>$x(t)$</b> segnale reale in banda base, a energia finita</li>
+    <li data-k="fc"><b>$f_c$</b> frequenza della portante <i class="u">Hz</i></li>
+    <li data-k="Ex"><b>$E_x$</b> energia del segnale non modulato, $E_x=\int|x(t)|^2dt$ <i class="u">J</i></li>
+    <li data-k="R"><b>ultimo integrale</b> è (praticamente) zero: $|x(t)|^2$ varia lentamente, il coseno a $2f_c$ oscilla velocissimo, e gli spicchi positivi e negativi si cancellano</li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">L'idea</span>
+<p>$\cos^2$ vale in media $\tfrac12$: un coseno di ampiezza 1 ha potenza $\tfrac12$. Moltiplicare per $\cos(2\pi f_ct)$ "perde" metà dell'energia. Se invece usiamo $\sqrt2\cos(2\pi f_c t)$, che ha potenza $(\sqrt2)^2\cdot\tfrac12 = 1$, non si perde nulla. <strong>Riassunto delle slide: per mantenere uguali le potenze del segnale in banda base e del segnale modulato, la portante si scala di $\sqrt2$.</strong> Lo stesso $\sqrt2$ ricompare nel ricevitore e nella formula del filtraggio equivalente ($1/\sqrt2$).</p>
+</div>
+
+<figure class="widget" id="w-sqrt2">
+  <figcaption><b>Dove va a finire metà dell'energia</b><span>Un impulso $x(t)$ moltiplicato per la portante. Con "portante scalata" attiva si usa $\sqrt2\cos$. Abbassa $f_c$ fino a pochi cicli dentro l'impulso: il termine a $2f_c$ smette di essere trascurabile e l'uguaglianza diventa approssimata.</span></figcaption>
+</figure>
+
+<details class="check"><summary>Verifica <span class="sub">inviluppo complesso</span></summary><div class="body">
+<p>1. Se $s(t) = 1 + j$ costante, quanto vale $s_{BP}(t)$? <em>$\sqrt2[\cos\omega_0t - \sin\omega_0 t] = 2\cos(\omega_0 t + 45^\circ)$: ampiezza $\sqrt2\cdot|s|=2$, fase $45^\circ$.</em></p>
+<p>2. Perché lo spettro passa-banda ha due copie e quello in banda base una sola? <em>Il segnale passa-banda è reale, quindi il suo spettro deve essere hermitiano ($S_{BP}(-f)=S_{BP}^*(f)$); l'inviluppo è complesso e non ha questo vincolo.</em></p>
+<p>3. Un'antenna trasmette $s_{BP}$ con potenza 1 W. Che potenza ha l'inviluppo $s(t)$? <em>1 W anche lui: è proprio il motivo del fattore $\sqrt2$.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="PSK e QAM">Metodi di modulazione: PSK e QAM</h2>
+
+<p>Nella rappresentazione in banda base l'informazione si può mettere in due modi equivalenti:</p>
+<div class="eq" data-name="Due modi di vedere l'inviluppo">
+  <div class="tex">\sy{s}{s(t)} = \sy{sI}{s_I(t)} + j\,\sy{sQ}{s_Q(t)} = \sy{A}{A(t)}\,e^{\,j\sy{ph}{\varphi(t)}}, \qquad j=\sqrt{-1}</div>
+  <ul class="lg">
+    <li data-k="s"><b>$s(t)$</b> inviluppo complesso</li>
+    <li data-k="sI"><b>$s_I$, $s_Q$</b> parte reale e immaginaria: si modulano "le coordinate cartesiane"</li>
+    <li data-k="sQ"><b>$s_Q$</b> parte immaginaria</li>
+    <li data-k="A"><b>$A(t)$</b> ampiezza: si modula "la distanza dall'origine"</li>
+    <li data-k="ph"><b>$\varphi(t)$</b> fase: si modula "l'angolo"</li>
+  </ul>
+</div>
+
+<p>Le modulazioni si classificano lungo due assi:</p>
+<ul>
+  <li><strong>Lineari o non lineari</strong>: nella lineare il segnale è una somma pesata dagli simboli di impulsi fissi (se raddoppi il simbolo, raddoppia il segnale). Nelle non lineari i dati entrano, per esempio, dentro la frequenza istantanea.</li>
+  <li><strong>Senza memoria o con memoria</strong>: senza memoria, ogni simbolo produce il suo pezzo di forma d'onda indipendentemente dai precedenti. Con memoria, la forma d'onda dipende anche dalla storia (per esempio la fase deve restare continua).</li>
+</ul>
+<div class="table-wrap"><table>
+  <thead><tr><th>Famiglia</th><th>Esempi</th><th>Dove</th></tr></thead>
+  <tbody>
+    <tr><td>Non lineari con memoria</td><td><span class="t" data-tip="Continuous Phase Modulation: la fase evolve senza salti">CPM</span>, <span class="t" data-tip="Continuous Phase Frequency Shift Keying: si cambia frequenza mantenendo la fase continua">CPFSK</span>, (G)MSK</td><td>GSM, Bluetooth (dettagli nel capitolo 07)</td></tr>
+    <tr><td>Lineari senza memoria</td><td>PSK, QAM</td><td>Wi-Fi, LTE, 5G, DVB: questo capitolo</td></tr>
+  </tbody>
+</table></div>
+
+<p>Ci concentriamo sulle due modulazioni lineari più usate. $M$ è il numero di simboli diversi dell'alfabeto; con $M = 2^n$ ogni simbolo porta $n$ bit.</p>
+
+<div class="eq key" data-name="M-QAM (Quadrature Amplitude Modulation)">
+  <div class="tex">\sy{u}{u_{BP}(t)} = \sqrt2\,\Re\Big\{\sum_{\sy{n}{n}} \big(\sy{AI}{A_{m_n,I}} + j\,\sy{AQ}{A_{m_n,Q}}\big)\,\sy{gT}{g_T}(t-\sy{n}{n}\sy{T}{T})\,e^{j\omega_0 t}\Big\}, \qquad \sy{M}{M}=2^{\sy{nb}{n}}</div>
+  <ul class="lg">
+    <li data-k="u"><b>$u_{BP}(t)$</b> segnale trasmesso in banda passante</li>
+    <li data-k="n"><b>$n$</b> (nella somma) indice del simbolo: il simbolo numero $n$ occupa l'intervallo che parte da $nT$</li>
+    <li data-k="AI"><b>$A_{m_n,I}$</b> ampiezza in fase scelta per il simbolo $n$ (indice $m_n$ nell'alfabeto)</li>
+    <li data-k="AQ"><b>$A_{m_n,Q}$</b> ampiezza in quadratura del simbolo $n$</li>
+    <li data-k="gT"><b>$g_T(t)$</b> impulso di trasmissione: la "forma" di ogni simbolo nel tempo</li>
+    <li data-k="T"><b>$T$</b> durata del simbolo; $1/T$ è la velocità in simboli al secondo (baud) <i class="u">s</i></li>
+    <li data-k="M"><b>$M$</b> numero di simboli dell'alfabeto</li>
+    <li data-k="nb"><b>$n$</b> (in $2^n$) numero di bit per simbolo</li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="M-PSK (Phase Shift Keying)">
+  <div class="tex">\sy{u}{u_{BP}(t)} = \sqrt2\,\Re\Big\{\sum_{n} e^{\,j\frac{2\pi}{\sy{M}{M}}\sy{m}{m_n}}\,\sy{gT}{g_T}(t-n\sy{T}{T})\,e^{j\omega_0 t}\Big\}, \qquad (\sy{m}{m_n} = 0,1,\dots,\sy{M}{M}-1)</div>
+  <ul class="lg">
+    <li data-k="u"><b>$u_{BP}(t)$</b> segnale trasmesso</li>
+    <li data-k="M"><b>$M$</b> numero di fasi possibili</li>
+    <li data-k="m"><b>$m_n$</b> quale delle $M$ fasi viene scelta per il simbolo $n$: la fase è $2\pi m_n/M$</li>
+    <li data-k="gT"><b>$g_T(t)$</b> impulso di trasmissione</li>
+    <li data-k="T"><b>$T$</b> durata del simbolo <i class="u">s</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Leggere le due formule</span>
+<p>Sono la stessa struttura: <em>simbolo complesso</em> × <em>impulso</em> spostato nel suo slot temporale, sommati, e poi portati in banda passante con $\sqrt2\Re\{\cdot\,e^{j\omega_0t}\}$. Nella QAM il simbolo è un punto qualsiasi di una griglia; nella PSK è un punto sul cerchio di raggio 1 (cambia solo la fase).</p>
+</div>
+
+<div class="warn"><span class="h">Inviluppo costante, ma solo a una condizione</span>
+<p>La PSK ha i simboli tutti sullo stesso cerchio, quindi si direbbe che l'ampiezza del segnale sia costante. Le slide precisano: <strong>M-PSK ha inviluppo costante solo se</strong> $g_T(t)=1$ per $0\le t&lt;T$ e $0$ altrimenti (impulso rettangolare). Con un impulso sagomato (per esempio raised cosine, che si allunga oltre $T$) gli impulsi di simboli vicini si sovrappongono e l'ampiezza oscilla. L'inviluppo costante è prezioso per l'amplificatore di potenza (capitoli 07 e 08).</p>
+</div>
+
+<figure class="widget" id="w-iqmod">
+  <figcaption><b>Il modulatore IQ al lavoro</b><span>Scrivi dei bit: vengono raggruppati in simboli (QPSK: 2 bit, 16-QAM: 4 bit), ogni simbolo dà un valore di $u_I$ e uno di $u_Q$, che formano il segnale trasmesso $\sqrt2[u_I\cos - u_Q\sin]$. Confronta impulso rettangolare e raised cosine.</span></figcaption>
+</figure>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 id="costellazioni" data-short="Alfabeto">Progettare l'alfabeto: costellazioni e potenza</h2>
+
+<p>Disegnare i simboli $A_{m,I}+jA_{m,Q}$ nel piano complesso dà la <strong>costellazione</strong>. Nelle slide le ampiezze della QAM sono interi dispari:</p>
+
+<div class="eq key" data-name="Alfabeto QAM ed energia media">
+  <div class="tex">\sy{AI}{A_{m_n,I}};\ \sy{AQ}{A_{m_n,Q}} = \pm(2\sy{k}{k}+1), \qquad \sy{s2}{\sigma_A^2} = \frac{1}{\sy{M}{M}}\sum_{m_{n,I},\,m_{n,Q}}\big(\sy{AI}{A^2_{m_{n,I}}} + \sy{AQ}{A^2_{m_{n,Q}}}\big)</div>
+  <ul class="lg">
+    <li data-k="AI"><b>$A_{m,I}$</b> coordinata I del simbolo: $\pm1, \pm3, \pm5,\dots$</li>
+    <li data-k="AQ"><b>$A_{m,Q}$</b> coordinata Q del simbolo</li>
+    <li data-k="k"><b>$k$</b> intero $0,1,2,\dots$: con livelli dispari la distanza minima tra simboli vicini è sempre 2</li>
+    <li data-k="s2"><b>$\sigma_A^2$</b> energia (potenza) media per simbolo dell'alfabeto: media dei quadrati delle distanze dall'origine</li>
+    <li data-k="M"><b>$M$</b> numero di simboli</li>
+  </ul>
+</div>
+
+<div class="table-wrap"><table>
+  <thead><tr><th class="num">$M$</th><th class="num">bit/simbolo $n$</th><th class="num">$\sigma_A^2$</th><th class="num">in dB</th><th>forma</th></tr></thead>
+  <tbody>
+    <tr><td class="num">2</td><td class="num">1</td><td class="num">1</td><td class="num">0,0</td><td>BPSK (due punti $\pm1$)</td></tr>
+    <tr><td class="num">4</td><td class="num">2</td><td class="num">2</td><td class="num">3,0</td><td>quadrato 2×2 (= QPSK)</td></tr>
+    <tr><td class="num">8</td><td class="num">3</td><td class="num">6</td><td class="num">7,8</td><td>$n$ dispari: forma rettangolare/a croce</td></tr>
+    <tr><td class="num">16</td><td class="num">4</td><td class="num">10</td><td class="num">10,0</td><td>quadrato 4×4</td></tr>
+    <tr><td class="num">32</td><td class="num">5</td><td class="num">20</td><td class="num">13,0</td><td>croce</td></tr>
+    <tr><td class="num">64</td><td class="num">6</td><td class="num">42</td><td class="num">16,2</td><td>quadrato 8×8</td></tr>
+    <tr><td class="num">128</td><td class="num">7</td><td class="num">82</td><td class="num">19,1</td><td>croce</td></tr>
+    <tr><td class="num">256</td><td class="num">8</td><td class="num">170</td><td class="num">22,3</td><td>quadrato 16×16</td></tr>
+  </tbody>
+</table></div>
+
+<p>Per le costellazioni quadrate ($n$ pari) c'è una formula chiusa che riproduce la tabella: $\sigma_A^2 = \tfrac{2}{3}(M-1)$. Esempio: $M=16 \Rightarrow \tfrac23\cdot15 = 10$.</p>
+
+<div class="idea"><span class="h">Il compromesso più importante del capitolo</span>
+<p>Le slide lo dicono così: <em>la potenza cresce più che quadraticamente con il numero di bit per simbolo, quindi l'efficienza in potenza cala quando cresce l'efficienza in banda</em>. Tenendo fissa la distanza minima tra i simboli (cioè la robustezza al rumore), ogni bit in più per simbolo costa circa il doppio di potenza (+3 dB), perché il numero di punti raddoppia e la griglia si allarga. Da 4-QAM a 64-QAM triplichi i bit per simbolo (e quindi la velocità a parità di banda) ma paghi 13 dB di potenza in più, cioè 20 volte. Ecco perché i sistemi usano modulazioni ricche (64/256-QAM) solo quando il canale è ottimo, e tornano a QPSK quando il segnale è debole (<em>modulazione adattiva</em>).</p>
+</div>
+
+<figure class="widget" id="w-const">
+  <figcaption><b>Esploratore di costellazioni</b><span>Tutte le costellazioni sono disegnate con la stessa distanza minima $d_{\min}=2$, come nell'alfabeto delle slide. Il rumore è gaussiano con $E_s/N_0$ regolabile; le linee tratteggiate sono i confini di decisione (vince il simbolo più vicino). Confronta 8-PSK e 8-QAM a stella a parità di $E_s/N_0$.</span></figcaption>
+</figure>
+
+<figure class="widget" id="w-alpha">
+  <figcaption><b>Quanto costa ogni bit in più</b><span>Energia media $\sigma_A^2$ (in dB) dell'alfabeto delle slide in funzione dei bit per simbolo, a distanza minima fissa.</span></figcaption>
+</figure>
+
+<div class="example"><span class="h">Esempio dall'esercitazione 3: 8-PSK contro 8-QAM</span>
+<p>Due costellazioni a 8 punti con la stessa distanza minima $A$ tra vicini. Quale richiede meno potenza?</p>
+<p><strong>8-QAM a stella</strong>: 4 punti interni su un cerchio di raggio $a$, 4 esterni di raggio $b$ ruotati di 45°. Perché i vicini interni distino $A$: $a = A/\sqrt2$. Perché un esterno disti $A$ dai due interni vicini: $b = A(1+\sqrt3)/2$.</p>
+<p><strong>8-PSK</strong>: 8 punti su un cerchio di raggio $r$; due vicini distano $A = 2r\sin(\pi/8)$, quindi $r = A/\sqrt{2-\sqrt2}$.</p>
+<p>Potenze medie $P_{av}=\frac1M\sum(A_I^2+A_Q^2)$:</p>
+<ul>
+  <li>8-PSK: $P_{av} = r^2 = \dfrac{A^2}{2-\sqrt2} \approx 1{,}707\,A^2$</li>
+  <li>8-QAM: $P_{av} = \dfrac{4a^2+4b^2}{8} = \dfrac{A^2\big(2+(1+\sqrt3)^2\big)}{8} \approx 1{,}183\,A^2$</li>
+</ul>
+<p>Rapporto: $10\log_{10}(1{,}707/1{,}183) \approx 1{,}59$ dB. <strong>La 8-QAM risparmia 1,6 dB.</strong> In cambio, nella 8-QAM a stella non si riesce a fare una mappatura di Gray (vicini che differiscono di un solo bit), mentre nella 8-PSK sì. Ultima domanda: a 90 Mbit/s con 3 bit/simbolo servono $90/3 = 30$ Msimboli/s.</p>
+</div>
+
+<h3>Mappatura di Gray</h3>
+<p>Il rumore, quando causa un errore, quasi sempre sposta il simbolo ricevuto su un <em>vicino</em>. Se i vicini differiscono per un solo bit (codice di <span class="t" data-tip="Sequenza binaria in cui due valori consecutivi differiscono di un solo bit: 00, 01, 11, 10">Gray</span>), un errore di simbolo costa un solo bit sbagliato invece di due o tre. Nell'esploratore sopra le etichette PSK e QAM quadrate sono in Gray.</p>
+
+<h3>Probabilità di errore della M-PAM</h3>
+<p>L'esercitazione 3 calcola la probabilità di errore della versione a una dimensione (M-PAM: solo ampiezze reali $A_m = (m-\tfrac{M+1}{2})d$, livelli spaziati di $d$) con rumore gaussiano di varianza $\sigma_n^2$.</p>
+
+<div class="eq key" data-name="Probabilità di errore di simbolo M-PAM">
+  <div class="tex">\sy{Pe}{P_e} = \frac{2(\sy{M}{M}-1)}{\sy{M}{M}}\;Q\!\left(\frac{\sy{d}{d}}{2\sy{sn}{\sigma_n}}\right)</div>
+  <ul class="lg">
+    <li data-k="Pe"><b>$P_e$</b> probabilità di sbagliare il simbolo</li>
+    <li data-k="M"><b>$M$</b> numero di livelli</li>
+    <li data-k="d"><b>$d$</b> distanza tra livelli adiacenti; la soglia di decisione è a metà, $d/2$ dal livello <i class="u">V</i></li>
+    <li data-k="sn"><b>$\sigma_n$</b> deviazione standard del rumore <i class="u">V</i></li>
+  </ul>
+</div>
+
+<details class="proof"><summary>Da dove viene il fattore $2(M-1)/M$</summary><div class="body">
+<p><strong>Intuizione.</strong> Un livello interno ha una soglia sopra e una sotto: il rumore può farlo sbagliare in due direzioni. I due livelli estremi hanno una sola soglia (oltre il bordo non c'è niente da sbagliare). Si fa la media.</p>
+<div class="step"><span class="sn">1</span><div>Per un livello interno: $P(\text{errore}) = P(n > d/2) + P(n &lt; -d/2) = 2Q\!\left(\frac{d}{2\sigma_n}\right)$.</div></div>
+<div class="step"><span class="sn">2</span><div>Per i 2 livelli esterni: $P(\text{errore}) = Q\!\left(\frac{d}{2\sigma_n}\right)$.</div></div>
+<div class="step"><span class="sn">3</span><div>Simboli equiprobabili: $P_e = \frac{1}{M}\Big[(M-2)\cdot 2Q + 2\cdot Q\Big] = \frac{2M-2}{M}Q = \frac{2(M-1)}{M}Q\!\left(\frac{d}{2\sigma_n}\right)$.</div></div>
+<p>Esempio $M=4$: $P_e = 1{,}5\,Q(d/2\sigma_n)$. Con $M=2$ si ritrova $P_e = Q(d/2\sigma_n)$, la formula del capitolo 00 con $a=d/2$.</p>
+</div></details>
+
+<figure class="widget" id="w-pam">
+  <figcaption><b>M-PAM: più livelli, più errori a parità di SNR</b><span>Curve di $P_e$ in funzione dell'SNR medio $E_s/\sigma_n^2$ (con livelli equispaziati $E_s = (M^2-1)d^2/12$). Il punto segue il cursore.</span></figcaption>
+</figure>
+
+<details class="check"><summary>Verifica <span class="sub">costellazioni</span></summary><div class="body">
+<p>1. Perché 4-QAM e QPSK si comportano in modo identico? <em>Sono la stessa costellazione: 4 punti $(\pm1,\pm1)$ sul cerchio di raggio $\sqrt2$.</em></p>
+<p>2. A parità di $E_s/N_0$, è più robusta la 16-PSK o la 16-QAM? <em>La 16-QAM: a parità di energia media ha distanza minima più grande (nella 16-PSK i punti sono stipati su un cerchio). È la conclusione del Task 2 dell'esercitazione 5.</em></p>
+<p>3. Passando da 16-QAM a 64-QAM, quanta potenza in più serve per mantenere la stessa distanza minima? <em>$10\log_{10}(42/10) = 6{,}2$ dB.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 id="nyquist" data-short="Impulsi di Nyquist">Impulsi di Nyquist e diagramma a occhio</h2>
+
+<p>Finora abbiamo parlato dei simboli. Ma che forma deve avere l'impulso $g_T(t)$ che li trasporta? Due esigenze tirano in direzioni opposte:</p>
+<ul>
+  <li><strong>Banda stretta</strong>: un rettangolo ha bordi bruschi e quindi uno spettro larghissimo (capitolo 00). Vogliamo impulsi "morbidi".</li>
+  <li><strong>Niente interferenza tra simboli</strong> (ISI): un impulso morbido dura più di $T$ e invade i simboli vicini. Al momento in cui campioniamo il simbolo $k$, gli altri impulsi devono valere zero.</li>
+</ul>
+
+<p>La soluzione sono gli <strong>impulsi di Nyquist</strong>: possono durare a lungo, ma passano per zero esattamente in tutti i multipli di $T$ (tranne lo zero). Così, campionando nell'istante giusto, ogni simbolo si vede "da solo".</p>
+
+<div class="eq key" data-name="Criterio di Nyquist per l'assenza di ISI">
+  <div class="tex">\sy{g}{g}(\sy{k}{k}\sy{T}{T}) = \begin{cases} 1 & \sy{k}{k}=0\\ 0 & \text{altrimenti}\end{cases}</div>
+  <ul class="lg">
+    <li data-k="g"><b>$g(t)$</b> impulso complessivo visto al campionatore (trasmissione + filtro di ricezione)</li>
+    <li data-k="k"><b>$k$</b> numero intero: indice dell'istante di campionamento</li>
+    <li data-k="T"><b>$T$</b> durata del simbolo <i class="u">s</i></li>
+  </ul>
+</div>
+
+<p>L'esempio più semplice è il <strong>sinc</strong>, $\mathrm{sinc}(t/T)=\frac{\sin(\pi t/T)}{\pi t/T}$: ha spettro rettangolare (la banda minima possibile, $1/2T$) ma code lunghissime che decadono lentamente. Il più usato è il <strong>raised cosine</strong> (coseno rialzato), che addolcisce i bordi dello spettro con un parametro di <strong>roll-off</strong> $\alpha$ e in cambio ha code molto più corte:</p>
+
+<div class="eq" data-name="Impulso raised cosine (forma usata anche nel capitolo 07)">
+  <div class="tex">\sy{p}{p(t)} = \frac{\sin(\pi t/\sy{T}{T_s})}{\pi t/\sy{T}{T_s}}\cdot\frac{\cos(\pi\sy{a}{\alpha} t/\sy{T}{T_s})}{1-4\sy{a}{\alpha}^2 t^2/\sy{T}{T_s}^2}, \qquad \sy{B}{B} = \frac{1+\sy{a}{\alpha}}{2\sy{T}{T_s}}</div>
+  <ul class="lg">
+    <li data-k="p"><b>$p(t)$</b> impulso raised cosine</li>
+    <li data-k="T"><b>$T_s$</b> durata del simbolo (qui chiamata $T$) <i class="u">s</i></li>
+    <li data-k="a"><b>$\alpha$</b> roll-off, tra 0 e 1: quanta banda "in eccesso" rispetto al minimo $1/2T_s$. $\alpha=0$ è il sinc (spettro a mattone), $\alpha=1$ raddoppia la banda</li>
+    <li data-k="B"><b>$B$</b> banda occupata in banda base (frequenza oltre la quale lo spettro è zero) <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<figure class="widget" id="w-nyq">
+  <figcaption><b>Impulsi di Nyquist: zeri al posto giusto</b><span>Sopra: tre impulsi consecutivi (simboli +1, −1, +1) e la loro somma. Negli istanti $kT$ (linee verticali) ogni impulso vale zero tranne il suo: la somma passa esattamente per i valori dei simboli. Sotto: lo spettro, piatto fino a $(1-\alpha)/2T$ e nullo oltre $(1+\alpha)/2T$.</span></figcaption>
+</figure>
+
+<h3>Il diagramma a occhio</h3>
+<p>Come si vede, in un segnale reale, se gli impulsi funzionano? Con il <strong>diagramma a occhio</strong> (<em>eye pattern</em>):</p>
+<ul>
+  <li><strong>Cos'è</strong>: si taglia il segnale in pezzi lunghi $T$ (la durata di un simbolo) e li si disegna tutti uno sopra l'altro.</li>
+  <li><strong>Come si ottiene</strong>: in laboratorio si fa scattare il trigger di un oscilloscopio con il clock dei simboli.</li>
+  <li><strong>Perché "occhio"</strong>: perché ha quella forma. L'apertura verticale dice quanto margine c'è contro il rumore; quella orizzontale quanto si può sbagliare l'istante di campionamento. Distorsioni (rumore, canale selettivo in frequenza, filtri sbagliati) chiudono l'occhio; quando l'occhio è chiuso il tasso di errore è altissimo.</li>
+</ul>
+
+<figure class="widget" id="w-eye">
+  <figcaption><b>Generatore di diagrammi a occhio</b><span>Simboli casuali ±1 (o 4 livelli) filtrati e sovrapposti. Muovi l'istante di campionamento $\tau$: a destra i valori campionati. Prova "RC in trasmissione e in ricezione": è l'errore del Task 1 dell'esercitazione 5, l'occhio si chiude in parte anche senza rumore.</span></figcaption>
+</figure>
+
+<h3>Dove si mettono i filtri: root raised cosine</h3>
+<p>C'è una sottigliezza. Il ricevitore filtra a sua volta il segnale (con il <em>filtro adattato</em>, che vedremo tra poco). La proprietà di Nyquist deve valere <strong>dopo</strong> entrambi i filtri. Siccome il filtro adattato ha la stessa risposta in modulo di quello di trasmissione, la soluzione è "dividere il raised cosine a metà":</p>
+
+<div class="eq key" data-name="Impulso di trasmissione: radice di un impulso di Nyquist">
+  <div class="tex">\sy{GN}{G_{\mathrm{Nyquist}}(f)} = \sy{GT}{G_T(f)}\cdot\underbrace{\sy{GMF}{G_{MF}(f)}}_{=\,G_T^*(f)} = |\sy{GT}{G_T(f)}|^2 \qquad\Longrightarrow\qquad |\sy{GT}{G_T(f)}| = \sqrt{|\sy{GN}{G_{\mathrm{Nyquist}}(f)}|}</div>
+  <ul class="lg">
+    <li data-k="GN"><b>$G_{\mathrm{Nyquist}}(f)$</b> spettro dell'impulso complessivo, che deve essere di Nyquist (per esempio raised cosine)</li>
+    <li data-k="GT"><b>$G_T(f)$</b> spettro dell'impulso di trasmissione</li>
+    <li data-k="GMF"><b>$G_{MF}(f)$</b> spettro del filtro adattato in ricezione, pari al coniugato di $G_T$</li>
+  </ul>
+</div>
+<p>Se $G_{\mathrm{Nyquist}}$ è un raised cosine, $G_T$ è un <strong>root raised cosine</strong> (RRC). Attenzione: l'RRC da solo <em>non</em> è un impulso di Nyquist (non si annulla nei multipli di $T$), lo diventa solo dopo il filtro di ricezione. Nelle slide: impulsi RRC con $\beta=1$ (picco 1,27), $\beta=0{,}5$ (picco 1,13), $\beta=0$ (sinc, picco 1); spettri RC e RRC con roll-off 0,25 e 0,4, la cui banda supera $0{,}5$ (in frequenza normalizzata) di $0{,}25\cdot0{,}5=0{,}125$ e $0{,}4\cdot0{,}5=0{,}2$.</p>
+
+<div class="example"><span class="h">Domande dell'esercitazione 5 (Simulink, QPSK con raised cosine)</span>
+<p><strong>Perché l'occhio è parzialmente chiuso anche prima del canale?</strong> Il modello usa un filtro raised cosine sia in trasmissione sia in ricezione. Il risultato complessivo è RC×RC, che non è più di Nyquist: resta ISI. La versione corretta usa RRC da entrambi i lati.</p>
+<p><strong>Roll-off $\alpha=0$</strong>: spettro più stretto possibile, ma impulso sinc con code lunghe; l'occhio è molto sensibile agli errori di temporizzazione (si chiude appena ti sposti dal centro).</p>
+<p><strong>Roll-off $\alpha=1$</strong>: banda massima $B=(1+\alpha)/2T_s = 1/T_s$, ma occhio più aperto e impulso che decade in fretta. Compromesso: banda contro robustezza alla temporizzazione.</p>
+<p><strong>$E_b/N_0$ da 100 dB a 10 dB</strong>: l'occhio si chiude e i punti della costellazione si sparpagliano.</p>
+</div>
+
+<details class="check"><summary>Verifica <span class="sub">impulsi e occhio</span></summary><div class="body">
+<p>1. Un sistema a 10 Msimboli/s usa raised cosine con $\alpha = 0{,}25$. Che banda occupa in banda base? <em>$B = (1+0{,}25)/(2\cdot 10^{-7}) = 6{,}25$ MHz (e il doppio, 12,5 MHz, in banda passante).</em></p>
+<p>2. Il trasmettitore usa RRC. Il ricevitore campiona direttamente senza filtro. C'è ISI? <em>Sì: è il prodotto RRC×RRC a essere di Nyquist, non l'RRC da solo.</em></p>
+<p>3. Cosa misura l'apertura orizzontale dell'occhio? <em>Quanto errore di temporizzazione si può tollerare prima che i campioni vengano disturbati dai simboli vicini.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Trasmettitore">Il modello del trasmettitore</h2>
+
+<p>Mettendo insieme i pezzi otteniamo il trasmettitore a portante singola: un <strong>mapper</strong> trasforma gruppi di bit in simboli complessi $a(k)$, il filtro di trasmissione dà loro la forma $g_T$, e il risultato (l'inviluppo complesso $u(t)$) viene portato in banda passante.</p>
+
+<div class="eq key" data-name="Trasmettitore a portante singola">
+  <div class="tex">\sy{ubp}{u_{BP}(t)} = \sqrt2\,\Re\Big\{\underbrace{\sum_{\sy{k}{k}} \sy{a}{a(k)}\,\sy{gT}{g_T}(t-\sy{k}{k}\sy{T}{T})}_{\sy{u}{u(t)}}\;e^{j\sy{w0}{\omega_0} t}\Big\}</div>
+  <ul class="lg">
+    <li data-k="ubp"><b>$u_{BP}(t)$</b> segnale trasmesso (reale, a radiofrequenza)</li>
+    <li data-k="k"><b>$k$</b> indice del simbolo</li>
+    <li data-k="a"><b>$a(k)$</b> simbolo complesso $k$-esimo, uscita del mapper (un punto della costellazione)</li>
+    <li data-k="gT"><b>$g_T(t)$</b> impulso di trasmissione (per esempio RRC)</li>
+    <li data-k="T"><b>$T$</b> periodo di simbolo <i class="u">s</i></li>
+    <li data-k="u"><b>$u(t)$</b> inviluppo complesso del segnale trasmesso</li>
+    <li data-k="w0"><b>$\omega_0$</b> pulsazione della portante <i class="u">rad/s</i></li>
+  </ul>
+</div>
+
+<p>In hardware non si moltiplica per un esponenziale complesso: si realizza la formula con un <strong>modulatore IQ</strong>, due rami reali. Parte reale e immaginaria dei simboli vengono filtrate separatamente e moltiplicate una per il coseno e una per il seno (con il segno meno) della portante:</p>
+
+<figure class="diagram wide">
+<svg viewBox="0 0 960 250" role="img" aria-label="Modulatore IQ">
+  <defs><marker id="b04" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>
+  <text x="20" y="128" class="muted">bit</text>
+  <g data-tip="Mapper: raggruppa i bit e sceglie il punto della costellazione. Esce un numero complesso a(k)"><rect class="blk a" x="60" y="95" width="100" height="56" rx="5"/><text x="110" y="128" text-anchor="middle">Mapper</text></g>
+  <text x="200" y="58" class="f1" style="fill:var(--c1)">Re{a(k)}</text>
+  <text x="200" y="208" style="fill:var(--c2)">Im{a(k)}</text>
+  <g data-tip="Filtro di trasmissione: dà a ogni simbolo la forma g_T(t)"><rect class="blk" x="290" y="45" width="100" height="44" rx="5"/><text x="340" y="72" text-anchor="middle">g_T(t)</text></g>
+  <g data-tip="Filtro di trasmissione del ramo Q"><rect class="blk" x="290" y="160" width="100" height="44" rx="5"/><text x="340" y="187" text-anchor="middle">g_T(t)</text></g>
+  <g data-tip="Moltiplicatore (mixer): u_I(t) · √2 A cos(ω₀t)"><circle class="blk b" cx="500" cy="67" r="18"/><text x="500" y="72" text-anchor="middle">×</text></g>
+  <g data-tip="Moltiplicatore: u_Q(t) · (−√2 A sin(ω₀t))"><circle class="blk b" cx="500" cy="182" r="18"/><text x="500" y="187" text-anchor="middle">×</text></g>
+  <text x="500" y="25" text-anchor="middle" class="muted">√2 A cos(ω₀t)</text>
+  <text x="500" y="235" text-anchor="middle" class="muted">−√2 A sin(ω₀t)</text>
+  <path class="wire" d="M500 32 V47" marker-end="url(#b04)"/><path class="wire" d="M500 222 V202" marker-end="url(#b04)"/>
+  <g data-tip="Sommatore: u_BP = √2 A [u_I cos − u_Q sin]"><circle class="blk" cx="640" cy="125" r="18"/><text x="640" y="130" text-anchor="middle">+</text></g>
+  <path class="wire" d="M160 115 L240 67 H288" marker-end="url(#b04)"/><path class="wire" d="M160 131 L240 182 H288" marker-end="url(#b04)"/>
+  <path class="wire s1" d="M390 67 H480" marker-end="url(#b04)"/><path class="wire s2" d="M390 182 H480" marker-end="url(#b04)"/>
+  <text x="435" y="60" text-anchor="middle" style="fill:var(--c1)">u_I(t)</text><text x="435" y="175" text-anchor="middle" style="fill:var(--c2)">u_Q(t)</text>
+  <path class="wire" d="M518 67 L622 118" marker-end="url(#b04)"/><path class="wire" d="M518 182 L622 132" marker-end="url(#b04)"/>
+  <path class="wire" d="M658 125 H760" marker-end="url(#b04)"/><text x="770" y="130">u_BP(t)</text>
+</svg>
+<figcaption>Realizzazione come modulatore IQ. Il fattore $A$ è il guadagno complessivo.</figcaption>
+</figure>
+
+<h3>Oscillatori imperfetti</h3>
+<p>Un oscillatore reale non genera esattamente $\cos(\omega_0 t)$: la sua fase deriva lentamente, e anche l'orologio che scandisce i simboli non è perfetto. Le slide aggiungono due termini di errore:</p>
+
+<div class="eq key" data-name="Trasmettitore con imperfezioni degli oscillatori">
+  <div class="tex">\sy{ubp}{u_{BP}(t)} = \sqrt2\,\Re\Big\{\underbrace{\sum_k \sy{a}{a(k)}\,\sy{gT}{g_T}(t-k\sy{T}{T}-\sy{eT}{\epsilon_T}\sy{T}{T})}_{u(t)}\;e^{j(\omega_0 t + \sy{thT}{\theta_T(t)})}\Big\}</div>
+  <ul class="lg">
+    <li data-k="ubp"><b>$u_{BP}(t)$</b> segnale trasmesso</li>
+    <li data-k="a"><b>$a(k)$</b> simboli</li>
+    <li data-k="gT"><b>$g_T$</b> impulso di trasmissione</li>
+    <li data-k="T"><b>$T$</b> periodo di simbolo <i class="u">s</i></li>
+    <li data-k="eT"><b>$\epsilon_T(t)$</b> imperfezione dell'oscillatore di temporizzazione: sposta l'istante in cui parte ogni simbolo, in frazioni di $T$</li>
+    <li data-k="thT"><b>$\theta_T(t)$</b> imperfezione dell'oscillatore di portante: una fase in più (che può anche crescere nel tempo, cioè un errore di frequenza) <i class="u">rad</i></li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Canale">Il canale e l'accesso multiplo</h2>
+
+<p>Il canale è un sistema lineare (capitolo 00), ma in generale <strong>tempo-variante</strong>: se il ricevitore si muove, le eco cambiano. Lo si descrive con una risposta all'impulso a due variabili.</p>
+
+<div class="eq key" data-name="Segnale ricevuto attraverso il canale">
+  <div class="tex">\sy{sbp}{s_{BP}(t)} = \int_{-\infty}^{t} \sy{c}{c_{BP}(t,\tau)}\;\sy{ubp}{u_{BP}}(t-\sy{tau}{\tau})\,d\sy{tau}{\tau} = \int_{-\infty}^{t} \sy{ubp}{u_{BP}(\tau)}\;\sy{c}{c_{BP}}(t,t-\tau)\,d\tau</div>
+  <ul class="lg">
+    <li data-k="sbp"><b>$s_{BP}(t)$</b> segnale che arriva all'antenna ricevente (ancora senza rumore)</li>
+    <li data-k="c"><b>$c_{BP}(t,\tau)$</b> risposta all'impulso del canale: $t$ dice <em>quando</em> la guardi (il canale cambia nel tempo), $\tau$ è il ritardo dell'eco</li>
+    <li data-k="ubp"><b>$u_{BP}$</b> segnale trasmesso</li>
+    <li data-k="tau"><b>$\tau$</b> ritardo <i class="u">s</i></li>
+  </ul>
+</div>
+
+<p>A seconda di come si comporta $c_{BP}$, ci sono quattro tipi di canale. Le due domande sono: <em>il canale cambia nel tempo?</em> e <em>ha eco abbastanza lunghe da distinguere le frequenze</em> (selettivo in frequenza)?</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Tipo</th><th>Modello</th><th>Esempi</th></tr></thead>
+  <tbody>
+    <tr><td>Tempo-variante, selettivo in frequenza</td><td>formula generale sopra, $c_{BP}(t,\tau)$</td><td>Wi-Fi, cellulare</td></tr>
+    <tr><td>Tempo-invariante, selettivo in frequenza</td><td>$s_{BP}(t)=\int_{-\infty}^t c_{BP}(\tau)u_{BP}(t-\tau)d\tau$ (convoluzione ordinaria)</td><td>cavo, fibra ottica</td></tr>
+    <tr><td>Tempo-variante, piatto in frequenza</td><td>$c_{BP}(t,\tau)=c_{BP}(t)$, $\;s_{BP}(t)=c_{BP}(t)\,u_{BP}(t)$</td><td>satellite, ponti a microonde</td></tr>
+    <tr><td>Tempo-invariante, piatto in frequenza</td><td>$c_{BP}(t,\tau)=c_{BP}$, $\;s_{BP}(t)=c_{BP}\,u_{BP}(t)$</td><td>modello teorico, per canali che variano lentamente</td></tr>
+  </tbody>
+</table></div>
+
+<div class="idea"><span class="h">Piatto contro selettivo</span>
+<p>"Piatto in frequenza" vuol dire che il canale è solo una moltiplicazione per un numero (complesso): attenua e ruota il segnale, ma non lo deforma. Succede quando le eco arrivano tutte quasi insieme rispetto alla durata del simbolo. "Selettivo" vuol dire che le eco sono abbastanza ritardate da spalmare i simboli (ISI) e da attenuare alcune frequenze più di altre. Il capitolo 05 (OFDM) nasce proprio per trasformare un canale selettivo in tanti canali piatti.</p>
+</div>
+
+<h3 id="canale-accesso">Accesso multiplo</h3>
+<p>Più utenti vogliono usare lo stesso mezzo (gli stessi fili, lo stesso cavo, la stessa zona per la trasmissione radio). Si possono separare in quattro modi:</p>
+<ul>
+  <li><strong>TDMA</strong> (<em>Time Division Multiple Access</em>): ogni utente ha i suoi intervalli di tempo.</li>
+  <li><strong>FDMA</strong> (<em>Frequency Division</em>): ogni utente ha la sua banda di frequenze.</li>
+  <li><strong>SDMA</strong> (<em>Spatial Division</em>): utenti in flussi spaziali diversi; richiede più antenne (sistemi MIMO).</li>
+  <li><strong>CDMA</strong> (<em>Code Division</em>): tutti trasmettono insieme sulla stessa banda, ma con codici diversi (ortogonali) che permettono al ricevitore di separarli.</li>
+</ul>
+
+<figure class="diagram">
+<svg viewBox="0 0 900 190" role="img" aria-label="TDMA, FDMA, CDMA sul piano tempo-frequenza">
+  <g transform="translate(20,20)">
+    <text x="0" y="0" class="muted">TDMA</text>
+    <rect class="blk a" x="0" y="12" width="60" height="120"/><rect class="blk b" x="60" y="12" width="60" height="120"/><rect class="blk c" x="120" y="12" width="60" height="120"/><rect class="blk a" x="180" y="12" width="60" height="120"/>
+    <text x="120" y="155" text-anchor="middle" class="muted">tempo →</text>
+  </g>
+  <g transform="translate(320,20)">
+    <text x="0" y="0" class="muted">FDMA</text>
+    <rect class="blk a" x="0" y="12" width="240" height="40"/><rect class="blk b" x="0" y="52" width="240" height="40"/><rect class="blk c" x="0" y="92" width="240" height="40"/>
+    <text x="120" y="155" text-anchor="middle" class="muted">tempo →  (frequenza ↑)</text>
+  </g>
+  <g transform="translate(620,20)">
+    <text x="0" y="0" class="muted">CDMA</text>
+    <rect class="blk a" x="0" y="12" width="240" height="120" style="opacity:.6"/><rect class="blk b" x="8" y="20" width="240" height="120" style="opacity:.5"/><rect class="blk c" x="16" y="28" width="240" height="120" style="opacity:.5"/>
+    <text x="128" y="90" text-anchor="middle">tutti insieme,</text><text x="128" y="106" text-anchor="middle">codici diversi</text>
+  </g>
+</svg>
+<figcaption>Ogni colore è un utente. L'SDMA aggiunge una dimensione che il disegno non ha: lo spazio.</figcaption>
+</figure>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Ricevitore">Il ricevitore: ritorno in banda base</h2>
+
+<p>All'antenna arriva il segnale passato nel canale più il rumore. Il front-end del ricevitore fa l'operazione inversa del trasmettitore: moltiplica per la portante (con il segno opposto, cioè per $e^{-j\omega_0 t}$) e filtra con un passa-basso.</p>
+
+<figure class="diagram wide">
+<svg viewBox="0 0 960 150" role="img" aria-label="Front-end del ricevitore">
+  <defs><marker id="c04" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>
+  <text x="10" y="80">s_BP(t)</text>
+  <g data-tip="Il rumore additivo gaussiano n_BP(t) si somma al segnale"><circle class="blk" cx="150" cy="75" r="16"/><text x="150" y="80" text-anchor="middle">+</text></g>
+  <text x="150" y="25" text-anchor="middle" class="muted">n_BP(t)</text><path class="wire" d="M150 32 V57" marker-end="url(#c04)"/>
+  <g data-tip="Moltiplicazione per √2 e^{−j(ω₀t+θ_R(t))}: riporta lo spettro da f₀ a zero (e crea una copia a −2f₀)"><circle class="blk b" cx="330" cy="75" r="18"/><text x="330" y="80" text-anchor="middle">×</text></g>
+  <text x="330" y="22" text-anchor="middle" class="muted">√2 e^(−j(ω₀t+θ_R(t)))</text><path class="wire" d="M330 30 V55" marker-end="url(#c04)"/>
+  <g data-tip="F(ω): filtro passa-basso analogico. Elimina il termine a 2ω₀ e il rumore fuori banda"><rect class="blk a" x="470" y="50" width="110" height="50" rx="5"/><text x="525" y="80" text-anchor="middle">F(ω)</text></g>
+  <path class="wire" d="M60 75 H132" marker-end="url(#c04)"/><path class="wire" d="M166 75 H310" marker-end="url(#c04)"/><text x="235" y="65" text-anchor="middle">r_BP(t)</text>
+  <path class="wire" d="M348 75 H468" marker-end="url(#c04)"/><text x="410" y="65" text-anchor="middle">r_d(t)</text>
+  <path class="wire" d="M580 75 H700" marker-end="url(#c04)"/><text x="710" y="80">r_f(t)</text>
+  <text x="710" y="105" class="muted">segnale convertito e filtrato</text>
+</svg>
+<figcaption>Front-end del ricevitore con l'imperfezione $\theta_R(t)$ dell'oscillatore locale.</figcaption>
+</figure>
+
+<div class="eq" data-name="Segnale ricevuto con rumore">
+  <div class="tex">\sy{rbp}{r_{BP}(t)} = \sy{sbp}{s_{BP}(t)} + \sy{nbp}{n_{BP}(t)}</div>
+  <ul class="lg">
+    <li data-k="rbp"><b>$r_{BP}(t)$</b> segnale ricevuto rumoroso</li>
+    <li data-k="sbp"><b>$s_{BP}(t)$</b> segnale uscito dal canale</li>
+    <li data-k="nbp"><b>$n_{BP}(t)$</b> rumore additivo gaussiano</li>
+  </ul>
+</div>
+
+<p>Anche l'oscillatore del ricevitore è imperfetto, con fase $\theta_R(t)$. E sia $\theta_T$ sia $\theta_R$ possono contenere un errore di frequenza: le slide scrivono $\theta(t) = 2\pi f t + \theta_0$, cioè una fase che cresce linearmente (se il ricevitore è tarato su una frequenza leggermente diversa, la differenza di fase aumenta con il tempo).</p>
+
+<h3>Il conto della conversione</h3>
+
+<div class="eq key" data-name="Conversione in banda base">
+  <div class="tex">\begin{aligned} \sy{rd}{r_d(t)} &= \sqrt2\,\sy{rbp}{r_{BP}(t)}\,e^{-j(\omega_0 t+\sy{thR}{\theta_R(t)})} = 2\,\Re\big\{\sy{r}{r(t)}e^{j(\omega_0 t+\sy{thT}{\theta_T(t)})}\big\}\,e^{-j(\omega_0 t+\theta_R(t))} \\ &= \sy{r}{r(t)}\,e^{j(\sy{thT}{\theta_T(t)}-\sy{thR}{\theta_R(t)})} + \sy{img}{r^*(t)\,e^{-j(2\omega_0 t+\theta_T(t)+\theta_R(t))}} \\ \sy{rf}{r_f(t)} &= \mathrm{LP}\{\sy{rd}{r_d(t)}\} = \sy{s}{s(t)}\,e^{j(\sy{thT}{\theta_T(t)}-\sy{thR}{\theta_R(t)})} + \sy{n}{n(t)} \end{aligned}</div>
+  <ul class="lg">
+    <li data-k="rd"><b>$r_d(t)$</b> segnale dopo la moltiplicazione (<em>down-converted</em>)</li>
+    <li data-k="rbp"><b>$r_{BP}(t)$</b> segnale ricevuto passa-banda</li>
+    <li data-k="r"><b>$r(t)$</b> inviluppo complesso del ricevuto: $r(t) = s(t)+n(t)$, con $s(t) = u(t)\otimes c(t)$</li>
+    <li data-k="thT"><b>$\theta_T(t)$</b> fase dell'oscillatore del trasmettitore</li>
+    <li data-k="thR"><b>$\theta_R(t)$</b> fase dell'oscillatore del ricevitore</li>
+    <li data-k="img"><b>termine a $2\omega_0$</b> la copia a frequenza doppia: oscilla velocissima e viene eliminata dal filtro passa-basso</li>
+    <li data-k="rf"><b>$r_f(t)$</b> uscita del filtro passa-basso $F(\omega)$</li>
+    <li data-k="s"><b>$s(t)$</b> inviluppo complesso del segnale utile</li>
+    <li data-k="n"><b>$n(t)$</b> rumore gaussiano complesso, a banda stretta, in banda base</li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">L'idea</span>
+<p>Il passaggio chiave è $\Re\{z\} = \tfrac12(z+z^*)$: il segnale reale contiene una freccia che gira in un verso ($+\omega_0$) e una che gira nell'altro ($-\omega_0$). Moltiplicando per $e^{-j\omega_0 t}$, la prima si ferma (torna in banda base, è il segnale utile) e la seconda gira due volte più veloce ($-2\omega_0$, buttata via dal filtro). Il risultato è l'inviluppo originale, <strong>ruotato</strong> della differenza di fase tra i due oscillatori $\theta_T-\theta_R$. Se gli oscillatori fossero perfetti e allineati, il ricevitore riavrebbe esattamente $s(t)+n(t)$.</p>
+</div>
+
+<h3>Il demodulatore IQ</h3>
+<p>Come in trasmissione, in hardware si usano due rami reali: si moltiplica per $\sqrt2\cos(\omega_0t+\theta_R)$ e per $-\sqrt2\sin(\omega_0t+\theta_R)$, poi due passa-basso. Usando $\Re\{z\}=(z+z^*)/2$ e $\Im\{z\} = (z-z^*)/2j$:</p>
+
+<div class="eq" data-name="Uscite del demodulatore IQ">
+  <div class="tex">\sy{rI}{r_I(t)} = \Re\big[\sy{s}{s(t)}e^{j(\theta_T(t)-\theta_R(t))}\big] + \sy{nI}{n_I(t)}, \qquad \sy{rQ}{r_Q(t)} = \Im\big[\sy{s}{s(t)}e^{j(\theta_T(t)-\theta_R(t))}\big] + \sy{nQ}{n_Q(t)}</div>
+  <ul class="lg">
+    <li data-k="rI"><b>$r_I(t)$</b> uscita del ramo in fase (moltiplicato per il coseno)</li>
+    <li data-k="rQ"><b>$r_Q(t)$</b> uscita del ramo in quadratura (moltiplicato per il seno)</li>
+    <li data-k="s"><b>$s(t)$</b> inviluppo complesso del segnale</li>
+    <li data-k="nI"><b>$n_I$</b> parte reale del rumore</li>
+    <li data-k="nQ"><b>$n_Q$</b> parte immaginaria del rumore</li>
+  </ul>
+</div>
+<p>I termini a $2\omega_0$ che nascono nei moltiplicatori vengono rimossi dai filtri passa-basso, esattamente come nel calcolo complesso.</p>
+
+<h3>Errori di fase e di frequenza sulla costellazione</h3>
+<p>La slide 36 mostra cosa succede a una QPSK con SNR = 20 dB: un errore di <strong>fase</strong> costante ruota tutta la costellazione di un angolo fisso; un errore di <strong>frequenza</strong> la fa girare continuamente, e i quattro gruppi di punti si allungano in archi.</p>
+
+<figure class="widget" id="w-offset">
+  <figcaption><b>Fase e frequenza sbagliate: la costellazione ruota</b><span>QPSK ricevuta a SNR regolabile. Aggiungi un errore di fase costante, poi un errore di frequenza (i punti più recenti sono più scuri). Spunta la compensazione: il ricevitore moltiplica per $e^{-j\phi(kT)}$ e la costellazione torna al suo posto.</span></figcaption>
+</figure>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Banda base equivalente">Il filtraggio equivalente in banda base</h2>
+
+<p>Abbiamo detto: "facciamo tutti i conti in banda base". Ma è lecito? I filtri e i canali agiscono sul segnale reale passa-banda. Il teorema seguente dice che sì, esiste sempre un filtro complesso in banda base che fa la stessa cosa.</p>
+
+<div class="eq key" data-name="Filtraggio complesso equivalente in banda base">
+  <div class="tex">\begin{aligned} &\sy{hbp}{h_{BP}(t)} = \sqrt2\,\Re\big[\sy{h}{h(t)}\,e^{j\omega_0 t}\big], \qquad \sy{ybp}{y_{BP}(t)} = \sqrt2\,\Re\big[\sy{y}{y(t)}e^{j\omega_0 t}\big] \\ &\sy{zbp}{z_{BP}(t)} = \sy{hbp}{h_{BP}(t)} \otimes \sy{ybp}{y_{BP}(t)} =: \sqrt2\,\Re\big[\sy{z}{z(t)}e^{j\omega_0 t}\big] \quad\text{con}\quad \sy{z}{z(t)} = \frac{1}{\sqrt2}\,\sy{h}{h(t)}\otimes \sy{y}{y(t)} \end{aligned}</div>
+  <ul class="lg">
+    <li data-k="hbp"><b>$h_{BP}(t)$</b> risposta all'impulso del filtro reale passa-banda</li>
+    <li data-k="h"><b>$h(t)$</b> la sua risposta "equivalente in banda base" (complessa)</li>
+    <li data-k="ybp"><b>$y_{BP}(t)$</b> segnale reale in ingresso al filtro</li>
+    <li data-k="y"><b>$y(t)$</b> il suo inviluppo complesso</li>
+    <li data-k="zbp"><b>$z_{BP}(t)$</b> uscita reale del filtro</li>
+    <li data-k="z"><b>$z(t)$</b> inviluppo complesso dell'uscita: si ottiene convolvendo direttamente gli inviluppi, con un fattore $1/\sqrt2$</li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">L'idea</span>
+<p>Il segnale e il filtro hanno ciascuno una "gobba" a $+f_0$ e una a $-f_0$. In frequenza filtrare vuol dire moltiplicare gli spettri: la gobba a $+f_0$ del segnale incontra solo la gobba a $+f_0$ del filtro (e così a $-f_0$). Le combinazioni incrociate ($+f_0$ con $-f_0$) non si sovrappongono e danno zero. Quindi basta lavorare con le gobbe a $+f_0$, cioè con gli inviluppi. Il $1/\sqrt2$ compare perché abbiamo messo un $\sqrt2$ sia nel segnale sia nel filtro: uno di troppo.</p>
+</div>
+
+<details class="proof"><summary>Dimostrazione del filtraggio equivalente <span class="sub">con il calcolo ausiliario delle slide</span></summary><div class="body">
+<p><strong>Esempio intuitivo prima.</strong> Pensa a un segnale centrato a 2 GHz con banda 20 MHz, e a un filtro centrato a 2 GHz. La parte negativa dello spettro del segnale sta tra −2,01 e −1,99 GHz; la parte positiva del filtro tra 1,99 e 2,01 GHz. Non hanno frequenze in comune, quindi il loro prodotto è zero: è tutto quello che serve.</p>
+<div class="step"><span class="sn">1</span><div>Usando $\Re(x) = (x+x^*)/2$: $z_{BP}(t) = 2\Re\{h(t)e^{j\omega_0t}\}\ast\Re\{y(t)e^{j\omega_0 t}\} = \tfrac12\big(he^{j\omega_0 t}+h^*e^{-j\omega_0t}\big)\ast\big(ye^{j\omega_0t}+y^*e^{-j\omega_0t}\big)$.</div></div>
+<div class="step"><span class="sn">2</span><div>Si sviluppa in quattro integrali di convoluzione: $(he)\ast(ye)$, $(h^*e^-)\ast(y^*e^-)$, $(he)\ast(y^*e^-)$, $(h^*e^-)\ast(ye)$.</div></div>
+<div class="step"><span class="sn">3</span><div>Primo integrale: $\int h(\tau)e^{j\omega_0\tau}y(t-\tau)e^{j\omega_0(t-\tau)}d\tau = \big(\int h(\tau)y(t-\tau)d\tau\big)e^{j\omega_0 t} = (h\ast y)(t)\,e^{j\omega_0 t}$. Il secondo è il suo coniugato.</div></div>
+<div class="step"><span class="sn">4</span><div>Terzo integrale: $\int h(\tau)e^{j\omega_0\tau}y^*(t-\tau)e^{-j\omega_0(t-\tau)}d\tau = \big(h(t)e^{j2\omega_0 t}\ast y^*(t)\big)e^{-j\omega_0 t}$. In frequenza è $\mathcal F^{-1}\{H(f-2f_0)\,Y^*(-f)\}$: $H$ spostato a $2f_0$ non si sovrappone a $Y^*(-f)$, che è in banda base. Il prodotto è zero, quindi l'integrale è zero. Il quarto è il coniugato: zero anche lui.</div></div>
+<div class="step"><span class="sn">5</span><div>Resta $z_{BP}(t) = \tfrac12\big[(h\ast y)e^{j\omega_0 t} + (h\ast y)^*e^{-j\omega_0 t}\big] = \Re\{(h\ast y)(t)e^{j\omega_0t}\} = \sqrt2\,\Re\big\{\tfrac{1}{\sqrt2}(h\ast y)(t)\,e^{j\omega_0 t}\big\}$, cioè $z = \tfrac1{\sqrt2}\,h\ast y$. ∎</div></div>
+</div></details>
+
+<div class="example"><span class="h">Esercitazione 3, domanda 3: i quattro filtri reali</span>
+<p>Un filtro complesso in banda base, in hardware, è fatto di filtri reali. Scrivendo $h = h_I + jh_Q$ e $y = y_I + jy_Q$ e sviluppando il prodotto (di convoluzione) di due numeri complessi:</p>
+<p>$\Re\{z\} = \tfrac{1}{\sqrt2}\big[\Re h \ast \Re y - \Im h\ast \Im y\big]$, &nbsp;&nbsp; $\Im\{z\} = \tfrac1{\sqrt2}\big[\Re h\ast \Im y + \Im h\ast\Re y\big]$.</p>
+<p>Servono quattro filtri reali incrociati. Se il filtro passa-banda è simmetrico attorno a $f_0$, $h$ è reale ($\Im h = 0$) e bastano due filtri uguali, uno per ramo.</p>
+</div>
+
+<h3>Il modello completo in banda base</h3>
+<p>Ora possiamo sostituire tutta la catena reale (modulatore, portante, canale, demodulatore) con il suo equivalente in banda base. Restano solo le cose che contano: simboli, impulso, rotazioni dovute agli oscillatori, canale, rumore.</p>
+
+<figure class="diagram wide">
+<svg viewBox="0 0 960 120" role="img" aria-label="Modello equivalente in banda base">
+  <defs><marker id="d04" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>
+  <g data-tip="Bit → simboli a(k)"><rect class="blk a" x="10" y="40" width="80" height="44" rx="5"/><text x="50" y="67" text-anchor="middle">mapper</text></g>
+  <g data-tip="Impulso di trasmissione"><rect class="blk" x="120" y="40" width="80" height="44" rx="5"/><text x="160" y="67" text-anchor="middle">g_T(t)</text></g>
+  <g data-tip="Rotazione dovuta all'oscillatore del trasmettitore"><circle class="blk b" cx="250" cy="62" r="16"/><text x="250" y="67" text-anchor="middle">×</text></g><text x="250" y="25" text-anchor="middle" class="muted">e^(jθ_T(t))</text>
+  <g data-tip="Canale equivalente in banda base c(t,τ)"><rect class="blk d" x="300" y="40" width="100" height="44" rx="5"/><text x="350" y="67" text-anchor="middle">c(t,τ)</text></g>
+  <g data-tip="Rumore complesso n(t)"><circle class="blk" cx="450" cy="62" r="16"/><text x="450" y="67" text-anchor="middle">+</text></g><text x="450" y="25" text-anchor="middle" class="muted">n(t)</text>
+  <g data-tip="Rotazione inversa dell'oscillatore del ricevitore"><circle class="blk b" cx="520" cy="62" r="16"/><text x="520" y="67" text-anchor="middle">×</text></g><text x="520" y="25" text-anchor="middle" class="muted">e^(−jθ_R(t))</text>
+  <g data-tip="Filtro passa-basso del front-end"><rect class="blk a" x="570" y="40" width="80" height="44" rx="5"/><text x="610" y="67" text-anchor="middle">F(ω)</text></g>
+  <path class="wire" d="M90 62 H118" marker-end="url(#d04)"/><path class="wire" d="M200 62 H232" marker-end="url(#d04)"/><path class="wire" d="M266 62 H298" marker-end="url(#d04)"/><path class="wire" d="M400 62 H432" marker-end="url(#d04)"/><path class="wire" d="M466 62 H502" marker-end="url(#d04)"/><path class="wire" d="M536 62 H568" marker-end="url(#d04)"/><path class="wire" d="M650 62 H700" marker-end="url(#d04)"/>
+  <text x="210" y="100" class="muted">u(t)</text><text x="710" y="67">r_f(t)</text>
+</svg>
+<figcaption>Modello equivalente complesso in banda base delle slide.</figcaption>
+</figure>
+
+<div class="eq key" data-name="Modello equivalente in banda base">
+  <div class="tex">\begin{aligned} &\text{selettivo in frequenza:} && \sy{rf}{r_f(t)} = e^{j(\sy{thT}{\theta_T(t)}-\sy{thR}{\theta_R(t)})}\int_{-\infty}^{t}\sy{c}{c(t,\tau)}\,\sy{u}{u}\big(t-\sy{eps}{\epsilon(t)}T-\tau\big)\,d\tau + \sy{n}{n(t)} \\ &\text{piatto in frequenza:} && \sy{rf}{r_f(t)} = \sy{c}{c(t)}\,\sy{u}{u}\big(t-\sy{eps}{\epsilon(t)}T\big)\,e^{j(\sy{thT}{\theta_T(t)}-\sy{thR}{\theta_R(t)})} + \sy{n}{n(t)} \end{aligned}</div>
+  <ul class="lg">
+    <li data-k="rf"><b>$r_f(t)$</b> segnale ricevuto in banda base, filtrato</li>
+    <li data-k="thT"><b>$\theta_T(t)$</b> fase dell'oscillatore di trasmissione</li>
+    <li data-k="thR"><b>$\theta_R(t)$</b> fase dell'oscillatore di ricezione</li>
+    <li data-k="c"><b>$c(t,\tau)$, $c(t)$</b> canale equivalente in banda base: nel caso piatto è un solo numero complesso (che può variare nel tempo)</li>
+    <li data-k="u"><b>$u(t)$</b> inviluppo complesso trasmesso</li>
+    <li data-k="eps"><b>$\epsilon(t)$</b> errore di temporizzazione complessivo (in frazioni di $T$)</li>
+    <li data-k="n"><b>$n(t)$</b> rumore complesso gaussiano</li>
+  </ul>
+</div>
+
+<div class="exam"><span class="h">Per l'esame</span>
+<p>Saper scrivere e spiegare il modello piatto: <em>il ricevuto è il trasmesso, ritardato di $\epsilon T$, moltiplicato per il guadagno complesso del canale $c$, ruotato della differenza di fase degli oscillatori, più rumore</em>. Tutto il resto del capitolo è come annullare ciascuno di questi effetti.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 id="rivelazione" data-short="Filtro adattato">Rivelazione ottima con il filtro adattato</h2>
+
+<p>Il ricevitore ha $r_f(t)$, un segnale continuo e rumoroso. Deve decidere quale simbolo è stato trasmesso in ogni intervallo. Il primo passo è filtrarlo con il filtro che massimizza il rapporto segnale/rumore nell'istante di campionamento: il <strong>filtro adattato</strong> (<em>matched filter</em>).</p>
+
+<div class="eq key" data-name="Filtro adattato (canale piatto)">
+  <div class="tex">\sy{GMF}{G_{MF}(f)} = \sy{GT}{G_T^*(f)} \quad\longleftrightarrow\quad \sy{gMF}{g_{MF}(t)} = \sy{gT}{g_T^*(-t)}, \qquad \sy{g}{g(t)} = \sy{gMF}{g_{MF}(t)} \ast \sy{gT}{g_T(t)}</div>
+  <ul class="lg">
+    <li data-k="GMF"><b>$G_{MF}(f)$</b> risposta in frequenza del filtro adattato</li>
+    <li data-k="GT"><b>$G_T^*(f)$</b> coniugato dello spettro dell'impulso trasmesso</li>
+    <li data-k="gMF"><b>$g_{MF}(t)$</b> risposta all'impulso del filtro adattato: è l'impulso trasmesso <em>ribaltato nel tempo</em> (e coniugato)</li>
+    <li data-k="gT"><b>$g_T(t)$</b> impulso di trasmissione</li>
+    <li data-k="g"><b>$g(t)$</b> impulso complessivo dopo il filtro adattato: con impulsi root-Nyquist è un impulso di Nyquist</li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Perché proprio l'impulso ribaltato</span>
+<p>Filtrare con $g_T(-t)$ e campionare equivale a calcolare la <em>correlazione</em> tra il segnale ricevuto e la forma d'onda attesa: "quanto il ricevuto assomiglia al mio impulso". Il segnale utile si somma in modo coerente (tutti i contributi con lo stesso segno), il rumore invece in modo casuale e in parte si cancella. È lo stesso principio per cui, in una stanza rumorosa, riconosci il tuo nome: sai che forma ha.</p>
+</div>
+
+<p>Dopo il filtro adattato, il segnale è $r_f(t)\ast g_{MF}(t) = c(t)\sum_m a(m)g(t-mT) + n_{MF}(t)$, dove $n_{MF}$ è il rumore filtrato. Campionando negli istanti $kT$ e usando la proprietà di Nyquist $g(kT)=\delta_k$, tutti i simboli tranne il $k$-esimo spariscono:</p>
+
+<div class="eq key" data-name="Uscita campionata del filtro adattato">
+  <div class="tex">\sy{z}{z(k)} = \big.\sy{rf}{r_f(t)}\ast \sy{gMF}{g_{MF}(t)}\big|_{kT} = \sy{c}{c(kT)}\sum_m \sy{a}{a(m)}\,\sy{g}{g}(kT-mT) + \sy{n}{n_{MF}(kT)} = \sy{c}{c(kT)}\,\sy{a}{a(k)} + \sy{n}{n_{MF}(kT)}</div>
+  <ul class="lg">
+    <li data-k="z"><b>$z(k)$</b> campione all'uscita del filtro adattato per il simbolo $k$</li>
+    <li data-k="rf"><b>$r_f(t)$</b> segnale ricevuto in banda base</li>
+    <li data-k="gMF"><b>$g_{MF}$</b> filtro adattato</li>
+    <li data-k="c"><b>$c(kT)$</b> guadagno complesso del canale in quell'istante</li>
+    <li data-k="a"><b>$a(k)$</b> il simbolo trasmesso: è quello che vogliamo scoprire</li>
+    <li data-k="g"><b>$g(kT-mT)$</b> vale 1 per $m=k$ e 0 altrimenti (Nyquist)</li>
+    <li data-k="n"><b>$n_{MF}(kT)$</b> campione di rumore filtrato</li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Decisione a minima distanza">
+  <div class="tex">\sy{ah}{\hat a(k)} = \arg\min_{\sy{a}{a(k)}}\;\big|\sy{z}{z(k)} - \sy{c}{c(kT)}\,\sy{a}{a(k)}\big|^2</div>
+  <ul class="lg">
+    <li data-k="ah"><b>$\hat a(k)$</b> stima del simbolo: il cappello indica "deciso dal ricevitore"</li>
+    <li data-k="a"><b>$a(k)$</b> si provano tutti i simboli della costellazione</li>
+    <li data-k="z"><b>$z(k)$</b> campione ricevuto</li>
+    <li data-k="c"><b>$c(kT)$</b> canale, che si suppone noto: ogni simbolo candidato viene prima moltiplicato per $c$</li>
+  </ul>
+</div>
+<p>In parole: si sceglie il punto della costellazione (scalato e ruotato dal canale) più vicino al campione ricevuto. Sono le regioni di decisione disegnate nell'esploratore di costellazioni.</p>
+
+<figure class="widget" id="w-mf">
+  <figcaption><b>Il filtro adattato tira fuori i simboli dal rumore</b><span>Sopra: simboli ±1 con impulso rettangolare, sepolti nel rumore. Sotto: uscita del filtro adattato (per un rettangolo è un "integra e scarica"); i punti sono i campioni negli istanti $kT$. Abbassa l'SNR e conta gli errori.</span></figcaption>
+</figure>
+
+<details class="check"><summary>Verifica <span class="sub">filtro adattato</span></summary><div class="body">
+<p>1. L'impulso trasmesso è un rettangolo di durata $T$. Com'è il filtro adattato? <em>Ancora un rettangolo (ribaltato, cioè uguale). L'impulso complessivo $g = g_{MF}\ast g_T$ è un triangolo largo $2T$: vale 1 in 0 e 0 in $\pm T$, quindi è di Nyquist.</em></p>
+<p>2. Cosa fa la decisione a minima distanza se il canale ruota la costellazione di 30° e il ricevitore non lo sa? <em>Confronta con i punti non ruotati: con QPSK, oltre i 45° di rotazione sbaglia sempre. Per questo serve la sincronizzazione di fase.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Sincronizzazione">Sincronizzazione</h2>
+
+<p>Con le imperfezioni il campione all'uscita del filtro adattato diventa:</p>
+
+<div class="eq key" data-name="Uscita del filtro adattato con imperfezioni">
+  <div class="tex">\big.\sy{rf}{r_f}\ast g_{MF}\big|_{kT} = \sy{c}{c(kT)}\sum_m \sy{a}{a(m)}\,g\big(kT-mT-\sy{eps}{\epsilon(kT)}T\big)\,e^{j\sy{phi}{\phi(kT)}} + \sy{n}{n_{MF}(kT)}, \qquad \sy{phi}{\phi(t)} = \sy{thT}{\theta_T(t)} - \sy{thR}{\theta_R(t)}</div>
+  <ul class="lg">
+    <li data-k="rf"><b>$r_f$</b> segnale ricevuto</li>
+    <li data-k="c"><b>$c(kT)$</b> canale</li>
+    <li data-k="a"><b>$a(m)$</b> simboli trasmessi</li>
+    <li data-k="eps"><b>$\epsilon(kT)$</b> errore di temporizzazione: campioniamo fuori dal punto in cui gli altri impulsi valgono zero, quindi rientra l'ISI</li>
+    <li data-k="phi"><b>$\phi(t)$</b> errore di fase: differenza tra le fasi dei due oscillatori. Ruota il campione</li>
+    <li data-k="thT"><b>$\theta_T$</b> fase del trasmettitore</li>
+    <li data-k="thR"><b>$\theta_R$</b> fase del ricevitore</li>
+    <li data-k="n"><b>$n_{MF}$</b> rumore</li>
+  </ul>
+</div>
+<p>Le slide concludono: <em>la rivelazione come sopra non funziona più!</em> Bisogna stimare e correggere $\epsilon$ e $\phi$. Questa è la <strong>sincronizzazione</strong>.</p>
+
+<h3>Perché ce n'è bisogno, e di che tipo</h3>
+<p>Il demodulatore campiona una volta per periodo di simbolo, ma il ricevitore non sa a priori <em>quando</em>: la temporizzazione va ricavata dal segnale stesso. Gli sfasamenti di portante e di simbolo nascono da: ritardo di propagazione, oscillatori di trasmettitore e ricevitore non sincroni, e oscillatori che derivano nel tempo. La demodulazione <em>coerente</em> richiede una portante in ricezione con la fase giusta; sia quella coerente sia quella non coerente richiedono la sincronizzazione di simbolo.</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Sincronizzazione</th><th>Domanda a cui risponde</th></tr></thead>
+  <tbody>
+    <tr><td>di fase di simbolo</td><td>in quale istante, dentro ogni intervallo $T$, campionare?</td></tr>
+    <tr><td>di frequenza di simbolo</td><td>quanto spesso campionare? (il clock del ricevitore va alla stessa velocità di quello del trasmettitore?)</td></tr>
+    <tr><td>di fase di portante</td><td>allineare la fase della portante del ricevitore a quella del trasmettitore</td></tr>
+    <tr><td>di frequenza di portante</td><td>allineare la frequenza della portante del ricevitore a quella del trasmettitore</td></tr>
+    <tr><td>di trama (<em>frame</em>)</td><td>dove comincia ogni blocco di dati (l'intestazione)?</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Sincronizzazione di tempo</h3>
+<p>Se campioniamo all'istante giusto, spostato del ritardo, $kT + \epsilon(kT)T$, i due ritardi si cancellano dentro $g$ e torna il vantaggio degli impulsi di Nyquist:</p>
+
+<div class="eq" data-name="Campionamento all'istante corretto">
+  <div class="tex">\begin{aligned} \sy{z}{z}\big(kT+\sy{eps}{\epsilon(kT)}T\big) &= \sy{c}{c(kT)}\sum_m \sy{a}{a(m)}\,g\big(kT+\epsilon(kT)T-mT-\epsilon(kT)T\big)\,e^{j\phi(kT+\epsilon(kT)T)} + n_{MF}(\cdot) \\ &= \sy{c}{c(kT)}\,\sy{a}{a(k)}\,e^{j\sy{phi}{\phi(kT)}} + \sy{n}{n_{MF}(kT)} \end{aligned}</div>
+  <ul class="lg">
+    <li data-k="z"><b>$z(\cdot)$</b> uscita del filtro adattato campionata all'istante corretto</li>
+    <li data-k="eps"><b>$\epsilon(kT)$</b> errore di temporizzazione stimato e compensato</li>
+    <li data-k="c"><b>$c(kT)$</b> canale</li>
+    <li data-k="a"><b>$a(k)$</b> simbolo</li>
+    <li data-k="phi"><b>$\phi(kT)$</b> errore di fase, ancora presente</li>
+    <li data-k="n"><b>$n_{MF}$</b> rumore</li>
+  </ul>
+</div>
+<p>Nota delle slide: nel termine di fase e nel rumore il piccolo spostamento $\epsilon(kT)T$ si può trascurare, perché sono comunque processi sconosciuti e uno spostamento temporale non cambia nulla.</p>
+
+<h3>Sincronizzazione di fase</h3>
+<p>Resta la rotazione $e^{j\phi}$. Si corregge con la rotazione opposta nel piano complesso:</p>
+
+<div class="eq key" data-name="Correzione di fase per rotazione">
+  <div class="tex">\sy{z}{z}\big(kT+\epsilon(kT)T\big)\,e^{-j\sy{phi}{\phi(kT)}} = \sy{c}{c(kT)}\,\sy{a}{a(k)} + \sy{np}{n'_{MF}(kT)}, \qquad \sy{ah}{\hat a(k)} = \arg\min_{a(k)}\Big|z\big(kT+\epsilon(kT)T\big)e^{-j\phi(kT)} - c(kT)\,a(k)\Big|^2</div>
+  <ul class="lg">
+    <li data-k="z"><b>$z(\cdot)$</b> campione all'istante corretto</li>
+    <li data-k="phi"><b>$\phi(kT)$</b> errore di fase stimato: moltiplicare per $e^{-j\phi}$ ruota all'indietro dello stesso angolo</li>
+    <li data-k="c"><b>$c(kT)$</b> canale</li>
+    <li data-k="a"><b>$a(k)$</b> simbolo</li>
+    <li data-k="np"><b>$n'_{MF}$</b> rumore ruotato: ha la stessa statistica di $n_{MF}$ perché il rumore gaussiano complesso è invariante per rotazione (una nuvola circolare ruotata è la stessa nuvola)</li>
+    <li data-k="ah"><b>$\hat a(k)$</b> decisione, ora di nuovo come nel caso ideale</li>
+  </ul>
+</div>
+
+<h3>Sincronizzazione nei ricevitori analogici: il PLL</h3>
+<p>Nei ricevitori analogici tempo, fase e frequenza si sincronizzano con un <strong>oscillatore controllato in tensione</strong> (VCO), la cui frequenza è proporzionale alla tensione d'ingresso. Fase e frequenza si sincronizzano agendo sul segnale di conversione: quando la fase del VCO è regolata in modo che $\theta_R(t) = \theta_T(t)$, l'errore $\phi(t)$ è zero. Si stima l'errore $\phi(t)$ e la stima pilota l'oscillatore in un anello di retroazione: è il <strong>Phase Locked Loop</strong> (PLL). Lo stesso schema vale per la temporizzazione: l'istante di campionamento è generato da un oscillatore di simbolo, e l'errore di temporizzazione stimato lo corregge finché l'errore residuo è zero.</p>
+
+<figure class="widget" id="w-pll">
+  <figcaption><b>Un anello ad aggancio di fase (PLL) giocattolo</b><span>L'oscillatore del ricevitore parte con una fase e una frequenza sbagliate. A ogni simbolo il PLL misura l'errore di fase e corregge: un termine proporzionale (insegue la fase) e uno integrale (impara la differenza di frequenza). Guadagni troppo bassi: aggancio lento. Troppo alti: oscillazioni.</span></figcaption>
+</figure>
+
+<details class="check"><summary>Verifica <span class="sub">sincronizzazione</span></summary><div class="body">
+<p>1. Un errore di frequenza di portante di 100 Hz con simboli a 1 Msimbolo/s: di quanto ruota la costellazione da un simbolo al successivo? <em>$360^\circ\cdot 100\cdot10^{-6} = 0{,}036^\circ$ per simbolo; dopo 10.000 simboli, 360°. Un errore di frequenza diventa un errore di fase che cresce.</em></p>
+<p>2. Perché ruotare il rumore non cambia le prestazioni? <em>Il rumore complesso gaussiano ha densità a simmetria circolare: la sua statistica non dipende dalla direzione.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Ricevitore digitale">Il ricevitore digitale</h2>
+
+<h3>Il front-end, rivisto</h3>
+<p>Ci sono varie opzioni per arrivare dall'antenna ai campioni digitali:</p>
+<ul>
+  <li><strong>Ricevitore eterodina (a frequenza intermedia, IF)</strong>: prima conversione a una frequenza intermedia fissa (oscillatore impostato da un sintetizzatore di frequenza, con regolazione fine dal back-end), filtro passa-banda che estrae la banda utile e controllo del guadagno, poi conversione in banda base complessa con un demodulatore IQ. La differenza residua $\Delta\omega$ tra le frequenze produce un fasore che ruota lentamente.</li>
+  <li><strong>Ricevitore a conversione diretta</strong>: si va direttamente in banda base complessa con il demodulatore IQ (oscillatore dal sintetizzatore, regolazione fine dal back-end). Anche qui il $\Delta\omega$ residuo produce un fasore che ruota lentamente.</li>
+  <li><strong>Dove campionare</strong>: in banda base (campionamento IQ), alla frequenza intermedia (<em>IF sampling</em>) o, nei sistemi più avanzati, direttamente a radiofrequenza (<em>RF sampling</em>). Più vicino all'antenna si mette l'ADC, più cose si fanno in digitale, ma più l'ADC deve essere veloce. Heinen spiega nel capitolo 09 perché "un ADC attaccato all'antenna" non è ancora realistico.</li>
+</ul>
+
+<h3>Il modello con l'ADC</h3>
+<p>L'ADC (campionamento e quantizzazione) prende campioni a intervalli $T_S$, in generale diversi dal periodo di simbolo $T$:</p>
+
+<div class="eq" data-name="Modello di trasmissione per il ricevitore digitale (canale piatto)">
+  <div class="tex">\begin{aligned} \sy{rf}{r_f(kT_S)} &= \sy{c}{c(kT_S)}\,\sy{u}{u}\big(kT_S-\epsilon(kT_S)T\big)\,e^{j(\theta_T(kT_S)-\theta_R(kT_S))} + \sy{n}{n(kT_S)} \\ &= \sy{c}{c(kT_S)}\sum_i \sy{a}{a(i)}\,\sy{gT}{g_T}\big(kT_S-iT-\sy{eps}{\epsilon(kT_S)}T\big)\,e^{j(\theta_T(kT_S)-\theta_R(kT_S))} + \sy{n}{n(kT_S)} \end{aligned}</div>
+  <ul class="lg">
+    <li data-k="rf"><b>$r_f(kT_S)$</b> campione $k$-esimo all'uscita dell'ADC</li>
+    <li data-k="c"><b>$c(kT_S)$</b> canale</li>
+    <li data-k="u"><b>$u(\cdot)$</b> inviluppo trasmesso</li>
+    <li data-k="a"><b>$a(i)$</b> simboli</li>
+    <li data-k="gT"><b>$g_T$</b> impulso di trasmissione</li>
+    <li data-k="eps"><b>$\epsilon(kT_S)$</b> errore di temporizzazione</li>
+    <li data-k="n"><b>$n(kT_S)$</b> rumore campionato</li>
+  </ul>
+</div>
+
+<h3 id="sincronizzazione">Sincronizzazione nei ricevitori digitali</h3>
+<p>Le differenze concettuali rispetto al ricevitore analogico:</p>
+<ul>
+  <li><strong>Frequenza, sincronizzazione grossolana</strong>: tramite il sintetizzatore di frequenza (analogico).</li>
+  <li><strong>Frequenza fine e fase</strong>: nel dominio digitale, con una rotazione complessa del segnale ricevuto, moltiplicandolo per $e^{-j\phi(kT_S)}$.</li>
+  <li><strong>Clock dell'ADC libero</strong>: il clock di campionamento <em>non</em> è sincrono con i simboli. La temporizzazione si sistema in digitale, calcolando il valore del segnale negli istanti giusti per <strong>interpolazione</strong> tra campioni vicini e scartando i campioni in più (<strong>decimazione</strong>).</li>
+  <li><strong>Stima digitale</strong> di frequenza, fase e temporizzazione.</li>
+</ul>
+
+<figure class="widget" id="w-interp">
+  <figcaption><b>Clock libero, interpolazione e decimazione</b><span>L'ADC campiona a $T_S$ (punti blu) senza sapere dove sono i simboli. Gli istanti ottimi sono a multipli di $T$ più un ritardo (linee magenta). Il ricevitore interpola il segnale in quei punti (punti verdi) e butta via il resto. Prova a cambiare il rapporto $T/T_S$ e il ritardo.</span></figcaption>
+</figure>
+
+<p>L'ultima figura della lezione mostra il diagramma a occhio del segnale ricevuto, fortemente sovracampionato, con le posizioni in cui possono cadere i campioni: ottimo (al centro dell'occhio), reale (dove capita il clock libero) e sovracampionato. Un campione ricevuto può cadere ovunque sull'occhio; l'interpolazione lo riporta al centro.</p>
+
+<figure class="diagram wide">
+<svg viewBox="0 0 960 200" role="img" aria-label="Schema a blocchi di un tipico ricevitore digitale">
+  <defs><marker id="e04" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>
+  <g data-tip="Front-end analogico: LNA, conversione (eterodina o diretta), filtro, controllo del guadagno"><rect class="blk b" x="10" y="60" width="120" height="50" rx="5"/><text x="70" y="82" text-anchor="middle">front-end</text><text x="70" y="98" text-anchor="middle" class="muted">analogico</text></g>
+  <g data-tip="Convertitore analogico-digitale con clock libero"><rect class="blk" x="160" y="60" width="80" height="50" rx="5"/><text x="200" y="90" text-anchor="middle">ADC</text></g>
+  <g data-tip="Correzione fine di frequenza e fase: moltiplicazione per e^{−jφ(kT_S)}"><rect class="blk a" x="270" y="60" width="120" height="50" rx="5"/><text x="330" y="82" text-anchor="middle">derotazione</text><text x="330" y="98" text-anchor="middle" class="muted">e^(−jφ)</text></g>
+  <g data-tip="Filtro adattato digitale (per esempio RRC)"><rect class="blk a" x="420" y="60" width="110" height="50" rx="5"/><text x="475" y="82" text-anchor="middle">filtro</text><text x="475" y="98" text-anchor="middle" class="muted">adattato</text></g>
+  <g data-tip="Interpolatore e decimatore: porta i campioni sugli istanti di simbolo kT + εT"><rect class="blk a" x="560" y="60" width="120" height="50" rx="5"/><text x="620" y="82" text-anchor="middle">interpolazione</text><text x="620" y="98" text-anchor="middle" class="muted">e decimazione</text></g>
+  <g data-tip="Decisione a minima distanza e conversione simboli → bit"><rect class="blk a" x="710" y="60" width="100" height="50" rx="5"/><text x="760" y="90" text-anchor="middle">decisore</text></g>
+  <g data-tip="Stimatori di frequenza, fase e temporizzazione: chiudono gli anelli di retroazione"><rect class="blk d" x="380" y="150" width="300" height="40" rx="5"/><text x="530" y="175" text-anchor="middle">stima di frequenza, fase, temporizzazione</text></g>
+  <path class="wire" d="M130 85 H158" marker-end="url(#e04)"/><path class="wire" d="M240 85 H268" marker-end="url(#e04)"/><path class="wire" d="M390 85 H418" marker-end="url(#e04)"/><path class="wire" d="M530 85 H558" marker-end="url(#e04)"/><path class="wire" d="M680 85 H708" marker-end="url(#e04)"/><path class="wire" d="M810 85 H880" marker-end="url(#e04)"/><text x="890" y="90">bit</text>
+  <path class="wire" d="M760 110 V170 H682" marker-end="url(#e04)"/><path class="wire" d="M450 150 V128 H330 V112" marker-end="url(#e04)" stroke-dasharray="4 3"/><path class="wire" d="M620 150 V112" marker-end="url(#e04)" stroke-dasharray="4 3"/><path class="wire" d="M400 170 H70 V112" marker-end="url(#e04)" stroke-dasharray="4 3"/>
+  <text x="200" y="185" class="muted">correzione grossolana via sintetizzatore</text>
+</svg>
+<figcaption>Schema a blocchi tipico di un ricevitore digitale (semplificato). Le linee tratteggiate sono le correzioni in retroazione.</figcaption>
+</figure>
+
+<div class="exam"><span class="h">Riassunto per l'esame</span>
+<ul>
+  <li>$s_{BP}(t)=\sqrt2\Re\{s(t)e^{j\omega_0t}\}$, $s = s_I + js_Q$; perché il $\sqrt2$; spettri $S_{BP}(f) = \tfrac1{\sqrt2}[S(f-f_0)+S^*(-f-f_0)]$.</li>
+  <li>Formule di M-QAM e M-PSK; inviluppo costante della PSK solo con impulso rettangolare; alfabeto $\pm(2k+1)$, $\sigma_A^2$ e il compromesso potenza/banda.</li>
+  <li>Criterio di Nyquist, raised cosine e roll-off, banda $(1+\alpha)/2T$, $|G_T| = \sqrt{|G_{\mathrm{Nyquist}}|}$, diagramma a occhio.</li>
+  <li>Modello del trasmettitore con $\theta_T$, $\epsilon_T$; i quattro tipi di canale; TDMA/FDMA/SDMA/CDMA.</li>
+  <li>Conversione in banda base: da dove viene il termine a $2\omega_0$ e perché resta $e^{j(\theta_T-\theta_R)}$.</li>
+  <li>Filtraggio equivalente $z = \tfrac1{\sqrt2}h\ast y$ (con l'argomento degli spettri che non si sovrappongono).</li>
+  <li>Filtro adattato $g_{MF}(t) = g_T^*(-t)$, campione $c(kT)a(k)+n$, decisione $\arg\min$; sincronizzazione di tempo (campionare a $kT+\epsilon T$) e di fase (ruotare di $e^{-j\phi}$); i cinque tipi di sincronizzazione; PLL.</li>
+</ul>
+</div>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>00 Kit di sopravvivenza · Appunti PDCSN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../../assets/study-quizzes.css?v=2">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/core.js"></script>
+<script defer src="00-kit.js"></script>
+<script defer src="../../assets/study-quizzes.js?v=2"></script>
+<script defer src="../quizzes.js?v=2"></script>
+</head>
+<body data-root=".." data-chapter="00-kit">
+<main id="content">
+
+<header class="chapter-head">
+  <p class="where">Capitolo 00 · prerequisiti che il corso dà per scontati</p>
+  <h1>Kit di sopravvivenza</h1>
+  <p class="lede">Il corso parla di segnali, spettri, decibel e numeri complessi come se fossero ovvi. Non lo sono. Qui c'è il minimo indispensabile, costruito da zero, per capire tutto il resto. Niente teoria in più del necessario: ogni strumento è qui perché verrà usato.</p>
+  <div class="roadmap"><b>In questo capitolo</b>
+    <ol>
+      <li>I decibel, cioè come gli ingegneri RF fanno i conti a somme invece che a moltiplicazioni</li>
+      <li>La sinusoide: ampiezza, frequenza, fase</li>
+      <li>Lo spettro: guardare un segnale "per frequenze" invece che nel tempo</li>
+      <li>Numeri complessi e fasori: perché $e^{j\omega t}$ è ovunque</li>
+      <li>Moltiplicare due sinusoidi sposta le frequenze (la base di modulazione e mixer)</li>
+      <li>Filtri, risposta all'impulso e convoluzione</li>
+      <li>Campionamento</li>
+      <li>Rumore, potenza, energia e la funzione $Q$</li>
+    </ol>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<section>
+<h2 id="decibel" data-short="Decibel">I decibel</h2>
+
+<p>Nelle comunicazioni le potenze spaziano su ordini di grandezza enormi. Un trasmettitore Wi-Fi emette circa 0,1 W; al ricevitore, a qualche decina di metri, arriva magari un miliardesimo di miliardesimo di quella potenza. Scrivere $10^{-12}$ W, $3{,}2\cdot 10^{-13}$ W e moltiplicare guadagni per attenuazioni è scomodo e facile da sbagliare. La soluzione è il logaritmo.</p>
+
+<div class="eq key" data-name="Rapporto di potenze in decibel">
+  <div class="tex">\sy{X}{X_{\mathrm{dB}}} = 10\,\log_{10}\!\left(\frac{\sy{P1}{P_1}}{\sy{P2}{P_2}}\right)</div>
+  <ul class="lg">
+    <li data-k="X"><b>$X_{\mathrm{dB}}$</b> lo stesso rapporto espresso in decibel <i class="u">dB</i></li>
+    <li data-k="P1"><b>$P_1$</b> una potenza (per esempio in uscita da un amplificatore) <i class="u">W</i></li>
+    <li data-k="P2"><b>$P_2$</b> la potenza di riferimento con cui la confronti (per esempio in ingresso) <i class="u">W</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">L'idea</span>
+<p>Il logaritmo trasforma le moltiplicazioni in somme: $\log(a\cdot b)=\log a+\log b$. Una catena di blocchi che moltiplicano la potenza (guadagno di un'antenna, perdita di un cavo, attenuazione dello spazio libero) diventa una semplice colonna di somme e sottrazioni. Tutto il <em>link budget</em> del capitolo 02 è esattamente questo.</p>
+</div>
+
+<p>Tre valori da sapere a memoria, perché permettono di fare quasi tutti i conti a mente:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Rapporto lineare</th><th class="num">in dB</th><th>Come ricordarlo</th></tr></thead>
+  <tbody>
+    <tr><td>×2 (doppio)</td><td class="num">+3 dB</td><td>$10\log_{10}2 = 3{,}01$</td></tr>
+    <tr><td>×10</td><td class="num">+10 dB</td><td>per definizione</td></tr>
+    <tr><td>×100, ×1000</td><td class="num">+20, +30 dB</td><td>ogni zero vale 10 dB</td></tr>
+    <tr><td>×1/2 (metà)</td><td class="num">−3 dB</td><td>dimezzare = togliere 3 dB</td></tr>
+    <tr><td>×1 (nessun cambiamento)</td><td class="num">0 dB</td><td>$\log 1 = 0$</td></tr>
+  </tbody>
+</table></div>
+
+<h3>dBm, dBW, dBi, dBc: il dB con un riferimento fisso</h3>
+<p>Il dB da solo è un <em>rapporto</em> (un guadagno, una perdita). Quando invece vogliamo esprimere una <em>potenza assoluta</em>, fissiamo il riferimento $P_2$ e lo scriviamo nell'unità:</p>
+
+<div class="eq key" data-name="Potenza assoluta in dBm">
+  <div class="tex">\sy{Pdbm}{P_{\mathrm{dBm}}} = 10\,\log_{10}\!\left(\frac{\sy{P}{P}}{1\,\mathrm{mW}}\right) \qquad\Longleftrightarrow\qquad \sy{P}{P} = 1\,\mathrm{mW}\cdot 10^{\,\sy{Pdbm}{P_{\mathrm{dBm}}}/10}</div>
+  <ul class="lg">
+    <li data-k="Pdbm"><b>$P_{\mathrm{dBm}}$</b> potenza in decibel rispetto a 1 milliwatt <i class="u">dBm</i></li>
+    <li data-k="P"><b>$P$</b> potenza in watt (o milliwatt) <i class="u">W</i></li>
+  </ul>
+</div>
+
+<ul>
+  <li><strong>dBm</strong>: riferimento 1 mW. Quindi 0 dBm = 1 mW, 30 dBm = 1 W, −30 dBm = 1 µW, −90 dBm = 1 pW.</li>
+  <li><strong>dBW</strong>: riferimento 1 W. $P_{\mathrm{dBW}} = P_{\mathrm{dBm}} - 30$.</li>
+  <li><strong>dBi</strong>: guadagno di un'antenna rispetto a un'antenna isotropa ideale (che irradia uguale in tutte le direzioni).</li>
+  <li><strong>dBc</strong>: potenza rispetto alla portante (<em>carrier</em>). "−60 dBc" vuol dire un milionesimo della potenza della portante. Lo userà Heinen per spurie e rumore di fase.</li>
+  <li><strong>dBm/Hz</strong>: una densità, cioè potenza per ogni hertz di banda. Il famoso −174 dBm/Hz del rumore termico è una di queste.</li>
+</ul>
+
+<div class="warn"><span class="h">Errore tipico</span>
+<p>Si sommano <em>dBm + dB</em> (potenza assoluta più un guadagno): il risultato è in dBm. Non si sommano mai <em>dBm + dBm</em>: due potenze non si "moltiplicano". Per sommare due potenze (per esempio rumore + interferenza) bisogna tornare in lineare, sommare i watt, e poi riconvertire. Due segnali da 0 dBm insieme fanno +3 dBm, non 0+0.</p>
+</div>
+
+<figure class="widget" id="w-db">
+  <figcaption><b>Convertitore e regolo dei decibel</b><span>Muovi il cursore della potenza: guarda come una scala lineare compressa diventa leggibile in dB. A destra, la somma di due potenze fatta nel modo giusto.</span></figcaption>
+</figure>
+
+<details class="check"><summary>Verifica veloce <span class="sub">tre conti a mente</span></summary><div class="body">
+<p>1. Un amplificatore da 20 dB riceve −50 dBm. Quanto esce? <em>Risposta: −30 dBm (1 µW).</em></p>
+<p>2. Un cavo dimezza la potenza. Quanti dB perde? <em>3 dB.</em></p>
+<p>3. 46 dBm sono circa quanti watt? <em>46 = 30 + 10 + 6 → 1 W × 10 × 4 = 40 W.</em></p>
+</div></details>
+
+<h3>E le tensioni? Il 20 log</h3>
+<p>La potenza è proporzionale al quadrato della tensione ($P = V^2/R$). Quindi un rapporto di tensioni in dB si scrive con 20 invece di 10: $20\log_{10}(V_1/V_2)$, perché $10\log(V^2) = 20\log V$. Il risultato è lo stesso numero di dB: raddoppiare la tensione quadruplica la potenza, +6 dB in entrambi i casi. Heinen usa spesso le tensioni di picco $\hat v$ e le tensioni efficaci (RMS) $V = \hat v/\sqrt 2$.</p>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Sinusoide">La sinusoide: il mattone di ogni segnale</h2>
+
+<p>Un segnale è una grandezza che cambia nel tempo (una tensione su un filo, un campo elettromagnetico nello spazio). Il segnale più semplice e più importante è la sinusoide:</p>
+
+<div class="eq key" data-name="Sinusoide">
+  <div class="tex">\sy{x}{x(t)} = \sy{A}{A}\,\cos\!\left(2\pi \sy{f}{f}\, \sy{t}{t} + \sy{phi}{\varphi}\right) = \sy{A}{A}\,\cos\!\left(\sy{w}{\omega} \sy{t}{t} + \sy{phi}{\varphi}\right)</div>
+  <ul class="lg">
+    <li data-k="x"><b>$x(t)$</b> il valore del segnale all'istante $t$ (per esempio una tensione) <i class="u">V</i></li>
+    <li data-k="A"><b>$A$</b> ampiezza: l'altezza massima dell'oscillazione <i class="u">V</i></li>
+    <li data-k="f"><b>$f$</b> frequenza: quante oscillazioni complete al secondo <i class="u">Hz = 1/s</i></li>
+    <li data-k="t"><b>$t$</b> il tempo <i class="u">s</i></li>
+    <li data-k="phi"><b>$\varphi$</b> fase: di quanto la sinusoide è "spostata" in avanti o indietro, come angolo <i class="u">rad</i></li>
+    <li data-k="w"><b>$\omega$</b> pulsazione, cioè la frequenza misurata in radianti al secondo: $\omega = 2\pi f$ <i class="u">rad/s</i></li>
+  </ul>
+</div>
+
+<p>Il <strong>periodo</strong> $T = 1/f$ è la durata di un'oscillazione. Una portante Wi-Fi a 2,4 GHz oscilla 2,4 miliardi di volte al secondo: il periodo è circa 0,42 ns. La <strong>lunghezza d'onda</strong> $\lambda = c/f$ è quanto spazio percorre l'onda in un periodo, viaggiando alla velocità della luce $c\approx 3\cdot10^8$ m/s: a 2,4 GHz vale 12,5 cm. Servirà nell'equazione di Friis.</p>
+
+<figure class="widget" id="w-sin">
+  <figcaption><b>Le tre manopole della sinusoide</b><span>La traccia tratteggiata è il riferimento $\cos(2\pi t)$, cioè 1 Hz, ampiezza 1, fase 0. Cambiare la fase la fa scorrere; cambiare la frequenza la comprime.</span></figcaption>
+</figure>
+
+<div class="idea"><span class="h">L'idea che regge tutto il corso</span>
+<p>"Modulare" vuol dire usare le tre manopole $A$, $f$, $\varphi$ di una sinusoide ad alta frequenza (la <em>portante</em>) per trasportare informazione. Se cambi $A$ in base ai bit è modulazione di ampiezza; se cambi $\varphi$ è modulazione di fase (PSK); se cambi $f$ è modulazione di frequenza (FSK, MSK). La QAM cambia ampiezza e fase insieme.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Spettro">Lo spettro: guardare un segnale per frequenze</h2>
+
+<p>Un segnale qualsiasi (voce, un'onda quadra, una sequenza di bit) si può scrivere come somma di sinusoidi di frequenze diverse. Questo è il contenuto della <strong>trasformata di Fourier</strong>. Lo <strong>spettro</strong> è il grafico che dice <em>quanta</em> sinusoide c'è a ogni frequenza.</p>
+
+<div class="analogy"><span class="h">Un'analogia</span>
+<p>Un accordo di pianoforte, nel tempo, è un'onda complicata. Ma il tuo orecchio lo "scompone" e sente tre note: tre frequenze. Lo spettro è lo spartito del segnale: invece di "cosa succede istante per istante" dice "quali note suonano e quanto forte".</p>
+</div>
+
+<div class="eq" data-name="Trasformata di Fourier (solo per riconoscerla)">
+  <div class="tex">\sy{X}{X(f)} = \int_{-\infty}^{+\infty} \sy{x}{x(t)}\, \sy{e}{e^{-j2\pi f t}}\, dt \qquad\qquad \sy{x}{x(t)} \;\circ\!\!-\!\!\bullet\; \sy{X}{X(f)}</div>
+  <ul class="lg">
+    <li data-k="X"><b>$X(f)$</b> spettro: quanta componente alla frequenza $f$ c'è nel segnale (numero complesso: ampiezza e fase)</li>
+    <li data-k="x"><b>$x(t)$</b> il segnale nel tempo</li>
+    <li data-k="e"><b>$e^{-j2\pi ft}$</b> una sinusoide complessa di frequenza $f$ (vedi la sezione sui fasori): l'integrale misura "quanto $x$ somiglia" a quella sinusoide</li>
+  </ul>
+</div>
+
+<p>Non serve saper calcolare questo integrale: il corso non lo chiede. Serve sapere cosa significa, e tre fatti che useremo continuamente:</p>
+<ol>
+  <li><strong>Banda.</strong> La <em>larghezza di banda</em> $B$ di un segnale è l'intervallo di frequenze in cui il suo spettro è significativo. Più il segnale cambia in fretta, più è larga. Un flusso di simboli a $R_s$ simboli al secondo occupa una banda dell'ordine di $R_s$.</li>
+  <li><strong>Frequenze negative.</strong> Matematicamente lo spettro di un segnale reale è simmetrico: c'è una copia a $+f$ e una a $-f$. Non è un fenomeno fisico misterioso: è come $\cos(x) = \tfrac12(e^{jx} + e^{-jx})$ (vedi sotto).</li>
+  <li><strong>Tempo breve ↔ banda larga.</strong> Un impulso stretto nel tempo ha uno spettro largo, e viceversa. Un rettangolo di durata $T$ ha come spettro un <span class="t" data-tip="$\mathrm{sinc}(x)=\frac{\sin(\pi x)}{\pi x}$: vale 1 in 0 e si annulla in tutti gli interi diversi da 0">sinc</span> che si annulla ogni $1/T$ hertz. Questo fatto è il cuore dell'OFDM (capitolo 05).</li>
+</ol>
+
+<figure class="widget" id="w-spec">
+  <figcaption><b>Tempo e frequenza, lo stesso segnale visto da due lati</b><span>Il segnale è una somma di fino a tre sinusoidi. Sopra lo vedi nel tempo, sotto il suo spettro (solo frequenze positive): ogni sinusoide è una riga. Prova anche "onda quadra": servono infinite righe.</span></figcaption>
+</figure>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Fasori">Numeri complessi e fasori</h2>
+
+<p>Il corso usa ovunque $j$, $e^{j\omega t}$, "parte reale", "inviluppo complesso". Sembra matematica astratta, ma è solo un modo comodo per maneggiare ampiezza e fase insieme.</p>
+
+<h3>Il minimo sui numeri complessi</h3>
+<p>Un numero complesso $z = a + jb$ è un punto del piano: $a$ è la coordinata orizzontale (parte reale, $\Re\{z\}$), $b$ quella verticale (parte immaginaria, $\Im\{z\}$). In ingegneria si scrive $j$ invece di $i$ perché $i$ è già la corrente; $j^2=-1$. Lo stesso punto si descrive con distanza dall'origine e angolo:</p>
+
+<div class="eq key" data-name="Forma polare e formula di Eulero">
+  <div class="tex">\sy{z}{z} = \sy{a}{a} + j\,\sy{b}{b} = \sy{r}{r}\, e^{\,j\sy{th}{\theta}}, \qquad e^{\,j\sy{th}{\theta}} = \cos\sy{th}{\theta} + j\sin\sy{th}{\theta}</div>
+  <ul class="lg">
+    <li data-k="z"><b>$z$</b> il numero complesso, cioè un punto (o una freccia) nel piano</li>
+    <li data-k="a"><b>$a$</b> parte reale $\Re\{z\}$: proiezione sull'asse orizzontale. Nelle comunicazioni si chiama componente <em>I</em> (in fase)</li>
+    <li data-k="b"><b>$b$</b> parte immaginaria $\Im\{z\}$: proiezione sull'asse verticale. Componente <em>Q</em> (in quadratura)</li>
+    <li data-k="r"><b>$r$</b> modulo $|z| = \sqrt{a^2+b^2}$: lunghezza della freccia, cioè l'ampiezza</li>
+    <li data-k="th"><b>$\theta$</b> argomento: angolo della freccia rispetto all'asse reale, cioè la fase <i class="u">rad</i></li>
+  </ul>
+</div>
+
+<p>Due regole che rendono i complessi utilissimi: <strong>moltiplicare</strong> due numeri complessi moltiplica i moduli e <em>somma gli angoli</em> ($r_1e^{j\theta_1}\cdot r_2e^{j\theta_2} = r_1r_2\,e^{j(\theta_1+\theta_2)}$). Quindi moltiplicare per $e^{j\phi}$ significa <em>ruotare</em> di $\phi$. Il <strong>coniugato</strong> $z^* = a - jb = re^{-j\theta}$ è il riflesso rispetto all'asse reale; $z\cdot z^* = |z|^2$.</p>
+
+<h3>Il fasore: una freccia che gira</h3>
+<p>Se l'angolo cresce con il tempo, $\theta = \omega t$, la freccia $e^{j\omega t}$ gira in senso antiorario con velocità $\omega$. La sua ombra sull'asse orizzontale è $\cos(\omega t)$, quella sull'asse verticale è $\sin(\omega t)$. Una sinusoide reale è quindi la <em>proiezione</em> di una freccia rotante:</p>
+
+<div class="eq key" data-name="Sinusoide come parte reale di un fasore">
+  <div class="tex">\sy{A}{A}\cos(\sy{w}{\omega} t + \sy{phi}{\varphi}) = \Re\!\left\{ \sy{ph}{A e^{j\varphi}} \cdot \sy{rot}{e^{j\omega t}} \right\} = \tfrac12\left( A e^{j(\omega t+\varphi)} + A e^{-j(\omega t+\varphi)}\right)</div>
+  <ul class="lg">
+    <li data-k="A"><b>$A$</b> ampiezza della sinusoide = lunghezza della freccia</li>
+    <li data-k="w"><b>$\omega$</b> velocità di rotazione $=2\pi f$ <i class="u">rad/s</i></li>
+    <li data-k="phi"><b>$\varphi$</b> fase iniziale = angolo della freccia a $t=0$</li>
+    <li data-k="ph"><b>$Ae^{j\varphi}$</b> il <em>fasore</em>: un numero complesso fisso che contiene ampiezza e fase. È ciò che porta l'informazione</li>
+    <li data-k="rot"><b>$e^{j\omega t}$</b> la rotazione alla frequenza della portante: uguale per tutti, non porta informazione</li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Perché il corso è pieno di numeri complessi</span>
+<p>Il trucco è separare le due cose: il fasore $Ae^{j\varphi}$ (lento, porta i dati) e la rotazione $e^{j\omega t}$ (velocissima, sempre uguale). Nel capitolo 04 questo diventa l'<strong>inviluppo complesso</strong> $s(t) = s_I(t) + j s_Q(t)$: si fanno tutti i conti sul fasore lento ("in banda base") e ci si ricorda solo alla fine di moltiplicarlo per la portante. Un simbolo QPSK, 16-QAM ecc. è semplicemente un punto in questo piano complesso.</p>
+</div>
+
+<figure class="widget" id="w-phasor">
+  <figcaption><b>Il fasore rotante e le sue due ombre</b><span>A sinistra la freccia $Ae^{j(\omega t+\varphi)}$ nel piano complesso. A destra le sue proiezioni nel tempo: la parte reale (I, blu) è il coseno, la parte immaginaria (Q, magenta) è il seno.</span></figcaption>
+</figure>
+
+<details class="proof"><summary>Da dove viene $e^{j\theta}=\cos\theta+j\sin\theta$? <span class="sub">facoltativo</span></summary><div class="body">
+<p><strong>Intuizione.</strong> Moltiplicare per $j$ ruota di 90° (infatti $j\cdot 1 = j$, $j\cdot j=-1$: da destra, a su, a sinistra). Una quantità che cresce in proporzione a sé stessa, ma ruotata di 90°, non si allontana mai dall'origine: gira. Ecco perché l'esponenziale con esponente immaginario descrive un moto circolare.</p>
+<div class="step"><span class="sn">1</span><div>Sviluppo in serie: $e^{x} = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \frac{x^4}{4!} + \dots$</div></div>
+<div class="step"><span class="sn">2</span><div>Con $x = j\theta$ e $j^2=-1$, $j^3=-j$, $j^4=1$: $e^{j\theta} = 1 + j\theta - \frac{\theta^2}{2!} - j\frac{\theta^3}{3!} + \frac{\theta^4}{4!} + \dots$</div></div>
+<div class="step"><span class="sn">3</span><div>I termini reali sono la serie del coseno, quelli con $j$ la serie del seno: $e^{j\theta} = \cos\theta + j\sin\theta$. Da qui, sommando e sottraendo le versioni con $+\theta$ e $-\theta$: $\cos\theta = \frac{e^{j\theta}+e^{-j\theta}}{2}$, $\sin\theta = \frac{e^{j\theta}-e^{-j\theta}}{2j}$.</div></div>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Mixing">Moltiplicare sinusoidi sposta le frequenze</h2>
+
+<p>Questa è forse l'identità più usata del corso, sia da Petrova (modulazione, demodulazione) sia da Heinen (mixer):</p>
+
+<div class="eq key" data-name="Prodotto di due coseni">
+  <div class="tex">\cos(\sy{a}{\omega_1} t)\cdot\cos(\sy{b}{\omega_2} t) = \tfrac12 \cos\big((\sy{a}{\omega_1}-\sy{b}{\omega_2})t\big) + \tfrac12\cos\big((\sy{a}{\omega_1}+\sy{b}{\omega_2})t\big)</div>
+  <ul class="lg">
+    <li data-k="a"><b>$\omega_1$</b> pulsazione del primo segnale (per esempio il segnale utile)</li>
+    <li data-k="b"><b>$\omega_2$</b> pulsazione del secondo (per esempio l'oscillatore locale, LO)</li>
+  </ul>
+</div>
+
+<p>Moltiplicare due sinusoidi non dà "una sinusoide a frequenza strana": dà <strong>due</strong> sinusoidi, una alla <em>differenza</em> e una alla <em>somma</em> delle frequenze, ciascuna con metà ampiezza. Con un filtro si tiene quella che serve:</p>
+<ul>
+  <li><strong>Trasmettitore (up-conversion).</strong> Il segnale dati è a bassa frequenza (banda base); moltiplicandolo per una portante a $f_c$ il suo spettro viene copiato attorno a $\pm f_c$. Così lo portiamo alla frequenza radio.</li>
+  <li><strong>Ricevitore (down-conversion).</strong> Il segnale ricevuto è a $f_c$; moltiplicandolo di nuovo per $\cos(2\pi f_c t)$ si ottiene una copia a frequenza $0$ (la differenza) e una a $2f_c$ (la somma), che un filtro passa-basso elimina.</li>
+  <li>Vale anche il caso $\omega_1=\omega_2$: $\cos^2(\omega t) = \tfrac12 + \tfrac12\cos(2\omega t)$. Il termine $\tfrac12$ è il motivo per cui nelle slide la portante viene scalata di $\sqrt2$ (vedi capitolo 04).</li>
+</ul>
+
+<figure class="widget" id="w-mix">
+  <figcaption><b>Un mixer ideale</b><span>Ingresso a $f_1$, oscillatore locale a $f_2$. In uscita compaiono righe a $|f_1-f_2|$ e $f_1+f_2$. Spunta il filtro passa-basso per tenere solo la differenza: è esattamente ciò che fa un ricevitore.</span></figcaption>
+</figure>
+
+<div class="exam"><span class="h">Per l'esame</span>
+<p>Moltiplicazione nel tempo ↔ spostamento (più precisamente convoluzione) in frequenza. Quando vedi un prodotto per $e^{j\omega_0 t}$, pensa "lo spettro si sposta di $f_0$". Quando vedi un prodotto per $\cos(\omega_0 t)$, pensa "due copie, a $\pm f_0$".</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Filtri">Filtri, risposta all'impulso, convoluzione</h2>
+
+<p>Un <strong>sistema lineare tempo-invariante</strong> (LTI) è una scatola che trasforma un segnale in un altro rispettando due regole: se raddoppi l'ingresso raddoppia l'uscita (linearità), e se ritardi l'ingresso l'uscita si ritarda uguale (tempo-invarianza). Filtri, cavi e, con buona approssimazione, il canale radio sono sistemi LTI.</p>
+
+<p>Un sistema LTI è descritto completamente dalla sua <strong>risposta all'impulso</strong> $h(t)$: cosa esce se in ingresso metti un "colpo" istantaneo $\delta(t)$. Per esempio, nel canale radio $h(t)$ è una serie di picchi: il cammino diretto e le eco ritardate dalle riflessioni (capitolo 05).</p>
+
+<div class="eq key" data-name="Convoluzione: l'uscita di un sistema LTI">
+  <div class="tex">\sy{y}{y(t)} = (\sy{h}{h} * \sy{x}{x})(t) = \int_{-\infty}^{+\infty} \sy{h}{h(\tau)}\; \sy{x}{x(t-\tau)}\, d\sy{tau}{\tau} \qquad\Longleftrightarrow\qquad \sy{Y}{Y(f)} = \sy{H}{H(f)}\,\sy{X}{X(f)}</div>
+  <ul class="lg">
+    <li data-k="y"><b>$y(t)$</b> uscita del sistema</li>
+    <li data-k="x"><b>$x(t-\tau)$</b> l'ingresso, com'era $\tau$ secondi fa</li>
+    <li data-k="h"><b>$h(\tau)$</b> risposta all'impulso: quanto "pesa" adesso un ingresso arrivato $\tau$ secondi fa</li>
+    <li data-k="tau"><b>$\tau$</b> ritardo, variabile di integrazione <i class="u">s</i></li>
+    <li data-k="H"><b>$H(f)$</b> risposta in frequenza (funzione di trasferimento): la trasformata di $h(t)$. Dice di quanto il sistema amplifica e sfasa ogni frequenza</li>
+    <li data-k="Y"><b>$Y(f)$</b>, <b>$X(f)$</b> spettri di uscita e ingresso</li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">L'idea</span>
+<p>La convoluzione dice: l'uscita adesso è una <em>media pesata</em> dell'ingresso passato, con pesi $h(\tau)$. Un canale con eco "spalma" ogni simbolo sui successivi, ed è così che nasce l'interferenza intersimbolica (ISI). La cosa bella è il lato destro: nel dominio della frequenza la convoluzione diventa una <strong>moltiplicazione</strong>. È esattamente il trucco dell'OFDM: invece di disfare una convoluzione complicata, si divide per $H(f)$ sottoportante per sottoportante.</p>
+</div>
+
+<figure class="widget" id="w-conv">
+  <figcaption><b>Un canale con eco spalma i simboli</b><span>Una sequenza di impulsi rettangolari (i simboli) attraversa un canale con un cammino diretto e un'eco ritardata. Allunga il ritardo dell'eco o accorcia i simboli: quando l'eco supera la durata del simbolo, ogni simbolo invade il successivo.</span></figcaption>
+</figure>
+
+<p>Tre parole sui filtri che ricorrono: <strong>passa-basso</strong> (lascia passare le frequenze sotto una soglia, elimina quelle alte), <strong>passa-banda</strong> (tiene solo una finestra di frequenze, per esempio un canale radio), <strong>banda passante a −3 dB</strong> (le frequenze dove $|H(f)|^2$ è sopra metà del massimo).</p>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Campionamento">Campionamento: dal continuo al digitale</h2>
+
+<p>Un convertitore analogico-digitale (ADC) misura il segnale a intervalli regolari $T_s$, cioè con frequenza di campionamento $f_s = 1/T_s$. Domanda: quanto spesso bisogna misurare per non perdere informazione?</p>
+
+<div class="eq key" data-name="Teorema del campionamento (Nyquist–Shannon)">
+  <div class="tex">\sy{fs}{f_s} \;\geq\; 2\,\sy{fmax}{f_{\max}}</div>
+  <ul class="lg">
+    <li data-k="fs"><b>$f_s$</b> frequenza di campionamento: campioni al secondo <i class="u">Hz</i></li>
+    <li data-k="fmax"><b>$f_{\max}$</b> la frequenza più alta presente nel segnale (in banda base) <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<p>Se si campiona troppo lentamente, una sinusoide veloce "si traveste" da sinusoide lenta (<strong>aliasing</strong>): è l'effetto delle ruote che sembrano girare all'indietro nei film. Nel ricevitore digitale questo è il motivo per cui prima dell'ADC c'è sempre un filtro passa-basso.</p>
+
+<figure class="widget" id="w-alias">
+  <figcaption><b>Aliasing</b><span>La sinusoide continua (grigia) viene campionata (punti). La curva colorata è la sinusoide più lenta che passa per gli stessi punti: è ciò che "vede" il sistema digitale. Sopra $f_s/2$ i due non coincidono più.</span></figcaption>
+</figure>
+
+<p>Un segnale campionato è una sequenza di numeri $x[k] = x(kT_s)$. La versione campionata della trasformata di Fourier è la <strong>DFT</strong> (e il suo algoritmo veloce, la FFT): la vedremo nell'OFDM, dove è il cuore del trasmettitore e del ricevitore.</p>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Rumore">Potenza, energia, rumore e la funzione Q</h2>
+
+<h3>Potenza ed energia</h3>
+<p>L'<strong>energia</strong> di un segnale è l'integrale del suo quadrato, $E = \int |x(t)|^2 dt$ (in joule, se $x$ è normalizzato su 1 Ω). La <strong>potenza</strong> è l'energia per unità di tempo, cioè la media di $|x(t)|^2$. Per una sinusoide di ampiezza $A$ la potenza media è $A^2/2$: il coseno al quadrato vale in media un mezzo. Il valore efficace (RMS) è $A/\sqrt2$.</p>
+
+<p>Per i segnali digitali conta l'energia per bit: se un segnale di potenza $P$ trasmette $R_b$ bit al secondo, ogni bit "costa" $E_b = P/R_b = P\,T_b$ joule.</p>
+
+<h3>Il rumore</h3>
+<p>Ogni resistenza, ogni transistor, l'antenna stessa producono una tensione casuale dovuta all'agitazione termica degli elettroni. È il <strong>rumore termico</strong>. Ha due proprietà che lo rendono facile da modellare:</p>
+<ul>
+  <li><strong>Gaussiano</strong>: il valore istantaneo segue una distribuzione normale (a campana) con media zero.</li>
+  <li><strong>Bianco</strong>: la sua potenza è distribuita in modo uniforme su tutte le frequenze, come la luce bianca contiene tutti i colori. Si descrive con una <em>densità spettrale di potenza</em> costante $N_0$ (in W/Hz): in una banda $B$ si raccoglie una potenza di rumore $N_0 B$.</li>
+</ul>
+<p>Il modello di canale che ne risulta si chiama <strong>AWGN</strong>: <em>additive white Gaussian noise</em>, il ricevuto è il trasmesso più rumore bianco gaussiano.</p>
+
+<div class="eq key" data-name="Potenza di rumore in una banda">
+  <div class="tex">\sy{Pn}{P_n} = \sy{N0}{N_0}\,\sy{B}{B} = \sy{k}{k}\,\sy{T}{T}\,\sy{B}{B} \qquad\to\qquad P_{n,\mathrm{dBm}} = -174\,\tfrac{\mathrm{dBm}}{\mathrm{Hz}} + 10\log_{10}\sy{B}{B}</div>
+  <ul class="lg">
+    <li data-k="Pn"><b>$P_n$</b> potenza di rumore raccolta <i class="u">W</i></li>
+    <li data-k="N0"><b>$N_0$</b> densità spettrale del rumore: potenza per ogni Hz <i class="u">W/Hz</i></li>
+    <li data-k="k"><b>$k$</b> costante di Boltzmann, $1{,}38\cdot10^{-23}$ <i class="u">J/K</i></li>
+    <li data-k="T"><b>$T$</b> temperatura assoluta, di solito 290 K (temperatura ambiente) <i class="u">K</i></li>
+    <li data-k="B"><b>$B$</b> banda in cui raccogli il rumore (quella del tuo filtro) <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<p>Il numero −174 dBm/Hz è $kT$ a temperatura ambiente espresso in dBm: $1{,}38\cdot10^{-23}\cdot 290 \approx 4\cdot10^{-21}$ W/Hz. Va imparato a memoria: compare in quasi ogni esercizio di link budget e di sensibilità.</p>
+
+<h3>Perché il rumore causa errori: la funzione Q</h3>
+<p>Supponiamo di trasmettere un bit come tensione $+a$ (bit 1) o $-a$ (bit 0). Il ricevitore riceve $\pm a$ più rumore gaussiano di deviazione standard $\sigma$, e decide con una soglia a zero. Sbaglia quando il rumore è così grande da portare il valore oltre la soglia. La probabilità che una gaussiana superi una certa distanza si esprime con la funzione $Q$:</p>
+
+<div class="eq key" data-name="Probabilità di errore con una soglia">
+  <div class="tex">\sy{Pe}{P_e} = Q\!\left(\frac{\sy{a}{a}}{\sy{s}{\sigma}}\right), \qquad \sy{Q}{Q(x)} = \frac{1}{\sqrt{2\pi}}\int_{x}^{\infty} e^{-u^2/2}\,du</div>
+  <ul class="lg">
+    <li data-k="Pe"><b>$P_e$</b> probabilità di decidere il bit sbagliato (bit error rate, BER)</li>
+    <li data-k="a"><b>$a$</b> distanza tra il livello trasmesso e la soglia di decisione</li>
+    <li data-k="s"><b>$\sigma$</b> deviazione standard del rumore (la sua "ampiezza tipica"); $\sigma^2$ è la potenza di rumore</li>
+    <li data-k="Q"><b>$Q(x)$</b> area della coda di una gaussiana standard oltre $x$: la probabilità che il rumore superi $x$ deviazioni standard</li>
+  </ul>
+</div>
+
+<figure class="widget" id="w-q">
+  <figcaption><b>Due campane e una soglia</b><span>I due livelli $\pm a$ con il loro rumore gaussiano. L'area colorata oltre la soglia è la probabilità di errore. Guarda quanto in fretta crolla aumentando il rapporto segnale/rumore: è il motivo per cui le curve di BER sono disegnate in scala logaritmica.</span></figcaption>
+</figure>
+
+<div class="idea"><span class="h">Il messaggio da portarsi a casa</span>
+<p>La probabilità di errore dipende dal rapporto tra distanza dei simboli e ampiezza del rumore, cioè dal <strong>rapporto segnale/rumore</strong>. Tutto il corso è una lotta per questo rapporto: il link budget calcola quanto segnale arriva; la cifra di rumore dice quanto rumore aggiunge il ricevitore; la scelta della modulazione decide quanto vicini sono i simboli; la codifica permette di correggere gli errori che restano.</p>
+</div>
+
+<p>Un ultimo fatto di probabilità che serve nel capitolo 03: se ogni bit sbaglia con probabilità $p$ in modo indipendente dagli altri, la probabilità che un blocco di $n$ bit arrivi <em>tutto giusto</em> è $(1-p)^n$, e quindi quella di avere almeno un errore è $1-(1-p)^n \approx np$ quando $np$ è piccolo.</p>
+</section>
+
+</main>
+</body>
+</html>

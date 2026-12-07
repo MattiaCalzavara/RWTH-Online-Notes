@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 Architetture di ricevitore · Appunti PDCSN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/core.js"></script>
+<script defer src="09-ricevitori.js"></script>
+</head>
+<body data-root=".." data-chapter="09-ricevitori">
+<main id="content">
+
+<header class="chapter-head">
+  <p class="where">Capitolo 09 · Lezione RF-5 (Receiver concepts) · Prof. Heinen</p>
+  <h1>Architetture di ricevitore</h1>
+  <p class="lede">Il ricevitore ha il lavoro più difficile della catena: deve trovare un segnale di −100 dBm, cioè un decimo di picowatt, in mezzo a interferenti un milione di volte più forti, compreso il proprio trasmettitore. Questo capitolo racconta come ci si è arrivati: dall'Audion del 1907 alla supereterodina, alla conversione diretta, fino ai front-end multibanda e full duplex di oggi.</p>
+  <div class="roadmap"><b>In questo capitolo</b>
+    <ol>
+      <li>Ricevitore a conversione diretta in RF (Audion) e il problema della selettività</li>
+      <li>La supereterodina: frequenza intermedia, immagine, spurie</li>
+      <li>Filtri SAW e limiti di selettività</li>
+      <li>La qualità dell'oscillatore locale: spurie e rumore di fase (reciprocal mixing)</li>
+      <li>Esercizio guidato: il ricevitore GSM</li>
+      <li>Il ricevitore omodino: offset DC statici e dinamici, IIP2, squilibrio I/Q</li>
+      <li>Front-end moderni: multibanda, senza SAW, radio cognitiva</li>
+      <li>Full duplex FDD: il proprio trasmettitore come peggior nemico</li>
+    </ol>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Audion">Dall'Audion al problema della selettività</h2>
+
+<p>Il primo ricevitore radio amplificato è l'<strong>Audion</strong> di De Forest (1907), un <span class="t" data-tip="In tedesco 'Geradeausempfänger': ricevitore 'diritto', senza conversione di frequenza. Filtra e amplifica direttamente alla frequenza RF">ricevitore a conversione diretta in RF</span>: un circuito risonante all'ingresso seleziona la stazione, un triodo amplifica, poi c'è il demodulatore AM. Semplice, ma ha un limite fondamentale: la <strong>selettività</strong>, cioè la capacità di separare la stazione voluta da quella accanto.</p>
+
+<p>Un risonatore LC ha una banda passante proporzionale alla sua frequenza di risonanza: è il <span class="t" data-tip="Fattore di qualità Q: rapporto tra frequenza di risonanza e banda a −3 dB. Più è alto, più il risonatore è 'stretto'">fattore di qualità</span> $Q$ a essere circa costante per una data tecnologia.</p>
+
+<div class="eq" data-name="Banda e attenuazione di un risonatore">
+  <div class="tex">\sy{B}{B_{3dB}} = \frac{\sy{f0}{f_0}}{\sy{Q}{Q}}, \qquad \left|\sy{H}{H}(\sy{df}{\Delta f})\right|^2 \approx \frac{1}{1 + \left(2\sy{Q}{Q}\,\dfrac{\sy{df}{\Delta f}}{\sy{f0}{f_0}}\right)^{2}}</div>
+  <ul class="lg">
+    <li data-k="B"><b>$B_{3dB}$</b> banda passante del risonatore <i class="u">Hz</i></li>
+    <li data-k="f0"><b>$f_0$</b> frequenza di risonanza (la stazione sintonizzata) <i class="u">Hz</i></li>
+    <li data-k="Q"><b>$Q$</b> fattore di qualità del risonatore (nelle slide 40)</li>
+    <li data-k="H"><b>$|H|^2$</b> trasferimento di potenza: 1 al centro, scende fuori banda</li>
+    <li data-k="df"><b>$\Delta f$</b> distanza in frequenza dal centro, per esempio la spaziatura dei canali <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Perché l'Audion va bene per l'AM e non per l'FM</span>
+<p>Conta il rapporto $\Delta f / f_0$. Radio AM: stazioni a 150–280 kHz distanti 9 kHz, cioè il 4 % della frequenza; un risonatore con $Q=40$ (banda circa 5 kHz) le separa abbastanza. Radio FM: stazioni a 87–107 MHz distanti 200 kHz, cioè lo 0,2 %; anche con due risonatori a $Q=40$ la banda è di megahertz e il canale adiacente passa quasi intatto. Per selezionare un canale stretto ad alta frequenza servono filtri con $Q$ di migliaia: irrealizzabili, e comunque andrebbero risintonizzati per ogni stazione. Da qui l'idea della supereterodina: <strong>spostare il segnale a una frequenza fissa e bassa</strong>, dove il filtro stretto si può fare una volta per tutte.</p>
+</div>
+
+<figure class="widget" id="w-reso">
+  <figcaption><b>Selettività di un ricevitore a risonatori</b><span>Confronta radio AM e FM. Il canale voluto è al centro, quelli adiacenti sono marcati. Prova ad aumentare Q e il numero di risonatori: quanto serve per avere 30 dB sul canale adiacente FM?</span></figcaption>
+</figure>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Supereterodina">Il ricevitore supereterodina</h2>
+
+<figure class="diagram">
+<svg viewBox="0 0 860 200" role="img" aria-label="Ricevitore supereterodina">
+  <defs><marker id="a9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>
+  <text x="10" y="44" class="muted">antenna</text>
+  <path class="wire" d="M30 50 V80 H52" marker-end="url(#a9)"/>
+  <g data-tip="Preselezione: filtro RF relativamente largo (tutta la banda di servizio). Toglie i segnali fuori banda e fa una prima attenuazione dell'immagine"><rect class="blk d" x="54" y="58" width="88" height="44" rx="6"/><text x="98" y="84" text-anchor="middle">preselez.</text></g>
+  <path class="wire" d="M142 80 H168" marker-end="url(#a9)"/>
+  <g data-tip="Amplificatore a basso rumore: fissa la cifra di rumore di tutta la catena (Friis, capitolo 06)"><path class="blk b" d="M170 56 L170 104 L226 80 Z"/><text x="182" y="85">LNA</text></g>
+  <path class="wire" d="M226 80 H252" marker-end="url(#a9)"/>
+  <g data-tip="Filtro immagine: elimina il segnale alla frequenza immagine PRIMA del mixer, perché dopo il mixer non è più distinguibile"><rect class="blk d" x="254" y="58" width="88" height="44" rx="6"/><text x="298" y="84" text-anchor="middle">filtro imm.</text></g>
+  <path class="wire" d="M342 80 H366" marker-end="url(#a9)"/>
+  <g data-tip="Mixer: conversione di frequenza, f_IF = |f_RF − f_LO|"><circle class="blk b" cx="384" cy="80" r="17"/><text x="384" y="85" text-anchor="middle">×</text></g>
+  <g data-tip="Oscillatore locale: la sua frequenza sceglie la stazione (sintonia)"><rect class="blk c" x="344" y="140" width="80" height="38" rx="6"/><text x="384" y="164" text-anchor="middle">LO</text></g>
+  <path class="wire" d="M384 140 V99" marker-end="url(#a9)"/>
+  <path class="wire" d="M401 80 H426" marker-end="url(#a9)"/>
+  <g data-tip="Filtro di canale a IF: stretto, fisso, di alta qualità (SAW o ceramico). Qui avviene la vera selezione del canale"><rect class="blk a" x="428" y="58" width="100" height="44" rx="6"/><text x="478" y="78" text-anchor="middle">filtro canale</text><text x="478" y="94" text-anchor="middle" class="muted">a IF</text></g>
+  <path class="wire" d="M528 80 H552" marker-end="url(#a9)"/>
+  <g data-tip="Amplificatore a guadagno controllato: porta il segnale al livello giusto per il demodulatore qualunque sia la potenza ricevuta"><path class="blk b" d="M554 56 L554 104 L614 80 Z"/><text x="562" y="85">VGA</text></g>
+  <path class="wire" d="M614 80 H640" marker-end="url(#a9)"/>
+  <g data-tip="Demodulazione"><rect class="blk" x="642" y="58" width="110" height="44" rx="6"/><text x="697" y="84" text-anchor="middle">demodulatore</text></g>
+  <text x="60" y="130" class="muted">f_RF</text><text x="440" y="130" class="muted">f_IF fissa</text>
+</svg>
+<figcaption>Supereterodina come nella radio FM: si sintonizza muovendo il LO, si seleziona il canale con un filtro fisso a frequenza intermedia.</figcaption>
+</figure>
+
+<p>Il mixer moltiplica il segnale RF per l'oscillatore locale e, come visto nel capitolo 00 e 06, produce la differenza e la somma delle frequenze. Si tiene la differenza, la <strong>frequenza intermedia</strong> (IF, in tedesco ZF):</p>
+
+<div class="eq key" data-name="Frequenza intermedia e frequenza immagine">
+  <div class="tex">\sy{fif}{f_{IF}} = |\sy{frf}{f_{RF}} - \sy{flo}{f_{LO}}|, \qquad \sy{fim}{f_{IM}} = 2\sy{flo}{f_{LO}} - \sy{frf}{f_{RF}} = \sy{frf}{f_{RF}} \pm 2\sy{fif}{f_{IF}}</div>
+  <ul class="lg">
+    <li data-k="fif"><b>$f_{IF}$</b> frequenza intermedia, fissa per costruzione del filtro di canale <i class="u">Hz</i></li>
+    <li data-k="frf"><b>$f_{RF}$</b> frequenza del canale voluto <i class="u">Hz</i></li>
+    <li data-k="flo"><b>$f_{LO}$</b> frequenza dell'oscillatore locale, sopra ($f_{RF}+f_{IF}$, high-side) o sotto ($f_{RF}-f_{IF}$, low-side) il segnale <i class="u">Hz</i></li>
+    <li data-k="fim"><b>$f_{IM}$</b> frequenza immagine: simmetrica a $f_{RF}$ rispetto al LO. Segno + se il LO è sopra, − se è sotto <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Il problema dell'immagine in una riga</span>
+<p>Il mixer guarda solo la <em>distanza</em> dal LO, non il lato. Un segnale a $f_{LO}+f_{IF}$ e uno a $f_{LO}-f_{IF}$ finiscono entrambi a $f_{IF}$, uno sopra l'altro, e dopo il mixer non c'è più modo di separarli. L'immagine va quindi eliminata <strong>prima</strong> del mixer (filtro immagine) oppure con un mixer a reiezione d'immagine (I/Q, capitolo 06).</p>
+</div>
+
+<p>Le proprietà della supereterodina, come le elenca la lezione:</p>
+<ul>
+  <li><strong>sintonia</strong> del canale regolando $f_{LO}$;</li>
+  <li><strong>selezione</strong> del canale con un filtro fisso e stretto centrato a $f_{IF}$ (SAW o ceramico): compromesso tra IF e tecnologia del filtro;</li>
+  <li><strong>preselezione</strong> RF relativamente larga;</li>
+  <li><strong>attenuazione d'immagine</strong> obbligatoria, con filtro di reiezione o mixer a reiezione d'immagine: compromesso tra IF e attenuazione d'immagine. Una IF alta allontana l'immagine (a $2f_{IF}$ di distanza) e la rende facile da filtrare, ma rende più difficile il filtro di canale e la seconda conversione.</li>
+</ul>
+
+<h3>Supereterodina a singola conversione per un ricevitore digitale</h3>
+<p>Nel ricevitore digitale si fa una sola conversione a IF, poi un demodulatore I/Q (con un secondo LO alla frequenza $f_{IF}$) porta in banda base e due ADC campionano $I(t)$ e $Q(t)$. Catena: preselezione → LNA → filtro immagine → mixer → pre-filtro di canale → amplificatore a guadagno controllato → demodulatore I/Q → filtri di canale in banda base → ADC.</p>
+<ul>
+  <li>Le <strong>risposte spurie</strong> sono il problema critico, e la scelta della IF è il parametro chiave.</li>
+  <li>La IF deve essere abbastanza alta da evitare le spurie a mezza IF (sotto).</li>
+  <li>Solo il filtro di selezione del canale in banda base si può integrare; i filtri RF e IF restano esterni.</li>
+</ul>
+
+<div class="eq" data-name="Spuria a mezza IF (half-IF)">
+  <div class="tex">\sy{fh}{f_{1/2\,IF}} = \sy{flo}{f_{LO}} \pm \frac{\sy{fif}{f_{IF}}}{2} \quad\Longrightarrow\quad 2\sy{fh}{f_{1/2\,IF}} - 2\sy{flo}{f_{LO}} = \pm\sy{fif}{f_{IF}}</div>
+  <ul class="lg">
+    <li data-k="fh"><b>$f_{1/2\,IF}$</b> frequenza di un interferente a metà strada tra segnale e LO <i class="u">Hz</i></li>
+    <li data-k="flo"><b>$f_{LO}$</b> oscillatore locale</li>
+    <li data-k="fif"><b>$f_{IF}$</b> frequenza intermedia</li>
+  </ul>
+</div>
+<p>La seconda armonica dell'interferente (generata dalla non linearità del secondo ordine dell'LNA o del mixer) mescolata con la seconda armonica del LO cade esattamente a $f_{IF}$. Questo interferente sta a soli $f_{IF}/2$ dal canale voluto: se la IF è bassa, è troppo vicino per essere filtrato in RF.</p>
+
+<figure class="widget" id="w-superhet">
+  <figcaption><b>Pianificatore di frequenze della supereterodina</b><span>Scegli il canale, la IF e da che lato mettere il LO. Il grafico mostra dove cadono LO, immagine e spuria a mezza IF, e quanto le attenua il filtro RF davanti al mixer (curva tratteggiata).</span></figcaption>
+</figure>
+
+<details class="check"><summary>Verifica <span class="sub">supereterodina</span></summary><div class="body">
+<p>1. Radio FM a 100 MHz, IF 10,7 MHz, LO sopra. Dov'è l'immagine? <em>$f_{LO} = 110{,}7$ MHz, $f_{IM} = 121{,}4$ MHz: fuori dalla banda FM, la preselezione 87–108 MHz la attenua bene.</em></p>
+<p>2. Perché non si sceglie una IF bassissima, così il filtro di canale è facile? <em>Perché l'immagine (a $2f_{IF}$) e la spuria a mezza IF ($f_{IF}/2$) si avvicinano al canale e il filtro RF non riesce più a toglierle.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="SAW">Filtri SAW e limiti di selettività</h2>
+
+<p>I filtri <span class="t" data-tip="Surface Acoustic Wave: il segnale elettrico è convertito in un'onda acustica su un cristallo piezoelettrico, filtrato dalla geometria degli elettrodi e riconvertito. Filtri passa-banda molto ripidi e piccoli">SAW</span> sono il cavallo di battaglia della selettività RF e IF.</p>
+<ul>
+  <li><strong>Filtro SAW RF</strong> (blocking): perdita d'inserzione in banda tipicamente 1 dB. Attenzione: per un due-porte <em>passivo</em> la perdita d'inserzione <strong>è uguale</strong> alla cifra di rumore ($NF = IL$), e stando davanti all'LNA entra direttamente nella cifra di rumore del ricevitore (Friis): degrada la sensibilità dB per dB. Transizione ripida verso la banda oscura, ma l'isolamento vicino è limitato; isolamento garantito dell'ordine di 40–50 dB.</li>
+  <li><strong>Filtro SAW IF</strong>: la perdita d'inserzione dipende dalla tecnologia; una soluzione economica può avere perdita alta (esempio DECT: 14 dB). Nei sistemi a banda stretta come il GSM il filtro IF da solo non fornisce tutta la selettività di canale (solo qualche decina di dB). Il ritardo di gruppo deve essere costante in banda (altrimenti distorce i simboli); isolamento lontano 40–50 dB.</li>
+</ul>
+
+<div class="warn"><span class="h">Errore tipico</span>
+<p>Pensare che un filtro "non aggiunga rumore perché non ha transistor". Un attenuatore passivo a temperatura ambiente ha $F = L$: un filtro da 2 dB davanti all'LNA aggiunge 2 dB alla cifra di rumore del ricevitore.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Qualità LO">La qualità dell'oscillatore locale</h2>
+
+<p>Finora abbiamo trattato il LO come una riga perfetta. Un LO reale ha <strong>spurie</strong> (righe indesiderate a distanza $f_{spur}$ dalla portante) e <strong>rumore di fase</strong> (una "gonna" continua attorno alla portante). Entrambi rovinano la selettività in un modo subdolo: non è il segnale voluto a sporcarsi, sono gli interferenti vicini che vengono trasportati sopra di lui.</p>
+
+<h3>Spurie del LO</h3>
+<p>Supponi un interferente su un canale RF adiacente, a $f_{int} = f_{RF} \pm f_{spur}$, e una spuria del LO proprio a $f_{LO}\pm f_{spur}$. Il mixer moltiplica l'interferente per la spuria e il prodotto cade esattamente a $f_{IF}$, sopra il segnale voluto. Il mixer <em>moltiplica</em>, quindi in dB i livelli <em>si sommano</em>:</p>
+
+<div class="eq key" data-name="Interferente convertito da una spuria del LO">
+  <div class="tex">\sy{Pi}{P_{int,IF}}\,[\mathrm{dBm}] = \sy{Pint}{P_{int}}\,[\mathrm{dBm}] + \sy{x}{x}\,[\mathrm{dBc}], \qquad \frac{\sy{C}{C}}{\sy{I}{I}}\Big|_{IF} = \sy{Prf}{P_{RF,w}} - \sy{Pint}{P_{int}} - \sy{x}{x}</div>
+  <ul class="lg">
+    <li data-k="Pi"><b>$P_{int,IF}$</b> potenza dell'interferente che finisce sulla IF, nel canale voluto <i class="u">dBm</i></li>
+    <li data-k="Pint"><b>$P_{int}$</b> potenza dell'interferente sul canale adiacente all'ingresso <i class="u">dBm</i></li>
+    <li data-k="x"><b>$x$</b> livello della spuria del LO rispetto alla portante del LO (numero negativo) <i class="u">dBc</i></li>
+    <li data-k="C"><b>$C/I$</b> rapporto portante/interferenza sulla IF <i class="u">dB</i></li>
+    <li data-k="I"><b>$I$</b> potenza dell'interferenza</li>
+    <li data-k="Prf"><b>$P_{RF,w}$</b> potenza del segnale voluto <i class="u">dBm</i></li>
+  </ul>
+</div>
+<p>Nelle prove RF dei sistemi si usa un solo interferente modulato; la spuria del LO lo trasforma in un <em>interferente co-canale</em>, la cui potenza resta costante rispetto al LO. Poiché le prestazioni co-canale (il $C/I$ minimo) sono normalmente definite dallo standard, da qui si ricavano i requisiti sulle spurie del LO.</p>
+
+<h3>Rumore di fase e reciprocal mixing</h3>
+<p>Il rumore di fase è come un continuo di spurie piccolissime a tutte le distanze dalla portante. Il mixer fa la <strong>convoluzione</strong> dello spettro del LO con quello dell'interferente: la gonna del LO viene "stampata" attorno all'interferente convertito, e la parte di gonna che cade nel canale voluto si aggiunge al rumore. Si chiama <strong>reciprocal mixing</strong>: il rumore di fase limita la selettività del ricevitore.</p>
+
+<p>Il rumore di fase si misura come densità relativa alla portante, $\mathcal{L}(f)$ in dBc/Hz, alla distanza $f$. Per i calcoli di sistema lo si integra sulla banda $B$ del canale; nell'approssimazione di caso peggiore (la slide) si prende il livello più alto nel tratto e lo si moltiplica per $B$, trattando il rumore come una spuria di potenza equivalente:</p>
+
+<div class="eq key" data-name="Rumore di fase come spuria equivalente">
+  <div class="tex">\frac{\sy{Pn}{P_{nx}}}{\sy{Pc}{P_C}} = \sy{L}{\mathcal{L}}\!\left(\sy{fx}{f_x} - \frac{\sy{B}{B}}{2}\right)\sy{B}{B} = \frac{10^{\sy{X}{X_x}/10}}{1\,\mathrm{Hz}}\,\sy{B}{B} \quad\Longrightarrow\quad \mathrm{dB}\!\left(\frac{\sy{Pn}{P_{nx}}}{\sy{Pc}{P_C}}\right) = \big(\sy{X}{X_x} + \mathrm{dB}(\sy{B}{B})\big)\,\mathrm{dBc}</div>
+  <ul class="lg">
+    <li data-k="Pn"><b>$P_{nx}$</b> potenza di rumore di fase nella fetta di banda $B$ attorno a $f_x$ <i class="u">W</i></li>
+    <li data-k="Pc"><b>$P_C$</b> potenza della portante del LO <i class="u">W</i></li>
+    <li data-k="L"><b>$\mathcal{L}(f)$</b> densità del rumore di fase a distanza $f$ dalla portante, in lineare <i class="u">1/Hz</i></li>
+    <li data-k="fx"><b>$f_x$</b> centro della fetta considerata (distanza dalla portante) <i class="u">Hz</i></li>
+    <li data-k="B"><b>$B$</b> banda del canale <i class="u">Hz</i></li>
+    <li data-k="X"><b>$X_x$</b> lo stesso $\mathcal{L}$ espresso in dBc/Hz (il valore più alto nella fetta) <i class="u">dBc/Hz</i></li>
+  </ul>
+</div>
+
+<p>Da qui il requisito sul rumore di fase: il bloccante, di potenza $P_{blk}$ a distanza $\Delta f$, porta nel canale voluto una potenza $P_{blk} + \mathcal{L}(\Delta f) + 10\log_{10}B$. Perché il segnale resti decodificabile serve che questa stia sotto $P_{sig} - \mathrm{SNR}_{\min}$:</p>
+
+<div class="eq key" data-name="Requisito di rumore di fase (reciprocal mixing)">
+  <div class="tex">\sy{L}{\mathcal{L}}(\sy{df}{\Delta f})\,[\mathrm{dBc/Hz}] \;\le\; \sy{Ps}{P_{sig}} - \sy{snr}{\mathrm{SNR}_{\min}} - \sy{Pb}{P_{blk}} - 10\log_{10}\sy{B}{B}</div>
+  <ul class="lg">
+    <li data-k="L"><b>$\mathcal{L}(\Delta f)$</b> rumore di fase del LO alla distanza del bloccante <i class="u">dBc/Hz</i></li>
+    <li data-k="df"><b>$\Delta f$</b> distanza in frequenza tra bloccante e canale voluto <i class="u">Hz</i></li>
+    <li data-k="Ps"><b>$P_{sig}$</b> potenza del segnale voluto (alla sensibilità) <i class="u">dBm</i></li>
+    <li data-k="snr"><b>$\mathrm{SNR}_{\min}$</b> rapporto segnale/rumore minimo richiesto dal demodulatore <i class="u">dB</i></li>
+    <li data-k="Pb"><b>$P_{blk}$</b> potenza del bloccante <i class="u">dBm</i></li>
+    <li data-k="B"><b>$B$</b> banda del canale (GSM: 200 kHz, cioè 53 dBHz) <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">L'idea</span>
+<p>Più forte è il bloccante e più è vicino, più pulito deve essere il LO. Ogni dB in più di bloccante chiede un dB in meno di rumore di fase. Ecco perché le maschere di rumore di fase sono a gradini: vicino alla portante i bloccanti ammessi dallo standard sono più deboli, lontano sono più forti.</p>
+</div>
+
+<figure class="widget" id="w-recip">
+  <figcaption><b>Reciprocal mixing</b><span>Spettro dopo il mixer, in dBm per 200 kHz. Il bloccante convertito porta con sé la gonna di rumore di fase del LO (pendenza −20 dB/decade), che cade nel canale voluto al centro. Muovi rumore di fase e bloccante e guarda l'SNR; i preset sono i tre casi dell'esercizio GSM.</span></figcaption>
+</figure>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Esercizio GSM">Esercizio guidato: il ricevitore GSM</h2>
+
+<p>Dal foglio di esercizi 6 (parte 2). <em>Le soluzioni sono nostre, non ufficiali</em>: dove il testo non dà un valore, l'ipotesi è indicata.</p>
+
+<div class="example"><span class="h">2.1 · IIP3 richiesto</span>
+<p>Due interferenti a −49 dBm (a distanze tali che il loro prodotto di intermodulazione del terzo ordine $2f_1-f_2$ cade nel canale) devono produrre un IM3, riportato all'ingresso, almeno 12 dB sotto il segnale voluto a −99 dBm.</p>
+<ol>
+  <li>IM3 massimo ammesso: $P_{IM3} = -99 - 12 = -111$ dBm.</li>
+  <li>Il prodotto IM3 cresce con pendenza 3 e incontra la retta del segnale (pendenza 1) all'IIP3 (capitolo 06). Riferito all'ingresso: $P_{IM3} = 3P_{int} - 2\,\mathrm{IIP3}$.</li>
+  <li>$-111 = 3(-49) - 2\,\mathrm{IIP3} = -147 - 2\,\mathrm{IIP3}$ &nbsp;⇒&nbsp; $\mathrm{IIP3} = -18$ dBm.</li>
+</ol>
+</div>
+
+<div class="eq key" data-name="Prodotto di intermodulazione del terzo ordine (riferito all'ingresso)">
+  <div class="tex">\sy{Pim}{P_{IM3}} = 3\,\sy{Pin}{P_{int}} - 2\,\sy{iip}{\mathrm{IIP3}} \qquad\Longleftrightarrow\qquad \sy{iip}{\mathrm{IIP3}} = \sy{Pin}{P_{int}} + \frac{\sy{Pin}{P_{int}} - \sy{Pim}{P_{IM3}}}{2}</div>
+  <ul class="lg">
+    <li data-k="Pim"><b>$P_{IM3}$</b> potenza del prodotto IM3 riportata all'ingresso <i class="u">dBm</i></li>
+    <li data-k="Pin"><b>$P_{int}$</b> potenza di ciascuno dei due interferenti (uguali) all'ingresso <i class="u">dBm</i></li>
+    <li data-k="iip"><b>$\mathrm{IIP3}$</b> punto d'intercetta del terzo ordine riferito all'ingresso <i class="u">dBm</i></li>
+  </ul>
+</div>
+
+<div class="example"><span class="h">2.2 · Attenuazione dei bloccanti</span>
+<p>Ogni bloccante deve scendere al livello del rumore in banda, −109 dBm. Attenuazione richiesta = livello del bloccante − (−109):</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Bloccante</th><th class="num">livello</th><th class="num">attenuazione richiesta</th></tr></thead>
+<tbody>
+<tr><td>a 800 kHz (tipicamente)</td><td class="num">−43 dBm</td><td class="num">66 dB</td></tr>
+<tr><td>a 1,6 MHz</td><td class="num">−33 dBm</td><td class="num">76 dB</td></tr>
+<tr><td>a 3 MHz</td><td class="num">−23 dBm</td><td class="num">86 dB</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="example"><span class="h">2.3–2.4 · Rumore di fase massimo</span>
+<p>Il rumore di fase del LO trasferisce i bloccanti nel canale (reciprocal mixing). Ipotesi: segnale alla sensibilità $P_{sig} = -99$ dBm e $\mathrm{SNR}_{\min} = 7$ dB, quindi la potenza massima ammessa nel canale è −106 dBm; banda 200 kHz → $10\log_{10}B = 53$ dB.</p>
+<ul>
+  <li>800 kHz, −43 dBm: $\mathcal{L} \le -106 + 43 - 53 = -116$ dBc/Hz</li>
+  <li>1,6 MHz, −33 dBm: $\mathcal{L} \le -106 + 33 - 53 = -126$ dBc/Hz</li>
+  <li>3 MHz, −23 dBm: $\mathcal{L} \le -106 + 23 - 53 = -136$ dBc/Hz</li>
+</ul>
+<p>Prova questi tre punti con i preset del widget qui sopra.</p>
+</div>
+
+<div class="example"><span class="h">2.5 · Frequenza immagine</span>
+<p>Un segnale indesiderato alla frequenza immagine (a $2f_{IF}$ dal voluto, dall'altra parte del LO) viene convertito alla stessa IF e si somma come interferenza. Rimedi: filtro di preselezione/immagine prima del mixer, IF alta, oppure architettura a reiezione d'immagine (mixer I/Q di Hartley o Weaver).</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Omodino">Il ricevitore omodino (conversione diretta)</h2>
+
+<figure class="diagram">
+<svg viewBox="0 0 820 230" role="img" aria-label="Ricevitore omodino con percorsi di fuga del LO">
+  <defs><marker id="b9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="c9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--c6)"/></marker></defs>
+  <text x="10" y="40" class="muted">antenna</text>
+  <path class="wire" d="M30 46 V110 H48" marker-end="url(#b9)"/>
+  <g data-tip="Preselezione di banda"><rect class="blk d" x="50" y="88" width="80" height="44" rx="6"/><text x="90" y="114" text-anchor="middle">presel.</text></g>
+  <path class="wire" d="M130 110 H156" marker-end="url(#b9)"/>
+  <g data-tip="LNA: il suo isolamento inverso finito lascia tornare il LO verso l'antenna, che lo riflette indietro"><path class="blk b" d="M158 86 L158 134 L214 110 Z"/><text x="168" y="115">LNA</text></g>
+  <path class="wire" d="M214 110 H260 V60 H300" marker-end="url(#b9)"/>
+  <path class="wire" d="M260 110 V170 H300" marker-end="url(#b9)"/>
+  <g data-tip="Mixer I: il segnale RF diventa direttamente I(t) in banda base"><circle class="blk b" cx="318" cy="60" r="17"/><text x="318" y="65" text-anchor="middle">×</text></g>
+  <g data-tip="Mixer Q"><circle class="blk b" cx="318" cy="170" r="17"/><text x="318" y="175" text-anchor="middle">×</text></g>
+  <g data-tip="LO a f_RF esatta, con uscite a 0° e 90°"><rect class="blk c" x="278" y="96" width="80" height="28" rx="5"/><text x="318" y="115" text-anchor="middle">LO 0°/90°</text></g>
+  <path class="wire" d="M318 96 V79" marker-end="url(#b9)"/><path class="wire" d="M318 124 V151" marker-end="url(#b9)"/>
+  <path class="wire" d="M335 60 H372" marker-end="url(#b9)"/><path class="wire" d="M335 170 H372" marker-end="url(#b9)"/>
+  <g data-tip="Selezione di canale in banda base (passa-basso), integrabile"><rect class="blk a" x="374" y="42" width="90" height="36" rx="5"/><text x="419" y="65" text-anchor="middle">passa-basso</text><rect class="blk a" x="374" y="152" width="90" height="36" rx="5"/><text x="419" y="175" text-anchor="middle">passa-basso</text></g>
+  <path class="wire" d="M464 60 H492" marker-end="url(#b9)"/><path class="wire" d="M464 170 H492" marker-end="url(#b9)"/>
+  <g data-tip="Controllo di guadagno: in banda base servono oltre 80 dB di guadagno, quindi anche pochi mV di offset saturano l'ADC"><path class="blk b" d="M494 44 L494 76 L536 60 Z"/><path class="blk b" d="M494 154 L494 186 L536 170 Z"/></g>
+  <path class="wire" d="M536 60 H562" marker-end="url(#b9)"/><path class="wire" d="M536 170 H562" marker-end="url(#b9)"/>
+  <g data-tip="Convertitori analogico-digitali"><rect class="blk c" x="564" y="44" width="56" height="32" rx="4"/><text x="592" y="65" text-anchor="middle">ADC</text><rect class="blk c" x="564" y="154" width="56" height="32" rx="4"/><text x="592" y="175" text-anchor="middle">ADC</text></g>
+  <text x="630" y="65">I(t)</text><text x="630" y="175">Q(t)</text>
+  <path class="wire" d="M278 110 C240 130, 200 150, 150 150 C110 150, 60 150, 34 60" style="stroke:var(--c6)" stroke-dasharray="4 4" marker-end="url(#c9)"/>
+  <text x="80" y="200" style="fill:var(--c6)">fuga del LO verso l'antenna e ritorno (self-mixing)</text>
+</svg>
+<figcaption>Il ricevitore a conversione diretta: niente IF, il LO è alla stessa frequenza del canale. In rosso il percorso del LO che fuoriesce e rientra.</figcaption>
+</figure>
+
+<p>L'omodino converte direttamente da RF a banda base con un demodulatore I/Q: niente IF, niente filtro immagine (il canale è la propria immagine, ed è il demodulatore I/Q a separare le due metà dello spettro), filtri di canale integrabili in banda base. In cambio arrivano problemi nuovi:</p>
+<ul>
+  <li>serve <strong>molto guadagno in banda base</strong>, quindi gli <strong>offset DC</strong> statici e dinamici diventano un problema;</li>
+  <li>la <strong>fuga del LO</strong> verso l'LNA (cross talk) è critica;</li>
+  <li>l'<strong>accuratezza di fase e ampiezza</strong> della conversione I/Q diventa un problema di primo piano.</li>
+</ul>
+
+<h3>Offset DC statici</h3>
+<p>Il guadagno in banda base supera gli 80 dB: anche un offset di pochi microvolt in un amplificatore può portare l'ADC in saturazione. L'offset statico va rimosso:</p>
+<ul>
+  <li><strong>filtro passa-alto</strong> (accoppiamento AC): semplice, ma c'è un transitorio all'accensione e, soprattutto, toglie anche il contenuto del segnale vicino a 0 Hz;</li>
+  <li><strong>retroazione in DC</strong> (percorso accoppiato in continua, un passa-basso in retroazione stima e sottrae l'offset): stesso effetto di passa-alto, ma con più controllo.</li>
+</ul>
+<p>In entrambi i casi serve una frequenza d'angolo molto bassa, perché nel <strong>GMSK</strong> la maggior parte dell'energia del segnale sta proprio attorno a 0 Hz. In più, commutare il guadagno cambia l'offset. Nei sistemi a banda larga come il Wi-Fi in <strong>OFDM</strong> la vita è più facile: la sottoportante a 0 Hz non viene usata, quindi la banda del filtro anti-DC può essere più alta senza perdere segnale. Per questo i radio omodini sono più semplici nei sistemi OFDM.</p>
+
+<figure class="widget" id="w-dc">
+  <figcaption><b>Quanto segnale si porta via il filtro anti-DC?</b><span>Spettro in banda base del segnale (normalizzato) e risposta del passa-alto. A 0 Hz la riga dell'offset. Confronta GMSK (energia concentrata attorno a DC) e OFDM Wi-Fi (sottoportante centrale vuota).</span></figcaption>
+</figure>
+
+<h3>Offset DC dinamici: self-mixing del LO</h3>
+<p>L'isolamento inverso dell'LNA è finito: una parte del LO risale verso l'antenna, viene riflessa e rientra negli ingressi RF dei mixer. Il mixer moltiplica il LO fuggito per il LO stesso:</p>
+
+<div class="eq key" data-name="Self-mixing del LO">
+  <div class="tex">\sy{sft}{s_{FT}(t)} = \sy{Aft}{A_{FT}}\cos(\sy{w}{\omega_{LO}} t), \quad \sy{slo}{s_{LO}(t)} = \sy{Alo}{A_{LO}}\cos(\sy{w}{\omega_{LO}}t) \;\Longrightarrow\; \sy{Aft}{A_{FT}}\sy{Alo}{A_{LO}}\cos^2(\sy{w}{\omega_{LO}} t) = \frac{\sy{Aft}{A_{FT}}\sy{Alo}{A_{LO}}}{2}\big(1 + \cos(2\sy{w}{\omega_{LO}} t)\big)</div>
+  <ul class="lg">
+    <li data-k="sft"><b>$s_{FT}(t)$</b> LO fuggito e rientrato nell'ingresso RF del mixer (feed-through)</li>
+    <li data-k="Aft"><b>$A_{FT}$</b> ampiezza del LO fuggito: dipende dall'isolamento e dall'ambiente dell'antenna <i class="u">V</i></li>
+    <li data-k="slo"><b>$s_{LO}(t)$</b> oscillatore locale che pilota il mixer</li>
+    <li data-k="Alo"><b>$A_{LO}$</b> ampiezza del LO <i class="u">V</i></li>
+    <li data-k="w"><b>$\omega_{LO}$</b> pulsazione del LO, uguale a quella del canale <i class="u">rad/s</i></li>
+  </ul>
+</div>
+<p>Il termine $A_{FT}A_{LO}/2$ è una <strong>componente continua</strong>, esattamente dove sta il segnale in banda base. E poiché l'ambiente dell'antenna cambia (una mano, un oggetto vicino), cambia la riflessione e quindi l'offset: è <strong>dinamico</strong>, non si toglie una volta per tutte.</p>
+
+<h3>Offset DC dinamici: interferenti e non linearità del secondo ordine</h3>
+<p>Un interferente forte con inviluppo variabile, $s_{INT}(t) = A_{INT}(t)\cos(\omega_{INT}t + \varphi_{INT}(t))$, passando in una non linearità del secondo ordine (termine $\alpha_2 v^2$, capitolo 06) produce:</p>
+
+<div class="eq key" data-name="Offset da interferente per non linearità del 2° ordine">
+  <div class="tex">\sy{sb}{s_{BBI}(t)} = \sy{k}{k}\,\sy{A}{A_{INT}^2(t)}\cos^2\!\big(\sy{w}{\omega_{INT}}t + \sy{ph}{\varphi_{INT}(t)}\big) = \frac{\sy{k}{k}\,\sy{A}{A_{INT}^2(t)}}{2}\Big(1 + \cos\!\big(2\sy{w}{\omega_{INT}}t + 2\sy{ph}{\varphi_{INT}(t)}\big)\Big)</div>
+  <ul class="lg">
+    <li data-k="sb"><b>$s_{BBI}(t)$</b> disturbo prodotto in banda base</li>
+    <li data-k="k"><b>$k$</b> coefficiente della non linearità del secondo ordine (il $\alpha_2$ del capitolo 06)</li>
+    <li data-k="A"><b>$A_{INT}(t)$</b> inviluppo dell'interferente (variabile se è modulato in ampiezza) <i class="u">V</i></li>
+    <li data-k="w"><b>$\omega_{INT}$</b> pulsazione dell'interferente</li>
+    <li data-k="ph"><b>$\varphi_{INT}(t)$</b> fase dell'interferente</li>
+  </ul>
+</div>
+<p class="small">Nelle slide il termine è scritto come $kA_{INT}(t)\cos^2(\cdot)$; qui l'ampiezza compare al quadrato per rendere esplicito che si tratta di un prodotto del secondo ordine: in dB cresce di 2 dB per ogni dB dell'interferente.</p>
+<ul>
+  <li>Il primo termine, $kA_{INT}^2(t)/2$, è <strong>in banda base</strong> e segue l'inviluppo dell'interferente: non è nemmeno una DC costante, è un segnale che disturba.</li>
+  <li>La DC generata nell'LNA si può togliere con un accoppiamento AC in RF; domina invece il <strong>mixer</strong>, perché vede l'interferente già amplificato dal guadagno dell'LNA, e dopo il mixer segnale e offset sono entrambi in banda base, inseparabili.</li>
+  <li>Il parametro che misura questa debolezza è l'<strong>IIP2</strong> (capitolo 06): nei ricevitori omodini è il requisito chiave di linearità.</li>
+</ul>
+
+<div class="example"><span class="h">Esempio della slide: IIP2 del mixer</span>
+<p>Dati: segnale voluto a −100 dBm, interferente da tollerare a −30 dBm, guadagno LNA 20 dB. Calcolare l'IIP2 del mixer. La slide non mostra la soluzione: <em>quella che segue è nostra, con un'ipotesi esplicita</em>.</p>
+<ol>
+  <li>All'ingresso del mixer: interferente $-30 + 20 = -10$ dBm, segnale $-100 + 20 = -80$ dBm.</li>
+  <li>Prodotto del secondo ordine riferito all'ingresso del mixer: $P_{IM2} = 2P_{int} - \mathrm{IIP2}$ (pendenza 2 contro pendenza 1, le rette si incontrano all'IIP2).</li>
+  <li>Ipotesi: il disturbo in banda base deve stare almeno 10 dB sotto il segnale voluto, quindi $P_{IM2} \le -80 - 10 = -90$ dBm.</li>
+  <li>$\mathrm{IIP2}_{mixer} \ge 2(-10) - (-90) = +70$ dBm. Riferito all'ingresso dell'LNA: $2(-30) - (-110) = +50$ dBm, cioè lo stesso numero meno il guadagno dell'LNA.</li>
+</ol>
+<p>Con margine 0 dB (disturbo uguale al segnale) basterebbe +60 dBm. In ogni caso numeri altissimi: ecco perché l'IIP2 è il tallone d'Achille della conversione diretta.</p>
+</div>
+
+<div class="eq key" data-name="Prodotto del 2° ordine e IIP2">
+  <div class="tex">\sy{p2}{P_{IM2}} = 2\,\sy{pi}{P_{int}} - \sy{iip2}{\mathrm{IIP2}} \qquad\Longleftrightarrow\qquad \sy{iip2}{\mathrm{IIP2}} = 2\,\sy{pi}{P_{int}} - \sy{p2}{P_{IM2}}</div>
+  <ul class="lg">
+    <li data-k="p2"><b>$P_{IM2}$</b> potenza del prodotto del secondo ordine (qui: in banda base, attorno a DC) riferita all'ingresso <i class="u">dBm</i></li>
+    <li data-k="pi"><b>$P_{int}$</b> potenza dell'interferente all'ingresso del blocco <i class="u">dBm</i></li>
+    <li data-k="iip2"><b>$\mathrm{IIP2}$</b> punto d'intercetta del secondo ordine riferito all'ingresso <i class="u">dBm</i></li>
+  </ul>
+</div>
+
+<figure class="widget" id="w-iip2">
+  <figcaption><b>Calcolatore di IIP2</b><span>Rette riferite all'ingresso del mixer: segnale (pendenza 1) e prodotto del 2° ordine (pendenza 2). Imposta segnale, interferente, guadagno LNA e margine: il punto d'incontro delle rette è l'IIP2 richiesto.</span></figcaption>
+</figure>
+
+<h3>Squilibrio I/Q</h3>
+<p>La quadratura non è mai perfetta: il ramo Q ha un errore di fase $\phi$ rispetto ai 90° e un errore di ampiezza $\Delta$ ($A_I = A$, $A_Q = A+\Delta$). Le cause: l'alto guadagno in banda base è una fonte di squilibrio d'ampiezza; lo sfasamento di 90° si fa in RF, dove pilotare lo sfasatore costa molta potenza, uno sfasatore RC può aggiungere rumore, e la precisione cambia con la frequenza (con il canale RF).</p>
+
+<div class="eq" data-name="Uscite del demodulatore I/Q con squilibrio">
+  <div class="tex">\sy{Ir}{I_r} = \sy{I}{I}, \qquad \sy{Qr}{Q_r} = (1+\sy{D}{\Delta})\big(\sy{Q}{Q}\cos\sy{ph}{\phi} - \sy{I}{I}\sin\sy{ph}{\phi}\big)</div>
+  <ul class="lg">
+    <li data-k="Ir"><b>$I_r$</b> componente in fase ricevuta</li>
+    <li data-k="Qr"><b>$Q_r$</b> componente in quadratura ricevuta, distorta</li>
+    <li data-k="I"><b>$I$</b>, <b>$Q$</b> componenti trasmesse (il simbolo vero)</li>
+    <li data-k="Q"><b>$Q$</b> componente in quadratura trasmessa</li>
+    <li data-k="D"><b>$\Delta$</b> errore relativo d'ampiezza del ramo Q</li>
+    <li data-k="ph"><b>$\phi$</b> errore di fase del LO in quadratura rispetto a 90° <i class="u">rad</i></li>
+  </ul>
+</div>
+<p>Un po' di $I$ "perde" dentro $Q$: la costellazione si schiaccia in un parallelogramma. Visto in frequenza, ogni componente a $+f$ lascia un'eco speculare a $-f$ (l'immagine), attenuata dell'IRR del capitolo 06.</p>
+
+<figure class="widget" id="w-iq">
+  <figcaption><b>Costellazione con squilibrio I/Q</b><span>Cerchi vuoti: simboli ideali. Punti pieni: dopo il demodulatore con errori di ampiezza e fase. Aumenta gli errori e guarda la costellazione deformarsi; in uscita EVM e reiezione d'immagine.</span></figcaption>
+</figure>
+
+<h3>Risolvere i problemi con l'integrazione</h3>
+<p>La soluzione moderna: un VCO completamente integrato in CMOS, per esempio a 4 GHz, cioè ad <strong>almeno il doppio</strong> di $f_{RF}$, seguito da un divisore per 2 digitale fatto con due latch. Vantaggi:</p>
+<ul>
+  <li>lo sfasamento di 90° tra $LO_I$ e $LO_Q$ è garantito <strong>per costruzione</strong> (il divisore commuta sui fronti di salita e di discesa);</li>
+  <li>gli offset DC dinamici si riducono molto: la frequenza del VCO non coincide con quella RF in ingresso, e la bobina del risonatore integrata è piccolissima, quindi accoppia poco;</li>
+  <li>l'accoppiamento inverso è molto più basso che nelle realizzazioni discrete.</li>
+</ul>
+
+<details class="check"><summary>Verifica <span class="sub">omodino</span></summary><div class="body">
+<p>1. Perché l'omodino non ha problemi d'immagine come la supereterodina? <em>Perché la IF è zero: l'immagine del canale è il canale stesso ribaltato, e il demodulatore I/Q (complesso) separa le frequenze positive dalle negative. Resta però l'immagine dovuta allo squilibrio I/Q.</em></p>
+<p>2. Perché il self-mixing dà un offset dinamico? <em>Perché la quantità di LO riflessa dall'antenna dipende dall'ambiente, che cambia continuamente.</em></p>
+<p>3. Perché l'IIP2 conta più nell'omodino che nella supereterodina? <em>Perché il prodotto del secondo ordine di un interferente cade attorno a DC, che nell'omodino è proprio dove sta il segnale; in una supereterodina cade lontano dalla IF.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Front-end moderni">Front-end moderni: più bande, meno filtri</h2>
+
+<p>Il traffico dati cresce, quindi deve crescere la capacità del sistema: più banda totale, frequenze più alte, più bande diverse. Lo spettro sotto 1 GHz è il più pregiato (si propaga meglio), le bande dipendono dalle regolazioni locali, si riusano le bande della TV, si usa lo spettro in modo intelligente (dispositivi <em>white space</em>, radio cognitiva). La domanda della slide: quali sono i limiti di complessità, e quali i limiti fisici?</p>
+<ul>
+  <li><strong>Multibanda e multistandard</strong>: un telefono deve coprire GSM/EDGE/UMTS/LTE/5G su molte bande (low, mid, high band), con più catene RX (diversità, MIMO) e TX, PLL digitali e DSP riconfigurabili. Un front-end "a 12 bande" con un filtro SAW per banda è grande e costoso.</li>
+  <li><strong>Radio senza SAW</strong> (2G/3G/4G, 2014): togliere i filtri esterni sposta il problema della selettività sui circuiti integrati.</li>
+  <li><strong>La radio cognitiva definitiva</strong>: un solo front-end a larga banda, fractional-N ΣΔ, convertitori, generazione I/Q digitale. Le domande aperte sulla slide sono quattro: <em>isolamento? linearità? rumore? riflessione?</em> La sezione seguente mostra perché sono difficili.</li>
+</ul>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Full duplex FDD">Full duplex FDD: il proprio trasmettitore come peggior nemico</h2>
+
+<p>In FDD (<em>frequency division duplex</em>, per esempio UMTS) il telefono trasmette e riceve <strong>contemporaneamente</strong> su due frequenze separate dalla <em>distanza di duplex</em>. Il trasmettitore emette fino a +24 dBm, il ricevitore deve sentire −96 dBm sulla stessa antenna: 120 dB di differenza.</p>
+
+<h3>Lato trasmettitore: il rumore TX nella banda RX</h3>
+<p>Il rumore a larga banda del trasmettitore cade anche nella banda di ricezione, alla distanza di duplex. Non deve ridurre la sensibilità: deve stare <strong>10 dB sotto il pavimento di rumore all'ingresso RX</strong>.</p>
+
+<div class="eq key" data-name="Rumore TX ammesso nella banda RX">
+  <div class="tex">\sy{Ptx}{P_{TXnoise}} = 10\log(\sy{k}{k}\sy{T}{T}\sy{B}{B}) + \sy{nf}{NF_{noTX}} - 10\,\mathrm{dB} = -108{,}2\,\mathrm{dBm}, \qquad \sy{Ltx}{L_{TXnoise}} = \sy{Ptx}{P_{TXnoise}} - 10\log(\sy{B}{B}) - \sy{Pc}{P_{carrier}} = -198{,}2\,\mathrm{dBc/Hz}</div>
+  <ul class="lg">
+    <li data-k="Ptx"><b>$P_{TXnoise}$</b> potenza massima di rumore TX nel canale RX, all'ingresso del ricevitore <i class="u">dBm</i></li>
+    <li data-k="k"><b>$k$</b> costante di Boltzmann</li>
+    <li data-k="T"><b>$T$</b> temperatura (290 K)</li>
+    <li data-k="B"><b>$B$</b> banda del canale (UMTS: circa 3,84 MHz, cioè 65,8 dBHz) <i class="u">Hz</i></li>
+    <li data-k="nf"><b>$NF_{noTX}$</b> cifra di rumore del ricevitore senza trasmettitore attivo <i class="u">dB</i></li>
+    <li data-k="Ltx"><b>$L_{TXnoise}$</b> densità di rumore TX relativa alla portante TX <i class="u">dBc/Hz</i></li>
+    <li data-k="Pc"><b>$P_{carrier}$</b> potenza della portante TX (+24 dBm) <i class="u">dBm</i></li>
+  </ul>
+</div>
+<p class="small">Ricostruzione nostra dei numeri: con $B \approx 3{,}84$ MHz, $10\log(kTB) = -174 + 65{,}8 = -108{,}2$ dBm; con $NF_{noTX} = 10$ dB il pavimento RX è −98,2 dBm e il rumore TX ammesso è 10 dB sotto, −108,2 dBm. Poi $-108{,}2 - 65{,}8 - 24 \approx -198$ dBc/Hz.</p>
+<p>−198 dBc/Hz è un numero impossibile per un modulatore: la sua dinamica è limitata e il rumore resta troppo alto. Serve <strong>almeno un duplexer esterno</strong> che separi le bande: è un <strong>limite fisico</strong>, non di progetto.</p>
+
+<h3>Lato ricevitore: la maschera di blocco UMTS</h3>
+<p>La radio cognitiva vorrebbe un front-end a larga banda, con un <span class="t" data-tip="Dispositivo non reciproco a tre porte: ciò che entra dalla porta 1 esce dalla 2, ciò che entra dalla 2 esce dalla 3. Separa TX e RX sulla stessa antenna senza filtri di frequenza">circolatore</span> al posto di duplexer e filtri SAW. Requisiti: ingresso RX minimo −99 dBm, uscita TX massima +24 dBm. La fuga del TX nel RX è dominata dall'isolamento finito del circolatore e dall'adattamento finito dell'antenna.</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Interferente (maschera di blocco UMTS)</th><th class="num">livello</th></tr></thead>
+<tbody>
+<tr><td>canale voluto $f_0$</td><td class="num">−96 dBm</td></tr>
+<tr><td>pavimento di rumore $kTB$ in 5 MHz</td><td class="num">−107 dBm</td></tr>
+<tr><td>bloccanti modulati, canali adiacenti e in banda (fino a $f_0\pm15$ MHz)</td><td class="num">−63, −56, −44 dBm</td></tr>
+<tr><td>bloccanti fuori banda (oltre $f_0\pm40$ MHz)</td><td class="num">−30, −15 dBm</td></tr>
+<tr><td>proprio segnale TX</td><td class="num">+20 dBm</td></tr>
+</tbody></table></div>
+<ul>
+  <li>Il quinto canale adiacente va attenuato di circa 90 dB; la dinamica si distribuisce tra filtro analogico e ADC.</li>
+  <li>Il proprio segnale TX è il <strong>più grande interferente</strong>; conta soprattutto il suo livello all'ingresso dell'LNA.</li>
+</ul>
+
+<figure class="diagram">
+<svg viewBox="0 0 760 210" role="img" aria-label="Circolatore tra PA, antenna e LNA">
+  <defs><marker id="d9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="e9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--c6)"/></marker></defs>
+  <g data-tip="Amplificatore di potenza: 22 dBm in uscita"><path class="blk d" d="M40 60 L40 120 L110 90 Z"/><text x="52" y="95">PA</text></g>
+  <text x="40" y="145" class="muted">22 dBm @ TX</text>
+  <path class="wire" d="M110 90 H300" marker-end="url(#d9)"/>
+  <g data-tip="Circolatore: isolamento TX→RX maggiore di 40 dB, ma nessuna selettività in frequenza"><circle class="blk a" cx="340" cy="90" r="38"/><path class="wire s1" d="M318 70 A28 28 0 1 1 316 106" marker-end="url(#d9)"/><text x="340" y="146" text-anchor="middle" class="muted">circolatore</text></g>
+  <path class="wire" d="M340 52 V20 H420" marker-end="url(#d9)"/>
+  <g data-tip="Antenna: adattamento finito, riflette una parte del TX (r_Ant = −35 dB) che il circolatore manda dritta al ricevitore"><path class="blk c" d="M422 0 L462 0 L442 30 Z"/></g>
+  <text x="470" y="24">20 dBm @ TX</text>
+  <text x="470" y="42" class="muted">riflessione (20 + r_Ant) dBm, r_Ant = −35 dB</text>
+  <path class="wire" d="M378 90 H560" marker-end="url(#d9)"/>
+  <g data-tip="LNA: vede il TX riflesso e fuggito come un bloccante di circa −15 dBm"><path class="blk b" d="M562 60 L562 120 L632 90 Z"/><text x="574" y="95">LNA</text></g>
+  <text x="470" y="80" style="fill:var(--c6)">TX a −15 dBm</text>
+  <path class="wire" d="M300 120 C330 180, 470 180, 560 112" style="stroke:var(--c6)" stroke-dasharray="4 4" marker-end="url(#e9)"/>
+  <text x="380" y="196" style="fill:var(--c6)" text-anchor="middle">isolamento TX-RX > 40 dB</text>
+</svg>
+<figcaption>Il segnale TX raggiunge l'LNA per due vie: attraverso l'isolamento finito del circolatore e, soprattutto, riflesso dall'antenna non perfettamente adattata.</figcaption>
+</figure>
+
+<h3>Il conto dell'IIP3 = +26 dBm, passo per passo</h3>
+<p>Ora mettiamo insieme il TX che fugge e un bloccante fuori banda. Le frequenze della slide: bloccante a 1740 MHz, TX a 1950 MHz, canale RX a 2160 MHz. Il bloccante sta a <strong>due volte la distanza di duplex</strong> dal canale RX.</p>
+<ol>
+  <li><strong>Livelli all'ingresso LNA.</strong> TX fuggito/riflesso: $20 + r_{Ant} = 20 - 35 = -15$ dBm. Bloccante: −15 dBm (non c'è filtro, il circolatore non ha selettività).</li>
+  <li><strong>Dove cade l'IM3.</strong> $2f_{TX} - f_{blk} = 2\cdot1950 - 1740 = 2160$ MHz: esattamente nel canale RX. L'altro prodotto, $2f_{blk} - f_{TX} = 1530$ MHz, è innocuo.</li>
+  <li><strong>Quanto può essere grande.</strong> La sensibilità va mantenuta: il segnale è a −96 dBm e il rumore termico a −108 dBm; la slide ammette un IM3 a −97 dBm.</li>
+  <li><strong>IIP3.</strong> Con due toni di uguale potenza $P = -15$ dBm: $\mathrm{IIP3} = P + \frac{P - P_{IM3}}{2} = -15 + \frac{-15 - (-97)}{2} = -15 + \frac{82}{2} = +26$ dBm. È la formula $\left(-15 + \frac{97 - 15}{2}\right)$ dBm della slide.</li>
+  <li><strong>Morale.</strong> +26 dBm di IIP3 per un LNA è enorme. Un <strong>duplexer</strong> davanti all'LNA attenuerebbe sia il TX sia il bloccante di decine di dB, e poiché l'IM3 dipende dal cubo dei livelli il requisito di IP3 si ridurrebbe drasticamente.</li>
+</ol>
+
+<div class="eq" data-name="IIP3 con due toni di potenza diversa (prodotto 2f_TX − f_blk)">
+  <div class="tex">\sy{pim}{P_{IM3}} = 2\,\sy{ptx}{P_{TX}} + \sy{pb}{P_{blk}} - 2\,\sy{iip}{\mathrm{IIP3}} \quad\Longleftrightarrow\quad \sy{iip}{\mathrm{IIP3}} = \frac{2\,\sy{ptx}{P_{TX}} + \sy{pb}{P_{blk}} - \sy{pim}{P_{IM3}}}{2}</div>
+  <ul class="lg">
+    <li data-k="pim"><b>$P_{IM3}$</b> prodotto a $2f_{TX}-f_{blk}$, riferito all'ingresso LNA <i class="u">dBm</i></li>
+    <li data-k="ptx"><b>$P_{TX}$</b> TX fuggito all'ingresso LNA (conta due volte: compare al quadrato) <i class="u">dBm</i></li>
+    <li data-k="pb"><b>$P_{blk}$</b> bloccante all'ingresso LNA <i class="u">dBm</i></li>
+    <li data-k="iip"><b>$\mathrm{IIP3}$</b> punto d'intercetta del 3° ordine dell'LNA <i class="u">dBm</i></li>
+  </ul>
+</div>
+
+<figure class="widget" id="w-fdd">
+  <figcaption><b>Bilancio di livelli in full duplex</b><span>Potenza TX all'antenna, isolamento del circolatore, riflessione dell'antenna, bloccante e IIP3 dell'LNA. Il grafico mostra i livelli all'ingresso LNA e i due prodotti IM3; la riga in alto calcola l'IIP3 necessario. Attiva il duplexer per vedere quanto si rilassa il requisito.</span></figcaption>
+</figure>
+
+<h3>Requisiti della radio cognitiva</h3>
+<ul>
+  <li><strong>Sintonizzatore d'antenna</strong>: adattamento preciso e adattivo all'ambiente che cambia (riduce $r_{Ant}$);</li>
+  <li><strong>filtraggio RX integrato</strong>: tecniche intelligenti di cancellazione dell'interferenza;</li>
+  <li><strong>intermodulazione del 2° e 3° ordine</strong>: prestazioni "su richiesta" (consumare corrente solo quando servono);</li>
+  <li><strong>reiezione delle armoniche</strong>;</li>
+  <li><strong>rumore TX</strong> nella banda RX.</li>
+</ul>
+
+<div class="exam"><span class="h">Per l'esame</span>
+<p>Saper disegnare supereterodina e omodino, scrivere $f_{IF}$ e $f_{IM}$, spiegare l'immagine e la spuria a mezza IF; elencare i problemi dell'omodino (offset DC statici e dinamici, self-mixing, IIP2, squilibrio I/Q) e come li risolve l'integrazione; calcolare un requisito di rumore di fase (reciprocal mixing), un IIP3 da un prodotto IM3 e un IIP2 da un prodotto del secondo ordine; spiegare perché il proprio TX è il bloccante peggiore in FDD.</p>
+</div>
+
+<details class="check"><summary>Verifica finale <span class="sub">full duplex</span></summary><div class="body">
+<p>1. Perché il circolatore da solo non basta? <em>Non ha selettività in frequenza: il TX riflesso dall'antenna arriva all'LNA senza attenuazione, e insieme a un bloccante genera IM3 nella banda RX. Inoltre il rumore TX nella banda RX non viene filtrato.</em></p>
+<p>2. Se l'adattamento d'antenna migliora da −35 a −45 dB, di quanto scende l'IIP3 richiesto? <em>Il TX all'LNA scende di 10 dB; poiché conta due volte, $2P_{TX}$ scende di 20 dB e l'IIP3 richiesto di 10 dB, a patto che la fuga attraverso il circolatore resti trascurabile. Con un isolamento di soli 40 dB invece passano $22-40=-18$ dBm, che a quel punto dominano: bisogna migliorare anche l'isolamento. Prova nel widget.</em></p>
+</div></details>
+</section>
+
+</main>
+</body>
+</html>

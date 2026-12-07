@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 Capacità del link e link budget · Appunti PDCSN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../../assets/study-quizzes.css?v=2">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/core.js"></script>
+<script defer src="02-link-budget.js"></script>
+<script defer src="../../assets/study-quizzes.js?v=2"></script>
+<script defer src="../quizzes.js?v=2"></script>
+<style>
+  .budget td.num { width: 9rem; }
+  .budget tr.sum td { font-weight: 600; border-top: 1.5px solid var(--ink-3); }
+  .budget tr.res td { color: var(--c3); font-weight: 600; }
+</style>
+</head>
+<body data-root=".." data-chapter="02-link-budget">
+<main id="content">
+
+<header class="chapter-head">
+  <p class="where">Capitolo 02 · Lezione 2 (Link capacity) · Prof. Petrova</p>
+  <h1>Capacità del link e link budget</h1>
+  <p class="lede">Un collegamento radio funziona se al ricevitore arriva abbastanza potenza da superare il rumore con il margine richiesto dalla modulazione. Il link budget è la contabilità di questa potenza: quanta ne parte, quanta se ne guadagna con le antenne, quanta se ne perde per strada, quanta ne serve. È uno dei tipi di esercizio più frequenti.</p>
+  <div class="roadmap"><b>In questo capitolo</b>
+    <ol>
+      <li>Il bilancio di potenza in un'unica figura</li>
+      <li>La sensibilità del ricevitore: quanta potenza serve</li>
+      <li>La propagazione in spazio libero e l'equazione di Friis</li>
+      <li>Il link budget, con l'esempio Wi-Fi e la tabella LTE delle slide</li>
+      <li>Gli effetti del canale: path loss, fading su larga e piccola scala</li>
+    </ol>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="La figura">Il bilancio di potenza in un'unica figura</h2>
+
+<p>Tutta la lezione ruota attorno a una figura: un grafico a gradini della potenza (in dBm) lungo il collegamento. Si parte dalla potenza del trasmettitore; il cavo verso l'antenna fa perdere qualcosa; l'antenna trasmittente "guadagna" concentrando l'energia in una direzione; lo spazio libero fa perdere moltissimo; l'antenna ricevente guadagna di nuovo; il cavo del ricevitore perde ancora. Quello che resta è la potenza ricevuta $P_r$. Se sta sopra la <strong>sensibilità</strong> del ricevitore, il collegamento funziona, e la distanza tra le due è il <strong>margine</strong>.</p>
+
+<figure class="widget" id="w-level">
+  <figcaption><b>Il diagramma dei livelli</b><span>Ogni gradino è un blocco della catena. Muovi i cursori e guarda come cambia il margine. I pulsanti caricano l'esempio Wi-Fi delle slide nelle due direzioni.</span></figcaption>
+</figure>
+
+<div class="idea"><span class="h">L'idea</span>
+<p>In dB la catena è una somma: guadagni con il segno più, perdite con il segno meno. È il motivo per cui nel capitolo 00 abbiamo insistito sui decibel. La perdita di spazio libero (oltre 100 dB a qualche km) domina tutto il resto: un fattore $10^{11}$ in lineare.</p>
+</div>
+
+<p>Alcuni valori tipici di sensibilità, dalle slide. Più il numero è negativo, più il ricevitore è "sensibile", cioè riesce a lavorare con segnali deboli:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Sistema</th><th>Sensibilità tipica</th></tr></thead>
+<tbody>
+<tr><td>Radio FM</td><td>da −100 a −120 dBm</td></tr>
+<tr><td>Wi-Fi</td><td>da −90 a −100 dBm</td></tr>
+<tr><td>LTE</td><td>da −100 a −120 dBm</td></tr>
+<tr><td>5G NR</td><td>da −105 a −125 dBm</td></tr>
+<tr><td>Ricevitore GPS</td><td>circa −130 dBm</td></tr>
+</tbody></table></div>
+<p>Il GPS è il più sensibile perché trasmette pochissimi bit al secondo: come vedremo subito, meno bit al secondo significa meno potenza necessaria.</p>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 id="sensibilita" data-short="Sensibilità">La sensibilità del ricevitore</h2>
+
+<p>La teoria della modulazione (capitoli 04 e 07) dice, per ogni combinazione di modulazione e codifica, quale rapporto segnale/rumore serve per ottenere una certa probabilità di errore. Di solito questo requisito si esprime come $E_b/N_0$: energia per bit diviso densità di rumore. Il link budget deve tradurlo in una <strong>potenza ricevuta</strong> minima.</p>
+
+<p>La <strong>sensibilità del ricevitore</strong> è proprio questo: la minima potenza ricevuta che garantisce la probabilità di errore desiderata. Dipende dallo schema di modulazione, dal bit rate, dal modello di canale e dalla cifra di rumore del ricevitore. Una volta nota, si lavora "all'indietro" per trovare i parametri fisici del collegamento capaci di consegnarla, più un margine di sicurezza.</p>
+
+<div class="eq key" data-name="SNR richiesto a partire da Eb/N0">
+  <div class="tex">\sy{snr}{\snr_{\text{reqd}}} = \left(\frac{\sy{Eb}{E_b}}{\sy{N0}{N_0}}\right)_{\text{reqd}} \frac{\sy{Rb}{R_b}}{\sy{B}{B}}</div>
+  <ul class="lg">
+    <li data-k="snr"><b>$\snr_{\text{reqd}}$</b> rapporto segnale/rumore necessario nella banda del ricevitore <i class="u">lineare</i></li>
+    <li data-k="Eb"><b>$E_b$</b> energia ricevuta per ogni bit: $E_b = P_{RX}/R_b$ <i class="u">J</i></li>
+    <li data-k="N0"><b>$N_0$</b> densità spettrale del rumore <i class="u">W/Hz = J</i></li>
+    <li data-k="Rb"><b>$R_b$</b> bit rate <i class="u">bit/s</i></li>
+    <li data-k="B"><b>$B$</b> banda del ricevitore (in cui si raccoglie il rumore) <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<details class="proof"><summary>Perché $\snr = \frac{E_b}{N_0}\frac{R_b}{B}$ <span class="sub">due righe</span></summary><div class="body">
+<p><strong>Intuizione.</strong> L'SNR confronta <em>potenze</em>; $E_b/N_0$ confronta l'<em>energia di un bit</em> con la densità del rumore. Per passare da uno all'altro basta ricordare che potenza = energia per bit × bit al secondo, e potenza di rumore = densità × banda.</p>
+<div class="step"><span class="sn">1</span><div>Potenza del segnale: $P = E_b R_b$. Potenza del rumore: $P_n = N_0 B$.</div></div>
+<div class="step"><span class="sn">2</span><div>$\snr = \dfrac{P}{P_n} = \dfrac{E_bR_b}{N_0B} = \dfrac{E_b}{N_0}\cdot\dfrac{R_b}{B}$. Il fattore $R_b/B$ è l'efficienza spettrale: con modulazioni efficienti ($R_b/B$ grande) a parità di $E_b/N_0$ serve più SNR.</div></div>
+</div></details>
+
+<div class="eq key" data-name="Potenza di rumore e sensibilità">
+  <div class="tex">\sy{Pn}{P_n} = \sy{N0}{N_0}\sy{B}{B} = \sy{N0n}{N_{0,\text{nom}}}\,10^{\sy{F}{F}/10}\,\sy{B}{B}
+  \\[6pt]
+  \sy{Pmin}{P_{RX}(\min)} = \sy{snr}{\snr_{\text{reqd}}}\,\sy{Pn}{P_n} = \left(\frac{\sy{Eb}{E_b}}{\sy{N0}{N_0}}\right)_{\text{reqd}}\frac{\sy{Rb}{R_b}}{\sy{B}{B}}\,\sy{N0}{N_0}\sy{B}{B} = \left(\frac{\sy{Eb}{E_b}}{\sy{N0}{N_0}}\right)_{\text{reqd}}\sy{Rb}{R_b}\,\sy{N0n}{N_{0,\text{nom}}}\,10^{\sy{F}{F}/10}</div>
+  <ul class="lg">
+    <li data-k="Pn"><b>$P_n$</b> potenza di rumore nella banda del ricevitore <i class="u">W</i></li>
+    <li data-k="N0"><b>$N_0$</b> densità di rumore effettiva, già comprensiva del rumore aggiunto dal ricevitore <i class="u">W/Hz</i></li>
+    <li data-k="N0n"><b>$N_{0,\text{nom}}$</b> densità di rumore termico "nominale" $= kT$ a temperatura ambiente: $4\cdot10^{-21}$ W/Hz, cioè −174 dBm/Hz <i class="u">W/Hz</i></li>
+    <li data-k="F"><b>$F$</b> cifra di rumore (noise figure) del ricevitore: quanti dB di rumore aggiunge la sua elettronica <i class="u">dB</i></li>
+    <li data-k="B"><b>$B$</b> banda <i class="u">Hz</i></li>
+    <li data-k="Pmin"><b>$P_{RX}(\min)$</b> sensibilità: la minima potenza ricevuta che garantisce la qualità richiesta <i class="u">W</i></li>
+    <li data-k="snr"><b>$\snr_{\text{reqd}}$</b> SNR richiesto dalla modulazione e codifica</li>
+    <li data-k="Eb"><b>$E_b/N_0$</b> richiesto, per la probabilità d'errore voluta</li>
+    <li data-k="Rb"><b>$R_b$</b> bit rate <i class="u">bit/s</i></li>
+  </ul>
+</div>
+
+<p>Notate una cosa sorprendente nell'ultimo passaggio: <strong>la banda $B$ si semplifica</strong>. La sensibilità dipende dal bit rate, non dalla banda. Raddoppiare i bit al secondo richiede il doppio della potenza (+3 dB), perché ogni bit deve comunque ricevere la stessa energia.</p>
+
+<div class="eq key" data-name="Sensibilità in dBm (la formula da usare negli esercizi)">
+  <div class="tex">\sy{Pdbm}{P_{RX,\text{dBm}}(\min)} = \left(\frac{\sy{Eb}{E_b}}{\sy{N0}{N_0}}\right)_{\text{reqd},\,\text{dB}} + 10\log_{10}\sy{Rb}{R_b} \;\sy{kT}{-\,174} + \sy{F}{F}</div>
+  <ul class="lg">
+    <li data-k="Pdbm"><b>$P_{RX,\text{dBm}}(\min)$</b> sensibilità in dBm <i class="u">dBm</i></li>
+    <li data-k="Eb"><b>$(E_b/N_0)_{\text{dB}}$</b> requisito della modulazione/codifica, in dB <i class="u">dB</i></li>
+    <li data-k="Rb"><b>$10\log_{10}R_b$</b> bit rate in dB rispetto a 1 bit/s <i class="u">dB·bit/s</i></li>
+    <li data-k="kT"><b>$-174$</b> $kT$ a temperatura ambiente su 1 Hz: $kT_{\text{room}}\cdot 1\text{ Hz} = 4\cdot10^{-21}\text{ W} = 4\cdot10^{-18}\text{ mW}\Rightarrow -174$ dBm <i class="u">dBm/Hz</i></li>
+    <li data-k="F"><b>$F$</b> noise figure del ricevitore <i class="u">dB</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Come leggere la formula</span>
+<p>Partite dal rumore termico, il "pavimento" invalicabile: −174 dBm in ogni hertz. Il ricevitore reale ne aggiunge $F$ dB (la <span class="t" data-tip="Noise Figure: di quanto il ricevitore peggiora il rapporto segnale/rumore. Verrà definita con precisione nel capitolo 06">noise figure</span>). Ogni bit ha bisogno di un'energia $E_b/N_0$ volte sopra questo pavimento, e ne mandiamo $R_b$ al secondo. Ogni fattore 10 nel bit rate costa 10 dB di sensibilità.</p>
+</div>
+
+<figure class="widget" id="w-sens">
+  <figcaption><b>Calcolatore di sensibilità</b><span>Le barre mostrano i termini della somma. A destra la sensibilità in funzione del bit rate: una retta che sale di 10 dB per decade.</span></figcaption>
+</figure>
+
+<div class="example"><span class="h">Esempio (esercitazione 1, esercizio 1d-e)</span>
+<p>Ricevuti $P_{rx} = -50$ dBm $= 10^{-8}$ W, simboli di durata $T_s = 4$ µs con 2 bit per simbolo, $N_0 = -174$ dBm/Hz, $B = 20$ MHz.</p>
+<p><strong>Energia per bit.</strong> Un simbolo trasporta energia $P_{rx}T_s$ e contiene 2 bit: $E_b = \dfrac{10^{-8}\cdot4\cdot10^{-6}}{2} = 2\cdot10^{-14}$ J.</p>
+<p><strong>$E_b/N_0$.</strong> $N_0 = 10^{-17.4}$ mW/Hz $= 4\cdot10^{-21}$ W/Hz, quindi $E_b/N_0 = \dfrac{2\cdot10^{-14}}{4\cdot10^{-21}} \approx 5\cdot10^{6}$, cioè 67 dB.</p>
+<p><strong>Verifica con SNR.</strong> $R_b = 2/T_s = 0{,}5$ Mbit/s, quindi $\dfrac{E_b}{N_0}\dfrac{R_b}{B} = 5\cdot10^6\cdot\dfrac{0{,}5\cdot10^6}{20\cdot10^6} = 1{,}25\cdot10^5$: è lo stesso SNR di 51 dB trovato nel capitolo 01. Il fattore $R_b/B$ è l'efficienza spettrale.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 id="friis" data-short="Spazio libero">Propagazione in spazio libero: l'equazione di Friis</h2>
+
+<p>Ora serve il pezzo mancante: quanta della potenza trasmessa arriva al ricevitore? Il modello più semplice è lo <strong>spazio libero</strong>: niente ostacoli, niente terreno, solo trasmettitore e ricevitore nel vuoto.</p>
+
+<p>Immaginate un trasmettitore <span class="t" data-tip="Un'antenna ideale che irradia la stessa potenza in tutte le direzioni. Non esiste fisicamente, ma è il riferimento per misurare il guadagno delle antenne reali (dBi)">isotropo</span>. A distanza $R$ la sua potenza è distribuita uniformemente sulla superficie di una sfera di area $4\pi R^2$. L'antenna ricevente si comporta come un "secchio" di area efficace $A_{RX}$ (l'<em>apertura</em>) che raccoglie la frazione di potenza che le cade sopra.</p>
+
+<div class="eq" data-name="Spazio libero: la sfera e il secchio">
+  <div class="tex">\sy{Prx}{P_{RX}} = \frac{\sy{Ptx}{P_{TX}}}{4\pi \sy{R}{R}^2}\,\sy{Arx}{A_{RX}} \qquad\xrightarrow{\text{antenna direttiva}}\qquad \sy{Prx}{P_{RX}} = \frac{\sy{Ptx}{P_{TX}}}{4\pi \sy{R}{R}^2}\,\sy{Gtx}{G_{TX}}\,\sy{Arx}{A_{RX}}</div>
+  <ul class="lg">
+    <li data-k="Prx"><b>$P_{RX}$</b> potenza ricevuta <i class="u">W</i></li>
+    <li data-k="Ptx"><b>$P_{TX}$</b> potenza trasmessa <i class="u">W</i></li>
+    <li data-k="R"><b>$R$</b> distanza (range) tra le antenne <i class="u">m</i></li>
+    <li data-k="Arx"><b>$A_{RX}$</b> apertura (area efficace) dell'antenna ricevente <i class="u">m²</i></li>
+    <li data-k="Gtx"><b>$G_{TX}$</b> guadagno dell'antenna trasmittente: di quante volte concentra la potenza nella direzione del ricevitore rispetto a un'antenna isotropa <i class="u">lineare</i></li>
+  </ul>
+</div>
+
+<p>Guadagno e apertura sono due facce della stessa medaglia: un'antenna con grande area raccoglie (in ricezione) e concentra (in trasmissione) di più. Il legame passa per la lunghezza d'onda:</p>
+
+<div class="eq key" data-name="Guadagno e apertura">
+  <div class="tex">\sy{G}{G} = \frac{\sy{A}{A}}{\sy{Aiso}{A_{\text{iso}}}} = \frac{4\pi \sy{A}{A}}{\sy{l}{\lambda}^2}, \qquad \sy{Aiso}{A_{\text{iso}}} = \frac{\sy{l}{\lambda}^2}{4\pi}</div>
+  <ul class="lg">
+    <li data-k="G"><b>$G$</b> guadagno d'antenna <i class="u">lineare (dBi se in dB)</i></li>
+    <li data-k="A"><b>$A$</b> apertura efficace, legata all'area fisica dell'antenna <i class="u">m²</i></li>
+    <li data-k="Aiso"><b>$A_{\text{iso}}$</b> apertura di un'antenna isotropa: un quadratino di lato circa $\lambda/3{,}5$ <i class="u">m²</i></li>
+    <li data-k="l"><b>$\lambda$</b> lunghezza d'onda $= c/f$ <i class="u">m</i></li>
+  </ul>
+</div>
+<p>Due osservazioni dalle slide: a parità di apertura il guadagno <em>diminuisce</em> al crescere della lunghezza d'onda; e poiché l'apertura è grosso modo legata all'area, alle frequenze basse (λ grandi) servono antenne più grandi per ottenere lo stesso guadagno.</p>
+
+<p>Sostituendo $A_{RX} = G_{RX}\lambda^2/(4\pi)$ si arriva all'equazione di Friis, che le slide scrivono in due forme:</p>
+
+<div class="eq key" data-name="Equazione di Friis, dati i guadagni">
+  <div class="tex">\sy{Prx}{P_{RX}} = \sy{Ptx}{P_{TX}}\,\sy{Gtx}{G_{TX}}\,\sy{Grx}{G_{RX}}\,\frac{\sy{l}{\lambda}^2}{16\pi^2 \sy{R}{R}^2}</div>
+  <ul class="lg">
+    <li data-k="Prx"><b>$P_{RX}$</b> potenza ricevuta <i class="u">W</i></li>
+    <li data-k="Ptx"><b>$P_{TX}$</b> potenza trasmessa <i class="u">W</i></li>
+    <li data-k="Gtx"><b>$G_{TX}$</b> guadagno antenna trasmittente <i class="u">lineare</i></li>
+    <li data-k="Grx"><b>$G_{RX}$</b> guadagno antenna ricevente <i class="u">lineare</i></li>
+    <li data-k="l"><b>$\lambda$</b> lunghezza d'onda <i class="u">m</i></li>
+    <li data-k="R"><b>$R$</b> distanza <i class="u">m</i></li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Equazione di Friis, date le aperture">
+  <div class="tex">\sy{Prx}{P_{RX}} = \sy{Ptx}{P_{TX}}\,\frac{\sy{Atx}{A_{TX}}\,\sy{Arx}{A_{RX}}}{\sy{l}{\lambda}^2 \sy{R}{R}^2}</div>
+  <ul class="lg">
+    <li data-k="Prx"><b>$P_{RX}$</b> potenza ricevuta <i class="u">W</i></li>
+    <li data-k="Ptx"><b>$P_{TX}$</b> potenza trasmessa <i class="u">W</i></li>
+    <li data-k="Atx"><b>$A_{TX}$</b> apertura antenna trasmittente <i class="u">m²</i></li>
+    <li data-k="Arx"><b>$A_{RX}$</b> apertura antenna ricevente <i class="u">m²</i></li>
+    <li data-k="l"><b>$\lambda$</b> lunghezza d'onda <i class="u">m</i></li>
+    <li data-k="R"><b>$R$</b> distanza <i class="u">m</i></li>
+  </ul>
+</div>
+
+<details class="proof"><summary>Derivazione di Friis <span class="sub">tre passaggi</span></summary><div class="body">
+<p><strong>Intuizione.</strong> Densità di potenza a distanza $R$ (potenza diviso area della sfera, moltiplicata per il guadagno che la concentra), moltiplicata per l'area del secchio che la raccoglie. Tutto qui.</p>
+<div class="step"><span class="sn">1</span><div>Densità di potenza nella direzione del ricevitore: $S = \dfrac{P_{TX}G_{TX}}{4\pi R^2}$ (W/m²).</div></div>
+<div class="step"><span class="sn">2</span><div>Potenza raccolta: $P_{RX} = S\cdot A_{RX}$, con $A_{RX} = \dfrac{G_{RX}\lambda^2}{4\pi}$.</div></div>
+<div class="step"><span class="sn">3</span><div>$P_{RX} = \dfrac{P_{TX}G_{TX}}{4\pi R^2}\cdot\dfrac{G_{RX}\lambda^2}{4\pi} = P_{TX}G_{TX}G_{RX}\dfrac{\lambda^2}{16\pi^2R^2}$. Sostituendo anche $G_{TX} = 4\pi A_{TX}/\lambda^2$ e $G_{RX} = 4\pi A_{RX}/\lambda^2$: $P_{RX} = P_{TX}\dfrac{A_{TX}A_{RX}}{\lambda^2R^2}$.</div></div>
+</div></details>
+
+<h3>Il paradosso della lunghezza d'onda</h3>
+<p>Le due forme portano, in rosso nelle slide, a conclusioni opposte:</p>
+<ul>
+  <li><strong>A guadagni fissati</strong>, più grande è la lunghezza d'onda, meglio è ($P_{RX}\propto\lambda^2$): le frequenze basse si propagano "meglio".</li>
+  <li><strong>Ad aperture fissate</strong> (cioè a dimensioni fisiche fissate), più piccola è la lunghezza d'onda, meglio è ($P_{RX}\propto 1/\lambda^2$), <em>a patto di riuscire a puntare</em> trasmettitore e ricevitore l'uno verso l'altro.</li>
+</ul>
+
+<div class="idea"><span class="h">Come si risolve il paradosso</span>
+<p>Non c'è contraddizione: dipende da cosa tieni fisso. Lo spazio di per sé non "assorbe" di più le frequenze alte. Il termine $\lambda^2$ nella prima forma viene dall'<em>antenna ricevente</em>: un'antenna con guadagno fissato (per esempio un dipolo, $G\approx 1{,}6$) a frequenza alta è più piccola, quindi il suo "secchio" $A = G\lambda^2/4\pi$ raccoglie meno potenza.</p>
+<p>Se invece tieni fissa la dimensione (un'antenna da 10×10 cm sul telefono, una parabola da 1 m), a frequenza più alta quella stessa area è larga "più lunghezze d'onda" e quindi concentra l'energia in un fascio più stretto: il guadagno sale come $1/\lambda^2$ a <em>entrambe</em> le estremità. Due fattori $1/\lambda^2$ battono il $\lambda^2$ della sfera. Il prezzo: un fascio stretto va puntato. È esattamente la logica di mmWave e massive MIMO.</p>
+</div>
+
+<figure class="widget" id="w-friis">
+  <figcaption><b>Guadagni fissi o aperture fisse?</b><span>Potenza ricevuta in funzione della frequenza, a distanza fissata, con le due ipotesi. Cambia guadagno e area: le due curve hanno pendenze opposte (−20 dB/decade e +20 dB/decade).</span></figcaption>
+</figure>
+
+<h3>In dB è ancora più semplice</h3>
+<div class="eq key" data-name="Friis in dB">
+  <div class="tex">\sy{Prx}{P_{RX,\text{dBm}}} = \sy{Ptx}{P_{TX,\text{dBm}}} + \sy{Gtx}{G_{TX,\text{dBi}}} + \sy{Grx}{G_{RX,\text{dBi}}} + 10\log_{10}\frac{\sy{l}{\lambda}^2}{16\pi^2\sy{R}{R}^2}</div>
+  <ul class="lg">
+    <li data-k="Prx"><b>$P_{RX,\text{dBm}}$</b> potenza ricevuta <i class="u">dBm</i></li>
+    <li data-k="Ptx"><b>$P_{TX,\text{dBm}}$</b> potenza trasmessa <i class="u">dBm</i></li>
+    <li data-k="Gtx"><b>$G_{TX,\text{dBi}}$</b> guadagno antenna TX rispetto all'isotropa <i class="u">dBi</i></li>
+    <li data-k="Grx"><b>$G_{RX,\text{dBi}}$</b> guadagno antenna RX <i class="u">dBi</i></li>
+    <li data-k="l"><b>$\lambda$</b> lunghezza d'onda <i class="u">m</i></li>
+    <li data-k="R"><b>$R$</b> distanza <i class="u">m</i></li>
+  </ul>
+</div>
+
+<p>Più in generale si scrive la perdita di percorso come un termine separato, in cui si può "inserire il proprio modello preferito" di path loss (spazio libero, modelli empirici urbani, ecc., che si studiano in <em>Mobile Radio Networks 1</em>):</p>
+
+<div class="eq key" data-name="Modello generale e path loss di spazio libero">
+  <div class="tex">\sy{Prx}{P_{RX,\text{dBm}}} = \sy{Ptx}{P_{TX,\text{dBm}}} + \sy{Gtx}{G_{TX,\text{dBi}}} + \sy{Grx}{G_{RX,\text{dBi}}} - \sy{L}{L_{\text{pathloss,dB}}(R)}
+  \\[6pt]
+  \sy{L}{L_{\text{pathloss,dB}}(R)} = 10\log_{10}\frac{16\pi^2 \sy{R}{R}^2}{\sy{l}{\lambda}^2} = 20\log_{10}\!\left(\frac{4\pi \sy{R}{R}\,\sy{f}{f}}{\sy{c}{c}}\right)</div>
+  <ul class="lg">
+    <li data-k="Prx"><b>$P_{RX,\text{dBm}}$</b> potenza ricevuta <i class="u">dBm</i></li>
+    <li data-k="Ptx"><b>$P_{TX,\text{dBm}}$</b> potenza trasmessa <i class="u">dBm</i></li>
+    <li data-k="Gtx"><b>$G_{TX}$</b>, <b>$G_{RX}$</b> guadagni d'antenna <i class="u">dBi</i></li>
+    <li data-k="Grx"><b>$G_{RX,\text{dBi}}$</b> guadagno antenna RX <i class="u">dBi</i></li>
+    <li data-k="L"><b>$L_{\text{pathloss}}$</b> perdita di percorso (free space path loss, FSPL), positiva <i class="u">dB</i></li>
+    <li data-k="R"><b>$R$</b> distanza <i class="u">m</i></li>
+    <li data-k="l"><b>$\lambda$</b> lunghezza d'onda <i class="u">m</i></li>
+    <li data-k="f"><b>$f$</b> frequenza portante <i class="u">Hz</i></li>
+    <li data-k="c"><b>$c$</b> velocità della luce $\approx 3\cdot10^8$ <i class="u">m/s</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Due regole a mente</span>
+<p>Raddoppiare la distanza aggiunge 6 dB di path loss (fattore 4 in potenza, perché la sfera ha area $\propto R^2$). Moltiplicare la distanza per 10 aggiunge 20 dB. Lo stesso vale per la frequenza: da 2,4 a 5,3 GHz (×2,2) sono circa +7 dB.</p>
+</div>
+
+<figure class="widget" id="w-fspl">
+  <figcaption><b>Free space path loss</b><span>Come la figura delle slide: perdita in funzione della distanza per diverse frequenze. Sposta il cursore della distanza per leggere i valori.</span></figcaption>
+</figure>
+
+<div class="example"><span class="h">Esempio (esercitazione 1, esercizio 2)</span>
+<p><strong>(a)</strong> $f = 5$ GHz, $d = 100$ m, antenne da 0 dBi: $L = 20\log_{10}\dfrac{4\pi\cdot100\cdot5\cdot10^9}{3\cdot10^8} = 20\log_{10}(20\,944) = 86{,}42$ dB.</p>
+<p><strong>(b)</strong> Con $P_{tx} = 18$ dBm: $P_{rx} = 18 + 0 + 0 - 86{,}42 = -68{,}42$ dBm.</p>
+<p><strong>(c)</strong> A 28 GHz con antenne da 15 dBi e 10 dBi allineate: $L = 101{,}38$ dB (15 dB in più), ma $P_{rx} = 18 + 15 + 10 - 101{,}38 = -58{,}38$ dBm. Risultato migliore di 10 dB: i 25 dB di guadagno d'antenna compensano ampiamente i 15 dB di perdita in più. È il paradosso visto sopra.</p>
+<p><strong>(d)</strong> Se il ricevitore è disallineato di 10° e perde 1 dB ogni 5°, $G_{rx}$ cala di 2 dB: $P_{rx} = -60{,}38$ dBm.</p>
+</div>
+
+<div class="example"><span class="h">Esempio (esercitazione 1, esercizio 3): link margin con le aperture</span>
+<p>$P_{tx} = 40$ dBm, $A_{tx} = 1{,}1\cdot10^{-2}$ m², $A_{rx} = 1{,}03\cdot10^{-2}$ m², perdite dei cavi 3 dB per lato, sensibilità −85 dBm, $f = 2$ GHz, $d = 20$ km.</p>
+<p><strong>1.</strong> $\lambda = c/f = 0{,}15$ m.</p>
+<p><strong>2.</strong> Guadagni: $G_{tx} = \dfrac{4\pi\cdot0{,}011}{0{,}15^2} = 6{,}14 \to 7{,}88$ dBi; $G_{rx} = \dfrac{4\pi\cdot0{,}0103}{0{,}0225} = 5{,}75 \to 7{,}60$ dBi.</p>
+<p><strong>3.</strong> Path loss: $20\log_{10}\dfrac{4\pi\cdot 20\,000}{0{,}15} = 124{,}48$ dB.</p>
+<p><strong>4.</strong> $P_{rx} = 40 - 3 + 7{,}88 + 7{,}60 - 124{,}48 - 3 = -75{,}0$ dBm.</p>
+<p><strong>5.</strong> Margine $= P_{rx} - P_s = -75{,}0 - (-85) \approx 10$ dB (9,99 dB).</p>
+</div>
+
+<details class="check"><summary>Verifica <span class="sub">Friis</span></summary><div class="body">
+<p>1. A che frequenza la lunghezza d'onda è 12,5 cm? <em>$f = c/\lambda = 2{,}4$ GHz.</em></p>
+<p>2. Un link funziona a 1 km con 10 dB di margine. Fino a che distanza funziona ancora in spazio libero? <em>10 dB in più di path loss = distanza × $10^{10/20}$ = 3,16 km.</em></p>
+<p>3. Perché i satelliti GEO usano parabole? <em>Per avere grande apertura e quindi grande guadagno: a 36 000 km il path loss supera i 200 dB.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 id="margine" data-short="Link budget">Il link budget</h2>
+
+<p>Mettendo insieme sensibilità e propagazione si ottiene l'equazione del link budget. Le slide la scrivono "rovesciata", risolta rispetto alla potenza di trasmissione, aggiungendo un <strong>margine</strong> per tutto ciò che il modello non prevede (fading, ostacoli, invecchiamento dei componenti).</p>
+
+<div class="eq key" data-name="Link budget">
+  <div class="tex">\sy{Ptx}{P_{TX,\text{dBm}}} = \sy{Pmin}{P_{RX,\text{dBm}}(\min)} - \sy{Gtx}{G_{TX,\text{dBi}}} - \sy{Grx}{G_{RX,\text{dBi}}} + \sy{L}{L_{\text{pathloss,dB}}(R)} + \sy{M}{L_{\text{margin,dB}}}</div>
+  <ul class="lg">
+    <li data-k="Ptx"><b>$P_{TX,\text{dBm}}$</b> potenza di trasmissione necessaria <i class="u">dBm</i></li>
+    <li data-k="Pmin"><b>$P_{RX,\text{dBm}}(\min)$</b> sensibilità del ricevitore <i class="u">dBm</i></li>
+    <li data-k="Gtx"><b>$G_{TX,\text{dBi}}$</b> guadagno antenna TX <i class="u">dBi</i></li>
+    <li data-k="Grx"><b>$G_{RX,\text{dBi}}$</b> guadagno antenna RX <i class="u">dBi</i></li>
+    <li data-k="L"><b>$L_{\text{pathloss}}(R)$</b> perdita di percorso alla distanza voluta <i class="u">dB</i></li>
+    <li data-k="M"><b>$L_{\text{margin}}$</b> margine del collegamento per eventi non modellati <i class="u">dB</i></li>
+  </ul>
+</div>
+
+<p>È la stessa equazione letta da due prospettive diverse:</p>
+<ul>
+  <li><strong>progetto di sistema/rete</strong>: data la sensibilità, che potenza serve per coprire una certa distanza? (quante stazioni base servono, dove metterle);</li>
+  <li><strong>progetto del dispositivo/collegamento</strong>: data la potenza disponibile, qual è la portata massima? Si risolve rispetto a $R$: $L_{\text{pathloss}}(R_{\max}) = P_{TX} + G_{TX} + G_{RX} - P_{RX}(\min) - L_{\text{margin}}$.</li>
+</ul>
+
+<h3>Esempio delle slide: un link Wi-Fi all'aperto di 5 km</h3>
+<p>Un access point (AP) e un client distano 5 km, a 2,4 GHz. AP: antenna 10 dBi, potenza 20 dBm, sensibilità −89 dBm. Client: antenna 14 dBi, potenza 15 dBm, sensibilità −82 dBm. Cavi corti, 2 dB di perdita per lato. Il collegamento è fattibile?</p>
+
+<div class="table-wrap"><table class="budget">
+<thead><tr><th>Voce</th><th class="num">AP → client</th><th class="num">client → AP</th></tr></thead>
+<tbody>
+<tr><td>Potenza di trasmissione</td><td class="num">+20 dBm</td><td class="num">+15 dBm</td></tr>
+<tr><td>Guadagno antenna TX</td><td class="num">+10 dBi</td><td class="num">+14 dBi</td></tr>
+<tr><td>Perdita cavo TX</td><td class="num">−2 dB</td><td class="num">−2 dB</td></tr>
+<tr><td>Guadagno antenna RX</td><td class="num">+14 dBi</td><td class="num">+10 dBi</td></tr>
+<tr><td>Perdita cavo RX</td><td class="num">−2 dB</td><td class="num">−2 dB</td></tr>
+<tr class="sum"><td>Guadagno totale</td><td class="num">40 dBm</td><td class="num">35 dBm</td></tr>
+<tr><td>Free space loss a 5 km</td><td class="num">−113 dB</td><td class="num">−113 dB</td></tr>
+<tr class="sum"><td>Livello ricevuto atteso</td><td class="num">−73 dBm</td><td class="num">−78 dBm</td></tr>
+<tr><td>Sensibilità del ricevitore</td><td class="num">−(−82) dBm</td><td class="num">−(−89) dBm</td></tr>
+<tr class="res"><td>Margine</td><td class="num">9 dB</td><td class="num">11 dB</td></tr>
+</tbody></table></div>
+<p>La colonna "client → AP" non è nelle slide ma è il controllo naturale: un collegamento bidirezionale deve funzionare in entrambi i versi. Qui il client trasmette meno, ma l'AP ha un ricevitore più sensibile, e il margine risulta perfino migliore. Le slide usano 113 dB di free space loss; la formula a 2,4 GHz dà 114,0 dB, la differenza è un arrotondamento letto dal grafico.</p>
+
+<div class="warn"><span class="h">Errori tipici nel link budget</span>
+<p>Dimenticare una delle due perdite dei cavi; usare la sensibilità del trasmettitore invece di quella del ricevitore; sommare il path loss con il segno sbagliato; usare SNR o guadagni lineari dentro una somma in dB.</p>
+</div>
+
+<h3>Un link budget professionale: LTE in downlink</h3>
+<p>Le slide mostrano un foglio di calcolo reale per il downlink LTE (dalla stazione base, eNodeB, al terminale, UE). Ogni riga è un pezzo della contabilità che abbiamo visto, più alcune perdite pratiche.</p>
+
+<div class="table-wrap"><table class="budget">
+<thead><tr><th>Voce</th><th class="num">Valore</th><th>Spiegazione</th></tr></thead>
+<tbody>
+<tr><td>Numero di PRB</td><td class="num">10</td><td><span class="t" data-tip="Physical Resource Block: in LTE la banda è divisa in blocchi da 12 sottoportanti × 15 kHz = 180 kHz">PRB</span> assegnati all'utente: 10 × 180 kHz = 1,8 MHz</td></tr>
+<tr><td>Data rate downlink</td><td class="num">2,00 Mbit/s</td><td>Il requisito di servizio da cui tutto parte</td></tr>
+<tr><td>Potenza TX dell'eNodeB</td><td class="num">46,00 dBm</td><td>40 W</td></tr>
+<tr><td>Guadagno antenna eNodeB</td><td class="num">18,00 dBi</td><td>Antenna settoriale</td></tr>
+<tr><td>Perdita cavo antenna</td><td class="num">2,00 dB</td><td></td></tr>
+<tr class="sum"><td>EIRP</td><td class="num">62,00 dBm</td><td><span class="t" data-tip="Effective Isotropic Radiated Power: la potenza che dovrebbe emettere un'antenna isotropa per produrre lo stesso campo nella direzione principale. EIRP = P_TX + G_TX − perdite">EIRP</span> $= 46 + 18 - 2$</td></tr>
+<tr><td>Noise figure dell'UE</td><td class="num">7,00 dB</td><td>Rumore aggiunto dal telefono</td></tr>
+<tr><td>Rumore termico</td><td class="num">−104,43 dBm</td><td>$-174 + 10\log_{10}B$; il valore corrisponde a $B\approx 9$ MHz, cioè ai 50 PRB di una portante da 10 MHz (la slide non lo dice esplicitamente)</td></tr>
+<tr><td>Rumore del ricevitore</td><td class="num">−97,43 dBm</td><td>Rumore termico + NF</td></tr>
+<tr><td>SINR richiesto</td><td class="num">1,06 dB</td><td>Rapporto segnale/(interferenza + rumore) richiesto dalla modulazione e codifica scelte</td></tr>
+<tr class="sum"><td>Sensibilità del ricevitore</td><td class="num">−96,37 dBm</td><td>$-97{,}43 + 1{,}06$</td></tr>
+<tr><td>Overhead canali di controllo</td><td class="num">1,00 dB</td><td>Potenza spesa per i segnali di controllo e non per i dati</td></tr>
+<tr><td>Guadagno antenna RX</td><td class="num">0,00 dB</td><td>Il telefono ha un'antenna non direttiva</td></tr>
+<tr><td>Body loss</td><td class="num">0,00 dB</td><td>Assorbimento del corpo dell'utente (qui trascurato)</td></tr>
+<tr><td>Shadowing</td><td class="num">7,00 dB</td><td>Margine per il fading su larga scala (vedi sotto)</td></tr>
+<tr><td>Margine di interferenza</td><td class="num">4,00 dB</td><td>Peggioramento dovuto alle celle vicine</td></tr>
+<tr><td>Perdita di penetrazione indoor</td><td class="num">20,00 dB</td><td>Muri e finestre per un utente in casa</td></tr>
+<tr class="res"><td>Perdita di propagazione ammessa</td><td class="num">126,37 dB</td><td>$62 - (-96{,}37) - 1 + 0 - 0 - 7 - 4 - 20$</td></tr>
+</tbody></table></div>
+
+<figure class="widget" id="w-lte">
+  <figcaption><b>Gioca con il link budget LTE</b><span>Modifica le voci principali del foglio delle slide e guarda come cambia la perdita di propagazione ammessa, e quindi la distanza massima in spazio libero e con un path loss più realistico (esponente 3,5).</span></figcaption>
+</figure>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Effetti del canale">Gli effetti del canale</h2>
+
+<p>Lo spazio libero è un modello ideale. Nel mondo reale la potenza ricevuta è influenzata da tre fenomeni, su tre scale diverse:</p>
+<ul>
+  <li><strong>Path loss</strong>: la potenza decade con la distanza. Le slide dicono "grosso modo esponenzialmente"; più precisamente decade come una potenza della distanza, $R^{-n}$, cioè in dB <em>linearmente con $\log R$</em>. In spazio libero $n=2$; in città $n$ tipicamente vale da 3 a 4.</li>
+  <li><strong>Fading su larga scala</strong> (<em>shadowing</em>): oggetti grandi rispetto alla lunghezza d'onda (edifici, colline) si mettono in mezzo e oscurano il segnale. Cambia su distanze di decine di metri.</li>
+  <li><strong>Fading su piccola scala</strong>: fluttuazioni rapide di ampiezza e fase su distanze brevi (frazioni di lunghezza d'onda) e tempi brevi, causate da riflessioni e movimento. Il multipath ne è il tipo principale.</li>
+</ul>
+
+<h3>Fading su larga scala: lo shadowing</h3>
+<p>Un ricevitore che si muove lungo un arco attorno al trasmettitore, a distanza costante, vede una potenza costante finché un ostacolo non si mette in mezzo: allora la potenza crolla e poi risale. Siccome gli ostacoli sono tanti e casuali, si modella la perdita in dB come una variabile casuale <strong>gaussiana in dB</strong> (cioè <span class="t" data-tip="Una variabile il cui logaritmo è gaussiano. In dB diventa una normale campana">log-normale</span> in lineare) attorno a una media deterministica data dal modello di path loss.</p>
+
+<div class="eq" data-name="Shadowing log-normale (modello standard, coerente con la figura delle slide)">
+  <div class="tex">\sy{L}{L_{\text{dB}}}(R) = \sy{Lbar}{\bar L_{\text{dB}}(R)} + \sy{X}{X_\sigma}, \qquad \sy{X}{X_\sigma}\sim\mathcal N(0,\sy{s}{\sigma}^2)
+  \qquad\Rightarrow\qquad P(\text{fuori servizio}) = Q\!\left(\frac{\sy{M}{M}}{\sy{s}{\sigma}}\right)</div>
+  <ul class="lg">
+    <li data-k="L"><b>$L_{\text{dB}}$</b> perdita effettiva in un certo punto <i class="u">dB</i></li>
+    <li data-k="Lbar"><b>$\bar L_{\text{dB}}(R)$</b> media deterministica: il path loss del modello a quella distanza <i class="u">dB</i></li>
+    <li data-k="X"><b>$X_\sigma$</b> variazione casuale dovuta agli ostacoli, gaussiana in dB <i class="u">dB</i></li>
+    <li data-k="s"><b>$\sigma$</b> deviazione standard dello shadowing, tipicamente 4–12 dB <i class="u">dB</i></li>
+    <li data-k="M"><b>$M$</b> margine di shadowing previsto nel link budget <i class="u">dB</i></li>
+  </ul>
+</div>
+<p>L'ultima relazione non è nelle slide ma spiega il "7 dB di shadowing" della tabella LTE: con un margine $M$, il collegamento va fuori servizio solo quando lo shadowing supera $M$, e per una gaussiana questo succede con probabilità $Q(M/\sigma)$ (la funzione $Q$ del capitolo 00).</p>
+
+<figure class="widget" id="w-shadow">
+  <figcaption><b>Shadowing e margine</b><span>Sopra: potenza ricevuta in tanti punti alla stessa distanza (punti), attorno alla media del modello. Sotto: la loro distribuzione in dB è una gaussiana. Aumenta il margine e guarda la probabilità di finire sotto la sensibilità.</span></figcaption>
+</figure>
+
+<h3 id="fading">Fading su piccola scala: il multipath</h3>
+<p>Al ricevitore arrivano molte onde, riflesse da edifici e oggetti, ciascuna con la sua ampiezza e la sua fase indipendenti. L'antenna non le vede separate: vede la loro <strong>somma vettoriale</strong>, come fasori.</p>
+
+<div class="eq key" data-name="Somma dei cammini come fasori">
+  <div class="tex">\sy{r}{r}\exp(j\sy{phi}{\varphi}) = \sy{ri}{r_1}\exp(j\sy{phii}{\varphi_1}) + \sy{ri}{r_2}\exp(j\sy{phii}{\varphi_2}) + \sy{ri}{r_3}\exp(j\sy{phii}{\varphi_3}) + \sy{ri}{r_4}\exp(j\sy{phii}{\varphi_4})</div>
+  <ul class="lg">
+    <li data-k="r"><b>$r$</b> ampiezza del segnale risultante ricevuto</li>
+    <li data-k="phi"><b>$\varphi$</b> fase del segnale risultante <i class="u">rad</i></li>
+    <li data-k="ri"><b>$r_i$</b> ampiezza dell'onda arrivata lungo il cammino $i$</li>
+    <li data-k="phii"><b>$\varphi_i$</b> fase dell'onda $i$: dipende dalla lunghezza del cammino, $\varphi_i = 2\pi d_i/\lambda$ (più eventuali sfasamenti di riflessione) <i class="u">rad</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Perché il fading è così rapido</span>
+<p>La fase di ogni onda dipende dalla lunghezza del suo cammino misurata in lunghezze d'onda. Spostarsi di mezza lunghezza d'onda (6 cm a 2,4 GHz) può cambiare di 180° la fase relativa di due cammini, trasformando una somma costruttiva in una cancellazione. Per questo il segnale ha "buchi" profondi anche 20–30 dB a distanza di pochi centimetri. Se il ricevitore si muove, la fase di ogni cammino ruota con una velocità diversa a seconda della direzione d'arrivo: ogni onda subisce uno spostamento Doppler diverso, $f_D = \frac{v}{\lambda}\cos\theta$ (formula standard, non nelle slide), e lo spettro del segnale si allarga (<em>Doppler spread</em>).</p>
+</div>
+
+<figure class="widget" id="w-multi">
+  <figcaption><b>Somma di fasori e buchi di fading</b><span>A sinistra le onde in arrivo sommate testa-coda: la freccia nera è il segnale risultante. A destra la potenza ricevuta mentre il ricevitore si sposta (in lunghezze d'onda). Avvia l'animazione, cambia il numero di cammini o estrai un nuovo ambiente.</span></figcaption>
+</figure>
+
+<p>Le slide aggiungono che fading multipath ed effetto Doppler creano un ambiente di propagazione molto complesso; esistono diversi modelli statistici (che si studiano in MRN-1), ma la maggior parte delle situazioni pratiche non è trattabile analiticamente, anche se esistono buone approssimazioni. Nei sistemi moderni a banda larga va affrontata la <strong>selettività in frequenza</strong>: cammini con ritardi diversi rendono il canale diverso a frequenze diverse. È il problema che l'OFDM (capitolo 05) risolve.</p>
+
+<details class="check"><summary>Verifica <span class="sub">effetti del canale</span></summary><div class="body">
+<p>1. Che differenza c'è tra shadowing e fading multipath? <em>Lo shadowing è causato da ostacoli grandi e varia su decine di metri; il multipath da interferenza tra onde riflesse e varia su frazioni di lunghezza d'onda.</em></p>
+<p>2. Con $\sigma = 8$ dB e margine di shadowing 8 dB, che probabilità di fuori servizio? <em>$Q(1) \approx 16\%$. Con 16 dB: $Q(2)\approx 2{,}3\%$.</em></p>
+<p>3. Perché in dB lo shadowing è gaussiano? <em>Perché è il prodotto di molte attenuazioni casuali indipendenti: in dB diventa una somma, e una somma di tanti termini indipendenti tende a una gaussiana.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Il principio">Il principio da ricordare</h2>
+
+<p>Il principio di modellazione del link budget, nelle parole delle slide: contare <strong>tutti</strong> i guadagni e le perdite di potenza tra trasmettitore e ricevitore, e verificare che la potenza ricevuta risultante superi la sensibilità del ricevitore con un margine adeguato. Un collegamento è fattibile quando il budget disponibile è maggiore delle perdite totali di propagazione e di sistema.</p>
+
+<div class="exam"><span class="h">Per l'esame, da questo capitolo</span>
+<p>Sapere a memoria −174 dBm/Hz e la formula della sensibilità in dBm. Saper passare da $E_b/N_0$ a SNR con $R_b/B$. Saper scrivere Friis in lineare (entrambe le forme) e in dB, e il path loss $20\log_{10}(4\pi Rf/c)$. Saper calcolare $G = 4\pi A/\lambda^2$. Saper compilare una tabella di link budget e calcolare il margine, oppure la potenza o la distanza massima. Saper spiegare il paradosso della lunghezza d'onda e la differenza tra fading su larga e piccola scala.</p>
+</div>
+</section>
+
+</main>
+</body>
+</html>

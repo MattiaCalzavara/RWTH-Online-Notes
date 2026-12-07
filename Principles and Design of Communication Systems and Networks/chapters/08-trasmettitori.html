@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 Architetture di trasmettitore · Appunti PDCSN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/core.js"></script>
+<script defer src="08-trasmettitori.js"></script>
+</head>
+<body data-root=".." data-chapter="08-trasmettitori">
+<main id="content">
+
+<header class="chapter-head">
+  <p class="where">Capitolo 08 · Lezione RF-4 (Transmitter concepts) · Prof. Heinen</p>
+  <h1>Architetture di trasmettitore</h1>
+  <p class="lede">Abbiamo i simboli in banda base, $I(t)$ e $Q(t)$. Come diventano un segnale radio a 900 MHz o 2 GHz, preciso in frequenza al milionesimo, pulito abbastanza da non disturbare i vicini? Questo capitolo segue le scelte di architettura: dal VCO modulato direttamente al PLL frazionario, fino al trasmettitore omodino e a quello polare.</p>
+  <div class="roadmap"><b>In questo capitolo</b>
+    <ol>
+      <li>Inviluppo costante o no: la scelta che decide l'architettura</li>
+      <li>Il trasmettitore GMSK ideale e i limiti del VCO libero</li>
+      <li>Sintesi di frequenza con il PLL (integer-N)</li>
+      <li>Fractional-N e il dithering del divisore</li>
+      <li>Il modulatore sigma-delta e il noise shaping</li>
+      <li>Il divisore multi-modulo</li>
+      <li>Il PLL come modulatore: predistorsione e modulazione a due punti</li>
+      <li>Il rumore di un PLL fractional-N</li>
+      <li>Trasmettitore eterodina</li>
+      <li>Trasmettitore omodino (conversione diretta)</li>
+      <li>Trasmettitore polare</li>
+    </ol>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Inviluppo">Inviluppo costante o variabile: la prima scelta</h2>
+
+<p>Ricorda dal capitolo 04 e 07 che ogni segnale modulato si scrive come $I(t)\cos(2\pi f_c t) - Q(t)\sin(2\pi f_c t)$, cioè come un punto $I+jQ$ che si muove nel piano complesso. La lunghezza di quella freccia è l'<span class="t" data-tip="L'ampiezza istantanea della portante, cioè la lunghezza della freccia I+jQ">inviluppo</span>, e il suo quadrato è la potenza istantanea:</p>
+
+<div class="eq key" data-name="Potenza istantanea e inviluppo">
+  <div class="tex">\sy{P}{P(t)} \;\propto\; \sy{I}{I^2(t)} + \sy{Q}{Q^2(t)} = \sy{A}{A^2(t)}</div>
+  <ul class="lg">
+    <li data-k="P"><b>$P(t)$</b> potenza istantanea del segnale trasmesso <i class="u">W</i></li>
+    <li data-k="I"><b>$I(t)$</b> componente in fase (parte reale del simbolo filtrato) <i class="u">V</i></li>
+    <li data-k="Q"><b>$Q(t)$</b> componente in quadratura (parte immaginaria) <i class="u">V</i></li>
+    <li data-k="A"><b>$A(t)$</b> inviluppo: distanza del punto $I+jQ$ dall'origine <i class="u">V</i></li>
+  </ul>
+</div>
+
+<p>Da qui la grande divisione della lezione:</p>
+<ul>
+  <li><strong>PSK e FSK (MSK, GMSK) hanno inviluppo costante.</strong> Le transizioni tra un simbolo e l'altro seguono il cerchio: cambia solo la fase (o la frequenza, che è la velocità con cui cambia la fase). Allora basta un oscillatore di cui si controlla la frequenza: si può usare un <strong>trasmettitore basato su PLL</strong>, senza mixer, e un amplificatore di potenza non lineare ad alta efficienza.</li>
+  <li><strong>QAM ha inviluppo variabile.</strong> Servono ampiezza e fase insieme, quindi un <strong>modulatore in quadratura</strong> (due mixer, $I$ e $Q$) e un amplificatore lineare. Attenzione: anche una $n$-PSK, una volta filtrata per stringere lo spettro, ha transizioni che <em>non</em> stanno sul cerchio (tagliano dentro, a volte vicino all'origine), quindi non è più a inviluppo costante.</li>
+</ul>
+
+<figure class="widget" id="w-polar">
+  <figcaption><b>Traiettorie nel piano I/Q, ampiezza e fase</b><span>Simboli casuali filtrati (raised cosine). Confronta QPSK, π/4-DQPSK e GMSK: guarda la traiettoria passare vicino all'origine, l'inviluppo $A(t)$ crollare e la fase $\varphi(t)$ saltare. Lo stesso widget serve più avanti per il trasmettitore polare.</span></figcaption>
+</figure>
+
+<div class="idea"><span class="h">L'idea</span>
+<p>Un segnale a inviluppo costante è "facile" per l'hardware: tutta l'informazione sta in <em>quando</em> passano gli zeri della portante. Un oscillatore controllato in tensione sa fare esattamente questo. Un segnale a inviluppo variabile invece chiede all'amplificatore di riprodurre fedelmente anche l'ampiezza, e gli amplificatori efficienti non sono lineari (capitolo 06). È il motivo per cui il GSM (GMSK) poteva usare trasmettitori semplicissimi, mentre LTE e Wi-Fi (QAM/OFDM) no.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="GMSK e VCO">Il trasmettitore GMSK ideale e il VCO libero</h2>
+
+<p>I dati digitali "nudi" sono una sequenza di gradini: hanno spettro larghissimo (capitolo 00: fronti ripidi = banda larga). Un sistema cellulare invece impone uno spettro stretto, non più largo del necessario, per non disturbare i canali adiacenti. Il GMSK lo ottiene così: i dati passano per un <strong>filtro gaussiano</strong> che arrotonda i gradini, e il risultato pilota direttamente la frequenza di un oscillatore.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 760 120" role="img" aria-label="Trasmettitore GMSK ideale: dati, filtro gaussiano, VCO, amplificatore">
+  <defs><marker id="a8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>
+  <text x="20" y="64">dati TX</text>
+  <path class="wire" d="M80 60 H130" marker-end="url(#a8)"/>
+  <g data-tip="Filtro passa-basso gaussiano: smussa i gradini dei dati, nessuna sovraelongazione. Parametro BT (0,3 nel GSM)"><rect class="blk a" x="132" y="35" width="150" height="50" rx="6"/><text x="207" y="65" text-anchor="middle">filtro gaussiano</text></g>
+  <path class="wire" d="M282 60 H340" marker-end="url(#a8)"/>
+  <text x="290" y="50" class="muted">v_mod(t)</text>
+  <g data-tip="Oscillatore controllato in tensione: la frequenza d'uscita è proporzionale alla tensione d'ingresso, f = f0 + K_VCO·v"><rect class="blk b" x="342" y="35" width="120" height="50" rx="6"/><text x="402" y="65" text-anchor="middle">VCO</text></g>
+  <path class="wire" d="M462 60 H520" marker-end="url(#a8)"/>
+  <g data-tip="Amplificatore di potenza: con un segnale a inviluppo costante può lavorare in saturazione, quindi con alta efficienza"><path class="blk d" d="M522 32 L522 88 L600 60 Z"/><text x="545" y="65">PA</text></g>
+  <path class="wire" d="M600 60 H660" marker-end="url(#a8)"/>
+  <text x="668" y="64">antenna</text>
+</svg>
+<figcaption>Passa sui blocchi per una descrizione. Il VCO fa sia da oscillatore sia da modulatore di frequenza.</figcaption>
+</figure>
+
+<div class="eq" data-name="Oscillatore controllato in tensione (VCO)">
+  <div class="tex">\sy{fout}{f_{out}(t)} = \sy{f0}{f_0} + \sy{K}{K_{VCO}}\,\sy{v}{v_{mod}(t)}</div>
+  <ul class="lg">
+    <li data-k="fout"><b>$f_{out}$</b> frequenza istantanea in uscita dal VCO <i class="u">Hz</i></li>
+    <li data-k="f0"><b>$f_0$</b> frequenza a riposo (centro canale) <i class="u">Hz</i></li>
+    <li data-k="K"><b>$K_{VCO}$</b> guadagno del VCO: di quanti Hz si sposta la frequenza per ogni volt <i class="u">Hz/V</i></li>
+    <li data-k="v"><b>$v_{mod}$</b> tensione di controllo, qui il segnale dati filtrato <i class="u">V</i></li>
+  </ul>
+</div>
+
+<p>Modulare un VCO libero è facilissimo, ma ha problemi seri:</p>
+<ul>
+  <li><strong>Stabilità di frequenza scarsa.</strong> Un VCO deriva con temperatura e tensione di alimentazione. Solo un risonatore ad alto Q, come un quarzo, sarebbe abbastanza stabile, ma un quarzo non si sintonizza su tutta la banda.</li>
+  <li><strong>Retroazione da antenna e amplificatore</strong> (<span class="t" data-tip="Il segnale forte del PA o riflesso dall'antenna si accoppia al VCO e ne sposta la frequenza">pulling</span>): il carico visto dal VCO cambia e con lui la frequenza.</li>
+  <li><strong>Salti di frequenza nei sistemi a divisione di tempo</strong>: nel GSM il PA si accende e spegne a ogni slot, l'alimentazione e il carico cambiano bruscamente e la frequenza salta.</li>
+</ul>
+<p>La soluzione è chiudere il VCO in un anello di retroazione che lo confronta continuamente con un riferimento stabile (un quarzo): il <strong>PLL</strong>.</p>
+
+<h3>Modulatore FM a due punti (anticipazione)</h3>
+<p>Una delle slide mostra un modulatore FM in cui la modulazione $v_{mod}(t)$ entra in due punti di un PLL: nel divisore (attraverso un integratore, perché il divisore lavora sulla fase) e direttamente sul VCO. Il primo ingresso vede il PLL come un <strong>passa-basso</strong>, il secondo come un <strong>passa-alto</strong>: sommati coprono tutte le frequenze, a patto che le costanti d'integrazione (i guadagni dei due percorsi) siano allineate. In pratica si modula l'oscillatore al quarzo, oppure si inietta il segnale con un DAC dopo la charge pump. Lo vediamo in dettaglio più avanti, con un simulatore.</p>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="PLL">Sintesi di frequenza con il PLL</h2>
+
+<p>Un <strong>phase-locked loop</strong> (anello ad aggancio di fase) è un sistema di controllo che costringe un VCO a oscillare a una frequenza multipla esatta di un riferimento al quarzo. Funziona come un cruise control: misura l'errore e corregge.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 780 230" role="img" aria-label="Schema a blocchi di un PLL integer-N">
+  <defs><marker id="b8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>
+  <g data-tip="Oscillatore di riferimento al quarzo: frequenza f_ref molto stabile (per esempio 13 MHz, o la spaziatura di canale 200 kHz)"><rect class="blk c" x="20" y="40" width="110" height="50" rx="6"/><text x="75" y="62" text-anchor="middle">riferimento</text><text x="75" y="78" text-anchor="middle" class="muted">f_ref</text></g>
+  <path class="wire" d="M130 65 H178" marker-end="url(#b8)"/>
+  <g data-tip="Rivelatore di fase (PD/PFD): confronta la fase del riferimento con quella del VCO diviso e produce un segnale proporzionale alla differenza"><rect class="blk a" x="180" y="40" width="110" height="50" rx="6"/><text x="235" y="62" text-anchor="middle">rivelatore</text><text x="235" y="78" text-anchor="middle" class="muted">di fase (PFD)</text></g>
+  <path class="wire" d="M290 65 H338" marker-end="url(#b8)"/>
+  <g data-tip="Filtro d'anello (con la charge pump): media l'errore di fase e produce la tensione di controllo del VCO. Decide la banda dell'anello"><rect class="blk a" x="340" y="40" width="110" height="50" rx="6"/><text x="395" y="62" text-anchor="middle">filtro</text><text x="395" y="78" text-anchor="middle" class="muted">d'anello</text></g>
+  <path class="wire" d="M450 65 H498" marker-end="url(#b8)"/>
+  <text x="458" y="56" class="muted">V_VCO</text>
+  <g data-tip="Oscillatore controllato in tensione: genera f_VCO"><rect class="blk b" x="500" y="40" width="110" height="50" rx="6"/><text x="555" y="70" text-anchor="middle">VCO</text></g>
+  <path class="wire" d="M610 65 H720" marker-end="url(#b8)"/>
+  <text x="660" y="56" class="muted">f_VCO</text>
+  <path class="wire" d="M665 65 V170 H452" marker-end="url(#b8)"/>
+  <g data-tip="Divisore di frequenza: conta N periodi del VCO e produce un impulso. In uscita f_div = f_VCO / N"><rect class="blk d" x="340" y="145" width="110" height="50" rx="6"/><text x="395" y="175" text-anchor="middle">divisore :N</text></g>
+  <path class="wire" d="M340 170 H235 V92" marker-end="url(#b8)"/>
+  <text x="250" y="160" class="muted">f_div</text>
+</svg>
+<figcaption>All'aggancio il rivelatore di fase vede due segnali alla stessa frequenza: $f_{div} = f_{ref}$, quindi $f_{VCO} = N f_{ref}$.</figcaption>
+</figure>
+
+<div class="eq key" data-name="Frequenza di un PLL integer-N">
+  <div class="tex">\sy{fdiv}{f_{div}} = \frac{\sy{fvco}{f_{VCO}}}{\sy{N}{N}} = \sy{fref}{f_{ref}} \quad\Longrightarrow\quad \sy{fvco}{f_{VCO}} = \sy{N}{N}\cdot \sy{fref}{f_{ref}}, \qquad \Delta f_{\min} = \sy{fref}{f_{ref}}</div>
+  <ul class="lg">
+    <li data-k="fvco"><b>$f_{VCO}$</b> frequenza d'uscita del sintetizzatore (la portante o l'oscillatore locale) <i class="u">Hz</i></li>
+    <li data-k="N"><b>$N$</b> rapporto di divisione, intero, programmabile: sceglie il canale</li>
+    <li data-k="fref"><b>$f_{ref}$</b> frequenza del riferimento al quarzo. È anche il passo minimo tra due frequenze sintetizzabili <i class="u">Hz</i></li>
+    <li data-k="fdiv"><b>$f_{div}$</b> frequenza all'uscita del divisore, confrontata con il riferimento <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Perché funziona</span>
+<p>Se il VCO è un po' troppo veloce, dopo il divisore i suoi fronti arrivano in anticipo rispetto al riferimento: l'errore di fase cresce, il filtro abbassa la tensione di controllo e il VCO rallenta. All'equilibrio l'errore di fase è costante (zero, in un anello di tipo II) e le due frequenze sono identiche. La stabilità del VCO diventa quella del quarzo, moltiplicata per $N$. Il prezzo: la <strong>risoluzione</strong> è $f_{ref}$. Per avere canali ogni 200 kHz serve $f_{ref} = 200$ kHz, e quindi un anello lento (la banda dell'anello deve stare ben sotto $f_{ref}$).</p>
+</div>
+
+<figure class="widget" id="w-pll">
+  <figcaption><b>Calcolatore di sintetizzatore integer-N</b><span>Scegli il riferimento e il rapporto $N$. La griglia mostra i canali sintetizzabili; la fascia colorata è la banda in downlink del GSM850 (869–894 MHz). Prova il preset dell'esercizio.</span></figcaption>
+</figure>
+
+<div class="example"><span class="h">Esercizio (foglio 6, 4.1–4.3)</span>
+<p><em>Soluzione nostra, non ufficiale.</em> Disegnare lo schema di un PLL, indicarne le sorgenti di rumore a larga banda e calcolare il rapporto di divisione per coprire il downlink GSM850, 869–894 MHz, con $f_{ref} = 200$ kHz.</p>
+<ol>
+  <li>Schema: riferimento → PFD + charge pump → filtro d'anello → VCO, con il divisore $:N$ in retroazione (figura sopra). $f_{out} = N f_{ref}$.</li>
+  <li>Rumore: VCO, rivelatore di fase/charge pump, divisore, filtro d'anello (resistenze), riferimento; in un fractional-N anche il modulatore ΣΔ (sezione sul rumore del PLL).</li>
+  <li>$N_{\min} = 869\,\text{MHz} / 200\,\text{kHz} = 4345$, &nbsp; $N_{\max} = 894\,\text{MHz}/200\,\text{kHz} = 4470$: servono 126 valori di $N$, uno per canale.</li>
+</ol>
+</div>
+
+<h3>La risposta dinamica: un PLL è un filtro passa-basso</h3>
+<p>Quando cambi $N$ il VCO non salta istantaneamente alla nuova frequenza: l'anello impiega un tempo dell'ordine di $1/f_{BW}$ (inverso della banda d'anello). Visto dall'ingresso del divisore, il PLL si comporta come un <strong>filtro passa-basso</strong> $H(s)$ con banda di qualche decina di kHz. Questo è irrilevante per un cambio di canale, ma diventa il limite principale quando si vuole <em>modulare</em> i dati attraverso il divisore.</p>
+
+<div class="eq" data-name="Funzione di trasferimento di un PLL (modello di fase)">
+  <div class="tex">\sy{H}{H(s)} = \frac{\sy{phdiv}{\varphi_{div}}}{\sy{phref}{\varphi_{ref}}} \qquad \text{passa-basso;}\qquad \text{verso il VCO: } 1-\sy{H}{H(s)} \;\text{passa-alto}</div>
+  <ul class="lg">
+    <li data-k="H"><b>$H(s)$</b> funzione di trasferimento ad anello chiuso: come una variazione al riferimento (o al divisore) arriva in uscita. Unitaria a bassa frequenza, si annulla sopra la banda d'anello</li>
+    <li data-k="phdiv"><b>$\varphi_{div}$</b> fase del segnale all'uscita del divisore <i class="u">rad</i></li>
+    <li data-k="phref"><b>$\varphi_{ref}$</b> fase del riferimento <i class="u">rad</i></li>
+  </ul>
+</div>
+
+<figure class="widget" id="w-lock">
+  <figcaption><b>Aggancio e modulazione attraverso il PLL</b><span>Modello di anello del secondo ordine (tipo II). In "salto di canale" $N$ cambia a gradino: guarda il transitorio. In "dati sul divisore" una sequenza di bit modula $N$: se il bit rate supera la banda d'anello, la frequenza non riesce a seguire. Attiva la modulazione a due punti per recuperare i fronti.</span></figcaption>
+</figure>
+
+<details class="check"><summary>Verifica <span class="sub">PLL integer-N</span></summary><div class="body">
+<p>1. Con $f_{ref}=13$ MHz, quali frequenze può generare un PLL integer-N? <em>Solo multipli interi di 13 MHz: 897, 910, 923 MHz... troppo distanti per canali GSM da 200 kHz.</em></p>
+<p>2. Perché non si usa semplicemente $f_{ref}$ molto piccolo? <em>Perché la banda dell'anello deve stare sotto $f_{ref}$ (circa un decimo): un riferimento piccolo dà un anello lento, che si aggancia lentamente e filtra poco il rumore del VCO. Inoltre $N$ diventa enorme e il rumore del riferimento viene moltiplicato per $N$.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Fractional-N">Fractional-N: dividere per un numero non intero</h2>
+
+<p>Per avere risoluzione fine con un riferimento alto, si fa cambiare il rapporto di divisione nel tempo: per esempio $N$ per 3 cicli su 4 e $N+1$ per 1 ciclo su 4. In media il divisore divide per $N + 0{,}25$, e il VCO oscilla a $(N+0{,}25)\,f_{ref}$. Questo trucco si chiama <strong>dithering</strong> del divisore, e il PLL risultante <strong>fractional-N</strong>.</p>
+
+<div class="eq key" data-name="Rapporto medio di un PLL fractional-N">
+  <div class="tex">\sy{fvco}{f_{VCO}} = \overline{\sy{Nk}{N_k}}\cdot \sy{fref}{f_{ref}} = \left(\sy{N}{N} + \sy{al}{\alpha}\right)\sy{fref}{f_{ref}}, \qquad 0 \le \sy{al}{\alpha} &lt; 1</div>
+  <ul class="lg">
+    <li data-k="fvco"><b>$f_{VCO}$</b> frequenza d'uscita <i class="u">Hz</i></li>
+    <li data-k="Nk"><b>$N_k$</b> rapporto di divisione usato al ciclo $k$ di riferimento (intero, cambia di ciclo in ciclo); la barra indica la media</li>
+    <li data-k="N"><b>$N$</b> parte intera del rapporto</li>
+    <li data-k="al"><b>$\alpha$</b> parte frazionaria desiderata: la frazione di cicli in cui si divide per $N+1$ (nel caso più semplice)</li>
+    <li data-k="fref"><b>$f_{ref}$</b> riferimento, ora può essere grande (per esempio 13 o 26 MHz) <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<p>Il problema è <em>come</em> alternare i valori. L'errore istantaneo $N_k - (N+\alpha)$ è un errore di fase che il PLL vede, e finisce in uscita filtrato dal passa-basso dell'anello. Le slide confrontano tre strategie:</p>
+<ul>
+  <li><strong>Fractional-N standard</strong> (commutazione periodica, per esempio un accumulatore che "trabocca"): l'errore è periodico, quindi nello spettro compaiono <strong>spurie</strong> nette a multipli di $\alpha f_{ref}$. Spurie vicino alla portante sono pessime.</li>
+  <li><strong>Fractional-N casuale</strong>: si sceglie $N$ o $N+1$ a caso con la probabilità giusta. Niente spurie, ma l'errore diventa rumore bianco: <strong>sale il pavimento di rumore</strong> anche vicino alla portante.</li>
+  <li><strong>Fractional-N sigma-delta</strong>: la sequenza viene generata da un modulatore ΣΔ che <strong>sposta il rumore di quantizzazione ad alta frequenza</strong>, dove il passa-basso del PLL lo elimina. È la soluzione usata in pratica.</li>
+</ul>
+
+<figure class="widget" id="w-dither">
+  <figcaption><b>Tre modi di dividere per N + α</b><span>Sopra: la sequenza dei rapporti di divisione e la loro media corrente. Sotto: lo spettro dell'errore $N_k - (N+\alpha)$, normalizzato alla frequenza di riferimento. Cambia α e la strategia: spurie (periodico), pavimento piatto (casuale), rumore spinto verso le alte frequenze (ΣΔ).</span></figcaption>
+</figure>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Sigma-delta">Il modulatore sigma-delta</h2>
+
+<p>Un modulatore sigma-delta (ΣΔ) trasforma un numero "fine" (con tanti decimali) in una sequenza di numeri "grossolani" (per esempio solo interi) la cui <em>media</em> è il numero fine, e il cui errore è concentrato alle alte frequenze. È lo stesso principio dei convertitori audio a 1 bit.</p>
+
+<p>Per leggere le formule serve una notazione: $z^{-1}$ indica un <span class="t" data-tip="Nella trasformata zeta, moltiplicare per z^{-1} equivale a ritardare la sequenza di un passo: x[k] diventa x[k-1]">ritardo di un ciclo di clock</span>. $X(z)$, $Y(z)$, $E(z)$ sono le sequenze di ingresso, uscita ed errore di quantizzazione viste in questo linguaggio.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 760 170" role="img" aria-label="Modulatore sigma-delta del primo ordine">
+  <defs><marker id="c8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>
+  <text x="15" y="64">X(z)</text>
+  <path class="wire" d="M55 60 H108" marker-end="url(#c8)"/>
+  <g data-tip="Sottrattore: A(z) = X(z) − Y(z). Confronta l'ingresso con l'uscita quantizzata"><circle class="blk" cx="122" cy="60" r="13"/><text x="122" y="65" text-anchor="middle">Σ</text><text x="100" y="52" class="muted">+</text><text x="128" y="92" class="muted">−</text></g>
+  <path class="wire" d="M135 60 H200" marker-end="url(#c8)"/><text x="155" y="52" class="muted">A(z)</text>
+  <g data-tip="Integratore con ritardo: accumula l'errore A. B(z) = A(z)·z⁻¹/(1−z⁻¹)"><rect class="blk a" x="202" y="30" width="150" height="60" rx="6"/><text x="277" y="55" text-anchor="middle">integratore</text><text x="277" y="74" text-anchor="middle" class="muted">z⁻¹ / (1 − z⁻¹)</text></g>
+  <path class="wire" d="M352 60 H420" marker-end="url(#c8)"/><text x="370" y="52" class="muted">B(z)</text>
+  <g data-tip="Quantizzatore: arrotonda a un intero (o a ±1). Modellato come somma di un errore E(z)"><rect class="blk d" x="422" y="30" width="120" height="60" rx="6"/><text x="482" y="55" text-anchor="middle">quantizzatore</text><text x="482" y="74" text-anchor="middle" class="muted">+ E(z)</text></g>
+  <path class="wire" d="M542 60 H640" marker-end="url(#c8)"/>
+  <text x="650" y="64">Y(z)</text>
+  <path class="wire" d="M600 60 V130 H122 V75" marker-end="url(#c8)"/>
+</svg>
+<figcaption>Struttura del primo ordine delle slide: l'uscita torna indietro e viene sottratta all'ingresso; l'integratore accumula la differenza.</figcaption>
+</figure>
+
+<div class="eq key" data-name="Modulatore ΣΔ del primo ordine">
+  <div class="tex">\sy{Y}{Y(z)} = \sy{X}{X(z)}\cdot \sy{d}{z^{-1}} + \sy{E}{E(z)}\cdot\left(1-\sy{d}{z^{-1}}\right)</div>
+  <ul class="lg">
+    <li data-k="Y"><b>$Y(z)$</b> uscita quantizzata (per il PLL: il rapporto di divisione intero da usare a ogni ciclo)</li>
+    <li data-k="X"><b>$X(z)$</b> ingresso fine (la parte frazionaria desiderata, o il segnale da convertire)</li>
+    <li data-k="d"><b>$z^{-1}$</b> ritardo di un ciclo di clock $T_{\Sigma\Delta}$</li>
+    <li data-k="E"><b>$E(z)$</b> errore di quantizzazione: differenza tra il valore arrotondato e quello vero</li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Come leggerla</span>
+<p>Il segnale passa <strong>inalterato</strong>, solo ritardato di un ciclo. L'errore invece viene moltiplicato per $(1-z^{-1})$, cioè per "valore di adesso meno valore di prima": una <strong>derivata discreta</strong>. Una derivata cancella ciò che varia lentamente e lascia passare ciò che varia in fretta: è un filtro passa-alto. Quindi l'errore resta, ma viene spinto alle alte frequenze. Nel PLL le alte frequenze vengono poi tagliate dal filtro d'anello: missione compiuta.</p>
+</div>
+
+<details class="proof"><summary>Derivazione della funzione di trasferimento <span class="sub">due righe di algebra</span></summary><div class="body">
+<p><strong>Intuizione.</strong> L'integratore accumula la differenza tra quello che vorremmo ($X$) e quello che abbiamo dato ($Y$). Se per un po' l'uscita è stata troppo bassa, l'accumulo cresce finché il quantizzatore non sceglie un valore più alto. In media l'uscita deve quindi eguagliare l'ingresso, altrimenti l'accumulo divergerebbe.</p>
+<div class="step"><span class="sn">1</span><div>Sottrattore: $A(z) = X(z) - Y(z)$.</div></div>
+<div class="step"><span class="sn">2</span><div>Integratore con ritardo: $B(z) = A(z)\dfrac{z^{-1}}{1-z^{-1}}$.</div></div>
+<div class="step"><span class="sn">3</span><div>Quantizzatore modellato come somma di un errore: $Y(z) = B(z) + E(z)$.</div></div>
+<div class="step"><span class="sn">4</span><div>Sostituendo: $Y(1-z^{-1}) = (X-Y)\,z^{-1} + E(1-z^{-1})$, quindi $Y\big(1 - z^{-1} + z^{-1}\big) = X z^{-1} + E(1-z^{-1})$, cioè $Y = X z^{-1} + E(1-z^{-1})$.</div></div>
+<p><strong>Struttura alternativa (error feedback).</strong> Si calcola l'errore $D(z) = C(z) - Y(z) = -E(z)$ e lo si risomma, ritardato, all'ingresso: $C = X + z^{-1}D$. Allora $Y = C + E = X - z^{-1}E + E = X + E(1-z^{-1})$. Stessa funzione di trasferimento per l'errore (qui il segnale non è nemmeno ritardato).</p>
+</div></details>
+
+<h3>Ordini più alti: la struttura MASH</h3>
+<p>Si possono mettere in cascata più modulatori del primo ordine (<em>Multi-stAge noise SHaping</em>): il secondo stadio riceve l'errore del primo, il terzo quello del secondo, e le uscite vengono combinate in modo che gli errori intermedi si cancellino. Resta solo l'errore dell'ultimo stadio, filtrato da $(1-z^{-1})^k$ per un MASH di ordine $k$.</p>
+
+<div class="eq key" data-name="Noise shaping di ordine k">
+  <div class="tex">\left|\sy{Hk}{H_k}\!\left(e^{j\sy{w}{\omega} \sy{T}{T_{\Sigma\Delta}}}\right)\right| = \left|1 - e^{-j\sy{w}{\omega} \sy{T}{T_{\Sigma\Delta}}}\right|^{\sy{k}{k}} = 2^{\sy{k}{k}}\,\sin^{\sy{k}{k}}\!\left(\frac{\sy{w}{\omega} \sy{T}{T_{\Sigma\Delta}}}{2}\right)</div>
+  <ul class="lg">
+    <li data-k="Hk"><b>$H_k$</b> funzione di trasferimento del rumore di quantizzazione (noise transfer function) per un modulatore di ordine $k$</li>
+    <li data-k="w"><b>$\omega$</b> pulsazione a cui si valuta il rumore, $2\pi f$ <i class="u">rad/s</i></li>
+    <li data-k="T"><b>$T_{\Sigma\Delta}$</b> periodo del clock del modulatore (nel PLL è $1/f_{ref}$) <i class="u">s</i></li>
+    <li data-k="k"><b>$k$</b> ordine del modulatore (1, 2, 3...)</li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Cosa dice la curva</span>
+<p>Vicino a $f=0$, $\sin(x)\approx x$: il rumore è attenuato come $(\omega T)^k$, tanto più quanto più alto è l'ordine. A $f = f_s/2$ il seno vale 1 e il rumore è <em>amplificato</em> di $2^k$ (2, 4, 8). Tutte le curve valgono 1 dove $2\sin(\omega T/2) = 1$, cioè a $f = f_s/6$: sotto quella frequenza il ΣΔ aiuta, sopra peggiora. Ordine più alto = più silenzio vicino alla portante, più rumore lontano.</p>
+</div>
+
+<figure class="widget" id="w-sd">
+  <figcaption><b>Simulatore di modulatore sigma-delta</b><span>Ingresso fine (costante o sinusoide lenta), uscita a due livelli (±1). Sopra: il flusso di uscita e la sua media mobile, che insegue l'ingresso. In mezzo: lo spettro dell'uscita, con il rumore che sale verso le alte frequenze. Sotto: le curve teoriche $|H_k(f)|$ per k = 1, 2, 3.</span></figcaption>
+</figure>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Divisore MMD">Il divisore multi-modulo</h2>
+
+<p>Il divisore deve funzionare alla frequenza del VCO (gigahertz) e cambiare rapporto a ogni ciclo di riferimento. Lo si costruisce con celle elementari <strong>:2/:3</strong>: un flip-flop che normalmente divide per 2, ma che, se il segnale di controllo <em>mod</em> è attivo, "inghiotte" un fronte in più e divide per 3 una volta per ogni periodo d'uscita.</p>
+<p>Mettendo in cascata $n$ celle si ottiene il <strong>multi-modulus divider</strong> (MMD). Ogni stadio lavora a frequenza dimezzata rispetto al precedente, quindi solo il primo deve essere velocissimo: questo riduce molto il consumo. Ogni stadio con il suo bit $b_i$ attivo aggiunge $2^i$ cicli al periodo complessivo; i flip-flop servono ad assegnare in modo sincrono le nuove parole di controllo.</p>
+
+<div class="eq key" data-name="Rapporto di divisione di un MMD a n stadi :2/:3">
+  <div class="tex">\sy{N}{N} = 2^{\sy{n}{n}} + \sum_{i=0}^{\sy{n}{n}-1} \sy{b}{b_i}\,2^{i}, \qquad N_{\min} = 2^{\sy{n}{n}},\quad N_{\max} = 2^{\sy{n}{n}+1}-1</div>
+  <ul class="lg">
+    <li data-k="N"><b>$N$</b> rapporto di divisione complessivo</li>
+    <li data-k="n"><b>$n$</b> numero di celle :2/:3 in cascata</li>
+    <li data-k="b"><b>$b_i$</b> bit di controllo della cella $i$: 0 = divide per 2, 1 = divide per 3 (una volta per periodo)</li>
+  </ul>
+</div>
+
+<figure class="widget" id="w-mmd">
+  <figcaption><b>Programma il divisore</b><span>Sei celle, come nell'esempio delle slide. Clicca sui bit $b_5 \dots b_0$: il rapporto va da 64 (tutti zero) a 127 (tutti uno).</span></figcaption>
+</figure>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="PLL modulatore">Il PLL come modulatore</h2>
+
+<p>Mettendo insieme i pezzi si ottiene un <strong>transceiver basato su PLL fractional-N</strong>, molto diffuso per GSM e Bluetooth:</p>
+<ul>
+  <li>MMD e modulatore ΣΔ per avere risoluzione fine.</li>
+  <li>Il PLL lavora a <strong>due volte</strong> la frequenza del canale. Un divisore per 2 digitale produce in uscita due segnali sfasati esattamente di 90°: le portanti $f_{LO,I}$ e $f_{LO,Q}$ per il ricevitore, gratis e precise "per costruzione".</li>
+  <li>I dati da trasmettere, passati per un filtro digitale, vengono <strong>sommati alla parola di canale</strong>, cioè al valore di divisione. Cambiare $N$ istante per istante cambia la frequenza del VCO: è una modulazione di frequenza (GMSK, GFSK).</li>
+  <li>Limite: i dati vedono il PLL come un <strong>passa-basso</strong>, quindi la velocità dei dati è limitata dalla banda d'anello.</li>
+</ul>
+
+<figure class="diagram">
+<svg viewBox="0 0 800 240" role="img" aria-label="PLL fractional-N con modulazione dei dati e modulazione a due punti">
+  <defs><marker id="d8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>
+  <g data-tip="Riferimento al quarzo"><rect class="blk c" x="15" y="30" width="90" height="44" rx="6"/><text x="60" y="57" text-anchor="middle">rif. f_ref</text></g>
+  <path class="wire" d="M105 52 H140" marker-end="url(#d8)"/>
+  <g data-tip="Rivelatore di fase/frequenza e charge pump"><rect class="blk a" x="142" y="30" width="90" height="44" rx="6"/><text x="187" y="57" text-anchor="middle">PFD + CP</text></g>
+  <path class="wire" d="M232 52 H268" marker-end="url(#d8)"/>
+  <g data-tip="Filtro d'anello: qui si può sommare il percorso passa-alto della modulazione a due punti (tramite un DAC)"><rect class="blk a" x="270" y="30" width="100" height="44" rx="6"/><text x="320" y="57" text-anchor="middle">filtro</text></g>
+  <path class="wire" d="M370 52 H410" marker-end="url(#d8)"/>
+  <g data-tip="VCO a 2 volte la frequenza del canale"><rect class="blk b" x="412" y="30" width="90" height="44" rx="6"/><text x="457" y="57" text-anchor="middle">VCO 2f</text></g>
+  <path class="wire" d="M502 52 H560" marker-end="url(#d8)"/>
+  <g data-tip="Divisore per 2 digitale: produce f_LO,I e f_LO,Q sfasate di 90° per costruzione"><rect class="blk d" x="562" y="30" width="70" height="44" rx="6"/><text x="597" y="57" text-anchor="middle">:2</text></g>
+  <path class="wire" d="M632 44 H690" marker-end="url(#d8)"/><text x="697" y="48">f_LO,I</text>
+  <path class="wire" d="M632 62 H690" marker-end="url(#d8)"/><text x="697" y="66">f_LO,Q</text>
+  <path class="wire" d="M530 52 V150 H392" marker-end="url(#d8)"/>
+  <g data-tip="Divisore multi-modulo: il rapporto cambia a ogni ciclo"><rect class="blk d" x="290" y="128" width="100" height="44" rx="6"/><text x="340" y="155" text-anchor="middle">MMD :N</text></g>
+  <path class="wire" d="M290 150 H187 V76" marker-end="url(#d8)"/>
+  <g data-tip="Modulatore sigma-delta digitale: genera la sequenza dei rapporti di divisione"><rect class="blk a" x="290" y="190" width="100" height="40" rx="6"/><text x="340" y="215" text-anchor="middle">ΣΔ</text></g>
+  <path class="wire" d="M340 190 V174" marker-end="url(#d8)"/>
+  <g data-tip="Si somma la parola di canale (parte intera e frazionaria) e i dati filtrati: percorso passa-basso"><circle class="blk" cx="470" cy="210" r="13"/><text x="470" y="215" text-anchor="middle">+</text></g>
+  <path class="wire" d="M457 210 H392" marker-end="url(#d8)"/>
+  <text x="490" y="230" class="muted">selezione canale</text>
+  <path class="wire" d="M470 180 V197" marker-end="url(#d8)" style="stroke:var(--ink-3)"/>
+  <g data-tip="Dati TX dopo il filtro digitale (gaussiano)"><rect class="blk c" x="600" y="160" width="140" height="40" rx="6"/><text x="670" y="185" text-anchor="middle">dati TX filtrati</text></g>
+  <path class="wire" d="M600 180 H470" style="stroke:var(--ink-3)"/>
+  <path class="wire s2" d="M670 160 V110 H320 V76" marker-end="url(#d8)" stroke-dasharray="5 4"/>
+  <text x="540" y="104" class="muted">percorso passa-alto (2-point, DAC)</text>
+</svg>
+<figcaption>Percorso passa-basso: dati → somma con la parola di canale → ΣΔ → divisore. Percorso passa-alto (tratteggiato, solo nella modulazione a due punti): dati → DAC → direttamente sul VCO.</figcaption>
+</figure>
+
+<h3>Predistorsione</h3>
+<p>Se il PLL è un passa-basso, si può pre-filtrare i dati con un <strong>passa-alto</strong> che faccia esattamente l'opposto: il prodotto delle due risposte diventa piatto su una banda molto più larga. È la <strong>predistorsione</strong>. Funziona solo se il filtro di predistorsione combacia con la funzione di trasferimento del PLL; per questo è preferibile un PLL di tipo I (risposta al gradino più corta, filtro di predistorsione più corto). Limite: non compensa errori che crescono costantemente, per esempio la deriva dovuta al riscaldamento del PA.</p>
+
+<h3>Modulazione a due punti</h3>
+<p>Alternativa: iniettare i dati in due punti. Dal divisore vedono $H(s)$ (passa-basso); direttamente sul VCO (tramite un DAC dopo la charge pump) vedono $1-H(s)$ (passa-alto). In uscita:</p>
+
+<div class="eq key" data-name="Modulazione a due punti">
+  <div class="tex">\sy{y}{\Delta f_{out}} = \underbrace{\sy{H}{H(s)}\,\sy{x}{x}}_{\text{via divisore}} + \underbrace{\sy{g}{g}\,\big(1-\sy{H}{H(s)}\big)\,\sy{x}{x}}_{\text{via VCO}} \;\xrightarrow{\;g\,=\,1\;}\; \sy{x}{x}</div>
+  <ul class="lg">
+    <li data-k="y"><b>$\Delta f_{out}$</b> deviazione di frequenza in uscita <i class="u">Hz</i></li>
+    <li data-k="x"><b>$x$</b> deviazione di frequenza desiderata (i dati filtrati) <i class="u">Hz</i></li>
+    <li data-k="H"><b>$H(s)$</b> trasferimento passa-basso del PLL dal divisore all'uscita</li>
+    <li data-k="g"><b>$g$</b> rapporto tra il guadagno reale del percorso VCO e quello ideale (dipende da $K_{VCO}$, varia con il processo): deve valere 1</li>
+  </ul>
+</div>
+
+<div class="warn"><span class="h">Il punto delicato</span>
+<p>Se i due percorsi non sono bilanciati ($g\neq1$) la risposta non è piatta: in alta frequenza la deviazione è sbagliata del fattore $g$. L'accoppiamento tra percorso passa-basso e passa-alto è cruciale, e $K_{VCO}$ varia da chip a chip: serve una calibrazione. Prova nel widget "Aggancio e modulazione" qui sopra.</p>
+</div>
+
+<figure class="widget" id="w-pre">
+  <figcaption><b>Predistorsione vista in frequenza</b><span>Modulo della risposta del PLL $|H(f)|$ (passa-basso), del filtro di predistorsione (passa-alto, l'inverso del PLL fino a un limite) e del loro prodotto. Sposta il disallineamento tra le due bande: il prodotto smette di essere piatto.</span></figcaption>
+</figure>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Rumore PLL">Il rumore di un PLL fractional-N</h2>
+
+<p>Ogni blocco del PLL aggiunge rumore di fase, ma non tutti arrivano in uscita allo stesso modo. Il modello di fase del PLL (riferimento, PFD, charge pump, filtro d'anello, VCO, divisore, ΣΔ) mostra che:</p>
+<ul>
+  <li>il rumore di <strong>riferimento, PFD, charge pump, divisore e ΣΔ</strong> entra "prima" del filtro: in uscita è filtrato <strong>passa-basso</strong> (e amplificato del fattore $N$ in fase dentro la banda d'anello, perché il PLL moltiplica la frequenza di $N$);</li>
+  <li>il rumore del <strong>VCO</strong> è corretto dall'anello solo lentamente: in uscita è filtrato <strong>passa-alto</strong>. Dentro la banda il PLL lo sopprime, fuori dalla banda resta quello del VCO libero;</li>
+  <li>il rumore del <strong>filtro d'anello</strong> (resistenze) arriva sulla tensione di controllo del VCO ed esce filtrato passa-banda.</li>
+</ul>
+<p>Le slide mostrano un caso reale (GSM: $I_{cp}=0{,}5$ mA, $S_{VCO}=40$ MHz/V, $f_{ref}=13$ MHz, $f_{VCO}=925$ MHz) confrontato con la maschera GSM: il punto critico è l'angolo della maschera di ricezione a <strong>2 MHz</strong>, dove i contributi dominanti sono VCO e ΣΔ (il cui rumore, spinto in alto, viene filtrato solo in parte).</p>
+
+<figure class="widget" id="w-pllnoise">
+  <figcaption><b>Banda d'anello: il compromesso sul rumore</b><span>Modelli semplificati dei contributi: riferimento/PFD/CP (piatto, moltiplicato per $N$), VCO ($\propto 1/f^2$), ΣΔ (spinto in alto). Allargare la banda d'anello abbassa il rumore del VCO ma lascia passare più rumore del ΣΔ e del riferimento. La linea tratteggiata è un esempio di maschera.</span></figcaption>
+</figure>
+
+<div class="exam"><span class="h">Per l'esame</span>
+<p>Sapere disegnare il PLL, scrivere $f_{out} = N f_{ref}$ (o $(N+\alpha)f_{ref}$), elencare le sorgenti di rumore e dire per ciascuna se esce passa-basso o passa-alto. Spiegare perché il fractional-N standard dà spurie, il casuale alza il rumore, il ΣΔ lo sposta ad alta frequenza.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Eterodina">Trasmettitori a inviluppo non costante: l'eterodina</h2>
+
+<p>Per QAM e OFDM serve il modulatore I/Q. La prima architettura, l'<strong>eterodina</strong>, lo fa in due passi:</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 800 170" role="img" aria-label="Trasmettitore eterodina">
+  <defs><marker id="e8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>
+  <text x="10" y="50">I(t)</text><text x="10" y="120">Q(t)</text>
+  <g data-tip="Convertitori digitale-analogico per I e Q"><rect class="blk c" x="45" y="30" width="54" height="32" rx="4"/><text x="72" y="51" text-anchor="middle">DAC</text><rect class="blk c" x="45" y="100" width="54" height="32" rx="4"/><text x="72" y="121" text-anchor="middle">DAC</text></g>
+  <g data-tip="Modulatore in quadratura a frequenza intermedia: I·cos − Q·sin. Essendo complesso (I e Q) non genera immagine"><rect class="blk a" x="120" y="22" width="110" height="118" rx="6"/><text x="175" y="70" text-anchor="middle">modulatore</text><text x="175" y="88" text-anchor="middle">I/Q a IF</text><text x="175" y="106" text-anchor="middle" class="muted">0° / 90°</text></g>
+  <path class="wire" d="M99 46 H118" marker-end="url(#e8)"/><path class="wire" d="M99 116 H118" marker-end="url(#e8)"/>
+  <path class="wire" d="M230 81 H262" marker-end="url(#e8)"/>
+  <g data-tip="Filtro di canale a IF, stretto: attenua rumore e spurie nei canali adiacenti. Costa consumo e perdita d'inserzione"><rect class="blk d" x="264" y="58" width="100" height="46" rx="6"/><text x="314" y="86" text-anchor="middle">filtro IF</text></g>
+  <path class="wire" d="M364 81 H396" marker-end="url(#e8)"/>
+  <g data-tip="Mixer di up-conversion con LO1: sposta da IF a RF. Questo passo, essendo reale, genera l'immagine a f_LO − f_IF"><circle class="blk b" cx="412" cy="81" r="16"/><text x="412" y="86" text-anchor="middle">×</text></g>
+  <text x="392" y="140" class="muted">LO1 (canale)</text><path class="wire" d="M412 128 V99" marker-end="url(#e8)"/>
+  <path class="wire" d="M428 81 H458" marker-end="url(#e8)"/>
+  <g data-tip="Filtro immagine: elimina la copia indesiderata a f_LO − f_IF"><rect class="blk d" x="460" y="58" width="100" height="46" rx="6"/><text x="510" y="86" text-anchor="middle">filtro immagine</text></g>
+  <path class="wire" d="M560 81 H590" marker-end="url(#e8)"/>
+  <g data-tip="Amplificatore di potenza (lineare)"><path class="blk d" d="M592 56 L592 106 L652 81 Z"/><text x="606" y="86">PA</text></g>
+  <path class="wire" d="M652 81 H680" marker-end="url(#e8)"/>
+  <g data-tip="Filtro delle armoniche del PA"><rect class="blk d" x="682" y="58" width="100" height="46" rx="6"/><text x="732" y="86" text-anchor="middle">filtro armoniche</text></g>
+</svg>
+<figcaption>Trasmettitore eterodina: modulazione I/Q a frequenza intermedia, filtro stretto, poi una conversione verso l'alto.</figcaption>
+</figure>
+
+<div class="eq" data-name="Frequenze nel trasmettitore eterodina">
+  <div class="tex">\sy{frf}{f_{RF}} = \sy{flo}{f_{LO}} + \sy{fif}{f_{IF}}, \qquad \sy{fim}{f_{IM}} = \sy{flo}{f_{LO}} - \sy{fif}{f_{IF}}</div>
+  <ul class="lg">
+    <li data-k="frf"><b>$f_{RF}$</b> frequenza del canale trasmesso <i class="u">Hz</i></li>
+    <li data-k="flo"><b>$f_{LO}$</b> frequenza dell'oscillatore locale: è lei a scegliere il canale <i class="u">Hz</i></li>
+    <li data-k="fif"><b>$f_{IF}$</b> frequenza intermedia, fissa <i class="u">Hz</i></li>
+    <li data-k="fim"><b>$f_{IM}$</b> immagine: la copia speculare generata dal mixer reale, da filtrare <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<ul>
+  <li><strong>Pro:</strong> nessuna restrizione sulla modulazione (MSK, PSK, QAM); il filtro stretto a IF attenua rumore e spurie nei canali adiacenti; buone prestazioni RF, perché i requisiti si possono distribuire tra gli stadi.</li>
+  <li><strong>Contro:</strong> tanti filtri esterni, ingombranti e costosi ("filter friendly"), quindi non adatto all'alta integrazione; consumo elevato e perdita d'inserzione del filtro IF.</li>
+  <li>L'up-conversion I/Q da banda base a IF <strong>non</strong> genera immagine (è una moltiplicazione per $e^{j\omega t}$, che sposta lo spettro da una parte sola); quella da IF a RF, con un mixer reale, sì.</li>
+</ul>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Omodina">Trasmettitore omodino (conversione diretta)</h2>
+
+<p>L'<strong>omodino</strong> elimina la IF: il modulatore I/Q lavora direttamente alla frequenza del canale. L'oscillatore locale sta al centro del canale, e cambiare canale vuol dire spostare il LO. Non c'è filtraggio vicino all'RF: dopo il PA c'è solo un filtro di banda (passa-banda o passa-basso).</p>
+
+<p>È l'implementazione più diretta possibile di un modulatore in quadratura, e la sua qualità è limitata da tutto ciò che rende imperfetta la quadratura:</p>
+<ul>
+  <li><strong>accuratezza di fase del LO</strong> (i due rami non sono esattamente a 90°) e <strong>disadattamento di guadagno I/Q</strong>: producono un'<em>immagine</em> del segnale riflessa attorno al LO, dentro il canale stesso o nel canale speculare;</li>
+  <li><strong>ri-modulazione</strong> (pulling): il PA emette a una frequenza quasi uguale a quella del VCO e il suo segnale si accoppia al VCO. Le isolazioni sono limitate (le slide mostrano 3 dBm e 33–34 dBm vicini), e servirebbe una schermatura enorme. Soluzione: integrare il VCO on-chip ad <strong>almeno il doppio</strong> della frequenza TX e usare un divisore per 2, che dà anche i 90° per costruzione;</li>
+  <li><strong>rumore e spurie</strong>: il rumore di fase e le spurie del sintetizzatore vengono copiate direttamente sull'RF, e si aggiunge il rumore termico a larga banda del modulatore. Non c'è filtro RF che li possa togliere! Tutto il peso è sul circuito: un pavimento di rumore migliore di −155 dBc/Hz non è facile da ottenere.</li>
+</ul>
+
+<h3>Come si misura la reiezione d'immagine</h3>
+<p>Si modula il trasmettitore con un tono complesso $I(t) + jQ(t) = A(\cos\omega_m t + j\sin\omega_m t)$, cioè $I = A\cos(\omega_m t)$, $Q = A\sin(\omega_m t)$. Un modulatore ideale produce una sola riga, a $f_{LO}\pm f_m$ (un solo lato, a seconda della convenzione di segno). Con un analizzatore di spettro si vede invece anche l'immagine dall'altra parte del LO, il residuo del LO stesso (<em>LO feedthrough</em>) e, con le non linearità, un prodotto a $f_{LO} - 3f_m$. Il rapporto tra riga utile e immagine è la reiezione d'immagine; il disadattamento si può compensare digitalmente.</p>
+
+<div class="eq" data-name="Reiezione d'immagine per errori di ampiezza e fase (dal capitolo 06)">
+  <div class="tex">\mathrm{IRR} = 10\log\left[\frac{1+(1+\sy{D}{\Delta})^2+2(1+\sy{D}{\Delta})\cos\sy{eps}{\varepsilon}}{1+(1+\sy{D}{\Delta})^2-2(1+\sy{D}{\Delta})\cos\sy{eps}{\varepsilon}}\right]</div>
+  <ul class="lg">
+    <li data-k="D"><b>$\Delta$</b> errore relativo di ampiezza tra i rami I e Q (0,02 = 2 %)</li>
+    <li data-k="eps"><b>$\varepsilon$</b> errore di fase: quanto lo sfasamento si discosta da 90° <i class="u">rad</i></li>
+  </ul>
+</div>
+
+<figure class="widget" id="w-txspec">
+  <figcaption><b>Spettro in uscita: eterodina e omodina</b><span>Test con un tono di modulazione a $f_m$. Nell'eterodina guarda l'immagine creata dal mixer IF→RF e quanto la attenua il filtro; nell'omodina guarda l'immagine creata dagli errori I/Q, che nessun filtro può togliere perché cade a pochi kHz dal segnale.</span></figcaption>
+</figure>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Polare">Trasmettitore polare</h2>
+
+<p>"C'è un'altra soluzione?" chiedono le slide dopo aver elencato i problemi dell'omodino. L'idea: invece di descrivere il segnale con le coordinate cartesiane $I$, $Q$, lo si descrive con le <strong>coordinate polari</strong>, ampiezza e fase, e si generano separatamente.</p>
+
+<div class="eq key" data-name="Conversione cartesiana → polare">
+  <div class="tex">\sy{A}{A(t)} = \sqrt{\sy{I}{I^2(t)} + \sy{Q}{Q^2(t)}}, \qquad \sy{ph}{\varphi(t)} = \arctan\frac{\sy{Q}{Q(t)}}{\sy{I}{I(t)}}, \qquad s(t) = \sy{A}{A(t)}\cos\!\big(\omega_c t + \sy{ph}{\varphi(t)}\big)</div>
+  <ul class="lg">
+    <li data-k="A"><b>$A(t)$</b> inviluppo (ampiezza istantanea) <i class="u">V</i></li>
+    <li data-k="ph"><b>$\varphi(t)$</b> fase istantanea (con l'arcotangente a quattro quadranti) <i class="u">rad</i></li>
+    <li data-k="I"><b>$I(t)$</b> componente in fase</li>
+    <li data-k="Q"><b>$Q(t)$</b> componente in quadratura</li>
+  </ul>
+</div>
+
+<p>La fase $\varphi(t)$ è un segnale a inviluppo costante: si genera con il PLL fractional-N modulato (con predistorsione), come per il GMSK. L'ampiezza $A(t)$ si applica dopo.</p>
+<ul>
+  <li><strong>Polare a piccolo segnale</strong>: l'ampiezza è applicata a basso livello, prima di un PA lineare. Vantaggio: rumore lontano dalla portante molto più basso di un modulatore I/Q (il PLL filtra).</li>
+  <li><strong>Polare a grande segnale</strong>: l'ampiezza modula direttamente l'alimentazione di un PA <strong>non lineare</strong> ad alta efficienza, che vede in ingresso solo la fase (inviluppo costante). Massima efficienza.</li>
+</ul>
+
+<div class="warn"><span class="h">Il prezzo nascosto</span>
+<p>Quando la traiettoria $I+jQ$ passa vicino all'origine, $A(t)$ va quasi a zero e la fase ruota bruscamente (fino a 180° in un istante). Questo rende $\varphi(t)$ e $A(t)$ molto più larghi in banda del segnale originale, e richiede un allineamento temporale preciso tra i due percorsi. Lo vedi nel primo widget del capitolo: scegli QPSK e osserva i salti di fase; con π/4-DQPSK la traiettoria evita l'origine.</p>
+</div>
+
+<details class="check"><summary>Verifica finale <span class="sub">architetture</span></summary><div class="body">
+<p>1. Perché il GSM può usare un trasmettitore basato su PLL e LTE no? <em>GMSK è a inviluppo costante: tutta l'informazione è nella fase, che un PLL sa modulare; LTE usa QAM/OFDM a inviluppo variabile, serve un modulatore I/Q (o polare) e un PA lineare.</em></p>
+<p>2. Dove nasce l'immagine nell'eterodina? <em>Nella conversione reale IF→RF, a $f_{LO}-f_{IF}$. La conversione I/Q da banda base a IF non la genera.</em></p>
+<p>3. Perché nell'omodino il VCO lavora a $2f$? <em>Per ridurre la ri-modulazione (il PA emette alla frequenza del canale, il VCO no) e per ottenere I e Q a 90° esatti con un divisore per 2.</em></p>
+<p>4. Perché la predistorsione non risolve tutto? <em>Deve combaciare con la risposta del PLL, che varia; e non compensa errori che crescono continuamente (deriva termica del PA).</em></p>
+</div></details>
+</section>
+
+</main>
+</body>
+</html>

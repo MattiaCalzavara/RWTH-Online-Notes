@@ -1,8 +1,17 @@
 (() => {
   const { mount, choice, fill, numeric, order } = window.studyQuizzes;
 
+  const chapter = (slug, title) => ({
+    title,
+    href: new URL(`chapters/${slug}.html`, document.currentScript.src).href,
+  });
+
   mount("principles-design-cn", [
-    ["sistemi", [
+    ["00-kit", [
+      numeric("decibel", "Quanti dBm corrispondono a 100 mW?",
+        20, "Il rapporto rispetto a 1 mW vale 100. Dieci volte il logaritmo in base 10 di 100 dà 20.")
+    ], chapter("00-kit", "00 · Kit di sopravvivenza")],
+    ["01-intro", [
       order("catena", "Ordina le operazioni del singolo collegamento, dal messaggio al ricevitore.", [
         "Associare i bit codificati ai simboli",
         "Ricostruire i bit informativi",
@@ -18,10 +27,8 @@
         2, "0 dB equivale a un rapporto lineare di 1. La capacità è 2 × log₂(2) = 2 Mbit/s."),
       numeric("efficienza", "Un sistema trasporta 18 Mbit/s su 6 MHz. Qual è l’efficienza spettrale in bit/s/Hz?",
         3, "Si divide il tasso per la banda. I fattori 10⁶ si semplificano e rimane 18/6.")
-    ]],
-    ["link-budget", [
-      numeric("decibel", "Quanti dBm corrispondono a 100 mW?",
-        20, "Il rapporto rispetto a 1 mW vale 100. Dieci volte il logaritmo in base 10 di 100 dà 20."),
+    ], chapter("01-intro", "01 · Il quadro generale")],
+    ["02-link-budget", [
       numeric("sensibilita", "La sensibilità è −100 dBm. Di quanti dB aumenta se il bit rate quadruplica e gli altri parametri restano fissi?",
         6.02, "Il termine del bit rate cresce di 10 log₁₀(4), circa 6,02 dB.", 0.08),
       choice("friis", "In spazio libero e con guadagni e frequenza fissi, cosa succede alla potenza ricevuta se la distanza raddoppia?", [
@@ -32,12 +39,12 @@
       choice("fading", "Due cammini ricevuti hanno la stessa ampiezza e fase opposta. Quale effetto illustrano?", [
         "Sovrapposizione distruttiva da multipath", "Aumento della cifra di rumore", "Sola perdita di spazio libero"
       ], 0, "Le ampiezze complesse si sommano. Con moduli uguali e fasi opposte la somma è zero.")
-    ]],
-    ["codifica", [
+    ], chapter("02-link-budget", "02 · Link budget")],
+    ["03-codifica", [
       choice("parita", "Quali errori sono sempre rilevati da un singolo bit di parità?", [
         "Qualunque coppia di inversioni", "Gli errori con un numero dispari di inversioni", "Qualunque errore sul frame"
       ], 1, "Ogni inversione cambia la parità. Un numero pari di inversioni lascia la parità invariata."),
-      fill("crc", "Nell’esempio con messaggio 1101 e divisore 1011, quali tre bit si accodano ai dati?", ["001"],
+      fill("crc", "Con messaggio 1101 e divisore 1011, quali tre bit si accodano ai dati?", ["001"],
         "La divisione XOR di 1101000 per 1011 lascia resto 001 su tre bit."),
       numeric("distanza-hamming", "Con distanza minima 5, quante inversioni per parola si possono correggere con garanzia?",
         2, "Le sfere di raggio ⌊(5 − 1)/2⌋ = 2 sono disgiunte."),
@@ -48,8 +55,8 @@
         "Distribuisce le inversioni su più parole dopo la permutazione inversa",
         "Chiede di ritrasmettere solo l’ultimo bit"
       ], 1, "La permutazione separa nel tempo bit della stessa parola. Dopo averla invertita, una raffica colpisce meno bit per parola.")
-    ]],
-    ["modulazione", [
+    ], chapter("03-codifica", "03 · Codifica di canale")],
+    ["04-modulazione", [
       choice("inviluppo", "Nella convenzione u = I + jQ, quale ramo contribuisce con il seno negativo al segnale reale?", [
         "I", "Q", "Nessuno dei due"
       ], 1, "Il prodotto jQ · j sin(2πfct) contribuisce alla parte reale con −Q sin(2πfct)."),
@@ -70,6 +77,6 @@
         "Recuperare i bit con il demapper",
         "Compensare la portante e stimare il campione al tempo simbolico"
       ], [1, 3, 0, 2], "Dai campioni ADC si ricavano campioni sincronizzati. Il rivelatore sceglie il simbolo e il demapper restituisce i bit.")
-    ]]
+    ], chapter("04-modulazione", "04 · Modulazione e ricezione")]
   ]);
 })();

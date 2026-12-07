@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 OFDM · Appunti PDCSN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/core.js"></script>
+<script defer src="05-ofdm.js"></script>
+</head>
+<body data-root=".." data-chapter="05-ofdm">
+<main id="content">
+
+<header class="chapter-head">
+  <p class="where">Capitolo 05 · Lezione 5 · Prof. Petrova</p>
+  <h1>OFDM</h1>
+  <p class="lede">Il canale radio rimbalza: il segnale arriva più volte, con ritardi diversi. A velocità alte queste eco si mangiano i simboli successivi. L'OFDM risolve il problema con un'idea semplicissima: invece di un flusso velocissimo, tanti flussi lenti in parallelo, ciascuno sulla sua sottoportante. Il resto del capitolo spiega come farlo in modo che le sottoportanti non si disturbino, e perché alla fine basta una FFT.</p>
+  <div class="roadmap"><b>In questo capitolo</b>
+    <ol>
+      <li>Il canale multipath: delay spread e banda di coerenza</li>
+      <li>Perché le alte velocità soffrono di interferenza intersimbolica (ISI)</li>
+      <li>L'idea dell'OFDM e l'ortogonalità delle sottoportanti</li>
+      <li>Il simbolo OFDM come IDFT</li>
+      <li>Il prefisso ciclico: perché si copia la coda del simbolo</li>
+      <li>Il ricevitore: DFT e un canale piatto per ogni sottoportante</li>
+      <li>Errori di tempo, fase e frequenza; stima di canale</li>
+      <li>L'esempio IEEE 802.11 e gli esercizi</li>
+    </ol>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Perché OFDM">Dove si usa e perché</h2>
+
+<p>L'OFDM (<em>Orthogonal Frequency Division Multiplex</em>) è stato inventato negli anni Sessanta ma è diventato popolare solo negli anni Novanta, quando l'elettronica digitale è diventata abbastanza veloce da calcolare una FFT in tempo reale. Oggi è la tecnologia alla base di quasi tutto ciò che usi:</p>
+<ul>
+  <li>radio digitale DAB e televisione digitale DVB;</li>
+  <li>Wi-Fi: IEEE 802.11 a, g, n, ac, ax…;</li>
+  <li>4G (LTE, LTE Advanced) e 5G.</li>
+</ul>
+<p>Il motivo è sempre lo stesso: questi sistemi devono trasmettere a velocità altissime su canali con molte riflessioni. Per capire perché è difficile, bisogna prima guardare cosa fa il canale.</p>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Delay spread">Il canale multipath e il delay spread</h2>
+
+<p>In un ambiente reale il segnale trasmesso raggiunge il ricevitore per più strade: il cammino diretto, un rimbalzo su un palazzo, uno sul pavimento… Ogni cammino ha la sua attenuazione e il suo ritardo. Se trasmettessimo un "colpo" istantaneo, il ricevitore vedrebbe una raffica di colpi: è la <span class="t" data-tip="Risposta all'impulso: cosa esce dal canale se in ingresso c'è un impulso istantaneo $\delta(t)$. Vedi capitolo 00.">risposta all'impulso</span> del canale.</p>
+
+<div class="eq key" data-name="Risposta all'impulso multipath e delay spread">
+  <div class="tex">\sy{h}{h(t)} = \sum_{\sy{i}{i}} \sy{a}{a_i}\, \delta\!\left(t - \sy{tau}{\tau_i}\right) \quad\longrightarrow\quad \sy{Td}{T_d} = \max_{i\neq j} \left|\sy{tau}{\tau_i} - \sy{tau}{\tau_j}\right|</div>
+  <ul class="lg">
+    <li data-k="h"><b>$h(t)$</b> risposta all'impulso del canale: una somma di impulsi, uno per cammino</li>
+    <li data-k="i"><b>$i$</b> indice del cammino (diretto, primo rimbalzo, …)</li>
+    <li data-k="a"><b>$a_i$</b> ampiezza (complessa) del cammino $i$: quanto arriva e con che fase</li>
+    <li data-k="tau"><b>$\tau_i$</b> ritardo con cui arriva il cammino $i$ <i class="u">s</i></li>
+    <li data-k="Td"><b>$T_d$</b> delay spread: distanza massima tra il primo e l'ultimo cammino <i class="u">s</i></li>
+  </ul>
+</div>
+
+<p>$T_d$ guarda solo gli estremi, e un'eco debolissima ma molto tardiva lo gonfia. Per questo si usano anche due misure "pesate" con la potenza di ciascun cammino. Si definisce il <strong>profilo potenza-ritardo</strong> (<em>power delay profile</em>, PDP) $A(\tau)$: la potenza media che arriva con ritardo $\tau$.</p>
+
+<div class="eq key" data-name="Ritardo medio e delay spread efficace (rms)">
+  <div class="tex">\sy{tm}{\bar{\tau}} = \frac{\displaystyle\int_0^{\infty} \sy{t}{\tau}\, \sy{A}{A(\tau)}\, d\tau}{\displaystyle\int_0^{\infty} \sy{A}{A(\tau)}\, d\tau}
+  \qquad
+  \sy{trms}{\tau_{rms}} = \sqrt{\frac{\displaystyle\int_0^{\infty} \left(\sy{t}{\tau} - \sy{tm}{\bar{\tau}}\right)^2 \sy{A}{A(\tau)}\, d\tau}{\displaystyle\int_0^{\infty} \sy{A}{A(\tau)}\, d\tau}}
+  \qquad \sy{A}{A(\tau)} = |\sy{at}{a_\tau}|^2</div>
+  <ul class="lg">
+    <li data-k="tm"><b>$\bar\tau$</b> ritardo medio (<em>mean excess delay</em>): il "baricentro" dei ritardi, pesato con la potenza <i class="u">s</i></li>
+    <li data-k="trms"><b>$\tau_{rms}$</b> delay spread efficace: quanto sono "sparpagliati" i ritardi attorno al baricentro <i class="u">s</i></li>
+    <li data-k="t"><b>$\tau$</b> ritardo, variabile di integrazione <i class="u">s</i></li>
+    <li data-k="A"><b>$A(\tau)$</b> profilo potenza-ritardo: potenza media associata al ritardo $\tau$ <i class="u">W</i></li>
+    <li data-k="at"><b>$a_\tau$</b> ampiezza del cammino con ritardo $\tau$</li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">L'idea</span>
+<p>Sono esattamente media e deviazione standard della statistica, con $A(\tau)/\int A$ al posto della probabilità. Pensa i cammini come pesi appoggiati su un righello dei ritardi: $\bar\tau$ è dove il righello sta in equilibrio, $\tau_{rms}$ quanto sono larghi i pesi attorno a quel punto. Un solo cammino dà $\tau_{rms}=0$ (canale senza eco). Due cammini uguali distanti $\Delta$ danno $\tau_{rms} = \Delta/2$. Nel caso discreto gli integrali diventano somme: $\bar\tau = \sum_i \tau_i|a_i|^2 / \sum_i |a_i|^2$.</p>
+</div>
+
+<div class="example"><span class="h">Il profilo misurato delle slide</span>
+<p>Nella slide 3 c'è un PDP reale (livello ricevuto tra −105 e −90 dBm, ritardi fino a circa 450 ns, soglia di rumore attorno a −102 dBm). Le misure riportate: ritardo medio $\bar\tau = 45$ ns, delay spread rms $\sigma_\tau = \tau_{rms} = 46{,}4$ ns, massimo ritardo in eccesso (entro la soglia) 110 ns. Con la formula della prossima sezione: $B_c = 1/46{,}4\ \text{ns} \approx 21{,}6$ MHz.</p>
+</div>
+
+<figure class="widget" id="w-delay">
+  <figcaption><b>Calcolatore di delay spread</b><span>Scrivi i cammini come <code>ritardo_ns:ampiezza</code> separati da <code>;</code> (oppure scegli un esempio). Sotto vedi $|H(f)|$ e la banda $W$ del tuo segnale: se dentro la banda la curva è piatta il fading è piatto, se ha buche è selettivo.</span></figcaption>
+</figure>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Banda di coerenza">Banda di coerenza: fading piatto o selettivo</h2>
+
+<p>Lo stesso canale visto in frequenza ha una risposta $H(f)$ che non è piatta: a certe frequenze le eco si sommano in fase (picchi), ad altre si cancellano (buche). Più le eco sono sparpagliate nel tempo, più in fretta $H(f)$ cambia con la frequenza. La <strong>banda di coerenza</strong> misura su che intervallo di frequenze $H(f)$ si può considerare costante:</p>
+
+<div class="eq key" data-name="Banda di coerenza">
+  <div class="tex">\sy{Bc}{B_c} = \frac{1}{\sy{trms}{\tau_{rms}}}</div>
+  <ul class="lg">
+    <li data-k="Bc"><b>$B_c$</b> banda di coerenza: la larghezza di banda entro cui il canale tratta tutte le frequenze più o meno allo stesso modo <i class="u">Hz</i></li>
+    <li data-k="trms"><b>$\tau_{rms}$</b> delay spread efficace del canale <i class="u">s</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Perché l'inverso?</span>
+<p>Due cammini distanti $\Delta$ secondi danno $H(f) = a_0 + a_1e^{-j2\pi f\Delta}$: il secondo termine fa un giro completo ogni $1/\Delta$ hertz, e con lui la somma passa da picco a buca. Quindi le "ondulazioni" di $|H(f)|$ sono larghe circa $1/\Delta$. È di nuovo il principio "tempo lungo ↔ frequenza stretta" del capitolo 00. (Nota: in altri testi si trovano varianti come $1/(5\tau_{rms})$; nel corso si usa $1/\tau_{rms}$.)</p>
+</div>
+
+<p>Ora confronta $B_c$ con la banda $W$ occupata dal segnale trasmesso. Ci sono due casi.</p>
+
+<div class="eq key" data-name="Fading piatto (flat fading)" data-tag="τ_rms ≪ 1/W  ⇔  W ≪ B_c">
+  <div class="tex">\sy{x}{x[n]} = \sy{h}{h}\,\sy{s}{s[n]} + \sy{r}{r[n]} \quad\Rightarrow\quad \sy{X}{X(\omega)} = \sy{h}{H}\,\sy{S}{S(\omega)} + \sy{R}{R(\omega)}</div>
+  <ul class="lg">
+    <li data-k="x"><b>$x[n]$</b>, <b>$X(\omega)$</b> segnale ricevuto, nel tempo e in frequenza</li>
+    <li data-k="h"><b>$h$</b>, <b>$H$</b> il canale ridotto a un <em>unico numero complesso</em>: tutte le frequenze del segnale vengono moltiplicate per lo stesso guadagno</li>
+    <li data-k="s"><b>$s[n]$</b> campione trasmesso</li>
+    <li data-k="S"><b>$S(\omega)$</b> spettro del segnale trasmesso</li>
+    <li data-k="r"><b>$r[n]$</b>, <b>$R(\omega)$</b> rumore additivo</li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Fading selettivo in frequenza" data-tag="W ≈ B_c  oppure  W > B_c">
+  <div class="tex">\sy{x}{x[n]} = \sy{h}{h[n]} * \sy{s}{s[n]} + \sy{r}{r[n]} \quad\Rightarrow\quad \sy{X}{X(\omega)} = \sy{H}{H(\omega)}\,\sy{S}{S(\omega)} + \sy{R}{R(\omega)}</div>
+  <ul class="lg">
+    <li data-k="x"><b>$x[n]$</b>, <b>$X(\omega)$</b> segnale ricevuto</li>
+    <li data-k="h"><b>$h[n]$</b> risposta all'impulso del canale: c'è una <em>convoluzione</em>, ogni campione ricevuto mescola più campioni trasmessi</li>
+    <li data-k="H"><b>$H(\omega)$</b> risposta in frequenza del canale, diversa da frequenza a frequenza</li>
+    <li data-k="s"><b>$s[n]$</b>, <b>$S(\omega)$</b> segnale trasmesso</li>
+    <li data-k="r"><b>$r[n]$</b>, <b>$R(\omega)$</b> rumore</li>
+  </ul>
+</div>
+
+<div class="analogy"><span class="h">Un'analogia</span>
+<p>Pensa a un equalizzatore audio con tutti i cursori a caso. Se ascolti una sola nota (banda stretta), senti solo la nota più forte o più piano: è fading piatto. Se ascolti un'orchestra (banda larga), alcuni strumenti spariscono e altri rimbombano: il suono è deformato, è fading selettivo.</p>
+</div>
+
+<p>Questa osservazione è il seme dell'OFDM: <strong>dentro una banda abbastanza piccola, anche un canale selettivo è circa piatto</strong>. Se dividiamo una banda larga in tante bandine strette, ciascuna più stretta di $B_c$, su ciascuna il canale è un semplice numero complesso.</p>
+
+<details class="check"><summary>Verifica veloce <span class="sub">delay spread e banda di coerenza</span></summary><div class="body">
+<p>1. Un canale ha due cammini di uguale potenza a 0 e 200 ns. Quanto vale $\tau_{rms}$? E $B_c$? <em>$\bar\tau=100$ ns, $\tau_{rms}=100$ ns, $B_c = 10$ MHz.</em></p>
+<p>2. Su questo canale trasmetti un segnale da 20 MHz (Wi-Fi). Fading piatto o selettivo? <em>Selettivo: $W = 20$ MHz $> B_c$.</em></p>
+<p>3. E un segnale GSM da 200 kHz? <em>Piatto: $W \ll B_c$.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="ISI">Il problema: interferenza intersimbolica</h2>
+
+<p>Nel tempo, il fading selettivo ha un nome preciso: <strong>interferenza intersimbolica</strong> (ISI, <em>inter-symbol interference</em>). L'eco di un simbolo arriva quando il ricevitore sta già guardando il simbolo successivo, e il valore campionato dipende quindi anche dai simboli vicini.</p>
+
+<figure class="widget" id="w-mp">
+  <figcaption><b>Stesso canale, velocità diverse</b><span>Il canale ha tre cammini: diretto, uno dopo 1 µs e uno dopo 2 µs in tutto (l'esempio della slide 7). Cambia il bit rate: a 100 kbps ogni bit dura 10 µs e le eco ne toccano solo l'inizio; a 10 Mbps un bit dura 0,1 µs e ogni campione è una miscela di 20 bit.</span></figcaption>
+</figure>
+
+<h3>Perché il filtro adattato non basta più</h3>
+<p>Nel capitolo 04, per canali piatti, il ricevitore ottimo era il <span class="t" data-tip="Filtro il cui spettro è il coniugato di quello dell'impulso trasmesso: massimizza l'SNR all'istante di campionamento.">filtro adattato</span> all'impulso trasmesso, e grazie agli impulsi di Nyquist ogni campione conteneva un solo simbolo. Con un canale selettivo l'impulso che arriva non è più $g_T$ ma $g_T * c$, quindi il filtro adattato deve adattarsi al prodotto dei due spettri:</p>
+
+<div class="eq" data-name="Filtro adattato per canali selettivi in frequenza">
+  <div class="tex">\sy{GMF}{G_{MF}(f)} = \sy{GT}{G_T^*(f)}\,\sy{C}{C^*(f)} \quad\longleftrightarrow\quad \sy{gMF}{g_{MF}(t)} = \sy{gT}{g_T^*(-t)} * \sy{c}{c^*(-t)}</div>
+  <ul class="lg">
+    <li data-k="GMF"><b>$G_{MF}(f)$</b> risposta in frequenza del filtro adattato</li>
+    <li data-k="GT"><b>$G_T^*(f)$</b> coniugato dello spettro dell'impulso trasmesso</li>
+    <li data-k="C"><b>$C^*(f)$</b> coniugato della risposta in frequenza del canale</li>
+    <li data-k="gMF"><b>$g_{MF}(t)$</b> risposta all'impulso del filtro adattato</li>
+    <li data-k="gT"><b>$g_T^*(-t)$</b> impulso trasmesso, ribaltato nel tempo e coniugato</li>
+    <li data-k="c"><b>$c^*(-t)$</b> risposta all'impulso del canale, ribaltata e coniugata</li>
+  </ul>
+</div>
+
+<p>Il problema: la cascata trasmettitore → canale → filtro adattato non produce più un impulso di Nyquist, perché in mezzo c'è $|C(f)|^2$ che non è piatto. Risultato:</p>
+<ul>
+  <li>c'è ISI tra i simboli;</li>
+  <li>la rivelazione ottima richiederebbe una <strong>rivelazione sequenziale</strong> (decidere tutta la sequenza insieme), di complessità altissima;</li>
+  <li>la soluzione sub-ottima è un <strong>equalizzatore</strong>, un filtro che cerca di disfare il canale, ma con una perdita di prestazioni non trascurabile e tanto più complesso quanto più lunga è l'eco rispetto al simbolo.</li>
+</ul>
+<p>La slide 6 chiude con l'osservazione chiave, illustrata da una $C(f)$ approssimata a gradini: <em>entro una banda piccola, un canale selettivo è circa piatto</em>.</p>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Principio OFDM">Il principio dell'OFDM</h2>
+
+<p>Come si trasmette ad alta velocità usando solo segnali a banda stretta? La risposta della slide 8:</p>
+<ol>
+  <li><strong>Tante sottoportanti</strong>, ciascuna con un data rate basso. Il flusso veloce viene diviso in $N$ flussi lenti (<em>serial-to-parallel</em>); ogni flusso viaggia su una sua frequenza. Ogni simbolo dura $N$ volte di più, e l'eco diventa piccola rispetto alla sua durata.</li>
+  <li><strong>Sottoportanti ortogonali</strong>, in modo che il ricevitore le separi facilmente anche se i loro spettri si sovrappongono. È ciò che dà il nome: <em>Orthogonal</em> Frequency Division Multiplex.</li>
+</ol>
+<p>L'OFDM è quindi una "ri-modulazione" del segnale già modulato: prende i simboli QPSK, QAM… e li distribuisce su tante bandine, ciascuna spaziata di $\Delta f$ dalla vicina.</p>
+
+<h3>L'OFDM nel dominio del tempo</h3>
+<p>L'esempio della slide 9 (da <em>A Beginner's Guide to OFDM</em> di Q. Chaudhari): nove bit $0\,1\,0\,0\,1\,0\,0\,1\,1$, mappati in $\pm1$, invece di essere inviati uno dopo l'altro in 9 intervalli $T$ vengono inviati <em>tutti insieme</em> per una durata $9T$, ciascuno moltiplicato per una sinusoide diversa:</p>
+
+<div class="eq" data-name="Esempio della slide 9">
+  <div class="tex">\sy{b}{b[n]}\,\cos\!\left(2\pi\frac{\sy{n}{n}}{9}\sy{k}{k}\right), \qquad \sy{k}{k}\in\{0,1,\dots,8\}</div>
+  <ul class="lg">
+    <li data-k="b"><b>$b[n]$</b> il bit $n$-esimo mappato in $\pm1$</li>
+    <li data-k="n"><b>$n$</b> indice della sottoportante: la sinusoide $n$ fa esattamente $n$ cicli in $9T$</li>
+    <li data-k="k"><b>$k$</b> indice del campione nel tempo, dentro il simbolo OFDM lungo 9 campioni</li>
+  </ul>
+</div>
+<p>Il segnale trasmesso è la somma di queste nove sinusoidi. Ogni flusso è lento (un simbolo dura $9T$), quindi le eco arrivano "nel futuro vicino" rispetto alla durata del simbolo, proprio come in un sistema a bassa velocità, e l'equalizzazione diventa facile (slide 10).</p>
+
+<h3>Ortogonalità</h3>
+<p>Due segnali sono <strong>ortogonali</strong> se il loro prodotto, sommato (o integrato) su un intervallo, dà zero. Attenzione: non vuol dire "sfasati di 90°". Per due sinusoidi che fanno un numero <em>intero</em> di cicli nell'intervallo, il prodotto ha tanta area positiva quanta negativa: l'integrale è zero. È questo che permette al ricevitore di "estrarre" una sottoportante ignorando tutte le altre, anche se occupano la stessa banda.</p>
+
+<figure class="widget" id="w-orth">
+  <figcaption><b>Ortogonalità di due sottoportanti</b><span>Due coseni su un intervallo lungo $T$. Con frequenze multiple intere di $1/T$ l'area del prodotto (in basso) si cancella esattamente. Metti la seconda frequenza a un valore non intero e l'integrale non è più zero.</span></figcaption>
+</figure>
+
+<figure class="widget" id="w-sinc">
+  <figcaption><b>Spettri sovrapposti ma senza interferenza</b><span>Ogni sottoportante, limitata a un simbolo di durata $T$, ha spettro a forma di sinc con zeri ogni $\Delta f = 1/T$. Le linee verticali sono i punti in cui il ricevitore "legge" ciascuna sottoportante: lì tutte le altre valgono zero. Sposta il ricevitore di una frazione di $\Delta f$ (offset di frequenza) e compare interferenza tra sottoportanti (ICI).</span></figcaption>
+</figure>
+
+<details class="check"><summary>Verifica veloce <span class="sub">principio</span></summary><div class="body">
+<p>1. Un sistema a 10 Mbit/s viene diviso su 100 sottoportanti BPSK. Quanto dura un simbolo su ciascuna? <em>Ogni sottoportante porta 100 kbit/s, quindi il simbolo dura 10 µs invece di 0,1 µs.</em></p>
+<p>2. Perché gli spettri delle sottoportanti possono sovrapporsi senza disturbarsi? <em>Perché ogni spettro (un sinc) vale zero esattamente al centro di tutte le altre sottoportanti, cioè le sottoportanti sono ortogonali sulla durata del simbolo.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Simbolo e IDFT">Il simbolo OFDM e la IDFT</h2>
+
+<p>Mettiamo tutto in formule. Sia $T$ il periodo di campionamento, $N$ il numero di sottoportanti e $a_{m,n}$ il simbolo (QPSK, QAM…) trasmesso sulla sottoportante $n$ durante il simbolo OFDM $m$-esimo. Il simbolo OFDM è la somma delle $N$ sottoportanti, ciascuna una sinusoide complessa a frequenza $n\Delta f$:</p>
+
+<div class="eq key" data-name="Simbolo OFDM (campionato)">
+  <div class="tex">\sy{s}{s\big(kT+(m-1)T_{sym}\big)} = \frac{1}{\sqrt{\sy{N}{N}}}\sum_{\sy{n}{n}=0}^{\sy{N}{N}-1} \sy{a}{a_{m,n}}\, e^{\,i2\pi \sy{n}{n}\sy{df}{\Delta f}\sy{k}{k}\sy{T}{T}} = \frac{1}{\sqrt{\sy{N}{N}}}\sum_{\sy{n}{n}=0}^{\sy{N}{N}-1} \sy{a}{a_{m,n}}\, e^{\,i2\pi \frac{\sy{n}{n}\sy{k}{k}}{\sy{N}{N}}}, \qquad 0\le \sy{k}{k}\le \sy{N}{N}-1</div>
+  <ul class="lg">
+    <li data-k="s"><b>$s(\cdot)$</b> $k$-esimo campione del simbolo OFDM numero $m$; $(m-1)T_{sym}$ è l'istante in cui inizia quel simbolo</li>
+    <li data-k="N"><b>$N$</b> numero di sottoportanti (e di campioni per simbolo)</li>
+    <li data-k="n"><b>$n$</b> indice della sottoportante, da $0$ a $N-1$</li>
+    <li data-k="a"><b>$a_{m,n}$</b> simbolo dati (punto della costellazione) trasmesso sulla sottoportante $n$ nel simbolo OFDM $m$</li>
+    <li data-k="df"><b>$\Delta f$</b> spaziatura tra le sottoportanti <i class="u">Hz</i></li>
+    <li data-k="k"><b>$k$</b> indice del campione dentro il simbolo</li>
+    <li data-k="T"><b>$T$</b> periodo di campionamento <i class="u">s</i></li>
+  </ul>
+</div>
+
+<p>Il secondo passaggio usa la scelta fondamentale $\Delta f\,T = 1/N$, cioè $\Delta f = 1/(NT)$: la spaziatura tra sottoportanti è l'inverso della durata del simbolo $NT$. Con questa scelta due sottoportanti diverse sono ortogonali su un simbolo:</p>
+
+<div class="eq key" data-name="Ortogonalità delle sottoportanti" data-tag="Δf·T = 1/N">
+  <div class="tex">\frac{1}{\sy{N}{N}}\sum_{\sy{k}{k}=0}^{\sy{N}{N}-1} \sy{a}{a_{m,n_1}} e^{\,i2\pi \sy{n1}{n_1}\sy{k}{k}\Delta f T}\, e^{-i2\pi \sy{n2}{n_2}\sy{k}{k}\Delta fT} = \sy{a}{a_{m,n_1}}\;\underbrace{\frac{1}{\sy{N}{N}}\sum_{\sy{k}{k}=0}^{\sy{N}{N}-1} e^{\,i2\pi(\sy{n1}{n_1}-\sy{n2}{n_2})\sy{k}{k}/\sy{N}{N}}}_{=\;\begin{cases}0 & n_1\neq n_2\\ 1 & n_1 = n_2\end{cases}}</div>
+  <ul class="lg">
+    <li data-k="N"><b>$N$</b> numero di sottoportanti</li>
+    <li data-k="k"><b>$k$</b> indice del campione</li>
+    <li data-k="a"><b>$a_{m,n_1}$</b> il simbolo portato dalla sottoportante $n_1$</li>
+    <li data-k="n1"><b>$n_1$</b> la sottoportante trasmessa</li>
+    <li data-k="n2"><b>$n_2$</b> la sottoportante su cui "proietta" il ricevitore (moltiplicando per $e^{-i2\pi n_2 k/N}$ e sommando)</li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Perché la somma fa zero</span>
+<p>I termini $e^{i2\pi(n_1-n_2)k/N}$, al variare di $k$, sono $N$ frecce di lunghezza 1 che girano a passi uguali e completano $(n_1-n_2)$ giri interi: si dispongono simmetricamente attorno all'origine e la loro somma è zero (come i vertici di un poligono regolare). Solo se $n_1=n_2$ tutte le frecce puntano nella stessa direzione e la somma vale $N$. Ecco perché il ricevitore, moltiplicando per $e^{-i2\pi n_2k/N}$ e sommando, ricava esattamente $a_{m,n_2}$ e nient'altro.</p>
+</div>
+
+<h3>DFT e IDFT</h3>
+<p>Il simbolo OFDM ha esattamente la forma di una trasformata di Fourier discreta inversa. Ricordiamo le definizioni della slide 12:</p>
+
+<div class="eq key" data-name="DFT e IDFT">
+  <div class="tex">\begin{aligned}
+  \textbf{DFT:}\quad & \sy{X}{X_N(n)} = \sum_{\sy{k}{k}=0}^{\sy{N}{N}-1} \sy{x}{x(kT)}\, e^{-i2\pi \sy{n}{n}\sy{k}{k}\Delta f T} = \sum_{\sy{k}{k}=0}^{\sy{N}{N}-1} \sy{x}{x(kT)}\, e^{-i2\pi\frac{\sy{n}{n}\sy{k}{k}}{\sy{N}{N}}}\\[4pt]
+  \textbf{IDFT:}\quad & \sy{x}{x(kT)} = \frac{1}{\sy{N}{N}}\sum_{\sy{n}{n}=0}^{\sy{N}{N}-1} \sy{X}{X_N(n)}\, e^{+i2\pi \sy{n}{n}\Delta f \sy{k}{k}T} = \frac{1}{\sy{N}{N}}\sum_{\sy{n}{n}=0}^{\sy{N}{N}-1} \sy{X}{X_N(n)}\, e^{+i2\pi\frac{\sy{n}{n}\sy{k}{k}}{\sy{N}{N}}}\\[4pt]
+  & 2\pi\Delta f = \frac{2\pi}{\sy{N}{N}T} \;\Longleftrightarrow\; 2\pi \Delta f T = \frac{2\pi}{\sy{N}{N}}
+  \end{aligned}</div>
+  <ul class="lg">
+    <li data-k="X"><b>$X_N(n)$</b> componente del segnale alla frequenza $n\Delta f$ (dominio della frequenza)</li>
+    <li data-k="x"><b>$x(kT)$</b> campione $k$-esimo nel tempo</li>
+    <li data-k="n"><b>$n$</b> indice di frequenza</li>
+    <li data-k="k"><b>$k$</b> indice di tempo</li>
+    <li data-k="N"><b>$N$</b> numero di campioni (= numero di frequenze)</li>
+  </ul>
+</div>
+
+<p>Confrontando: il simbolo OFDM è la IDFT dei simboli $a_{m,n}$. Quindi il trasmettitore non ha bisogno di $N$ oscillatori: raccoglie $N$ simboli, ne calcola la IDFT e manda in uscita gli $N$ campioni. Per $N=2^n$ esiste un algoritmo velocissimo, la <strong>FFT</strong> (<em>Fast Fourier Transform</em>), che riduce i conti da circa $N^2$ a circa $N\log_2N$: è questo che ha reso l'OFDM praticabile.</p>
+
+<div class="warn"><span class="h">Due dettagli di normalizzazione</span>
+<p>1. La IDFT "da manuale" ha il fattore $1/N$; nell'OFDM si usa invece $1/\sqrt N$ (e $1/\sqrt N$ anche nella DFT del ricevitore). Così la trasformata conserva l'energia: la potenza dei campioni nel tempo è uguale a quella dei simboli. 2. Il simbolo dura solo $N$ campioni, cioè è "tagliato" da una finestra rettangolare di durata $T_{sym}=NT$: è proprio questa finestra a dare a ogni sottoportante lo spettro a sinc visto sopra.</p>
+</div>
+
+<figure class="diagram" id="d-tx">
+<svg viewBox="0 0 920 150" role="img" aria-label="Trasmettitore OFDM">
+  <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>
+  <text x="10" y="80">simboli a(m,n)</text>
+  <g data-tip="Serial-to-parallel: raccoglie $N$ simboli consecutivi del flusso veloce e li mette in un vettore $\mathbf{a}_m$, uno per sottoportante."><rect class="blk a" x="120" y="45" width="90" height="60" rx="6"/><text x="165" y="80" text-anchor="middle">S/P</text></g>
+  <g data-tip="Ogni simbolo $a_{m,n}$ diventa l'ampiezza e la fase della sottoportante $n$. La IDFT (calcolata con la FFT) somma le $N$ sottoportanti e restituisce $N$ campioni nel tempo."><rect class="blk a" x="260" y="25" width="120" height="100" rx="6"/><text x="320" y="72" text-anchor="middle">IDFT</text><text x="320" y="92" text-anchor="middle" class="muted">(IFFT) · 1/√N</text></g>
+  <g data-tip="Parallel-to-serial: rimette in fila gli $N$ campioni nel tempo."><rect class="blk a" x="430" y="45" width="90" height="60" rx="6"/><text x="475" y="80" text-anchor="middle">P/S</text></g>
+  <g data-tip="Copia gli ultimi campioni del simbolo davanti al simbolo stesso (prefisso ciclico, vedi sezione successiva)."><rect class="blk d" x="570" y="45" width="120" height="60" rx="6"/><text x="630" y="72" text-anchor="middle">inserisci CP</text><text x="630" y="90" text-anchor="middle" class="muted">prefisso ciclico</text></g>
+  <text x="740" y="80">s(kT+(m−1)Tsym)</text>
+  <path class="wire" d="M100 75 H118" marker-end="url(#a5)"/>
+  <path class="wire" d="M210 60 H258 M210 75 H258 M210 90 H258" marker-end="url(#a5)"/>
+  <path class="wire" d="M380 60 H428 M380 75 H428 M380 90 H428" marker-end="url(#a5)"/>
+  <path class="wire" d="M520 75 H568" marker-end="url(#a5)"/>
+  <path class="wire" d="M690 75 H735" marker-end="url(#a5)"/>
+  <text x="234" y="52" text-anchor="middle" class="muted">N</text>
+</svg>
+<figcaption>Trasmettitore OFDM (slide 13, con il prefisso ciclico della slide 29). Passa sui blocchi per una spiegazione.</figcaption>
+</figure>
+
+<figure class="widget" id="w-sym">
+  <figcaption><b>Costruisci un simbolo OFDM</b><span>In alto i simboli QPSK $a_n$ su ogni sottoportante (parte reale blu, immaginaria magenta). In basso il simbolo nel tempo: la curva è la formula continua, i punti sono i campioni calcolati con la IFFT. Coincidono. Prova "una sola sottoportante": esce una sinusoide pura. Prova "tutte uguali": tutte le sinusoidi si sommano in fase in un solo istante e nasce un picco enorme (il problema del PAPR, capitolo 07).</span></figcaption>
+</figure>
+
+<h3>Una proprietà della DFT: la periodicità</h3>
+<p>Prima di affrontare il canale serve un fatto (slide 15): DFT e IDFT trattano le sequenze come se fossero <strong>periodiche</strong> di periodo $N$.</p>
+
+<div class="eq" data-name="Periodicità di DFT e IDFT">
+  <div class="tex">\sy{X}{X_N(n+\nu N)} = \sy{X}{X_N(n)} \qquad\qquad \sy{x}{x\big((k+\mu N)T\big)} = \sy{x}{x(kT)} \qquad \sy{mu}{\mu},\sy{nu}{\nu}\in\mathbb{Z}</div>
+  <ul class="lg">
+    <li data-k="X"><b>$X_N(n)$</b> la DFT: se la calcoli per un indice $n$ oltre $N-1$ ritrovi gli stessi valori</li>
+    <li data-k="x"><b>$x(kT)$</b> la IDFT: valutata per $k$ fuori da $0\dots N-1$ ripete gli stessi campioni</li>
+    <li data-k="mu"><b>$\mu$</b> numero intero qualsiasi (quanti periodi di tempo salti)</li>
+    <li data-k="nu"><b>$\nu$</b> numero intero qualsiasi (quanti periodi di frequenza salti)</li>
+  </ul>
+</div>
+
+<details class="proof"><summary>Dimostrazione della periodicità <span class="sub">due righe</span></summary><div class="body">
+<p><strong>Intuizione.</strong> Ogni esponenziale $e^{-i2\pi nk/N}$ è una freccia che gira; aggiungere $\nu N$ a $n$ la fa girare di $\nu k$ giri interi in più, e un giro intero non cambia nulla. L'orologio segna la stessa ora dopo 12 ore.</p>
+<div class="step"><span class="sn">1</span><div>$X_N(n+\nu N) = \sum_{k=0}^{N-1}x(kT)e^{-i2\pi\frac{(n+\nu N)k}{N}} = \sum_{k=0}^{N-1}x(kT)e^{-i2\pi\frac{nk}{N}}\,e^{-i2\pi\nu k}$</div></div>
+<div class="step"><span class="sn">2</span><div>Poiché $\nu k$ è intero, $e^{-i2\pi\nu k}=1$, quindi $X_N(n+\nu N) = \sum_{k}x(kT)e^{-i2\pi\frac{nk}{N}} = X_N(n)$.</div></div>
+<div class="step"><span class="sn">3</span><div>Identico per la IDFT: $x((k+\mu N)T) = \frac1N\sum_n X_N(n)e^{+i2\pi\frac{n(k+\mu N)}{N}} = \frac1N\sum_n X_N(n)e^{+i2\pi\frac{nk}{N}}e^{i2\pi n\mu} = x(kT)$.</div></div>
+<p>Conclusione: DFT e IDFT si possono vedere come trasformazioni tra <em>sequenze periodiche</em>. Questa è la chiave del prefisso ciclico.</p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Prefisso ciclico">Il canale e il prefisso ciclico</h2>
+
+<p>Sul canale selettivo il ricevitore vede, dopo il campionamento (supponendo di aver già corretto tempo, fase e frequenza):</p>
+
+<div class="eq key" data-name="Simbolo OFDM attraverso un canale selettivo">
+  <div class="tex">\sy{y}{y\big(kT+(m-1)T_{sym}\big)} = \sum_{\sy{mu}{\mu}=0}^{\infty} \sy{s}{s\big((k-\mu)T+(m-1)T_{sym}\big)}\;\sy{h}{h(\mu T)} + \sy{w}{w\big(kT+(m-1)T_{sym}\big)}, \qquad 0\le k\le N-1</div>
+  <ul class="lg">
+    <li data-k="y"><b>$y(\cdot)$</b> campione ricevuto $k$ del simbolo $m$</li>
+    <li data-k="mu"><b>$\mu$</b> ritardo del cammino, in campioni</li>
+    <li data-k="s"><b>$s((k-\mu)T+\dots)$</b> il campione trasmesso $\mu$ istanti prima: per $k&lt;\mu$ appartiene al simbolo <em>precedente</em></li>
+    <li data-k="h"><b>$h(\mu T)$</b> risposta all'impulso campionata del canale (il "peso" dell'eco con ritardo $\mu$)</li>
+    <li data-k="w"><b>$w(\cdot)$</b> rumore gaussiano</li>
+  </ul>
+</div>
+
+<p>Sarebbe comodissimo togliere il canale in frequenza, dove è una semplice moltiplicazione: $Y(f) = S(f)H(f) + W(f)$. Basterebbe fare la DFT del simbolo ricevuto e dividere per $H$. Però… (slide 14) non funziona direttamente, per due motivi.</p>
+
+<h3>Due problemi</h3>
+<ol>
+  <li><strong>Interferenza tra simboli OFDM</strong> (slide 16). Il canale allunga ogni simbolo con una coda: la coda del simbolo $m-1$ si sovrappone all'inizio del simbolo $m$.</li>
+  <li><strong>Sincronizzazione del ricevitore</strong> (slide 17). Se la finestra del ricevitore non è allineata perfettamente, la "vista" del simbolo 1 contiene un pezzo del simbolo 2.</li>
+</ol>
+<p>Prima soluzione: un <strong>intervallo di guardia</strong> vuoto tra i simboli (slide 18). La coda dell'eco cade nel silenzio e non tocca il simbolo successivo. Ma c'è un problema più sottile: la DFT diventa una moltiplicazione per $H$ solo se la convoluzione è <em>circolare</em>, cioè se il segnale sembra periodico. Con il silenzio non lo è.</p>
+
+<h3>La soluzione vera: riempire la guardia con una copia</h3>
+<p>Supponiamo che il canale abbia risposta all'impulso di lunghezza $L$ campioni:</p>
+
+<div class="eq" data-name="Canale di lunghezza L">
+  <div class="tex">\sy{y}{y\big(kT+(m-1)T_{sym}\big)} = \sum_{\sy{mu}{\mu}=0}^{\sy{L}{L}-1} \sy{s}{s\big((k-\mu)T+(m-1)T_{sym}\big)}\;\sy{h}{h(\mu T)} + \sy{w}{w\big(kT+(m-1)T_{sym}\big)}, \qquad 0\le k\le N-1</div>
+  <ul class="lg">
+    <li data-k="L"><b>$L$</b> lunghezza della risposta all'impulso del canale in campioni: l'eco più lontana arriva $L-1$ campioni dopo</li>
+    <li data-k="y"><b>$y$</b> campione ricevuto</li>
+    <li data-k="mu"><b>$\mu$</b> ritardo dell'eco in campioni</li>
+    <li data-k="s"><b>$s$</b> campione trasmesso</li>
+    <li data-k="h"><b>$h(\mu T)$</b> coefficiente del canale</li>
+    <li data-k="w"><b>$w$</b> rumore</li>
+  </ul>
+</div>
+
+<p>I primi $L-1$ campioni ricevuti del simbolo $m$ "pescano" campioni con indice negativo, cioè dal simbolo precedente. Il <strong>prefisso ciclico</strong> (CP, <em>cyclic prefix</em>) risolve tutto in un colpo: nel trasmettitore si copiano gli ultimi campioni del simbolo e si incollano davanti (slide 19–22). Se il prefisso è lungo almeno quanto l'eco, allora:</p>
+<ul>
+  <li>la coda del simbolo precedente cade dentro il prefisso, che il ricevitore butta via: niente interferenza tra simboli;</li>
+  <li>quando il canale "guarda indietro" dall'inizio del simbolo, invece del simbolo precedente trova la coda del simbolo stesso, cioè <em>proprio i campioni che troverebbe se il simbolo fosse periodico</em>. Grazie alla periodicità della DFT, la DFT di questa finestra dà esattamente $S(n\Delta f)H(n\Delta f)$.</li>
+</ul>
+
+<div class="idea"><span class="h">Perché proprio una copia della coda</span>
+<p>Immagina il simbolo scritto su un nastro chiuso ad anello: la DFT "vede" i segnali proprio così, periodici. Il canale, per calcolare ogni campione, legge anche i campioni appena precedenti. Sul nastro ad anello, prima dell'inizio c'è la fine. Il prefisso ciclico è un modo di "fingere l'anello" su un nastro dritto: incollando la fine davanti all'inizio, il canale legge esattamente quello che leggerebbe sull'anello. Così la convoluzione lineare del canale reale diventa una convoluzione circolare, e per le convoluzioni circolari la DFT trasforma tutto in un prodotto: $Y(n) = a_n H(n)$.</p>
+</div>
+
+<div class="exam"><span class="h">Per l'esame</span>
+<p>La durata del prefisso ciclico deve essere almeno pari al massimo delay spread del canale: $T_{CP} \ge \tau_{max}$ (in campioni: $N_{CP}\ge L-1$). Il CP risolve <em>due</em> problemi: elimina l'interferenza tra simboli OFDM consecutivi e rende la convoluzione circolare, così il canale diventa una moltiplicazione per sottoportante. Rende anche il ricevitore tollerante a piccoli errori sulla posizione della finestra. Il prezzo: tempo (ed energia) spesi a trasmettere campioni che non portano dati nuovi.</p>
+</div>
+
+<figure class="widget" id="w-cp">
+  <figcaption><b>Il prefisso ciclico in azione</b><span>Sopra: parte reale del segnale trasmesso (blu) e ricevuto dopo il canale (magenta) per tre simboli OFDM. In giallo il prefisso ciclico, in rosso i campioni contaminati dall'eco del simbolo precedente, in verde la finestra della FFT. Sotto: i simboli ricevuti dopo FFT e divisione per $H$, senza rumore. Con CP $\ge L-1$ i punti cadono esattamente sulla costellazione; accorcia il CP e si sparpagliano.</span></figcaption>
+</figure>
+
+<details class="check"><summary>Verifica veloce <span class="sub">prefisso ciclico</span></summary><div class="body">
+<p>1. Un canale ha eco fino a 1,6 µs e il campionamento è a 20 MHz. Quanti campioni di CP servono almeno? <em>1,6 µs × 20 MHz = 32 campioni.</em></p>
+<p>2. Perché non si mettono semplicemente degli zeri al posto del CP? <em>Gli zeri evitano l'ISI tra simboli, ma la convoluzione non è più circolare: la DFT non dà più $a\cdot H$ e nasce interferenza tra sottoportanti.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Ricevitore">Il ricevitore: un canale piatto per sottoportante</h2>
+
+<p>Con il prefisso ciclico la durata di un simbolo diventa $T_{sym} = NT + T_{CP}$. Il ricevitore scarta il CP e fa la DFT degli $N$ campioni restanti:</p>
+
+<div class="eq key" data-name="Uscita della DFT nel ricevitore">
+  <div class="tex">\begin{aligned}\sy{Y}{Y_N(m,n)} &= \frac{1}{\sqrt{\sy{N}{N}}}\sum_{k=0}^{\sy{N}{N}-1} \sy{y}{y\big(kT+(m-1)T_{sym}+T_{CP}\big)}\, e^{-i2\pi\frac{nk}{N}}\\
+  &= \sy{a}{a_{m,n}}\;\sy{H}{H(mT_{sym};\,n\Delta f)} + \sy{W}{W(mT_{sym};\,n\Delta f)} = \sy{a}{a_{m,n}}\;\sy{H}{H\!\left(mT_{sym};\,\tfrac{n}{NT}\right)} + \sy{W}{W\!\left(mT_{sym};\,\tfrac{n}{NT}\right)}\end{aligned}</div>
+  <ul class="lg">
+    <li data-k="Y"><b>$Y_N(m,n)$</b> valore ricevuto sulla sottoportante $n$ nel simbolo $m$</li>
+    <li data-k="N"><b>$N$</b> numero di sottoportanti; il fattore $1/\sqrt N$ conserva la potenza</li>
+    <li data-k="y"><b>$y(\cdot)$</b> campioni ricevuti; il $+T_{CP}$ indica che si parte <em>dopo</em> il prefisso</li>
+    <li data-k="a"><b>$a_{m,n}$</b> simbolo trasmesso su quella sottoportante</li>
+    <li data-k="H"><b>$H(mT_{sym}; n\Delta f)$</b> risposta in frequenza del canale alla frequenza della sottoportante, all'istante del simbolo $m$ (il canale può variare nel tempo)</li>
+    <li data-k="W"><b>$W$</b> rumore dopo la DFT: ancora gaussiano, indipendente tra sottoportanti, con la stessa varianza $\sigma^2$</li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Il risultato più importante del capitolo</span>
+<p>Un canale selettivo e complicato, con eco e convoluzioni, diventa $N$ canali <strong>piatti</strong> indipendenti: su ogni sottoportante il simbolo viene solo moltiplicato per un numero complesso $H_n$ (che ne scala l'ampiezza e ne ruota la fase) e sommato a rumore. Per tornare indietro basta dividere per $H_n$: un <em>equalizzatore a un coefficiente</em> (one-tap) per sottoportante, invece di un equalizzatore lungo e costoso. Inoltre, con la normalizzazione $1/\sqrt N$, la DFT di campioni di rumore gaussiani indipendenti di varianza $\sigma^2$ dà valori $W(n)$ ancora gaussiani indipendenti di varianza $\sigma^2$: il rumore non cambia natura.</p>
+</div>
+
+<details class="proof"><summary>Dimostrazione di $Y = aH + W$ <span class="sub">slide 24–28, materiale di approfondimento non richiesto all'esame</span></summary><div class="body">
+<p><strong>Intuizione.</strong> Si separa la DFT in un termine di segnale e uno di rumore. Nel termine di segnale, i campioni con indice negativo (che verrebbero dal simbolo precedente) sono, grazie al CP, copie della coda del simbolo: si possono quindi riscrivere come campioni con indice $k+N$. A quel punto la somma è una DFT "periodica", e il ritardo $\nu$ del canale diventa un fattore $e^{-i2\pi n\nu/N}$; sommando su $\nu$ con i pesi $h(\nu T)$ si ottiene proprio $H(n\Delta f)$. Per il rumore si calcola la covarianza tra due uscite della DFT e si trova che è $\sigma^2$ se sono la stessa sottoportante e $0$ altrimenti.</p>
+<div class="step"><span class="sn">1</span><div>Si scrive $Y_N(m,n) = T_1 + T_2$, con $T_1 = \frac{1}{\sqrt N}\sum_{\nu=0}^{L-1}h(\nu T)\sum_{k=0}^{N-1}s((k-\nu)T+(m-1)T_{sym}+T_{CP})e^{-i2\pi\frac{nk}{N}}$ (segnale) e $T_2 = \frac{1}{\sqrt N}\sum_k w(\cdot)e^{-i2\pi\frac{nk}{N}} = W(n/NT)$ (rumore).</div></div>
+<div class="step"><span class="sn">2</span><div>Nella somma su $k$ si sostituisce $k-\nu\to k$. I termini con indice da $-\nu$ a $-1$ cadono nel prefisso ciclico, che contiene la coda del simbolo: $s((k-\nu)T+\dots) = s((k+N-\nu)T+\dots)$ "grazie al prefisso ciclico".</div></div>
+<div class="step"><span class="sn">3</span><div>Le due somme si ricompongono in una sola somma su un periodo intero, e si raccoglie $e^{-i2\pi n\nu/N}$: $T_1 = \sum_{\nu=0}^{L-1}h(\nu T)e^{-i2\pi\frac{n\nu}{N}}\left[\frac{1}{\sqrt N}\sum_{k=0}^{N-1}s(kT+(m-1)T_{sym}+T_{CP})e^{-i2\pi\frac{nk}{N}}\right]$.</div></div>
+<div class="step"><span class="sn">4</span><div>La parentesi è la DFT del simbolo trasmesso, cioè $a_{m,n}$; la somma su $\nu$ è la DFT della risposta all'impulso, cioè $H(n/NT)$. Quindi $T_1 = H(n/NT)\,a_{m,n}$. Il prefisso è servito esattamente al passo 2.</div></div>
+<div class="step"><span class="sn">5</span><div>Rumore: $E\!\left[W\!\left(\tfrac{n}{NT}\right)W^*\!\left(\tfrac{n+\Delta n}{NT}\right)\right] = \frac1N\sum_{k}\sum_{\nu}E[w(kT)w^*(\nu T)]\,e^{\dots}$. Il rumore è bianco: $E[w(kT)w^*(\nu T)] = \sigma^2$ se $k=\nu$, $0$ altrimenti. Resta $\frac{\sigma^2}{N}\sum_{k=0}^{N-1}e^{+i2\pi\Delta n k/N}$, che vale $\sigma^2$ per $\Delta n = 0$ e $0$ altrimenti (è la stessa somma dell'ortogonalità). Le $W(n)$ sono quindi gaussiane indipendenti di varianza $\sigma^2$.</div></div>
+</div></details>
+
+<h3>Il modello completo del collegamento</h3>
+<figure class="diagram" id="d-link">
+<svg viewBox="0 0 940 230" role="img" aria-label="Modello del collegamento OFDM">
+  <defs><marker id="b5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>
+  <text x="10" y="55">a(m,n)</text>
+  <g data-tip="Serial-to-parallel: $N$ simboli diventano il vettore $\mathbf a_m$"><rect class="blk a" x="70" y="30" width="70" height="44" rx="5"/><text x="105" y="57" text-anchor="middle">S/P</text></g>
+  <g data-tip="IDFT con normalizzazione $1/\sqrt N$: produce il simbolo OFDM nel tempo"><rect class="blk a" x="170" y="22" width="80" height="60" rx="5"/><text x="210" y="57" text-anchor="middle">IDFT</text></g>
+  <g data-tip="Parallel-to-serial"><rect class="blk a" x="280" y="30" width="70" height="44" rx="5"/><text x="315" y="57" text-anchor="middle">P/S</text></g>
+  <g data-tip="Inserisce il prefisso ciclico: copia degli ultimi campioni davanti al simbolo"><rect class="blk d" x="380" y="30" width="90" height="44" rx="5"/><text x="425" y="57" text-anchor="middle">+ CP</text></g>
+  <g data-tip="Canale selettivo in frequenza (convoluzione con $h$) più rumore gaussiano $w$"><rect class="blk b" x="510" y="22" width="130" height="60" rx="5"/><text x="575" y="50" text-anchor="middle">canale + rumore w</text><text x="575" y="68" text-anchor="middle" class="muted">h(μT)</text></g>
+  <g data-tip="Rimuove il prefisso ciclico: scarta i primi campioni, contaminati dall'eco del simbolo precedente"><rect class="blk d" x="680" y="30" width="90" height="44" rx="5"/><text x="725" y="57" text-anchor="middle">− CP</text></g>
+  <path class="wire" d="M770 52 H830 V160 H770" marker-end="url(#b5)"/>
+  <g data-tip="Serial-to-parallel al ricevitore"><rect class="blk a" x="680" y="138" width="90" height="44" rx="5"/><text x="725" y="165" text-anchor="middle">S/P</text></g>
+  <g data-tip="DFT con normalizzazione $1/\sqrt N$: riporta in frequenza. Uscita: $Y = a H + W$ per ogni sottoportante"><rect class="blk a" x="560" y="130" width="90" height="60" rx="5"/><text x="605" y="165" text-anchor="middle">DFT</text></g>
+  <g data-tip="Parallel-to-serial"><rect class="blk a" x="460" y="138" width="70" height="44" rx="5"/><text x="495" y="165" text-anchor="middle">P/S</text></g>
+  <text x="330" y="165">Y_N(m,n) = a·H + W</text>
+  <path class="wire" d="M48 52 H68" marker-end="url(#b5)"/>
+  <path class="wire" d="M140 52 H168" marker-end="url(#b5)"/>
+  <path class="wire" d="M250 52 H278" marker-end="url(#b5)"/>
+  <path class="wire" d="M350 52 H378" marker-end="url(#b5)"/>
+  <path class="wire" d="M470 52 H508" marker-end="url(#b5)"/>
+  <path class="wire" d="M640 52 H678" marker-end="url(#b5)"/>
+  <path class="wire" d="M680 160 H652" marker-end="url(#b5)"/>
+  <path class="wire" d="M560 160 H532" marker-end="url(#b5)"/>
+  <path class="wire" d="M460 160 H448" marker-end="url(#b5)"/>
+  <text x="575" y="110" text-anchor="middle" class="muted">rispetto a ogni sottoportante: canale piatto (fading piatto)</text>
+</svg>
+<figcaption>Il modello del collegamento OFDM della slide 29.</figcaption>
+</figure>
+
+<figure class="widget" id="w-link">
+  <figcaption><b>Simulatore di collegamento OFDM</b><span>Canale con eco, rumore, CP, equalizzatore one-tap. A sinistra i simboli ricevuti (prima o dopo la divisione per $H$), a destra $|H_n|$ per ogni sottoportante. Scegli il canale dell'esercizio 4: la sottoportante 8 ha $|H|=0{,}5$ e, dopo l'equalizzazione, i suoi punti (rossi) sono i più rumorosi: dividere per un numero piccolo amplifica anche il rumore.</span></figcaption>
+</figure>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Sincronizzazione">Errori di tempo, fase e frequenza</h2>
+
+<p>Le formule precedenti supponevano tempo, fase e frequenza perfetti. Cosa succede altrimenti? L'OFDM ha una proprietà comoda: la maggior parte di questi errori si vede in frequenza in modo molto semplice.</p>
+
+<h3>Spostamento temporale</h3>
+<div class="eq key" data-name="Effetto di uno spostamento di e campioni">
+  <div class="tex">\sy{Sd}{S_d(n)} = \frac{1}{\sqrt N}\sum_{k=0}^{N-1} \sy{s}{s(kT - \sy{e}{e}T)}\,e^{-i2\pi\frac{\sy{n}{n}k}{N}} = \sy{S}{S(n)}\; e^{-i2\pi\frac{\sy{n}{n}\sy{e}{e}}{N}}</div>
+  <ul class="lg">
+    <li data-k="Sd"><b>$S_d(n)$</b> uscita della DFT sulla sottoportante $n$ quando la finestra è spostata</li>
+    <li data-k="s"><b>$s(kT-eT)$</b> campioni letti con un ritardo di $e$ campioni</li>
+    <li data-k="e"><b>$e$</b> errore di temporizzazione in campioni (anche frazionario, per esempio 0,5)</li>
+    <li data-k="n"><b>$n$</b> indice della sottoportante</li>
+    <li data-k="S"><b>$S(n)$</b> uscita che si avrebbe con la finestra giusta</li>
+  </ul>
+</div>
+<p>Grazie al CP, i campioni che "escono" da un lato della finestra rientrano dall'altro (sono copie): la derivazione della slide 30 usa $s((k-i)T) = s((k+N-i)T)$ e ricompone la somma. Risultato: <strong>uno spostamento nel tempo diventa una rotazione di fase in frequenza, che cresce linearmente con l'indice della sottoportante</strong>. Vale anche per ritardi frazionari.</p>
+
+<h3>Errore di fase</h3>
+<div class="eq" data-name="Effetto di uno sfasamento θ">
+  <div class="tex">\sy{Sp}{S_p(n)} = \frac{1}{\sqrt N}\sum_{k=0}^{N-1} s(kT)\,e^{j\sy{th}{\theta}}\,e^{-i2\pi\frac{nk}{N}} = e^{j\sy{th}{\theta}}\,\sy{S}{S(n)}</div>
+  <ul class="lg">
+    <li data-k="Sp"><b>$S_p(n)$</b> uscita della DFT con l'errore di fase</li>
+    <li data-k="th"><b>$\theta$</b> errore di fase tra oscillatore del trasmettitore e del ricevitore <i class="u">rad</i></li>
+    <li data-k="S"><b>$S(n)$</b> uscita senza errore</li>
+  </ul>
+</div>
+<p>Uno sfasamento nel tempo diventa un fattore complesso comune a tutte le sottoportanti: ruota tutta la costellazione dello stesso angolo.</p>
+
+<figure class="widget" id="w-shift">
+  <figcaption><b>Spostamento temporale e fase: rotazioni in frequenza</b><span>Tutte le sottoportanti trasmettono lo stesso simbolo QPSK. Un errore di tempo $e$ ruota ogni sottoportante di un angolo proporzionale a $n$ (la "rampa" di fase a sinistra) e apre la costellazione a ventaglio; un errore di fase $\theta$ ruota tutto insieme.</span></figcaption>
+</figure>
+
+<h3>Offset di frequenza</h3>
+<div class="eq key" data-name="Effetto di un offset di frequenza">
+  <div class="tex">\begin{aligned}\sy{Sf}{S_f(n)} &= \frac{1}{\sqrt N}\sum_{k=0}^{N-1} s(kT)\,e^{\,i\sy{dw}{\Delta\omega} kT}\,e^{-i2\pi\frac{nk}{N}} = \frac{1}{\sqrt N}\sum_{k=0}^{N-1} s(kT)\,e^{-i2\pi\frac{(n-\sy{eps}{\Delta f T})k}{N}}\\
+  &= \frac{1}{\sqrt N}\sum_{k=0}^{N-1} s(kT)\,e^{\,i2\pi\frac{\sy{mu}{\mu} k}{N}}\,e^{-i2\pi\frac{(n-\sy{m}{m})k}{N}}, \qquad \sy{eps}{\Delta fT} = \sy{m}{m} + \sy{mu}{\mu},\quad -0{,}5\le \sy{mu}{\mu} &lt; 0{,}5\end{aligned}</div>
+  <ul class="lg">
+    <li data-k="Sf"><b>$S_f(n)$</b> uscita della DFT con offset di frequenza</li>
+    <li data-k="dw"><b>$\Delta\omega$</b> offset di frequenza angolare tra trasmettitore e ricevitore <i class="u">rad/s</i></li>
+    <li data-k="eps"><b>$\Delta fT$</b> l'offset di frequenza espresso in unità di spaziatura tra sottoportanti (vedi avvertenza sotto)</li>
+    <li data-k="m"><b>$m$</b> parte intera dell'offset: di quante sottoportanti intere è spostato lo spettro</li>
+    <li data-k="mu"><b>$\mu$</b> parte frazionaria dell'offset</li>
+  </ul>
+</div>
+
+<div class="warn"><span class="h">Attenzione alla notazione</span>
+<p>In questa slide $\Delta f$ indica l'<em>offset</em> di frequenza, non la spaziatura delle sottoportanti, e "$\Delta fT$" va letto come l'offset diviso per la spaziatura delle sottoportanti $1/(NT)$. Per esempio $\Delta fT = 0{,}2$ significa "il ricevitore è spostato di un quinto di sottoportante". In questo widget e nel testo lo chiamiamo anche $\varepsilon$.</p>
+</div>
+
+<ul>
+  <li>La <strong>parte intera</strong> $m$ provoca uno <strong>spostamento ciclico delle sottoportanti</strong>: il simbolo della sottoportante $n$ compare sulla sottoportante $n+m$. Nessuna distorsione, ma tutto è "nel cassetto sbagliato".</li>
+  <li>La <strong>parte frazionaria</strong> $\mu$ <strong>distrugge l'ortogonalità</strong>: il ricevitore legge ogni sinc fuori dal suo picco e dentro le code delle vicine. Nasce interferenza tra sottoportanti (ICI, <em>inter-carrier interference</em>), che si comporta come rumore aggiuntivo.</li>
+</ul>
+
+<figure class="widget" id="w-cfo">
+  <figcaption><b>Offset di frequenza: spostamento ciclico e perdita di ortogonalità</b><span>A sinistra una sola sottoportante accesa (la n = 4): con offset intero la riga si sposta pulita su un'altra sottoportante, con offset frazionario "sbava" su tutte. A destra la costellazione con tutte le sottoportanti accese: l'ICI la riempie di nuvole.</span></figcaption>
+</figure>
+
+<h3>La finestra della DFT</h3>
+<p>Da queste formule (slide 32) si conclude che sincronizzazione (correggere ritardo e fase) ed equalizzazione (correggere $H$) si possono fare <strong>nel dominio della frequenza</strong>, dopo la DFT. Ma solo se la finestra della DFT è nella posizione giusta, cioè dentro il simbolo e dopo la parte contaminata del prefisso. Quindi la prima cosa che fa un ricevitore OFDM è trovare i confini dei simboli.</p>
+
+<details class="check"><summary>Verifica veloce <span class="sub">sincronizzazione</span></summary><div class="body">
+<p>1. Un errore di temporizzazione di un campione, con $N=64$: di quanto ruota la sottoportante 16? <em>$-2\pi\cdot16\cdot1/64 = -\pi/2$, cioè −90°.</em></p>
+<p>2. Offset di frequenza pari a 2 sottoportanti esatte: c'è ICI? <em>No: è un offset intero, provoca solo uno spostamento ciclico di 2 posizioni.</em></p>
+<p>3. Perché un errore di tempo non provoca ISI se è piccolo? <em>Perché il CP è più lungo dell'eco: la finestra può anticipare un po' restando nella zona "pulita" del prefisso; l'effetto è solo una rampa di fase, che l'equalizzatore corregge.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Stima di canale">Stima del canale</h2>
+
+<p>Per dividere per $H_n$ bisogna conoscerlo. I sistemi OFDM usano <strong>simboli pilota</strong> (o di <em>training</em>): valori noti al ricevitore, trasmessi in certe sottoportanti e in certi istanti. Dal confronto tra ricevuto e atteso si stima $\hat H = Y/a_{\text{pilota}}$ in quei punti; tra un pilota e l'altro, in tempo e in frequenza, si <strong>interpola</strong>.</p>
+<ul>
+  <li>Le stime di $H$ includono automaticamente anche gli errori di fase e di tempo (la rotazione comune e la rampa di fase sono indistinguibili da un pezzo di canale): vengono corrette insieme.</li>
+  <li>La correzione si fa moltiplicando il simbolo ricevuto in frequenza per il <strong>complesso coniugato</strong> della stima, $Y\cdot\hat H^*$. Moltiplicare per $\hat H^*$ annulla la rotazione di fase del canale (e pesa ogni sottoportante con la sua affidabilità); dividendo poi per $|\hat H|^2$ si ottiene la divisione per $\hat H$.</li>
+</ul>
+
+<div class="example"><span class="h">Stima con un pilota</span>
+<p>Pilota trasmesso $a = 1$; ricevuto $Y = 0{,}3 + 0{,}4j$. Allora $\hat H = 0{,}3+0{,}4j$, cioè $|\hat H| = 0{,}5$ e fase 53°. Un simbolo dati ricevuto sulla stessa sottoportante, $Y_d = -0{,}1 + 0{,}7j$, si corregge così: $Y_d\hat H^*/|\hat H|^2 = (-0{,}1+0{,}7j)(0{,}3-0{,}4j)/0{,}25 = (0{,}25 + 0{,}25j)/0{,}25 = 1 + j$. Era il punto QPSK $1+j$.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Esempi">L'esempio 802.11 e gli esercizi</h2>
+
+<div class="example"><span class="h">IEEE 802.11 (slide 34–35)</span>
+<p>Il Wi-Fi a 5 GHz usa una banda $B = 20$ MHz, $N = 64$ sottoportanti di cui 48 per i dati, 4 pilota per la stima di canale e le 12 più esterne spente (azzerate) per ridurre l'interferenza sui canali adiacenti. Il CP è lungo $G = 16$ campioni. Il trasmettitore riceve un feedback periodico sul tasso di errore dei pacchetti e sceglie codice e modulazione (uguali per tutte le sottoportanti): codice convoluzionale di tasso 1/2, 2/3 o 3/4; BPSK, QPSK, 16-QAM o 64-QAM.</p>
+<p><strong>Spaziatura delle sottoportanti.</strong> $\Delta f = \dfrac{1}{NT_s} = \dfrac{20\ \text{MHz}}{64} = 312{,}5$ kHz.</p>
+<p><strong>Massimo delay spread senza ISI.</strong> $T_m = 16\,T_s = 16 \cdot 50\ \text{ns} = 0{,}8$ µs.</p>
+<p><strong>Data rate.</strong> In generale $R = \dfrac{N_{data}\times(\text{bit/simbolo})\times r}{T_S + T_G}$ con $T_S$ la durata utile del simbolo e $T_G$ quella del CP. Qui $T_S + T_G = (64+16)T_s = 4$ µs, quindi:</p>
+<p>$R_{min} = \dfrac{48}{64+16}\times\dfrac12\times1\times\dfrac{1}{T_s} = 6$ Mbps (BPSK, codice 1/2) &nbsp;&nbsp; $R_{max} = \dfrac{48}{64+16}\times\dfrac34\times6\times\dfrac{1}{T_s} = 54$ Mbps (64-QAM, codice 3/4).</p>
+</div>
+
+<div class="eq key" data-name="Data rate di un sistema OFDM con CP">
+  <div class="tex">\sy{R}{R} = \frac{\sy{Nd}{N_{data}}\cdot \log_2\sy{M}{M}\cdot \sy{r}{r}}{\sy{TS}{T_S} + \sy{TG}{T_G}} = \frac{\sy{Nd}{N_{data}}}{\sy{N}{N}+\sy{G}{G}}\cdot\log_2\sy{M}{M}\cdot \sy{r}{r}\cdot\frac{1}{\sy{Ts}{T_s}}</div>
+  <ul class="lg">
+    <li data-k="R"><b>$R$</b> data rate netto (dopo la codifica) <i class="u">bit/s</i></li>
+    <li data-k="Nd"><b>$N_{data}$</b> sottoportanti che portano dati (escludi pilota e sottoportanti spente)</li>
+    <li data-k="M"><b>$M$</b> ordine della modulazione su ogni sottoportante: $\log_2M$ bit per simbolo</li>
+    <li data-k="r"><b>$r$</b> tasso del codice: frazione di bit utili sul totale</li>
+    <li data-k="TS"><b>$T_S$</b> durata utile del simbolo OFDM, $NT_s = 1/\Delta f$ <i class="u">s</i></li>
+    <li data-k="TG"><b>$T_G$</b> durata del prefisso ciclico, $GT_s$ <i class="u">s</i></li>
+    <li data-k="N"><b>$N$</b> dimensione della FFT (numero totale di sottoportanti)</li>
+    <li data-k="G"><b>$G$</b> lunghezza del CP in campioni</li>
+    <li data-k="Ts"><b>$T_s$</b> periodo di campionamento $= 1/B$ <i class="u">s</i></li>
+  </ul>
+</div>
+
+<div class="warn"><span class="h">Notazione delle slide</span>
+<p>Nella slide 35 $T_s = 1/B$ è il <em>periodo di campionamento</em> (50 ns), mentre nella formula generale "$T_S$" indica la durata del simbolo OFDM. Non confonderle: la durata utile del simbolo è $N\cdot T_s = 3{,}2$ µs.</p>
+</div>
+
+<p>La slide chiede anche <em>tutti</em> i data rate possibili. Con $48/(80\cdot 50\ \text{ns}) = 12$ milioni di simboli dati al secondo, basta moltiplicare per bit/simbolo e tasso del codice:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Modulazione</th><th class="num">bit/simbolo</th><th class="num">r = 1/2</th><th class="num">r = 2/3</th><th class="num">r = 3/4</th></tr></thead>
+  <tbody>
+    <tr><td>BPSK</td><td class="num">1</td><td class="num">6 Mbps</td><td class="num">8 Mbps</td><td class="num">9 Mbps</td></tr>
+    <tr><td>QPSK</td><td class="num">2</td><td class="num">12 Mbps</td><td class="num">16 Mbps</td><td class="num">18 Mbps</td></tr>
+    <tr><td>16-QAM</td><td class="num">4</td><td class="num">24 Mbps</td><td class="num">32 Mbps</td><td class="num">36 Mbps</td></tr>
+    <tr><td>64-QAM</td><td class="num">6</td><td class="num">36 Mbps</td><td class="num">48 Mbps</td><td class="num">54 Mbps</td></tr>
+  </tbody>
+</table></div>
+<p class="small">Calcolo nostro, non presente nelle slide. Lo standard 802.11a/g in pratica usa solo un sottoinsieme di queste combinazioni (6, 9, 12, 18, 24, 36, 48, 54 Mbps).</p>
+
+<figure class="widget" id="w-rate">
+  <figcaption><b>Calcolatore di parametri OFDM</b><span>Scegli un preset (802.11 o gli esercizi del foglio 4) oppure muovi i parametri. In basso la linea del tempo di un simbolo: in giallo il CP, in blu la parte utile.</span></figcaption>
+</figure>
+
+<div class="example"><span class="h">Esercizio 4.1: OFDM a 6 MHz (soluzione calcolata da noi, non ufficiale)</span>
+<p>Dati: $B = 6$ MHz, $N_c = 16$ sottoportanti, CP pari al 25% della durata utile $T$, 8-PSK (3 bit per sottoportante).</p>
+<p>Spaziatura $\Delta f = B/N_c = 375$ kHz; durata utile $T = 1/\Delta f = 2{,}667$ µs; guardia $T_g = 0{,}25\,T = 0{,}667$ µs; totale $T_{tot} = 3{,}333$ µs.</p>
+<p>(a) $R = N_c\log_2M/T_{tot} = 16\cdot3/3{,}333\ \text{µs} = 14{,}4$ Mbit/s. (b) Massimo delay spread tollerato: $\tau_{max} = T_g = 0{,}667$ µs. (c) Per scendere a 13,5 Mbit/s bastano $13{,}5/14{,}4\cdot16 = 15$ sottoportanti.</p>
+<p>(d) Canale $h = \delta(k) + 0{,}5\,\delta(k-1)$: $H_n = \sum_k h(k)e^{-j2\pi nk/16} = 1 + 0{,}5\,e^{-j2\pi n/16}$, quindi $|H_n|^2 = 1{,}25 + \cos(2\pi n/16)$. La sottoportante peggiore è $n=8$ ($|H_8|^2 = 0{,}25$, cioè $|H_8| = 0{,}5$, un fading di 6 dB), seguita da $n=7$ e $n=9$. Se si deve rinunciare a una sottoportante (punto c), si spegne la 8. Puoi vederlo nel simulatore di collegamento sopra.</p>
+</div>
+
+<div class="example"><span class="h">Esercizio 4.2: progetto di un sistema WLAN (soluzione calcolata da noi, non ufficiale)</span>
+<p>Requisiti: $R = 32$ Mbit/s, delay spread del canale $\tau = 800$ ns, guardia pari al 20% della durata totale del simbolo, banda 20 MHz.</p>
+<p>(a) La guardia deve coprire l'eco: $T_g \ge 0{,}8$ µs; se è il 20% del totale, $T_{tot} = 0{,}8/0{,}2 = 4$ µs, la parte utile $T = 3{,}2$ µs e $\Delta f = 1/T = 312{,}5$ kHz.</p>
+<p>(b) $N_c = 20\ \text{MHz}/312{,}5\ \text{kHz} = 64$ sottoportanti.</p>
+<p>(c) Con una IDFT di lunghezza 128 la frequenza di campionamento è $f_s = 128\cdot\Delta f = 40$ MHz; la guardia di 0,8 µs corrisponde a $0{,}8\ \text{µs}\cdot40\ \text{MHz} = 32$ campioni (160 campioni in tutto per simbolo).</p>
+<p>(d) Bit per simbolo OFDM: $32\ \text{Mbit/s}\cdot4\ \text{µs} = 128$, cioè $128/64 = 2$ bit per sottoportante: QPSK.</p>
+</div>
+
+<div class="exam"><span class="h">Formule e ragionamenti da sapere</span>
+<ul>
+  <li>$\Delta f = B/N = 1/T_{utile}$; $T_{tot} = T_{utile} + T_{CP}$; $T_{CP} \ge$ massimo delay spread.</li>
+  <li>$R = N_{data}\log_2M\cdot r/T_{tot}$; ricordarsi di togliere pilota e sottoportanti spente e di includere il tasso del codice.</li>
+  <li>$B_c = 1/\tau_{rms}$; fading piatto se $W\ll B_c$; in OFDM ogni sottoportante deve avere $\Delta f \ll B_c$.</li>
+  <li>$H_n = \sum_k h(k)e^{-j2\pi nk/N}$ per trovare le sottoportanti più attenuate.</li>
+  <li>Effetti: ritardo → rampa di fase $e^{-i2\pi ne/N}$; fase → fattore comune $e^{j\theta}$; offset di frequenza intero → spostamento ciclico, frazionario → ICI.</li>
+</ul>
+</div>
+
+<details class="check"><summary>Verifica finale <span class="sub">domande tipo esame</span></summary><div class="body">
+<p>1. Perché non si usa semplicemente un sistema a portante singola con un equalizzatore? <em>Perché con eco lunghe rispetto al simbolo l'equalizzatore diventa lunghissimo e costoso e perde prestazioni; in OFDM basta un coefficiente per sottoportante.</em></p>
+<p>2. Che cosa succede se la spaziatura delle sottoportanti non è $1/T$? <em>Le sottoportanti non sono più ortogonali sulla durata del simbolo: interferenza tra sottoportanti.</em></p>
+<p>3. In 802.11, quanto dura un simbolo OFDM completo e quanta efficienza si perde per il CP? <em>4 µs; il CP occupa 16/80 = 20% del tempo.</em></p>
+<p>4. Il canale cambia molto in fretta (alta velocità del terminale). Quale ipotesi dell'OFDM entra in crisi? <em>Che $H$ sia costante durante un simbolo: il Doppler sposta le sottoportanti e rompe l'ortogonalità (vedi capitolo 07).</em></p>
+</div></details>
+</section>
+
+</main>
+</body>
+</html>
