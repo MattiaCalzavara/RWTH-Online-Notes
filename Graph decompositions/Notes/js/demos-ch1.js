@@ -1047,7 +1047,7 @@
 
     function drawSmall(svg, G, ox, oy, name, col) {
       const g = GL.el("g", { transform: `translate(${ox},${oy})` }, svg.layers.node);
-      GL.el("rect", { x: 0, y: 0, width: 210, height: 200, rx: 10, fill: "none", stroke: "var(--line)" }, g);
+      GL.el("rect", { x: 0, y: 0, width: 210, height: 200, rx: 10, fill: "none", stroke: "#d9dfe8" }, g);
       GL.el("text", { x: 12, y: 22, class: "ch1-cap", fill: col, text: name, "text-anchor": "start" }, g);
       for (const k of G.E) { const [a, b] = k.split("|"); GL.el("line", { x1: POS[a].x, y1: POS[a].y, x2: POS[b].x, y2: POS[b].y, class: "gl-edge" }, g); }
       for (const v of G.V) { const n = GL.el("g", { class: "gl-node", transform: `translate(${POS[v].x},${POS[v].y})` }, g); GL.el("circle", { r: 12 }, n); GL.el("text", { text: v }, n); }

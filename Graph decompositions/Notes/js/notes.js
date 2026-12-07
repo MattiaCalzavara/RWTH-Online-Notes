@@ -67,6 +67,29 @@
     "\\Nout": "\\sy{nout}{N^{+}}",
     "\\Nin": "\\sy{nin}{N^{-}}",
     "\\Oh": "\\sy{bigO}{O}",
+    // ch5
+    "\\TWp": "\\sy{TWp}{\\textsf{TW}}",
+    "\\gc": "\\sy{gcopies}{\\gamma}",
+    "\\Gphi": "\\sy{Gphi}{G_{\\varphi}}",
+    "\\Fphi": "\\sy{Fphi}{F(G_{\\varphi})}",
+    "\\Bx": "\\sy{BX}{B(#1)}",
+    "\\Cx": "\\sy{CX}{C(#1)}",
+    "\\ac": "\\sy{ac}{a_{#1}}",
+    "\\asg": "\\sy{asg}{\\mathfrak{A}}",
+    "\\sord": "\\sy{sord}{\\operatorname{ord}}",
+    "\\TDec": "\\sy{TDec}{\\mathrm{TDec}}",
+    // ch6
+    "\\Dt": "\\sy{Dt}{D_{#1}}",
+    "\\Tt": "\\sy{Tt}{T_{#1}}",
+    "\\gat": "\\sy{gammat}{\\gamma_{#1}}",
+    "\\Gt": "\\sy{Gt}{G_{#1}}",
+    "\\wt": "\\sy{zeta}{\\zeta}",
+    "\\Vt": "\\sy{Vt}{V_{#1}}",
+    "\\Kt": "\\sy{Kt}{K_{#1}}",
+    "\\Kst": "\\sy{Kst}{K^{*}_{#1}}",
+    "\\Pit": "\\sy{Pit}{\\Pi_{#1}}",
+    "\\symb": "\\sy{symb}{\\operatorname{symb}}",
+    "\\clau": "\\sy{clau}{\\operatorname{clau}}",
   };
 
   /* ------------------------------------------------------------------
@@ -145,9 +168,29 @@
     hit: { h: "hitting set", d: "Un insieme $X$ che interseca ogni elemento del bramble." },
     touch: { h: "si toccano", d: "$B\\cap B'\\neq\\emptyset$ oppure esiste un arco con un estremo in $B$ e uno in $B'$." },
     flap: { h: "$k$-flap", d: "Ciò che una foglia «troppo grande» aggiunge rispetto al vicino: $\\beta(\\ell)\\setminus\\beta(t)$ con $|\\beta(\\ell)|>k$." },
-    repliche: { h: "$\\gamma$ — taglia del blocco", d: "Numero di vertici che rappresentano un valore di una variabile nel grafo della riduzione. Deve coprire il numero massimo di vicini in $A$ di un vertice dei blocchi." },
-    maxsat: { h: "$m^*$ — massimo di clausole soddisfatte", d: "Il massimo, fra tutti gli assegnamenti, del numero di clausole che risultano vere contemporaneamente." },
-    gap: { h: "$c$ — gap di soddisfacibilità", d: "Nel caso negativo ogni assegnamento lascia almeno $c$ clausole false. Per la riduzione a TW serve $c>\\gamma$." },
+    // ch5
+    TWp: { h: "$\\textsf{TW}$ — il problema", d: "Dati $G$ e $k$, decidere se $\\operatorname{tw}(G)\\le k$. È in NP (certificato: una TD small) ed è NP-completo (Arnborg–Corneil–Proskurowski)." },
+    gcopies: { h: "$\\gamma$ — numero di copie", d: "Ogni faccia $B(X)$, $C(X)$ ha $\\gamma$ vertici gemelli. Si sceglie $\\gamma\\ge$ numero di vicini in $A$ di una faccia, così sostituire una faccia con i suoi vicini in $A$ non costa mai di più. Con ≤ λ occorrenze per variabile basta $\\gamma=4\\lambda$. <i>(Da non confondere con il cono $\\gamma(s,t)$.)</i>" },
+    Gphi: { h: "$G_\\varphi$ — grafo della formula", d: "Cap. 5: il grafo della riduzione (cricche $A$, $B$, $C$ + archi speciali). Cap. 6: il <b>grafo di incidenza</b> (variabili e clausole, arco se la variabile compare nella clausola)." },
+    Fphi: { h: "$F(G_\\varphi)$ — archi speciali", d: "Gli archi fuori dalle tre cricche: $a_c$ verso le facce che sceglie, e i $K_{\\gamma,\\gamma}$ tra $B(X)$ e $C(X)$. Visti come insiemi di 2 vertici formano un <b>bramble</b>; i suoi hitting set sono i vertex cover." },
+    BX: { h: "$B(X)$ — faccia «vero»", d: "$\\gamma$ copie che rappresentano «la variabile $X$ è vera». Tutto $B=\\bigcup B(X_i)$ è una cricca." },
+    CX: { h: "$C(X)$ — faccia «falso»", d: "$\\gamma$ copie che rappresentano «la variabile $X$ è falsa». Tutto $C=\\bigcup C(X_i)$ è una cricca." },
+    ac: { h: "$a_c(\\ell_1,\\ell_2,\\ell_3)$ — soluzione locale", d: "Uno dei 7 vertici della clausola $c$: «rendo veri $\\ell_1,\\ell_2,\\ell_3$» (un modo di soddisfare $c$). È adiacente alle facce che sceglie." },
+    asg: { h: "$\\mathfrak A$ — assegnamento", d: "Una funzione variabili → $\\{0,1\\}$. Nel Lemma 5.3 determina la faccia vera di ogni variabile e quali vertici di $A$ sono coerenti." },
+    sord: { h: "$\\operatorname{ord}(X,Y)$ — ordine della separazione", d: "$|X\\cap Y|$: quanti vertici stanno su entrambi i lati." },
+    TDec: { h: "$\\mathrm{TDec}(G,W,k)$", d: "L'algoritmo ricorsivo del Thm 5.18: restituisce una TD di width ≤ 4k+1 con $W$ in una bag, oppure ⊥ (e allora tw > k)." },
+    // ch6
+    Dt: { h: "$D_t$ — tabella di programmazione dinamica", d: "Una riga per ogni «aspetto» possibile della soluzione sull'interfaccia $\\beta(t)$; il valore riassume il miglior completamento dentro $G_t$." },
+    Tt: { h: "$T_t$ — sottoalbero", d: "Il sottoalbero della nice TD radicato in $t$." },
+    gammat: { h: "$\\gamma_t$ — vertici già visti", d: "Tutti i vertici nelle bag del sottoalbero di $t$ (il cono $\\gamma(s,t)$ verso $t$). Quelli fuori da $\\beta(t)$ sono già stati dimenticati." },
+    Gt: { h: "$G_t=G[\\gamma_t]$", d: "La parte di grafo già elaborata sotto $t$. Il resto la vede solo attraverso $\\beta(t)$." },
+    zeta: { h: "$\\zeta$ — pesi", d: "Pesi sui vertici: $\\zeta(Z)=\\sum_{v\\in Z}\\zeta(v)$." },
+    Vt: { h: "$V_t$ — variabili viste", d: "$\\gamma_t\\cap\\operatorname{symb}(\\varphi)$: le variabili nel sottoalbero di $t$." },
+    Kt: { h: "$K_t$ — clausole viste", d: "$\\gamma_t\\cap\\operatorname{clau}(\\varphi)$." },
+    Kst: { h: "$K^*_t$ — clausole chiuse", d: "Clausole viste di cui conosciamo già <b>tutte</b> le variabili: devono essere già soddisfatte." },
+    Pit: { h: "$\\Pi_t$ — pattern", d: "Tutte le funzioni $\\pi:\\beta(t)\\to\\{0,1\\}$: valore delle variabili nella bag, e per le clausole nella bag il bit «già soddisfatta da $V_t$»." },
+    symb: { h: "$\\operatorname{symb}$ — variabili", d: "Le variabili (simboli) di una formula o di una clausola." },
+    clau: { h: "$\\operatorname{clau}$ — clausole", d: "Le clausole di una formula CNF." },
   };
 
   /* ------------------------------------------------------------------ */
@@ -264,7 +307,7 @@
   }
 
   /* boxes with an id get a link to the theorem map */
-  const MAP_IDS = new Set(("def-1.1 lemma-1.2 cor-1.3 def-width lemma-1.4 lemma-1.5 lemma-1.6 def-1.7 lemma-1.8 def-1.9 def-1.10 lemma-1.11 def-1.12 thm-1.13 def-1.14 thm-1.15 def-1.16 lemma-1.17 thm-1.18 def-1.19 def-1.20 lemma-1.21 thm-1.22 def-kconn def-2.1 def-2.2 lemma-2.3 lemma-2.4 cor-2.5 def-2.6 thm-2.7 thm-2.8 lemma-2.9 thm-2.10 def-2.11 def-low lemma-2.12 lemma-2.13 cor-2.14 alg-colouring lemma-2.15 def-3.1 obs-3.2 def-minor lemma-3.3 lemma-3.4 lemma-3.5 def-hadwiger thm-tw1 thm-tw2 def-sp lemma-3.6 lemma-3.7 lemma-3.8 def-grid def-3.9 def-kmax lemma-3.10 lemma-3.11 cor-partial-ktree thm-3.12 lemma-3.13 thm-excluded-grid thm-graph-minor def-3.14 thm-3.15 thm-3.16 def-4.1 def-4.2 def-4.3 lemma-4.4 def-4.5 obs-4.6 obs-4.7 thm-4.8 def-4.9 thm-4.10 thm-4.11 def-arena obs-4.12 lemma-4.13 thm-4.14 cor-4.15 thm-4.16 def-4.17 ex-grid-bramble lemma-4.18 def-4.19 def-4.20 obs-4.21 ex-4.22 lemma-4.23 lemma-4.24 thm-menger def-5-tw obs-5.1 def-5-sat thm-5.2 def-5-gadget lemma-5.3 obs-5.5 lemma-5.4 obs-5-soglia thm-5.6 thm-5-tw-np thm-5.7").split(" "));
+  const MAP_IDS = new Set(("def-1.1 lemma-1.2 cor-1.3 def-width lemma-1.4 lemma-1.5 lemma-1.6 def-1.7 lemma-1.8 def-1.9 def-1.10 lemma-1.11 def-1.12 thm-1.13 def-1.14 thm-1.15 def-1.16 lemma-1.17 thm-1.18 def-1.19 def-1.20 lemma-1.21 thm-1.22 def-kconn def-2.1 def-2.2 lemma-2.3 lemma-2.4 cor-2.5 def-2.6 thm-2.7 thm-2.8 lemma-2.9 thm-2.10 def-2.11 def-low lemma-2.12 lemma-2.13 cor-2.14 alg-colouring lemma-2.15 def-3.1 obs-3.2 def-minor lemma-3.3 lemma-3.4 lemma-3.5 def-hadwiger thm-tw1 thm-tw2 def-sp lemma-3.6 lemma-3.7 lemma-3.8 def-grid def-3.9 def-kmax lemma-3.10 lemma-3.11 cor-partial-ktree thm-3.12 lemma-3.13 thm-excluded-grid thm-graph-minor def-3.14 thm-3.15 thm-3.16 def-4.1 def-4.2 def-4.3 lemma-4.4 def-4.5 obs-4.6 obs-4.7 thm-4.8 def-4.9 thm-4.10 thm-4.11 def-arena obs-4.12 lemma-4.13 thm-4.14 cor-4.15 thm-4.16 def-4.17 ex-grid-bramble lemma-4.18 def-4.19 def-4.20 obs-4.21 ex-4.22 lemma-4.23 lemma-4.24 thm-menger obs-5.1 thm-5.2 def-gphi lemma-5.3 lemma-5.4 obs-5.5 thm-5.6 thm-acp thm-5.7 def-5.8 def-5.9 obs-5.10 obs-5.13 lemma-5.14 lemma-5.15 cor-5.16 cor-5.17 thm-5.18 def-6.1 lemma-6.2 cor-6.3 def-dp-scheme def-6.4 def-dp-is lemma-6.7 thm-6.8 def-incidence ex-6.9 lemma-6.10 def-6.11 def-6.14 thm-6.17").split(" "));
   function mapLinks() {
     document.querySelectorAll("main .box[id]").forEach((b) => {
       const lab = b.querySelector(".label");

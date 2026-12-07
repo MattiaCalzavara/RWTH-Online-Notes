@@ -243,39 +243,6 @@
     { selector: ".hide", style: { display: "none" } },
   ];
 
-  function themedStyle() {
-    if (document.documentElement.dataset.theme !== "dark") return style;
-
-    const tokens = {
-      "#ffffff": "--bg", "#f5f7fb": "--bg-soft", "#eef0f3": "--bg-softer",
-      "#1b2330": "--ink", "#475467": "--ink-soft", "#667085": "--muted", "#8a94a3": "--muted",
-      "#6b7686": "--muted", "#a9b2bf": "--muted", "#b8c0cc": "--muted",
-      "#00549f": "--blue", "#0d5fb0": "--blue", [SKY]: "--sky",
-      [GREEN]: "--green", "#00744a": "--green", "#cc071e": "--red", "#e30066": "--magenta",
-      "#0098a1": "--teal", "#00747b": "--teal", [VIOLET]: "--violet",
-      [ORANGE]: "--orange", "#9a5a00": "--orange",
-      "#e8f0fa": "--blue-bg", "#e3f1fd": "--blue-bg",
-      "#e6f5ef": "--green-bg", "#e3f5ec": "--green-bg", "#fcebed": "--red-bg",
-      "#e5f5f6": "--teal-bg", "#f0eef7": "--violet-bg",
-      "#fde8f1": "--magenta-bg", "#fff3e0": "--orange-bg", "#fff3c4": "--idea-bg",
-    };
-    const css = getComputedStyle(document.documentElement);
-    const palette = Object.fromEntries(Object.entries(tokens).map(([color, token]) => [color, css.getPropertyValue(token).trim()]));
-    const recolor = value => palette[value] ?? value;
-    return style.map(rule => ({
-      selector: rule.selector,
-      style: Object.fromEntries(Object.entries(rule.style).map(([property, value]) => {
-        if (value === "data(bg)") return [property, node => recolor(node.data("bg"))];
-        if (value === "data(col)") return [property, node => recolor(node.data("col"))];
-        return [property, recolor(value)];
-      })),
-    }));
-  }
-
-  document.addEventListener("graph-themechange", () => {
-    if (cy) cy.style(themedStyle());
-  });
-
   /* ---------------- reasoning ---------------- */
   function reach(adj, start) {
     const seen = new Set([start]), q = [start];
@@ -575,8 +542,7 @@
     let html = "";
     if (state.view === "deps") {
       html += `<span class="flabel">Capitoli:</span>`;
-      const chapters = Object.keys(D.chapters).sort((a, b) => Number(a) - Number(b));
-      for (const ch of chapters) html += `<button class="chip ${state.off.has("g:" + ch) ? "off" : ""}" data-key="g:${ch}" style="--cc:${D.chapters[ch].color}"><span class="dot"></span>${esc(D.chapters[ch].label)}</button>`;
+      for (const ch of ["0", "1.1", "1.2", "1.3", "1.4", "2", "3.1", "3.2", "4.1", "4.2", "4.3", "4.4", "5.1", "5.2", "6.1", "6.2"]) html += `<button class="chip ${state.off.has("g:" + ch) ? "off" : ""}" data-key="g:${ch}" style="--cc:${D.chapters[ch].color}"><span class="dot"></span>${esc(D.chapters[ch].label)}</button>`;
       html += `<span class="flabel" style="margin-left:10px">Tipi:</span>`;
       for (const k in D.kinds) html += `<button class="chip small ${state.off.has("k:" + k) ? "off" : ""}" data-key="k:${k}" style="--cc:${D.kinds[k].color}"><span class="dot"></span>${esc(D.kinds[k].label)}</button>`;
     } else {
@@ -702,7 +668,7 @@
     cy = cytoscape({
       container: $("#cy"),
       elements: [],
-      style: themedStyle(),
+      style,
       layout: { name: "preset" },
       minZoom: 0.12, maxZoom: 2.6,
       boxSelectionEnabled: false, autoungrabify: false, selectionType: "single",

@@ -233,9 +233,9 @@
       events = meta.ev;
       sv.innerHTML = "";
       svg = GL.svg(sv, 760, 330);
-      GL.el("line", { x1: 452, y1: 10, x2: 452, y2: 320, stroke: "var(--line)", "stroke-dasharray": "4 4" }, svg.layers.hull);
-      GL.el("text", { x: 20, y: 18, class: "gl-label", "text-anchor": "start", style: "text-anchor:start;fill:var(--blue);font-weight:600", text: "Grafo G" }, svg.layers.top);
-      GL.el("text", { x: 470, y: 18, class: "gl-label", style: "text-anchor:start;fill:var(--blue);font-weight:600", text: "DFS tree T  (accanto: low)" }, svg.layers.top);
+      GL.el("line", { x1: 452, y1: 10, x2: 452, y2: 320, stroke: "#d9dfe8", "stroke-dasharray": "4 4" }, svg.layers.hull);
+      GL.el("text", { x: 20, y: 18, class: "gl-label", "text-anchor": "start", style: "text-anchor:start;fill:#00549f;font-weight:600", text: "Grafo G" }, svg.layers.top);
+      GL.el("text", { x: 470, y: 18, class: "gl-label", style: "text-anchor:start;fill:#00549f;font-weight:600", text: "DFS tree T  (accanto: low)" }, svg.layers.top);
       H = GL.drawGraph(svg, G, { r: 12 });
       // right: tree
       const tadj = {};
@@ -735,7 +735,7 @@
       dots = [];
       const x0 = 30, x1 = 730, y = 335;
       GL.el("line", { x1: x0, y1: y, x2: x0 + (cnt > 1 ? x1 - x0 : 0), y2: y, class: "gl-tree-edge" }, svg.layers.edge);
-      GL.el("text", { x: x0, y: y - 18, class: "gl-label", style: "text-anchor:start;fill:var(--muted)", text: "path decomposition: " + cnt + " bag" }, svg.layers.top);
+      GL.el("text", { x: x0, y: y - 18, class: "gl-label", style: "text-anchor:start;fill:#667085", text: "path decomposition: " + cnt + " bag" }, svg.layers.top);
       for (let k = 0; k < cnt; k++) {
         const x = cnt > 1 ? x0 + ((x1 - x0) * k) / (cnt - 1) : x0;
         const r = GL.el("rect", { x: x - 6, y: y - 6, width: 12, height: 12, class: "gd-dot" }, svg.layers.node);
@@ -764,9 +764,9 @@
       // bag listing
       const bb = svg.bagBox; bb.innerHTML = "";
       const lines = [...bag].map((v) => "(" + v + ")");
-      GL.el("text", { x: 600, y: 40, class: "gl-label", style: "fill:var(--red);font-weight:700", text: "bag β(t" + (i + 1) + ")" }, bb);
+      GL.el("text", { x: 600, y: 40, class: "gl-label", style: "fill:#cc071e;font-weight:700", text: "bag β(t" + (i + 1) + ")" }, bb);
       lines.forEach((t, j) => GL.el("text", { x: 600, y: 64 + j * 20, class: "gl-label", text: t }, bb));
-      const rect = GL.el("rect", { x: 555, y: 50, width: 90, height: lines.length * 20 + 6, rx: 4, fill: "none", stroke: "var(--red)", "stroke-width": 2 }, bb);
+      const rect = GL.el("rect", { x: 555, y: 50, width: 90, height: lines.length * 20 + 6, rx: 4, fill: "none", stroke: "#cc071e", "stroke-width": 2 }, bb);
       bb.insertBefore(rect, bb.firstChild);
       const nxt = PD.order[i + PD.w + 1], out = PD.order[i];
       info.innerHTML = `Bag ${i + 1}/${dots.length}: ${K("|\\beta(t)| = " + (PD.w + 1) + " = \\min(m,n)+1")} ⇒ ${K("\\mathrm{wd} = \\min(" + m + "," + n + ") = " + PD.w)}. ` +
@@ -1025,7 +1025,7 @@
       const tids = Object.keys(td.bags);
       const sR = GL.svg(hR, 390, 320);
       const id = nextId("bsarr");
-      arrowDefs(sR, id, { k: "var(--graph-ink)", g: "var(--green)" });
+      arrowDefs(sR, id, { k: "#1b2330", g: "#00965e" });
       let pos;
       if (td.path) {
         // snake layout
@@ -1033,21 +1033,21 @@
         pos = {};
         tids.forEach((t, i) => { const r = Math.floor(i / per), c = i % per; pos[t] = { x: 40 + (r % 2 ? per - 1 - c : c) * 62, y: 40 + r * 75 }; });
       } else pos = GL.treeLayout(GL.adj(tids, td.edges), td.root, { x: 40, y: 50, w: 310, h: 200 });
-      GL.el("text", { x: 10, y: 16, class: "gl-label", style: "text-anchor:start;fill:var(--blue);font-weight:600", text: "tree decomposition (passa sopra i nodi)" }, sR.layers.top);
+      GL.el("text", { x: 10, y: 16, class: "gl-label", style: "text-anchor:start;fill:#00549f;font-weight:600", text: "tree decomposition (passa sopra i nodi)" }, sR.layers.top);
       for (const [s, t] of td.edges) {
         const o = orient && orient[s + "|" + t];
         let a = pos[s], b = pos[t];
         if (o && !o.neutral && o.from === t) [a, b] = [b, a];
         const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, sh = 16;
         const pick = orient && orient.pick && orient.pick.edge && GL.ek(...orient.pick.edge) === GL.ek(s, t);
-        const ln = GL.el("line", { x1: a.x + (dx / L) * sh, y1: a.y + (dy / L) * sh, x2: b.x - (dx / L) * sh, y2: b.y - (dy / L) * sh, class: "gl-tree-edge", "stroke-width": pick ? 4 : 1.5, stroke: pick ? "var(--green)" : "var(--graph-ink)" }, sR.layers.edge);
+        const ln = GL.el("line", { x1: a.x + (dx / L) * sh, y1: a.y + (dy / L) * sh, x2: b.x - (dx / L) * sh, y2: b.y - (dy / L) * sh, class: "gl-tree-edge", "stroke-width": pick ? 4 : 1.5, stroke: pick ? "#00965e" : "#1b2330" }, sR.layers.edge);
         if (o && !o.neutral) ln.setAttribute("marker-end", `url(#${id}-k)`);
         if (o) GL.tip(ln, `lati: ${o.a} e ${o.b} vertici di W fuori da σ (|W|/2 = ${W.size / 2})`);
       }
       tids.forEach((t, i) => {
         const g = GL.el("g", { class: "gl-node" + (orient && orient.pick && orient.pick.node === t ? " on c-red" : ""), transform: `translate(${pos[t].x},${pos[t].y})` }, sR.layers.node);
         GL.el("circle", { r: 14 }, g); GL.el("text", { text: i + 1 }, g);
-        if (tids.length <= 14) GL.el("text", { x: pos[t].x, y: pos[t].y + 26, class: "gl-label", style: "font-size:11px;fill:var(--muted)", text: td.bags[t].join(",") }, sR.layers.top);
+        if (tids.length <= 14) GL.el("text", { x: pos[t].x, y: pos[t].y + 26, class: "gl-label", style: "font-size:11px;fill:#667085", text: td.bags[t].join(",") }, sR.layers.top);
         GL.tip(g, () => "bag " + K(setFmt(td.bags[t].map(fv))));
       });
     }
@@ -1276,7 +1276,7 @@
     function draw() {
       sv.innerHTML = "";
       svg = GL.svg(sv, 540, 290);
-      arrowDefs(svg, id, { k: "var(--graph-ink)", r: "var(--red)", b: "var(--sky)", o: "var(--orange)" });
+      arrowDefs(svg, id, { k: "#1b2330", r: "#cc071e", b: "#1e88e5", o: "#f08c00" });
       for (const [u, v] of E) {
         const A = POS[u], B = POS[v];
         let d;

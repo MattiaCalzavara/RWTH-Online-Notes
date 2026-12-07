@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 Fondamenti RF · Appunti PDCSN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/core.js"></script>
+<script defer src="06-rf-basi.js"></script>
+<style>
+  .stages { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 0.88rem; margin: 0; }
+  .stages th, .stages td { padding: 0.28rem 0.4rem; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+  .stages th:first-child, .stages td:first-child { text-align: left; }
+  .stages input { width: 4.6rem; font-family: var(--mono); font-size: 0.82rem; padding: 0.15rem 0.3rem; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); color: var(--ink); text-align: right; }
+  .stages td.calc { font-family: var(--mono); font-size: 0.82rem; color: var(--ink); }
+  .stages td.calc.dim { color: var(--ink-3); }
+  .stages tr.tot td { border-top: 1.5px solid var(--ink-3); font-weight: 600; }
+</style>
+</head>
+<body data-root=".." data-chapter="06-rf-basi">
+<main id="content">
+
+<header class="chapter-head">
+  <p class="where">Capitolo 06 · Lezioni RF-01 e RF-02 · Prof. Heinen</p>
+  <h1>Fondamenti RF</h1>
+  <p class="lede">Fin qui i segnali erano numeri e simboli. Da questo capitolo diventano tensioni e potenze vere, che attraversano filtri, amplificatori e mixer imperfetti. Qui impari i quattro numeri con cui un progettista RF descrive ogni blocco: il guadagno, la cifra di rumore, il punto di compressione e il punto di intercetta. Con questi quattro si progetta un ricevitore intero.</p>
+  <div class="roadmap"><b>In questo capitolo</b>
+    <ol>
+      <li>Perché il front-end radio di un telefono è così complicato</li>
+      <li>Impedenze, adattamento a 50 Ω, guadagno di potenza e di tensione</li>
+      <li>Il mixer: spostare un segnale in frequenza, e il problema della frequenza immagine</li>
+      <li>Il mixer a reiezione d'immagine e il suo limite (IRR)</li>
+      <li>Il rumore termico: $kT$, $kTB$, −174 dBm/Hz</li>
+      <li>Fattore di rumore, cifra di rumore e la formula di Friis per gli stadi in cascata</li>
+      <li>La sensibilità del ricevitore</li>
+      <li>Le non linearità: compressione, desensibilizzazione, intermodulazione, IP3 e IP2</li>
+      <li>Il level plan: distribuire le specifiche lungo la catena</li>
+    </ol>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Perché l'RF">Perché il front-end RF è così complesso</h2>
+
+<p>Nella prima parte del corso il ricevitore era un blocco matematico: un filtro adattato, un campionatore, un decisore. Ma prima che il segnale diventi una sequenza di numeri deve essere raccolto dall'antenna, amplificato, filtrato e portato a bassa frequenza. Questa parte analogica si chiama <strong>front-end RF</strong> (<em>radio frequency</em>). La seconda metà del corso, quella del prof. Heinen, guarda il sistema da qui.</p>
+
+<p>Le slide introduttive mostrano lo schema a blocchi di un vero telefono cellulare, e il messaggio è: è un groviglio. Il motivo è che un telefono moderno deve:</p>
+<ul>
+  <li><strong>parlare molti standard</strong> (GSM, EDGE, UMTS, LTE, 5G) con modulazioni, larghezze di banda e requisiti diversi;</li>
+  <li><strong>funzionare su molte bande</strong> di frequenza (le slide mostrano un front-end a 12 bande, divise in bassa, media e alta), perché ogni paese assegna frequenze diverse: è il <em>global roaming</em>;</li>
+  <li>avere <strong>più catene in parallelo</strong>: un ricevitore principale più uno di <span class="t" data-tip="Un secondo ricevitore con un'altra antenna: se una antenna è in un 'buco' di fading, l'altra probabilmente no">diversità</span>, e con MIMO più trasmettitori e ricevitori contemporaneamente;</li>
+  <li>con il 5G, aggiungere ancora bande e catene, comprese le onde millimetriche.</li>
+</ul>
+
+<figure class="diagram">
+<svg viewBox="0 0 900 230" role="img" aria-label="Schema semplificato di un front-end multi-banda">
+  <defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>
+  <g data-tip="L'antenna raccoglie tutto: il segnale utile, i segnali degli altri utenti, il rumore."><path class="wire" d="M40 115 L40 60 M25 60 L40 80 L55 60"/><text x="40" y="140" text-anchor="middle" class="muted">antenna</text></g>
+  <path class="wire" d="M40 115 H90" marker-end="url(#a6)"/>
+  <g data-tip="Commutatore e filtri di banda: ogni banda (bassa, media, alta) ha il suo filtro, perché nessun filtro va bene per tutte le frequenze."><rect class="blk d" x="92" y="40" width="120" height="150" rx="6"/><text x="152" y="95" text-anchor="middle">filtri di banda</text><text x="152" y="113" text-anchor="middle" class="muted">bassa</text><text x="152" y="129" text-anchor="middle" class="muted">media</text><text x="152" y="145" text-anchor="middle" class="muted">alta</text></g>
+  <path class="wire" d="M212 115 H250" marker-end="url(#a6)"/>
+  <g data-tip="Amplificatori a basso rumore, uno per banda: il primo stadio decide quanto rumore aggiunge tutto il ricevitore (formula di Friis)."><rect class="blk b" x="252" y="75" width="100" height="80" rx="6"/><text x="302" y="112" text-anchor="middle">LNA</text><text x="302" y="130" text-anchor="middle" class="muted">per banda</text></g>
+  <path class="wire" d="M352 115 H390" marker-end="url(#a6)"/>
+  <g data-tip="Mixer in quadratura (I/Q) pilotati da un PLL digitale: portano il segnale in banda base."><rect class="blk b" x="392" y="75" width="120" height="80" rx="6"/><text x="452" y="108" text-anchor="middle">mixer I/Q</text><text x="452" y="126" text-anchor="middle" class="muted">+ PLL (LO)</text></g>
+  <path class="wire" d="M512 115 H550" marker-end="url(#a6)"/>
+  <g data-tip="Filtri di canale e convertitori analogico-digitali: da qui in poi il segnale è una sequenza di numeri."><rect class="blk c" x="552" y="75" width="110" height="80" rx="6"/><text x="607" y="108" text-anchor="middle">filtro + ADC</text><text x="607" y="126" text-anchor="middle" class="muted">I e Q</text></g>
+  <path class="wire" d="M662 115 H700" marker-end="url(#a6)"/>
+  <g data-tip="Elaborazione digitale riconfigurabile: decimazione, sincronizzazione, demodulazione per GSM, UMTS, LTE, 5G."><rect class="blk a" x="702" y="60" width="160" height="110" rx="6"/><text x="782" y="105" text-anchor="middle">DSP riconfigurabile</text><text x="782" y="123" text-anchor="middle" class="muted">GSM / UMTS / LTE / 5G</text></g>
+  <text x="452" y="210" text-anchor="middle" class="muted">moltiplicato per ogni banda, per il ricevitore di diversità, per ogni ramo MIMO e per il trasmettitore</text>
+</svg>
+<figcaption>Una sola catena ricevente, molto semplificata. Passa sui blocchi per una spiegazione.</figcaption>
+</figure>
+
+<h3>Perché non mettere un ADC direttamente sull'antenna?</h3>
+<p>È la domanda che le slide pongono come obiettivo di questa parte del corso. Sarebbe il ricevitore ideale: tutto digitale, riconfigurabile via software. Il problema sono i numeri:</p>
+<ul>
+  <li><strong>Frequenza di campionamento.</strong> Per campionare direttamente un segnale a qualche GHz servono, per il teorema del campionamento, decine di miliardi di campioni al secondo.</li>
+  <li><strong>Gamma dinamica.</strong> All'antenna arrivano insieme il segnale utile (anche −100 dBm) e interferenti fortissimi, compreso il proprio trasmettitore (vedi capitolo 09), anche sopra 0 dBm. Un ADC dovrebbe vedere entrambi senza saturare e senza seppellire il segnale debole nel rumore di quantizzazione: oltre 100 dB di dinamica, cioè circa 17 bit effettivi.</li>
+  <li><strong>Potenza e rumore.</strong> Un ADC così veloce e così preciso consumerebbe una potenza inaccettabile per un telefono.</li>
+</ul>
+<p>Per questo serve una catena analogica che <em>prima</em> filtra via ciò che non interessa, amplifica senza aggiungere troppo rumore e porta il segnale a bassa frequenza. Ognuno di questi blocchi ha dei limiti fisici: rumore, non linearità, imperfezioni. Il capitolo serve a quantificarli dal punto di vista di sistema; il livello di circuito (transistor) non è oggetto del corso.</p>
+
+<p class="small">Testi consigliati nelle slide: Q. Gu, <em>RF System Design of Transceivers for Wireless Communications</em>; E. McCune, <em>Practical Digital Wireless Signals</em>.</p>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Impedenze e guadagno">Impedenze, adattamento e guadagno</h2>
+
+<p>In RF i blocchi non si collegano "a caso": ogni porta ha un'<span class="t" data-tip="Il rapporto tra tensione e corrente a una porta; per un resistore è la resistenza R in ohm">impedenza</span> fissa, e tutti i blocchi sono progettati per la stessa <strong>impedenza di sistema</strong>, tipicamente 50 Ω (75 Ω per TV e satellite). Così filtri, amplificatori e cavi di produttori diversi si possono mettere in fila senza sorprese.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 860 190" role="img" aria-label="Sorgente, blocco RF e carico adattati">
+  <defs><marker id="a6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>
+  <g data-tip="Il generatore (per esempio l'antenna) ha una tensione a vuoto v̂_S e una resistenza interna R_S.">
+    <circle cx="70" cy="110" r="22" class="blk"/><text x="70" y="115" text-anchor="middle">v̂ₛ</text>
+    <path class="wire" d="M70 88 V50 H120"/><rect class="blk" x="120" y="40" width="60" height="20" rx="3"/><text x="150" y="33" text-anchor="middle">Rₛ</text>
+    <path class="wire" d="M70 132 V160 H260"/>
+  </g>
+  <path class="wire" d="M180 50 H260"/>
+  <g data-tip="Ingresso del blocco: R_in = R_S (adattato). Il partitore tra R_S e R_in dimezza la tensione: v̂_in = v̂_S/2.">
+    <rect class="blk a" x="260" y="30" width="260" height="140" rx="6"/>
+    <rect class="blk" x="290" y="70" width="20" height="60" rx="3"/><text x="300" y="150" text-anchor="middle" class="muted">R_in = Rₛ</text>
+    <path class="wire" d="M260 50 H300 V70 M300 130 V160 H260"/>
+    <text x="230" y="105" text-anchor="middle" class="f1">v̂_in</text>
+  </g>
+  <g data-tip="Uscita del blocco: un generatore v̂_out con resistenza interna R_out = R_L.">
+    <circle cx="420" cy="100" r="20" class="blk"/><text x="420" y="105" text-anchor="middle">v̂_out</text>
+    <rect class="blk" x="450" y="40" width="50" height="20" rx="3"/><text x="475" y="78" text-anchor="middle" class="muted">R_out = R_L</text>
+    <path class="wire" d="M420 80 V50 H450 M500 50 H520 M420 120 V160 H520"/>
+  </g>
+  <path class="wire" d="M520 50 H640 M520 160 H640"/>
+  <g data-tip="Il carico è l'ingresso del blocco successivo, anch'esso adattato: R_L. Riceve v̂_L = v̂_out/2.">
+    <rect class="blk c" x="630" y="70" width="20" height="60" rx="3"/><path class="wire" d="M640 50 V70 M640 130 V160"/>
+    <text x="700" y="95" text-anchor="start">R_L</text><text x="700" y="115" text-anchor="start" class="muted">ingresso del</text><text x="700" y="131" text-anchor="start" class="muted">blocco seguente</text>
+    <text x="600" y="105" text-anchor="middle" class="f3">v̂_L</text>
+  </g>
+</svg>
+<figcaption>Catena adattata: ogni partitore tra resistenza della sorgente e resistenza di ingresso uguali dimezza la tensione.</figcaption>
+</figure>
+
+<div class="eq key" data-name="Condizioni di adattamento e notazione RMS">
+  <div class="tex">\sy{Rin}{R_{in}} = \sy{RS}{R_S},\quad \sy{vin}{\hat v_{in}} = \frac{\sy{vS}{\hat v_S}}{2},\qquad \sy{Vx}{V_x} = \frac{\sy{vx}{\hat v_x}}{\sqrt2},\qquad \sy{Px}{P_x} = \frac{\sy{Vx}{V_x}^2}{\sy{R}{R}} = \frac{\sy{vx}{\hat v_x}^2}{2\sy{R}{R}}</div>
+  <ul class="lg">
+    <li data-k="Rin"><b>$R_{in}$</b> resistenza di ingresso del blocco <i class="u">Ω</i></li>
+    <li data-k="RS"><b>$R_S$</b> resistenza interna della sorgente (50 Ω) <i class="u">Ω</i></li>
+    <li data-k="vin"><b>$\hat v_{in}$</b> tensione di picco ai morsetti di ingresso <i class="u">V</i></li>
+    <li data-k="vS"><b>$\hat v_S$</b> tensione di picco a vuoto della sorgente <i class="u">V</i></li>
+    <li data-k="Vx"><b>$V_x$</b> valore efficace (RMS) della tensione: quello che conta per la potenza <i class="u">V</i></li>
+    <li data-k="vx"><b>$\hat v_x$</b> ampiezza di picco della sinusoide <i class="u">V</i></li>
+    <li data-k="Px"><b>$P_x$</b> potenza media dissipata nella resistenza <i class="u">W</i></li>
+    <li data-k="R"><b>$R$</b> resistenza su cui si misura la tensione <i class="u">Ω</i></li>
+  </ul>
+</div>
+
+<p>Perché adattare? Perché, data una sorgente con resistenza interna $R_S$, la potenza che arriva al carico è massima quando $R_L = R_S$ (<em>teorema del massimo trasferimento di potenza</em>). Con un carico più piccolo la tensione crolla; con uno più grande la corrente crolla. Questa potenza massima si chiama <strong>potenza disponibile</strong> della sorgente: $P_{av} = \hat v_S^2/(8R_S)$.</p>
+
+<figure class="widget" id="w-match">
+  <figcaption><b>Massimo trasferimento di potenza</b><span>La sorgente ha $R_S=50\,\Omega$. Cambia la resistenza del carico e guarda quanta della potenza disponibile arriva davvero. Il massimo è esattamente a 50 Ω.</span></figcaption>
+</figure>
+
+<h3>Guadagno di potenza e guadagno di tensione</h3>
+<p>Un blocco RF si descrive con il <strong>guadagno di potenza</strong> $G$ (in dB). Ma all'interno di un chip si ragiona spesso in tensioni, con il <strong>guadagno di tensione</strong> $A_V$. I due sono legati dalle resistenze:</p>
+
+<div class="eq key" data-name="Guadagno di potenza contro guadagno di tensione">
+  <div class="tex">\sy{Pin}{P_{in}} = \frac{\sy{Vin}{V_{in}}^2}{\sy{Rin}{R_{in}}},\qquad \sy{Pout}{P_{out}} = \frac{\sy{VL}{V_L}^2}{\sy{RL}{R_L}},\qquad \sy{GP}{G_P} = \frac{\sy{Pout}{P_{out}}}{\sy{Pin}{P_{in}}} = \frac{\sy{VL}{V_L}^2}{\sy{Vin}{V_{in}}^2}\cdot\frac{\sy{Rin}{R_{in}}}{\sy{RL}{R_L}} = \sy{AV}{A_V}^2\,\frac{\sy{Rin}{R_{in}}}{\sy{RL}{R_L}}</div>
+  <ul class="lg">
+    <li data-k="Pin"><b>$P_{in}$</b> potenza entrante nel blocco <i class="u">W</i></li>
+    <li data-k="Pout"><b>$P_{out}$</b> potenza consegnata al carico <i class="u">W</i></li>
+    <li data-k="Vin"><b>$V_{in}$</b> tensione efficace ai morsetti di ingresso <i class="u">V</i></li>
+    <li data-k="VL"><b>$V_L$</b> tensione efficace sul carico <i class="u">V</i></li>
+    <li data-k="Rin"><b>$R_{in}$</b> resistenza di ingresso (= $R_S$ se adattato) <i class="u">Ω</i></li>
+    <li data-k="RL"><b>$R_L$</b> resistenza di carico <i class="u">Ω</i></li>
+    <li data-k="GP"><b>$G_P$</b> guadagno di potenza <i class="u">lineare, o dB con 10 log</i></li>
+    <li data-k="AV"><b>$A_V$</b> guadagno di tensione $V_L/V_{in}$ <i class="u">lineare, o dB con 20 log</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">L'idea</span>
+<p>Se ingresso e uscita vedono la stessa resistenza ($R_{in}=R_L$, tipicamente 50 Ω), allora $G_P = A_V^2$, e in dB i due guadagni sono lo stesso numero ($10\log A_V^2 = 20\log A_V$). Il fattore $R_{in}/R_L$ serve quando le impedenze sono diverse: una stessa tensione su una resistenza più piccola porta più potenza. Nelle slide (RF-2, slide 3.4) compare anche la forma $A_V=\sqrt{G\,R_L/R_S}$, che è la stessa relazione invertita.</p>
+</div>
+
+<details class="check"><summary>Verifica veloce</summary><div class="body">
+<p>1. Un amplificatore a 50 Ω ha $A_V = 10$. Quanto vale $G$ in dB? <em>$G = A_V^2 = 100$, cioè 20 dB.</em></p>
+<p>2. Una sorgente da 50 Ω ha $\hat v_S = 2$ mV. Quanto vale $\hat v_{in}$ su un ingresso adattato, e che potenza entra? <em>$\hat v_{in}=1$ mV; $P = \hat v_{in}^2/(2\cdot 50) = 10^{-8}$ W, cioè −50 dBm.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Mixer">Il mixer: spostare il segnale in frequenza</h2>
+
+<p>Un <strong>mixer</strong> ideale è un <em>moltiplicatore</em>: prende il segnale in ingresso e lo moltiplica per una sinusoide prodotta da un <strong>oscillatore locale</strong> (LO, <em>local oscillator</em>). Moltiplicazione nel tempo vuol dire convoluzione in frequenza: lo spettro del segnale viene copiato attorno alla frequenza del LO (vedi capitolo 00).</p>
+
+<div class="eq key" data-name="Mixer ideale">
+  <div class="tex">\sy{vout}{v_{out}(t)} = \sy{k}{k}\,\sy{vLO}{v_{LO}(t)}\,\sy{vin}{v_{in}(t)} = \sy{k}{k}\,\sy{ain}{\hat v_{in}}\,\sy{aLO}{\hat v_{LO}}\cos(\sy{wLO}{\omega_{LO}} t)\cos(\sy{win}{\omega_{in}} t) = \frac{\sy{k}{k}\,\sy{ain}{\hat v_{in}}\,\sy{aLO}{\hat v_{LO}}}{2}\Big[\underbrace{\cos(\sy{wLO}{\omega_{LO}}-\sy{win}{\omega_{in}})t}_{\text{differenza}} + \underbrace{\cos(\sy{wLO}{\omega_{LO}}+\sy{win}{\omega_{in}})t}_{\text{somma}}\Big]</div>
+  <ul class="lg">
+    <li data-k="vout"><b>$v_{out}(t)$</b> tensione in uscita dal mixer <i class="u">V</i></li>
+    <li data-k="k"><b>$k$</b> costante del mixer (il suo "guadagno di moltiplicazione") <i class="u">1/V</i></li>
+    <li data-k="vLO"><b>$v_{LO}(t)$</b> segnale dell'oscillatore locale, $\hat v_{LO}\cos(\omega_{LO}t)$</li>
+    <li data-k="vin"><b>$v_{in}(t)$</b> segnale in ingresso, $\hat v_{in}\cos(\omega_{in}t)$</li>
+    <li data-k="ain"><b>$\hat v_{in}$</b> ampiezza del segnale in ingresso <i class="u">V</i></li>
+    <li data-k="aLO"><b>$\hat v_{LO}$</b> ampiezza del LO <i class="u">V</i></li>
+    <li data-k="wLO"><b>$\omega_{LO}$</b> pulsazione del LO <i class="u">rad/s</i></li>
+    <li data-k="win"><b>$\omega_{in}$</b> pulsazione dell'ingresso <i class="u">rad/s</i></li>
+  </ul>
+</div>
+
+<p>Il mixer ha tre porte. Nel caso di <strong>conversione verso il basso</strong> (<em>down-conversion</em>, nel ricevitore):</p>
+<ul>
+  <li><strong>porta RF</strong>: l'ingresso, alla frequenza radio $f_{RF}$;</li>
+  <li><strong>porta IF</strong>: l'uscita, alla <em>frequenza intermedia</em> $f_{IF}$;</li>
+  <li><strong>porta LO</strong>: la porta "interna" di controllo, pilotata dall'oscillatore locale.</li>
+</ul>
+<p>Nella <strong>conversione verso l'alto</strong> (<em>up-conversion</em>, nel trasmettitore) le funzioni si scambiano: la porta IF diventa l'ingresso e la porta RF l'uscita.</p>
+
+<div class="eq key" data-name="Traslazione di frequenza">
+  <div class="tex">\text{down:}\;\; \sy{fIF}{f_{IF}} = \sy{fRF}{f_{RF}} - \sy{fLO}{f_{LO}},\quad \sy{fIF}{f_{IF}} \ll \sy{fRF}{f_{RF}},\;\; \sy{fRF}{f_{RF}}\approx \sy{fLO}{f_{LO}} \qquad\qquad \text{up:}\;\; \sy{fRF}{f_{RF}} = \sy{fIF}{f_{IF}} + \sy{fLO}{f_{LO}}</div>
+  <ul class="lg">
+    <li data-k="fIF"><b>$f_{IF}$</b> frequenza intermedia: bassa, comoda da filtrare e amplificare <i class="u">Hz</i></li>
+    <li data-k="fRF"><b>$f_{RF}$</b> frequenza radio del segnale utile <i class="u">Hz</i></li>
+    <li data-k="fLO"><b>$f_{LO}$</b> frequenza dell'oscillatore locale: scegliendola si sceglie il canale <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<p>In entrambi i casi compare anche il termine "somma" ($f_{RF}+f_{LO}$ in ricezione, $f_{LO}-f_{IF}$ in trasmissione), indesiderato, che va eliminato con un filtro.</p>
+
+<h3>La frequenza immagine</h3>
+<p>Ecco il problema serio. Il mixer moltiplica per un coseno, e il coseno è "simmetrico": non distingue se un segnale sta sopra o sotto il LO. Qualunque segnale a distanza $f_{IF}$ dal LO finisce a $f_{IF}$. Ce ne sono due:</p>
+
+<div class="eq key" data-name="Frequenza immagine">
+  <div class="tex">\sy{fRF}{f_{RF}} = \sy{fLO}{f_{LO}} + \sy{fIF}{f_{IF}} \quad\text{e}\quad \sy{fim}{f_{im}} = \sy{fLO}{f_{LO}} - \sy{fIF}{f_{IF}} \qquad\Rightarrow\qquad |\sy{fRF}{f_{RF}} - \sy{fim}{f_{im}}| = 2\,\sy{fIF}{f_{IF}}</div>
+  <ul class="lg">
+    <li data-k="fRF"><b>$f_{RF}$</b> frequenza del segnale voluto <i class="u">Hz</i></li>
+    <li data-k="fLO"><b>$f_{LO}$</b> frequenza del LO <i class="u">Hz</i></li>
+    <li data-k="fIF"><b>$f_{IF}$</b> frequenza intermedia <i class="u">Hz</i></li>
+    <li data-k="fim"><b>$f_{im}$</b> frequenza immagine: lo "specchio" di $f_{RF}$ rispetto al LO <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<p>Dopo il mixer, segnale utile e segnale immagine stanno <strong>alla stessa frequenza</strong> IF e non c'è più modo di separarli. L'unica difesa è eliminare l'immagine <em>prima</em> del mixer, con un <strong>filtro d'immagine</strong>, oppure con un mixer che la cancelli (prossima sezione).</p>
+
+<figure class="widget" id="w-mixer">
+  <figcaption><b>Down-conversion e frequenza immagine</b><span>Un segnale utile a $f_{RF}$ e un interferente esattamente alla frequenza immagine. Il filtro passa-banda prima del mixer (tratteggiato) attenua l'immagine tanto più quanto più è lontana: alza $f_{IF}$ e guarda come migliora il rapporto utile/immagine all'uscita.</span></figcaption>
+</figure>
+
+<div class="idea"><span class="h">Il compromesso sulla scelta della IF</span>
+<p>Con una IF <strong>bassa</strong>, l'immagine è vicinissima al segnale utile ($2f_{IF}$) e servirebbe un filtro RF estremamente selettivo, difficile da realizzare. Con una IF <strong>alta</strong> l'immagine è lontana e facile da filtrare, ma poi alla IF servono filtri di canale a frequenza alta (meno selettivi) e, se c'è una seconda conversione, il problema si ripresenta lì. Le slide lo riassumono così: un filtro molto selettivo aiuta ma è difficile; alzare la IF aiuta ma complica la seconda conversione.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Reiezione immagine">Il mixer a reiezione d'immagine e il suo limite</h2>
+
+<p>Invece di filtrare l'immagine, si può costruire un mixer che la cancelli per interferenza. L'idea: usare due mixer, uno con il LO in coseno e uno con il LO in seno (sfasati di 90°), poi sfasare di altri 90° uno dei due rami e sommare. Nel risultato il segnale utile si somma con sé stesso, l'immagine si somma con il proprio opposto.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 880 250" role="img" aria-label="Mixer a reiezione d'immagine">
+  <defs><marker id="a6c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>
+  <text x="20" y="128" class="muted">v_in(t)</text>
+  <path class="wire" d="M70 124 H110 M110 124 V60 H170 M110 124 V190 H170" marker-end="url(#a6c)"/>
+  <g data-tip="Ramo superiore: moltiplica per cos(ω_LO t). Segnale e immagine finiscono a IF entrambi con segno +."><circle class="blk b" cx="190" cy="60" r="18"/><text x="190" y="65" text-anchor="middle">×</text></g>
+  <g data-tip="Ramo inferiore: moltiplica per sin(ω_LO t), cioè il LO sfasato di 90°. Qui segnale e immagine escono con segni opposti."><circle class="blk b" cx="190" cy="190" r="18"/><text x="190" y="195" text-anchor="middle">×</text></g>
+  <g data-tip="Oscillatore locale con un divisore di fase 0°/90°: produce coseno e seno."><rect class="blk" x="150" y="105" width="80" height="38" rx="5"/><text x="190" y="129" text-anchor="middle">LO 0°/90°</text></g>
+  <path class="wire" d="M190 105 V78 M190 143 V172"/>
+  <path class="wire" d="M208 60 H260 M208 190 H260" marker-end="url(#a6c)"/>
+  <g data-tip="Filtri passa-basso: eliminano i termini a frequenza somma, resta solo la differenza (a IF)."><rect class="blk c" x="262" y="42" width="70" height="36" rx="5"/><text x="297" y="65" text-anchor="middle">LPF</text><rect class="blk c" x="262" y="172" width="70" height="36" rx="5"/><text x="297" y="195" text-anchor="middle">LPF</text></g>
+  <path class="wire" d="M332 190 H390" marker-end="url(#a6c)"/>
+  <g data-tip="Sfasatore di 90° nel ramo inferiore: trasforma il seno in coseno, allineando il segnale utile con quello del ramo superiore e mettendo l'immagine in opposizione."><rect class="blk d" x="392" y="172" width="70" height="36" rx="5"/><text x="427" y="195" text-anchor="middle">90°</text></g>
+  <path class="wire" d="M332 60 H560 V105 M462 190 H560 V143" marker-end="url(#a6c)"/>
+  <g data-tip="Somma: il segnale utile raddoppia, l'immagine si cancella. Uscita: k·v̂_RF·v̂_LO·cos(ω_IF t)."><circle class="blk a" cx="560" cy="124" r="20"/><text x="560" y="130" text-anchor="middle">+</text></g>
+  <path class="wire" d="M580 124 H640" marker-end="url(#a6c)"/>
+  <text x="648" y="120">v_IF(t): solo il segnale utile</text>
+  <text x="648" y="140" class="muted">l'immagine si è cancellata</text>
+</svg>
+<figcaption>Architettura a reiezione d'immagine (simile a quella di Hartley). Passa sui blocchi per i dettagli.</figcaption>
+</figure>
+
+<div class="eq" data-name="Il conto nei due rami (dopo i passa-basso)">
+  <div class="tex">\begin{aligned}
+  \sy{vin}{v_{in}(t)} &amp;= \sy{aRF}{\hat v_{RF}}\cos(\sy{wRF}{\omega_{RF}}t) + \sy{aIM}{\hat v_{IM}}\cos(\sy{wIM}{\omega_{IM}}t)\\
+  \text{ramo cos:}\quad &amp;\frac{\sy{k}{k}\sy{aLO}{\hat v_{LO}}}{2}\big[\sy{aRF}{\hat v_{RF}}\cos(\sy{wRF}{\omega_{RF}}-\sy{wLO}{\omega_{LO}})t + \sy{aIM}{\hat v_{IM}}\cos(\sy{wLO}{\omega_{LO}}-\sy{wIM}{\omega_{IM}})t\big]\\
+  \text{ramo sin, dopo i }90^\circ\text{:}\quad &amp;\frac{\sy{k}{k}\sy{aLO}{\hat v_{LO}}}{2}\big[\sy{aRF}{\hat v_{RF}}\cos(\sy{wRF}{\omega_{RF}}-\sy{wLO}{\omega_{LO}})t - \sy{aIM}{\hat v_{IM}}\cos(\sy{wLO}{\omega_{LO}}-\sy{wIM}{\omega_{IM}})t\big]\\
+  \text{somma:}\quad \sy{vIF}{v_{IF,RF}(t)} &amp;= \sy{k}{k}\,\sy{aRF}{\hat v_{RF}}\,\sy{aLO}{\hat v_{LO}}\cos(\sy{wRF}{\omega_{RF}}-\sy{wLO}{\omega_{LO}})t
+  \end{aligned}</div>
+  <ul class="lg">
+    <li data-k="vin"><b>$v_{in}(t)$</b> ingresso: segnale utile più segnale immagine</li>
+    <li data-k="aRF"><b>$\hat v_{RF}$</b> ampiezza del segnale utile <i class="u">V</i></li>
+    <li data-k="aIM"><b>$\hat v_{IM}$</b> ampiezza del segnale alla frequenza immagine <i class="u">V</i></li>
+    <li data-k="wRF"><b>$\omega_{RF}$</b> pulsazione utile, sopra il LO</li>
+    <li data-k="wIM"><b>$\omega_{IM}$</b> pulsazione immagine, sotto il LO</li>
+    <li data-k="wLO"><b>$\omega_{LO}$</b> pulsazione del LO; $\omega_{RF}-\omega_{LO} = \omega_{LO}-\omega_{IM} = \omega_{IF}$</li>
+    <li data-k="k"><b>$k$</b> costante dei mixer</li>
+    <li data-k="aLO"><b>$\hat v_{LO}$</b> ampiezza del LO</li>
+    <li data-k="vIF"><b>$v_{IF,RF}(t)$</b> uscita: solo il segnale utile, con ampiezza doppia rispetto a un ramo</li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Perché funziona</span>
+<p>Il prodotto per $\cos(\omega_{LO}t)$ non sa distinguere "sopra" e "sotto" il LO; il prodotto per $\sin(\omega_{LO}t)$ sì, perché il seno è dispari: $\sin(\omega_{LO}-\omega_{RF})t = -\sin(\omega_{IF}t)$ mentre $\sin(\omega_{LO}-\omega_{IM})t = +\sin(\omega_{IF}t)$. Il ramo in seno "marchia" l'immagine con il segno opposto. Allineando i due rami con lo sfasatore di 90° e sommando, ciò che ha lo stesso segno raddoppia, ciò che ha segno opposto si annulla. Sono gli stessi conti dei numeri complessi: è il motivo per cui nei ricevitori si lavora con I e Q.</p>
+</div>
+
+<h3>Il limite: gli sbilanciamenti</h3>
+<p>La cancellazione è perfetta solo se i due rami sono identici e lo sfasamento è esattamente 90°. Nella realtà i componenti hanno tolleranze (nei semiconduttori fino a ±20%). Le slide modellano due errori: un errore relativo di ampiezza $\Delta$ (un ramo guadagna $1+\Delta$) e un errore di fase $\varepsilon$ (lo sfasatore fa $90^\circ+\varepsilon$).</p>
+
+<div class="eq" data-name="Uscita IF con sbilanciamenti">
+  <div class="tex">\begin{aligned}
+  \sy{vRFo}{v_{IF,RF}(t)} &amp;= \frac{\sy{k}{k}}{2}\,\sy{aRF}{\hat v_{RF}}\big[(1+\sy{D}{\Delta})\cos(\sy{wIF}{\omega_{IF}} t) + \cos(\sy{wIF}{\omega_{IF}} t + \sy{eps}{\varepsilon})\big]\\
+  \sy{vIMo}{v_{IF,IM}(t)} &amp;= \frac{\sy{k}{k}}{2}\,\sy{aIM}{\hat v_{IM}}\big[(1+\sy{D}{\Delta})\cos(\sy{wIF}{\omega_{IF}} t) - \cos(\sy{wIF}{\omega_{IF}} t + \sy{eps}{\varepsilon})\big]
+  \end{aligned}</div>
+  <ul class="lg">
+    <li data-k="vRFo"><b>$v_{IF,RF}$</b> componente in uscita dovuta al segnale utile</li>
+    <li data-k="vIMo"><b>$v_{IF,IM}$</b> componente in uscita dovuta all'immagine (idealmente zero)</li>
+    <li data-k="D"><b>$\Delta$</b> errore relativo di ampiezza tra i rami (0,02 = 2%)</li>
+    <li data-k="eps"><b>$\varepsilon$</b> errore di fase dello sfasatore rispetto a 90° <i class="u">rad</i></li>
+    <li data-k="wIF"><b>$\omega_{IF}$</b> pulsazione intermedia</li>
+    <li data-k="k"><b>$k$</b> costante dei mixer</li>
+    <li data-k="aRF"><b>$\hat v_{RF}$</b> ampiezza del segnale utile</li>
+    <li data-k="aIM"><b>$\hat v_{IM}$</b> ampiezza dell'immagine</li>
+  </ul>
+</div>
+
+<p>La qualità del mixer si misura con l'<strong>image rejection ratio</strong> (IRR): il rapporto tra la componente IF dovuta al segnale utile e quella dovuta all'immagine, a parità di ampiezza in ingresso ($\hat v_{RF}=\hat v_{IM}$). Sommando due coseni sfasati di $\varepsilon$ con ampiezze $1+\Delta$ e $\pm 1$ si ottiene:</p>
+
+<div class="eq key" data-name="Image rejection ratio">
+  <div class="tex">\sy{IRR}{\mathrm{IRR}} = 10\log\!\left(\frac{\sy{PRF}{P_{IF,RF}}}{\sy{PIM}{P_{IF,IM}}}\cdot\frac{\sy{aIM}{\hat v_{IM}}^2}{\sy{aRF}{\hat v_{RF}}^2}\right) = 10\log\!\left[\frac{1+(1+\sy{D}{\Delta})^2+2(1+\sy{D}{\Delta})\cos\sy{eps}{\varepsilon}}{1+(1+\sy{D}{\Delta})^2-2(1+\sy{D}{\Delta})\cos\sy{eps}{\varepsilon}}\right]</div>
+  <ul class="lg">
+    <li data-k="IRR"><b>IRR</b> di quanto l'immagine è più debole del segnale utile in uscita, a parità di ingresso <i class="u">dB</i></li>
+    <li data-k="PRF"><b>$P_{IF,RF}$</b> potenza in uscita dovuta al segnale utile <i class="u">W</i></li>
+    <li data-k="PIM"><b>$P_{IF,IM}$</b> potenza in uscita dovuta all'immagine <i class="u">W</i></li>
+    <li data-k="aIM"><b>$\hat v_{IM}$</b>, <b>$\hat v_{RF}$</b> ampiezze in ingresso: il loro rapporto normalizza il confronto</li>
+    <li data-k="aRF"><b>$\hat v_{RF}$</b> ampiezza del segnale utile in ingresso</li>
+    <li data-k="D"><b>$\Delta$</b> errore relativo di ampiezza</li>
+    <li data-k="eps"><b>$\varepsilon$</b> errore di fase</li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Leggere la formula</span>
+<p>Il numeratore è la potenza di due fasori quasi allineati (circa 4); il denominatore è quella della loro <em>differenza</em>, che con rami perfetti ($\Delta=0$, $\varepsilon=0$) vale $1+1-2=0$: IRR infinito. Per errori piccoli il denominatore vale circa $\Delta^2+\varepsilon^2$, quindi $\mathrm{IRR}\approx 10\log\frac{4}{\Delta^2+\varepsilon^2}$. Un errore di 1° ($\varepsilon=0{,}017$ rad) da solo limita l'IRR a circa 41 dB; un 2% di ampiezza a circa 40 dB. Per questo nella pratica si ottengono <strong>30–40 dB</strong>: spesso non bastano, e serve comunque un filtro d'immagine o una calibrazione digitale.</p>
+</div>
+
+<figure class="widget" id="w-irr">
+  <figcaption><b>Quanto si cancella davvero l'immagine</b><span>I due grafici riproducono quelli delle slide: IRR in funzione dell'errore di ampiezza (per vari errori di fase) e dell'errore di fase (per vari errori di ampiezza). Il punto rosso è la combinazione scelta con i cursori.</span></figcaption>
+</figure>
+
+<details class="check"><summary>Verifica veloce</summary><div class="body">
+<p>1. $f_{RF}=950$ MHz, $f_{LO}=880$ MHz. Dove sta l'immagine? <em>$f_{IF}=70$ MHz, $f_{im}=f_{LO}-f_{IF}=810$ MHz, cioè $f_{RF}-2f_{IF}$.</em></p>
+<p>2. Un mixer a reiezione d'immagine ha IRR = 35 dB, e l'immagine arriva 20 dB più forte del segnale utile. Che rapporto utile/immagine resta all'uscita? <em>35 − 20 = 15 dB.</em></p>
+<p>3. Perché alzare la IF semplifica il filtro d'immagine? <em>Perché l'immagine si allontana di $2f_{IF}$ dal segnale utile, quindi cade più lontano nella banda attenuata del filtro.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Rumore termico">Il rumore termico</h2>
+
+<p>Il rumore è una fluttuazione casuale di energia. Ogni resistore la genera, anche la <span class="t" data-tip="Il 'resistore equivalente' con cui un'antenna rappresenta la potenza che irradia o riceve">resistenza di radiazione</span> dell'antenna: gli elettroni si agitano per effetto della temperatura e producono una piccola tensione casuale. Il rumore fissa il <strong>limite inferiore</strong> dei segnali che si possono ricevere.</p>
+
+<div class="eq key" data-name="Rumore di un resistore e potenza disponibile">
+  <div class="tex">\sy{Vn}{V_n}^2 = 4\,\sy{k}{k}\,\sy{T}{T}\,\sy{Rant}{R_{ant}}\;(\text{per Hz}),\qquad \frac{\sy{Pn}{P_n}}{\sy{df}{\Delta f}} = \frac{\sy{Vnin}{V_{n,in}}^2}{\sy{Rin}{R_{in}}} = \frac{\sy{Vn}{V_n}^2}{4\sy{Rin}{R_{in}}} = \frac{4\sy{k}{k}\sy{T}{T}\sy{Rant}{R_{ant}}}{4\sy{Rin}{R_{in}}} = \sy{k}{k}\sy{T}{T}\quad(\sy{Rin}{R_{in}}=\sy{Rant}{R_{ant}})</div>
+  <ul class="lg">
+    <li data-k="Vn"><b>$V_n$</b> tensione di rumore efficace (RMS) a vuoto del resistore, per ogni Hz di banda <i class="u">V/√Hz</i></li>
+    <li data-k="k"><b>$k$</b> costante di Boltzmann $1{,}38\cdot10^{-23}$ <i class="u">J/K</i></li>
+    <li data-k="T"><b>$T$</b> temperatura assoluta (290 K) <i class="u">K</i></li>
+    <li data-k="Rant"><b>$R_{ant}$</b> resistenza della sorgente di rumore (l'antenna) <i class="u">Ω</i></li>
+    <li data-k="Pn"><b>$P_n$</b> potenza di rumore consegnata al ricevitore <i class="u">W</i></li>
+    <li data-k="df"><b>$\Delta f$</b> banda considerata <i class="u">Hz</i></li>
+    <li data-k="Vnin"><b>$V_{n,in}$</b> tensione di rumore ai morsetti del ricevitore: metà di $V_n$ per il partitore adattato</li>
+    <li data-k="Rin"><b>$R_{in}$</b> resistenza di ingresso del ricevitore (adattata) <i class="u">Ω</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Il risultato sorprendente</span>
+<p>La resistenza si semplifica: la potenza di rumore che un resistore consegna a un carico adattato è <strong>$kT$ per ogni hertz</strong>, qualunque sia il valore della resistenza. Dipende solo dalla temperatura. È per questo che il rumore termico si può dare come numero universale.</p>
+</div>
+
+<div class="eq key" data-name="Pavimento di rumore">
+  <div class="tex">\sy{Pn}{P_n} = \sy{k}{k}\,\sy{T}{T}\,\sy{B}{B},\qquad \sy{k}{k}\sy{T}{T} = -174\ \mathrm{dBm/Hz}\qquad\Rightarrow\qquad \sy{PndBm}{P_{n}\big|_{\mathrm{dBm}}} = -174 + 10\log_{10}\sy{B}{B}</div>
+  <ul class="lg">
+    <li data-k="Pn"><b>$P_n$</b> potenza di rumore nel canale: il "pavimento" sotto cui un segnale non si vede <i class="u">W</i></li>
+    <li data-k="k"><b>$k$</b> costante di Boltzmann <i class="u">J/K</i></li>
+    <li data-k="T"><b>$T$</b> temperatura, 290 K <i class="u">K</i></li>
+    <li data-k="B"><b>$B$</b> banda del filtro di canale (in Hz nel logaritmo) <i class="u">Hz</i></li>
+    <li data-k="PndBm"><b>$P_n|_{\mathrm{dBm}}$</b> la stessa potenza in dBm <i class="u">dBm</i></li>
+  </ul>
+</div>
+
+<p>La densità $kT$ è piatta in frequenza; quello che decide quanta potenza di rumore entra è la <strong>larghezza del filtro</strong>. Per questo ogni sistema filtra il segnale il più stretto possibile: in 1 MHz (Bluetooth) il pavimento è −114 dBm, in 5 MHz (UMTS) circa −107 dBm, in 20 MHz (Wi-Fi, LTE) circa −101 dBm.</p>
+
+<figure class="widget" id="w-ktb">
+  <figcaption><b>Il pavimento di rumore contro la banda</b><span>Ogni decade di banda in più alza il rumore di 10 dB. La seconda retta aggiunge la cifra di rumore del ricevitore (prossima sezione). I punti sono alcuni sistemi reali.</span></figcaption>
+</figure>
+
+<h3>Il rapporto segnale/rumore a ogni porta</h3>
+<div class="eq" data-name="SNR a una porta">
+  <div class="tex">\sy{snr}{snr} = \frac{\text{potenza del segnale alla porta}}{\text{potenza del rumore alla porta}} = \frac{\sy{Pout}{P_{out}}}{\sy{Pnout}{P_{n,out}}} = \frac{\sy{Vout}{V_{out}}^2/\sy{ZL}{Z_L}}{\sy{Vnout}{V_{n,out}}^2/\sy{ZL}{Z_L}} = \frac{\sy{Vout}{V_{out}}^2}{\sy{Vnout}{V_{n,out}}^2},\qquad \sy{SNR}{SNR} = \mathrm{dB}(\sy{snr}{snr})</div>
+  <ul class="lg">
+    <li data-k="snr"><b>$snr$</b> rapporto segnale/rumore lineare (minuscolo nelle slide di Heinen)</li>
+    <li data-k="SNR"><b>$SNR$</b> lo stesso in dB (maiuscolo) <i class="u">dB</i></li>
+    <li data-k="Pout"><b>$P_{out}$</b> potenza del segnale alla porta <i class="u">W</i></li>
+    <li data-k="Pnout"><b>$P_{n,out}$</b> potenza di rumore alla stessa porta <i class="u">W</i></li>
+    <li data-k="Vout"><b>$V_{out}$</b> tensione efficace del segnale <i class="u">V</i></li>
+    <li data-k="Vnout"><b>$V_{n,out}$</b> tensione efficace del rumore <i class="u">V</i></li>
+    <li data-k="ZL"><b>$Z_L$</b> impedenza del carico: si semplifica, è la stessa per segnale e rumore</li>
+  </ul>
+</div>
+<p>L'SNR si definisce all'ingresso e all'uscita di ogni blocco. Ogni modulazione richiede un SNR minimo per raggiungere un certo BER: schemi più complessi (più bit per simbolo) chiedono SNR più alti (capitoli 04 e 07).</p>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Cifra di rumore">Fattore di rumore e cifra di rumore</h2>
+
+<p>Il rumore minimo è quello della sorgente, $kTB$. Ogni blocco della catena però ne aggiunge di suo (i transistor sono rumorosi), e quindi l'SNR può solo <em>peggiorare</em> andando avanti. Quanto peggiora lo dice il <strong>fattore di rumore</strong> $F$.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 760 150" role="img" aria-label="Blocco rumoroso con guadagno G e rumore interno">
+  <defs><marker id="a6d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>
+  <text x="30" y="60">P_s,in</text><text x="30" y="84" class="muted">P_n,in = kTB</text>
+  <path class="wire" d="M150 70 H260" marker-end="url(#a6d)"/>
+  <g data-tip="Il blocco amplifica di G sia il segnale sia il rumore che entra, e in più aggiunge il proprio rumore interno P_n,int."><rect class="blk b" x="262" y="30" width="230" height="80" rx="6"/><text x="377" y="64" text-anchor="middle">blocco rumoroso, guadagno G</text><text x="377" y="86" text-anchor="middle" class="muted">+ rumore interno P_n,int</text></g>
+  <path class="wire" d="M492 70 H560" marker-end="url(#a6d)"/>
+  <text x="570" y="60">P_s,out = G·P_s,in</text><text x="570" y="84" class="muted">P_n,out = G·P_n,in + P_n,int</text>
+</svg>
+</figure>
+
+<div class="eq key" data-name="Fattore di rumore">
+  <div class="tex">\sy{F}{F} = \frac{\sy{snrin}{snr_{in}}}{\sy{snrout}{snr_{out}}} = \frac{\sy{Psin}{P_{s,in}}/\sy{Pnin}{P_{n,in}}}{\sy{Psout}{P_{s,out}}/\sy{Pnout}{P_{n,out}}} = \frac{\sy{G}{G}\sy{Pnin}{P_{n,in}} + \sy{Pnint}{P_{n,int}}}{\sy{G}{G}\sy{Pnin}{P_{n,in}}} = 1 + \underbrace{\frac{1}{\sy{G}{G}}\frac{\sy{Pnint}{P_{n,int}}}{\sy{Pnin}{P_{n,in}}}}_{\sy{Fadd}{F_{add}}},\qquad \sy{NF}{NF} = \mathrm{dB}(\sy{F}{F})</div>
+  <ul class="lg">
+    <li data-k="F"><b>$F$</b> fattore di rumore (lineare, ≥ 1): di quanto il blocco peggiora l'SNR</li>
+    <li data-k="snrin"><b>$snr_{in}$</b> rapporto segnale/rumore in ingresso</li>
+    <li data-k="snrout"><b>$snr_{out}$</b> rapporto segnale/rumore in uscita</li>
+    <li data-k="Psin"><b>$P_{s,in}$</b> potenza del segnale in ingresso <i class="u">W</i></li>
+    <li data-k="Pnin"><b>$P_{n,in}$</b> potenza di rumore in ingresso, per definizione $kTB$ (sorgente a 290 K) <i class="u">W</i></li>
+    <li data-k="Psout"><b>$P_{s,out}$</b> potenza del segnale in uscita, $G\,P_{s,in}$ <i class="u">W</i></li>
+    <li data-k="Pnout"><b>$P_{n,out}$</b> potenza di rumore in uscita <i class="u">W</i></li>
+    <li data-k="G"><b>$G$</b> guadagno di potenza del blocco (lineare)</li>
+    <li data-k="Pnint"><b>$P_{n,int}$</b> rumore generato dentro il blocco, misurato in uscita <i class="u">W</i></li>
+    <li data-k="Fadd"><b>$F_{add}$</b> rumore aggiunto, riferito all'ingresso, in unità di $kTB$: $F-1$</li>
+    <li data-k="NF"><b>$NF$</b> cifra di rumore (<em>noise figure</em>): $F$ in dB <i class="u">dB</i></li>
+  </ul>
+</div>
+
+<div class="eq key" data-name="Rumore in uscita da un blocco">
+  <div class="tex">\sy{Pnout}{P_{n,out}} = \sy{G}{G}\,\sy{F}{F}\,\sy{Pnin}{P_{n,in}} = \sy{G}{G}\,\sy{F}{F}\,\sy{k}{k}\sy{T}{T}\sy{B}{B},\qquad \sy{Pnint}{P_{n,int}} = \sy{G}{G}(\sy{F}{F}-1)\sy{k}{k}\sy{T}{T}\sy{B}{B} = \sy{G}{G}\,\sy{Fadd}{F_{add}}\,\sy{k}{k}\sy{T}{T}\sy{B}{B}</div>
+  <ul class="lg">
+    <li data-k="Pnout"><b>$P_{n,out}$</b> rumore totale in uscita <i class="u">W</i></li>
+    <li data-k="Pnint"><b>$P_{n,int}$</b> parte generata dal blocco <i class="u">W</i></li>
+    <li data-k="G"><b>$G$</b> guadagno di potenza</li>
+    <li data-k="F"><b>$F$</b> fattore di rumore</li>
+    <li data-k="Fadd"><b>$F_{add}$</b> $F-1$</li>
+    <li data-k="Pnin"><b>$P_{n,in}$</b> $kTB$</li>
+    <li data-k="k"><b>$k$</b> costante di Boltzmann</li>
+    <li data-k="T"><b>$T$</b> 290 K</li>
+    <li data-k="B"><b>$B$</b> banda <i class="u">Hz</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Come pensare a F</span>
+<p>Immagina che il blocco sia perfetto (senza rumore) ma che in ingresso ci sia una sorgente di rumore $F$ volte più "calda" di quella vera: l'uscita sarebbe la stessa. $F=1$ (NF = 0 dB) è un blocco ideale; $F=2$ (NF = 3 dB) aggiunge tanto rumore quanto ne arriva dalla sorgente, dimezzando l'SNR. Un LNA buono ha NF di 1–2 dB.</p>
+</div>
+
+<div class="warn"><span class="h">Errore tipico: i componenti passivi</span>
+<p>Un filtro o un cavo con perdita $L$ (guadagno $G=1/L$ &lt; 1) ha fattore di rumore $F=L$: la sua cifra di rumore in dB è uguale alla sua perdita in dB. Un filtro SAW da 2 dB di perdita ha NF = 2 dB. È proprio quello che compare nelle tabelle di level plan delle slide (filtro di preselezione: G = −2 dB, NF = 2 dB).</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Friis">Stadi in cascata: la formula di Friis</h2>
+
+<p>Un ricevitore è una catena: filtro di preselezione, LNA, filtro d'immagine, mixer, filtro di canale, amplificatori. Quello che decide la qualità della demodulazione è l'SNR all'uscita, davanti al demodulatore. Per calcolarlo serve il fattore di rumore dell'<em>intera</em> catena, a partire da guadagni e fattori di rumore dei singoli blocchi.</p>
+
+<div class="eq key" data-name="Formula di Friis per il rumore">
+  <div class="tex">\sy{F}{F} = \sy{F1}{F_1} + \frac{\sy{F2}{F_2}-1}{\sy{G1}{G_1}} + \frac{\sy{F3}{F_3}-1}{\sy{G1}{G_1}\sy{G2}{G_2}} + \frac{\sy{F4}{F_4}-1}{\sy{G1}{G_1}\sy{G2}{G_2}\sy{G3}{G_3}} + \dots</div>
+  <ul class="lg">
+    <li data-k="F"><b>$F$</b> fattore di rumore totale della catena (lineare)</li>
+    <li data-k="F1"><b>$F_1$</b> fattore di rumore del primo stadio: entra per intero</li>
+    <li data-k="F2"><b>$F_2$</b> fattore di rumore del secondo stadio</li>
+    <li data-k="F3"><b>$F_3$</b>, <b>$F_4$</b> fattori di rumore degli stadi successivi</li>
+    <li data-k="F4"><b>$F_4$</b> quarto stadio</li>
+    <li data-k="G1"><b>$G_1$</b> guadagno di potenza del primo stadio (lineare!)</li>
+    <li data-k="G2"><b>$G_2$</b> guadagno del secondo stadio</li>
+    <li data-k="G3"><b>$G_3$</b> guadagno del terzo stadio</li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Perché il primo stadio comanda</span>
+<p>Il rumore aggiunto da ogni stadio ($F_i-1$) viene "riportato all'ingresso" dividendolo per il guadagno di tutto ciò che lo precede: un rumore aggiunto dopo un amplificatore da 20 dB pesa cento volte meno. Quindi il primo stadio fissa il minimo, e se ha guadagno alto rende quasi irrilevanti gli altri. Ecco perché ogni ricevitore a basso rumore comincia con un <strong>LNA</strong> (<em>low noise amplifier</em>): basso $F_1$ e alto $G_1$. Al contrario, una perdita all'inizio (un filtro, un cavo lungo) è la cosa peggiore: aggiunge la propria perdita alla cifra di rumore <em>e</em> amplifica il peso di tutti gli stadi seguenti.</p>
+</div>
+
+<details class="proof"><summary>Da dove viene la formula di Friis <span class="sub">derivazione per due stadi</span></summary><div class="body">
+<p><strong>Intuizione.</strong> Si segue il rumore lungo la catena: il rumore della sorgente viene amplificato da tutti, il rumore interno del primo stadio da tutti tranne il primo, e così via. Poi si divide per il guadagno totale per riportare tutto all'ingresso.</p>
+<div class="step"><span class="sn">1</span><div>Segnale: $P_{s,out} = G_1G_2P_{s,in}$. Rumore dopo il primo stadio: $P_{n,out1} = P_{n,in2} = G_1P_{n,in} + P_{n,int1}$.</div></div>
+<div class="step"><span class="sn">2</span><div>Rumore dopo il secondo: $P_{n,out} = G_2P_{n,in2} + P_{n,int2} = G_2G_1P_{n,in} + G_2P_{n,int1} + P_{n,int2}$.</div></div>
+<div class="step"><span class="sn">3</span><div>Fattore totale: $F = \frac{1}{G_1G_2}\frac{P_{n,out}}{kTB} = 1 + \frac{1}{G_1}\frac{P_{n,int1}}{kTB} + \frac{1}{G_1G_2}\frac{P_{n,int2}}{kTB}$.</div></div>
+<div class="step"><span class="sn">4</span><div>Per ogni stadio $P_{n,int\,x} = G_x(F_x-1)kTB$, cioè $\frac{1}{G_x}\frac{P_{n,int\,x}}{kTB} = F_x-1$. Sostituendo: $F = 1 + (F_1-1) + \frac{F_2-1}{G_1} = F_1 + \frac{F_2-1}{G_1}$. Ripetendo il ragionamento si ottengono gli stadi successivi.</div></div>
+</div></details>
+
+<p>La formula vale per blocchi adattati in potenza (tipicamente componenti esterni al chip a 50 Ω). All'interno di un chip, dove le impedenze non sono definite, serve un altro approccio (sezione sul level plan).</p>
+
+<figure class="widget" id="w-friis">
+  <figcaption><b>Calcolatore di catena: guadagno, cifra di rumore, IIP3, sensibilità</b><span>Modifica guadagni, NF e IIP3 di ogni stadio (in dB e dBm). Le colonne calcolate mostrano il guadagno cumulato, la NF e l'IIP3 "fino a qui" e "da qui all'uscita" (le tabelle delle slide usano quest'ultima). Prova il preset "mixer prima dell'LNA" per vedere perché l'ordine conta.</span></figcaption>
+</figure>
+
+<div class="example"><span class="h">Esempio: il level plan delle slide (RF-2, slide 3.57)</span>
+<p>Catena: filtro di preselezione (G = −2 dB, NF = 2 dB), LNA (15 dB, 2 dB), filtro d'immagine (−6 dB, 6 dB), mixer (5 dB, 12 dB), filtro di canale (−5 dB, 5 dB). In lineare: $F_1=1{,}585$, $G_1=0{,}631$; $F_2=1{,}585$, $G_2=31{,}6$; $F_3=3{,}98$, $G_3=0{,}251$; $F_4=15{,}85$, $G_4=3{,}16$; $F_5=3{,}16$.</p>
+<p>$F = 1{,}585 + \frac{0{,}585}{0{,}631} + \frac{2{,}98}{19{,}9} + \frac{14{,}85}{5{,}0} + \frac{2{,}16}{15{,}8} = 1{,}585+0{,}927+0{,}150+2{,}97+0{,}137 = 5{,}77$, cioè <strong>NF = 7,6 dB</strong>, come nella slide. Nota quanto pesa il mixer (2,97): sta dopo un filtro da −6 dB che "spreca" parte del guadagno dell'LNA.</p>
+</div>
+
+<div class="example"><span class="h">Esempio dagli esercizi (foglio 6, parte 3): catena Bluetooth</span>
+<p>Guadagni −2, 15, 10, 10, 0 dB; cifre di rumore 2, 2, 10, 12, 0 dB. $F = 1{,}585 + \frac{0{,}585}{0{,}631} + \frac{9}{0{,}631\cdot 31{,}6} + \frac{14{,}85}{0{,}631\cdot31{,}6\cdot 10} + 0 = 1{,}585+0{,}927+0{,}451+0{,}074 = 3{,}04$, quindi <strong>NF = 4,82 dB</strong>. <span class="small">(Soluzione calcolata da noi: il foglio 6 non ha soluzioni ufficiali.)</span></p>
+</div>
+
+<details class="more"><summary>Complemento dagli esercizi: la temperatura di rumore <span class="sub">foglio 4, esercizio 3</span></summary><div class="body">
+<p>Un altro modo, equivalente, di descrivere il rumore di un blocco è la <strong>temperatura equivalente di rumore</strong> $T_e$: la temperatura che dovrebbe avere la sorgente per produrre, in un blocco ideale, il rumore aggiunto dal blocco vero. È comoda quando la sorgente non è a 290 K (per esempio un'antenna che guarda il cielo freddo, $T_A$ di pochi kelvin).</p>
+<div class="eq" data-name="Temperatura di rumore">
+  <div class="tex">\sy{Te}{T_e} = \sy{T0}{T_0}(\sy{F}{F}-1),\qquad \sy{Tec}{T_{e,cas}} = \sy{Te1}{T_{e1}} + \frac{\sy{Te2}{T_{e2}}}{\sy{G1}{G_1}} + \dots,\qquad \sy{Ts}{T_s} = \sy{TA}{T_A} + \sy{Tec}{T_{e,cas}},\qquad \sy{Nout}{N_{out}} = \sy{k}{k}\,\sy{Ts}{T_s}\,\sy{B}{B}\,\sy{G}{G}</div>
+  <ul class="lg">
+    <li data-k="Te"><b>$T_e$</b> temperatura equivalente di rumore del blocco <i class="u">K</i></li>
+    <li data-k="T0"><b>$T_0$</b> temperatura di riferimento, 290 K</li>
+    <li data-k="F"><b>$F$</b> fattore di rumore</li>
+    <li data-k="Tec"><b>$T_{e,cas}$</b> temperatura di rumore della cascata (è Friis riscritta in kelvin) <i class="u">K</i></li>
+    <li data-k="Te1"><b>$T_{e1}$</b>, <b>$T_{e2}$</b> temperature dei singoli stadi</li>
+    <li data-k="Te2"><b>$T_{e2}$</b> secondo stadio</li>
+    <li data-k="G1"><b>$G_1$</b> guadagno del primo stadio</li>
+    <li data-k="Ts"><b>$T_s$</b> temperatura di sistema: antenna più ricevitore <i class="u">K</i></li>
+    <li data-k="TA"><b>$T_A$</b> temperatura di rumore dell'antenna <i class="u">K</i></li>
+    <li data-k="Nout"><b>$N_{out}$</b> potenza di rumore in uscita <i class="u">W</i></li>
+    <li data-k="k"><b>$k$</b> Boltzmann</li>
+    <li data-k="B"><b>$B$</b> banda</li>
+    <li data-k="G"><b>$G$</b> guadagno totale</li>
+  </ul>
+</div>
+<div class="example"><span class="h">Esempio: un preamplificatore davanti al ricevitore</span>
+<p>Ricevitore: $G=50$ dB, $F=10$ dB, $B=500$ MHz. Segnale $S_{in}=50$ pW, antenna a $T_A=10$ K. Si aggiunge un preamplificatore con $F_A=3$ dB, $G_A=20$ dB.</p>
+<p>Senza preamplificatore: $T_e = 290\cdot(10-1) = 2610$ K, $T_s = 2620$ K, $N_{out} = kT_sBG = 1{,}81\,\mu$W, $S_{out} = 5\,\mu$W, SNR = 2,77 = <strong>4,4 dB</strong>.</p>
+<p>Con preamplificatore: $T_{e,A} = 290\cdot 0{,}995 = 288{,}6$ K, $T_{e,cas} = 288{,}6 + 2610/100 = 314{,}7$ K, $T_s = 324{,}7$ K. $N_{out} = kT_sB\,G_AG = 2{,}24\cdot10^{-5}$ W, $S_{out} = 5\cdot10^{-4}$ W, SNR = 22,3 = <strong>13,5 dB</strong>. Il preamplificatore guadagna circa 9 dB di SNR. (In ingresso l'SNR era $S_{in}/(kT_AB) = 725$ = 28,6 dB: il ricevitore senza preamplificatore ne perde 24.) <span class="small">Soluzione nostra: il foglio 4 non ha soluzioni ufficiali.</span></p>
+</div>
+</div></details>
+
+<details class="check"><summary>Verifica veloce</summary><div class="body">
+<p>1. Due stadi: LNA con NF = 1 dB e G = 20 dB, poi mixer con NF = 10 dB. NF totale? <em>$F = 1{,}26 + 9/100 = 1{,}35$, cioè 1,3 dB: il mixer quasi non si sente.</em></p>
+<p>2. E se mettessi il mixer (G = 5 dB) prima dell'LNA? <em>$F = 10 + 0{,}26/3{,}16 = 10{,}08$, cioè 10 dB: si perdono quasi 9 dB di sensibilità.</em></p>
+<p>3. Un cavo da 3 dB davanti all'LNA dell'esercizio 1: NF totale? <em>Il cavo ha F = 2 e G = 0,5: $F = 2 + 0{,}35/0{,}5 = 2{,}7$ → 4,3 dB, cioè circa 1,3 + 3 dB.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Sensibilità">La sensibilità del ricevitore</h2>
+
+<p>La <strong>sensibilità</strong> è la minima potenza in ingresso che il ricevitore riesce a demodulare con un dato tasso di errore (per esempio BER = $10^{-3}$). Si misura collegando un generatore di segnale e un misuratore di BER e abbassando la potenza finché il BER non supera la soglia.</p>
+
+<div class="eq key" data-name="Sensibilità">
+  <div class="tex">\sy{F}{F} = \frac{\sy{snrin}{snr_{in}}}{\sy{snrout}{snr_{out}}} = \frac{\sy{Psin}{P_{s,in}}}{\sy{Pnin}{P_{n,in}}\;\sy{snrout}{snr_{out}}}\;\Rightarrow\; \sy{Psin}{P_{s,in}} = \sy{k}{k}\sy{T}{T}\cdot\sy{B}{B}\cdot\sy{F}{F}\cdot\sy{snrout}{snr_{out}}\qquad \sy{Pmin}{P_{s,in,min}}\big|_{\mathrm{dBm}} = -174 + 10\log_{10}\sy{B}{B} + \sy{NF}{NF} + \sy{SNRo}{SNR_{out}}</div>
+  <ul class="lg">
+    <li data-k="F"><b>$F$</b> fattore di rumore del ricevitore</li>
+    <li data-k="snrin"><b>$snr_{in}$</b> SNR all'antenna</li>
+    <li data-k="snrout"><b>$snr_{out}$</b> SNR minimo richiesto dal demodulatore per il BER voluto</li>
+    <li data-k="Psin"><b>$P_{s,in}$</b> potenza del segnale in ingresso <i class="u">W</i></li>
+    <li data-k="Pnin"><b>$P_{n,in}$</b> rumore in ingresso, $kTB$ (caso adattato)</li>
+    <li data-k="k"><b>$k$</b> Boltzmann</li>
+    <li data-k="T"><b>$T$</b> 290 K</li>
+    <li data-k="B"><b>$B$</b> banda del segnale <i class="u">Hz</i></li>
+    <li data-k="Pmin"><b>$P_{s,in,min}$</b> sensibilità <i class="u">dBm</i></li>
+    <li data-k="NF"><b>$NF$</b> cifra di rumore del ricevitore <i class="u">dB</i></li>
+    <li data-k="SNRo"><b>$SNR_{out}$</b> SNR richiesto in uscita, in dB <i class="u">dB</i></li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Una colonna di quattro numeri</span>
+<p>In dB la sensibilità è una somma: il rumore di fondo per hertz (−174), più quanti hertz raccogli (10 log B), più quanto rumore aggiunge il ricevitore (NF), più quanto il segnale deve stare sopra il rumore (SNR). È la stessa formula del capitolo 02, vista dal lato del progettista del ricevitore.</p>
+</div>
+
+<div class="example"><span class="h">Esempio delle slide: ricevitore Bluetooth</span>
+<p>NF = 6 dB, $B$ = 1 MHz, SNR richiesto per BER = $10^{-3}$: 18 dB. $P_{s,in,min} = -174 + 60 + 6 + 18 = $ <strong>−90 dBm</strong>.</p>
+</div>
+<div class="example"><span class="h">Esempio dagli esercizi (foglio 6, 3.5)</span>
+<p>Con la catena Bluetooth calcolata sopra (NF = 4,82 dB), $B$ = 1 MHz e SNR minimo di 16 dB: MDS = −174 + 60 + 4,82 + 16 = <strong>−93,2 dBm</strong>. La <em>minimum detectable signal</em> è un altro nome della sensibilità.</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Non linearità">Le non linearità</h2>
+
+<p>Un amplificatore ideale moltiplica il segnale per una costante: raddoppi l'ingresso, raddoppia l'uscita. Uno vero no. Le slide partono da un amplificatore differenziale a transistor bipolari, il cui comportamento esatto è una tangente iperbolica:</p>
+
+<div class="eq" data-name="Amplificatore differenziale">
+  <div class="tex">\sy{vout}{v_{out}(t)} = 2\sy{R}{R}\,\Delta \sy{I}{I} = 2\sy{R}{R}\sy{IEE}{I_{EE}}\tanh\frac{\sy{vin}{v_{in}(t)}}{2\sy{VT}{V_T}} \;\approx\; 2\sy{R}{R}\sy{IEE}{I_{EE}}\left(\frac{\sy{vin}{v_{in}}}{2\sy{VT}{V_T}} - \frac{\sy{vin}{v_{in}}^3}{24\,\sy{VT}{V_T}^3}\right)\quad\text{usando }\tanh x\approx x-\tfrac13 x^3</div>
+  <ul class="lg">
+    <li data-k="vout"><b>$v_{out}$</b> tensione differenziale di uscita <i class="u">V</i></li>
+    <li data-k="R"><b>$R$</b> resistenze di carico dei due transistor <i class="u">Ω</i></li>
+    <li data-k="I"><b>$\Delta I$</b> sbilanciamento di corrente tra i due rami <i class="u">A</i></li>
+    <li data-k="IEE"><b>$I_{EE}$</b> corrente di coda: il massimo che la coppia può spostare <i class="u">A</i></li>
+    <li data-k="vin"><b>$v_{in}$</b> tensione differenziale di ingresso <i class="u">V</i></li>
+    <li data-k="VT"><b>$V_T$</b> tensione termica, circa 26 mV a temperatura ambiente <i class="u">V</i></li>
+  </ul>
+</div>
+
+<p>Per tensioni piccole la tanh è una retta (amplificatore lineare); per tensioni grandi si piega e satura: l'uscita non può superare $\pm 2RI_{EE}$. Il termine cubico con il segno meno descrive l'inizio di questa piegatura. Generalizzando, ogni blocco non lineare si descrive con uno sviluppo in serie:</p>
+
+<div class="eq key" data-name="Modello polinomiale di un blocco non lineare">
+  <div class="tex">\sy{vout}{v_{out}(t)} = \sum_{i=0}^{\infty}\sy{ai}{\alpha_i}\,\sy{vin}{v_{in}(t)}^i \approx \sy{a0}{\alpha_0} + \sy{a1}{\alpha_1}\sy{vin}{v_{in}(t)} + \sy{a2}{\alpha_2}\sy{vin}{v_{in}(t)}^2 + \sy{a3}{\alpha_3}\sy{vin}{v_{in}(t)}^3</div>
+  <ul class="lg">
+    <li data-k="vout"><b>$v_{out}$</b> tensione di uscita <i class="u">V</i></li>
+    <li data-k="vin"><b>$v_{in}$</b> tensione di ingresso <i class="u">V</i></li>
+    <li data-k="ai"><b>$\alpha_i$</b> coefficienti della serie</li>
+    <li data-k="a0"><b>$\alpha_0$</b> componente continua (DC), indipendente dall'ingresso <i class="u">V</i></li>
+    <li data-k="a1"><b>$\alpha_1$</b> guadagno lineare di tensione: l'amplificatore "come dovrebbe essere"</li>
+    <li data-k="a2"><b>$\alpha_2$</b> termine di secondo ordine: nullo nei circuiti differenziali ideali, piccolissimo in quelli reali <i class="u">1/V</i></li>
+    <li data-k="a3"><b>$\alpha_3$</b> termine di terzo ordine; di solito di segno opposto ad $\alpha_1$ (compressione) <i class="u">1/V²</i></li>
+  </ul>
+</div>
+
+<h3>Un tono solo: armoniche e cambio di guadagno</h3>
+<p>Che cosa esce se entra una sola sinusoide $v_{in} = \hat v\cos\omega t$? Basta usare $\cos^2 x = \tfrac12(1+\cos 2x)$ e $\cos^3 x = \tfrac14(3\cos x+\cos 3x)$:</p>
+
+<div class="eq key" data-name="Uscita con ingresso sinusoidale">
+  <div class="tex">\sy{vout}{v_{out}} = \underbrace{\sy{a0}{\alpha_0} + \frac{\sy{a2}{\alpha_2}}{2}\sy{v}{\hat v}^2}_{\text{DC}} + \underbrace{\left(\sy{a1}{\alpha_1} + \frac34\sy{a3}{\alpha_3}\sy{v}{\hat v}^2\right)\sy{v}{\hat v}\cos\sy{w}{\omega} t}_{\text{fondamentale}} + \underbrace{\frac{\sy{a2}{\alpha_2}}{2}\sy{v}{\hat v}^2\cos2\sy{w}{\omega} t}_{\text{2ª armonica}} + \underbrace{\frac{\sy{a3}{\alpha_3}}{4}\sy{v}{\hat v}^3\cos3\sy{w}{\omega} t}_{\text{3ª armonica}}</div>
+  <ul class="lg">
+    <li data-k="vout"><b>$v_{out}$</b> uscita</li>
+    <li data-k="v"><b>$\hat v$</b> ampiezza della sinusoide in ingresso <i class="u">V</i></li>
+    <li data-k="w"><b>$\omega$</b> pulsazione dell'ingresso <i class="u">rad/s</i></li>
+    <li data-k="a0"><b>$\alpha_0$</b> offset DC</li>
+    <li data-k="a1"><b>$\alpha_1$</b> guadagno lineare</li>
+    <li data-k="a2"><b>$\alpha_2$</b> coefficiente del 2° ordine: produce DC e 2ª armonica</li>
+    <li data-k="a3"><b>$\alpha_3$</b> coefficiente del 3° ordine: cambia il guadagno della fondamentale e produce la 3ª armonica</li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Cosa dice ogni pezzo</span>
+<p>I termini <strong>pari</strong> ($\alpha_2$) finiscono in continua e a $2\omega$: lontano dal segnale, facili da filtrare (ma nei ricevitori a conversione diretta la continua è un problema, capitolo 09). I termini <strong>dispari</strong> ($\alpha_3$) fanno una cosa più subdola: modificano il guadagno alla frequenza del segnale stesso. Il guadagno effettivo diventa $\alpha_1 + \tfrac34\alpha_3\hat v^2$: se $\alpha_3$ ha segno opposto ad $\alpha_1$, il guadagno <em>cala</em> all'aumentare dell'ampiezza. È la compressione.</p>
+</div>
+
+<figure class="widget" id="w-nl">
+  <figcaption><b>Un amplificatore che si piega</b><span>Valori iniziali dal foglio di esercizi 6: $v_{out}=60\,v_{in}-5000\,v_{in}^3$. A sinistra la caratteristica ingresso/uscita (retta ideale tratteggiata), a destra il guadagno alla fondamentale contro l'ampiezza; sotto le forme d'onda. Aumenta l'ampiezza fino al punto a −1 dB e oltre.</span></figcaption>
+</figure>
+
+<details class="more"><summary>Potenze e tensioni nel modello <span class="sub">slide 3.33 e 3.35</span></summary><div class="body">
+<div class="eq" data-name="Potenze nel modello non lineare">
+  <div class="tex">\sy{PL}{P_L} = \int_0^{T}\frac{\sy{vL}{v_L(t)}^2}{\sy{RL}{R_L}}dt,\qquad \sy{AV}{A_V} = \frac{\sy{VL}{V_L}}{\sy{Vin}{V_{in}}},\qquad \sy{Pin}{P_{in}} = \frac{\sy{Vin}{V_{in}}^2}{\sy{Rin}{R_{in}}} = \frac{\sy{vin}{\hat v_{in}}^2}{2\sy{Rin}{R_{in}}},\qquad \sy{GP}{G_P} = \sy{AV}{A_V}^2\frac{\sy{Rin}{R_{in}}}{\sy{RL}{R_L}}</div>
+  <ul class="lg">
+    <li data-k="PL"><b>$P_L$</b> potenza sul carico (media su un periodo $T$; nella slide l'integrale va inteso diviso per $T$) <i class="u">W</i></li>
+    <li data-k="vL"><b>$v_L(t)$</b> tensione istantanea sul carico</li>
+    <li data-k="RL"><b>$R_L$</b> carico</li>
+    <li data-k="AV"><b>$A_V$</b> guadagno di tensione</li>
+    <li data-k="VL"><b>$V_L$</b> tensione efficace sul carico</li>
+    <li data-k="Vin"><b>$V_{in}$</b> tensione efficace in ingresso</li>
+    <li data-k="vin"><b>$\hat v_{in}$</b> ampiezza di picco in ingresso</li>
+    <li data-k="Pin"><b>$P_{in}$</b> potenza in ingresso</li>
+    <li data-k="Rin"><b>$R_{in}$</b> resistenza di ingresso</li>
+    <li data-k="GP"><b>$G_P$</b> guadagno di potenza</li>
+  </ul>
+</div>
+<p>Servono per tradurre le ampiezze $\hat v$ (in cui le formule delle non linearità vengono semplici) in potenze in dBm (in cui si danno le specifiche).</p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Compressione">Il punto di compressione a 1 dB</h2>
+
+<p>Per quantificare la compressione si usa il <strong>punto di compressione a 1 dB</strong>: l'ampiezza (o potenza) in ingresso alla quale il guadagno è sceso di 1 dB (circa l'11%) rispetto al valore lineare. L'uscita alla fondamentale è $v_{out}(t) = \alpha_1\hat v_{in}\cos\omega_0 t + \tfrac34\alpha_3\hat v_{in}^3\cos\omega_0 t$; imponendo che il guadagno sia $10^{-1/20}$ volte $\alpha_1$:</p>
+
+<div class="eq key" data-name="Punto di compressione a 1 dB">
+  <div class="tex">\sy{v1dB}{\hat v_{in,1dB}} = \sqrt{\frac43\left(1-10^{-1/20}\right)\left|\frac{\sy{a1}{\alpha_1}}{\sy{a3}{\alpha_3}}\right|} \approx \sqrt{0{,}145\left|\frac{\sy{a1}{\alpha_1}}{\sy{a3}{\alpha_3}}\right|},\qquad \sy{P1dB}{P_{1dB}} = \frac{2}{3\sy{Rin}{R_{in}}}\left(1-10^{-1/20}\right)\left|\frac{\sy{a1}{\alpha_1}}{\sy{a3}{\alpha_3}}\right| = \frac{0{,}0725}{\sy{Rin}{R_{in}}}\left|\frac{\sy{a1}{\alpha_1}}{\sy{a3}{\alpha_3}}\right|</div>
+  <ul class="lg">
+    <li data-k="v1dB"><b>$\hat v_{in,1dB}$</b> ampiezza di picco in ingresso alla quale il guadagno è sceso di 1 dB <i class="u">V</i></li>
+    <li data-k="P1dB"><b>$P_{1dB}$</b> potenza in ingresso corrispondente (punto di compressione riferito all'ingresso) <i class="u">W, o dBm</i></li>
+    <li data-k="a1"><b>$\alpha_1$</b> guadagno lineare</li>
+    <li data-k="a3"><b>$\alpha_3$</b> coefficiente del terzo ordine <i class="u">1/V²</i></li>
+    <li data-k="Rin"><b>$R_{in}$</b> resistenza di ingresso <i class="u">Ω</i></li>
+  </ul>
+</div>
+
+<details class="proof"><summary>Da dove viene 0,145 <span class="sub">tre righe</span></summary><div class="body">
+<p><strong>Intuizione.</strong> Si chiede: per quale ampiezza il termine correttivo $\tfrac34|\alpha_3|\hat v^2$ ha mangiato l'11% di $\alpha_1$?</p>
+<div class="step"><span class="sn">1</span><div>Guadagno alla fondamentale: $\alpha_1 + \tfrac34\alpha_3\hat v^2 = \alpha_1\left(1 - \tfrac34\left|\tfrac{\alpha_3}{\alpha_1}\right|\hat v^2\right)$ (segni opposti).</div></div>
+<div class="step"><span class="sn">2</span><div>Si impone $1 - \tfrac34\left|\tfrac{\alpha_3}{\alpha_1}\right|\hat v^2 = 10^{-1/20} = 0{,}891$.</div></div>
+<div class="step"><span class="sn">3</span><div>$\hat v^2 = \tfrac43(1-0{,}891)\left|\tfrac{\alpha_1}{\alpha_3}\right| = 0{,}145\left|\tfrac{\alpha_1}{\alpha_3}\right|$. La potenza è $\hat v^2/(2R_{in})$, da cui il 0,0725.</div></div>
+</div></details>
+
+<div class="eq" data-name="Guadagno lineare e guadagno compresso">
+  <div class="tex">\text{lineare: } \sy{AV}{A_V} = \sy{a1}{\alpha_1}\qquad\qquad \text{non lineare: } \sy{AV}{A_V} = \sy{a1}{\alpha_1} + \frac34\sy{a3}{\alpha_3}\sy{vin}{\hat v_{in}}^2</div>
+  <ul class="lg">
+    <li data-k="AV"><b>$A_V$</b> guadagno di tensione alla fondamentale</li>
+    <li data-k="a1"><b>$\alpha_1$</b> guadagno lineare</li>
+    <li data-k="a3"><b>$\alpha_3$</b> coefficiente del 3° ordine: se di segno opposto ad $\alpha_1$, il guadagno cala</li>
+    <li data-k="vin"><b>$\hat v_{in}$</b> ampiezza in ingresso</li>
+  </ul>
+</div>
+
+<div class="example"><span class="h">Esempio dagli esercizi (foglio 6, 1.1–1.2)</span>
+<p>$v_{out} = 60\,v_{in} - 5000\,v_{in}^3$. Guadagno di piccolo segnale: $\alpha_1 = 60$, cioè 35,6 dB. Compressione: $\hat v_{in,1dB} = \sqrt{0{,}145\cdot 60/5000} = \sqrt{0{,}00174} = $ <strong>41,7 mV</strong>. Su 50 Ω sono $P_{1dB} = 0{,}0417^2/100 = 17{,}4\,\mu$W ≈ −17,6 dBm. <span class="small">Soluzione nostra.</span></p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Intermodulazione">Due toni: intermodulazione e desensibilizzazione</h2>
+
+<p>All'antenna non arriva mai un segnale solo. Che succede se in ingresso ci sono due sinusoidi, per esempio il segnale utile e un interferente, oppure due interferenti?</p>
+
+<div class="eq" data-name="Ingresso a due toni">
+  <div class="tex">\begin{aligned}
+  \sy{vin}{v_{in}} &amp;= \sy{v1}{\hat v_1}\cos\sy{w1}{\omega_1}t + \sy{v2}{\hat v_2}\cos\sy{w2}{\omega_2}t\\
+  \sy{vout}{v_{out}} &amp;= \sy{a0}{\alpha_0} + \sy{a1}{\alpha_1}\sy{v1}{\hat v_1}\cos\sy{w1}{\omega_1}t + \sy{a1}{\alpha_1}\sy{v2}{\hat v_2}\cos\sy{w2}{\omega_2}t\\
+  &amp;\quad + \sy{a2}{\alpha_2}\left(\sy{v1}{\hat v_1}^2\cos^2\sy{w1}{\omega_1}t + 2\sy{v1}{\hat v_1}\sy{v2}{\hat v_2}\cos\sy{w1}{\omega_1}t\cos\sy{w2}{\omega_2}t + \sy{v2}{\hat v_2}^2\cos^2\sy{w2}{\omega_2}t\right)\\
+  &amp;\quad + \sy{a3}{\alpha_3}\left[\sy{v1}{\hat v_1}^3\cos^3\sy{w1}{\omega_1}t + 3\sy{v1}{\hat v_1}^2\sy{v2}{\hat v_2}\cos^2\sy{w1}{\omega_1}t\cos\sy{w2}{\omega_2}t + 3\sy{v1}{\hat v_1}\sy{v2}{\hat v_2}^2\cos\sy{w1}{\omega_1}t\cos^2\sy{w2}{\omega_2}t + \sy{v2}{\hat v_2}^3\cos^3\sy{w2}{\omega_2}t\right]
+  \end{aligned}</div>
+  <ul class="lg">
+    <li data-k="vin"><b>$v_{in}$</b> ingresso con due toni</li>
+    <li data-k="vout"><b>$v_{out}$</b> uscita del blocco non lineare</li>
+    <li data-k="v1"><b>$\hat v_1$</b> ampiezza del primo tono <i class="u">V</i></li>
+    <li data-k="v2"><b>$\hat v_2$</b> ampiezza del secondo tono <i class="u">V</i></li>
+    <li data-k="w1"><b>$\omega_1$</b> pulsazione del primo tono</li>
+    <li data-k="w2"><b>$\omega_2$</b> pulsazione del secondo tono</li>
+    <li data-k="a0"><b>$\alpha_0$</b>, <b>$\alpha_1$</b>, <b>$\alpha_2$</b>, <b>$\alpha_3$</b> coefficienti del modello</li>
+    <li data-k="a1"><b>$\alpha_1$</b> guadagno lineare</li>
+    <li data-k="a2"><b>$\alpha_2$</b> 2° ordine</li>
+    <li data-k="a3"><b>$\alpha_3$</b> 3° ordine</li>
+  </ul>
+</div>
+
+<p>I prodotti misti nascono elevando al quadrato e al cubo la somma: con $\cos\omega_1t\cos\omega_2t = \tfrac12[\cos(\omega_1-\omega_2)t + \cos(\omega_1+\omega_2)t]$ si ottengono nuove frequenze, combinazioni dei due toni. Raggruppate:</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Zona</th><th>Frequenza</th><th>Ampiezza</th></tr></thead>
+<tbody>
+<tr><td rowspan="2">attorno a DC</td><td>$0$</td><td>$\frac{\alpha_2}{2}\hat v_1^2 + \frac{\alpha_2}{2}\hat v_2^2$</td></tr>
+<tr><td>$\omega_2-\omega_1$</td><td>$\alpha_2\hat v_1\hat v_2$</td></tr>
+<tr><td rowspan="4">attorno al segnale ($\omega_{RF}$)</td><td>$2\omega_1-\omega_2$</td><td>$\frac34\alpha_3\hat v_1^2\hat v_2$</td></tr>
+<tr><td>$\omega_1$</td><td>$\alpha_1\hat v_1 + \frac34\alpha_3\hat v_1^3 + \frac32\alpha_3\hat v_1\hat v_2^2$</td></tr>
+<tr><td>$\omega_2$</td><td>$\alpha_1\hat v_2 + \frac34\alpha_3\hat v_2^3 + \frac32\alpha_3\hat v_1^2\hat v_2$</td></tr>
+<tr><td>$2\omega_2-\omega_1$</td><td>$\frac34\alpha_3\hat v_1\hat v_2^2$</td></tr>
+<tr><td rowspan="3">attorno a $2\omega_{RF}$</td><td>$2\omega_1$</td><td>$\frac{\alpha_2}{2}\hat v_1^2$</td></tr>
+<tr><td>$\omega_1+\omega_2$</td><td>$\alpha_2\hat v_1\hat v_2$</td></tr>
+<tr><td>$2\omega_2$</td><td>$\frac{\alpha_2}{2}\hat v_2^2$</td></tr>
+<tr><td rowspan="4">attorno a $3\omega_{RF}$</td><td>$3\omega_1$</td><td>$\frac14\alpha_3\hat v_1^3$</td></tr>
+<tr><td>$2\omega_1+\omega_2$</td><td>$\frac34\alpha_3\hat v_1^2\hat v_2$</td></tr>
+<tr><td>$\omega_1+2\omega_2$</td><td>$\frac34\alpha_3\hat v_1\hat v_2^2$</td></tr>
+<tr><td>$3\omega_2$</td><td>$\frac14\alpha_3\hat v_2^3$</td></tr>
+</tbody></table></div>
+
+<div class="idea"><span class="h">I prodotti che fanno male</span>
+<p>Quasi tutti i nuovi toni cadono lontano (a DC, a $2\omega$, a $3\omega$) e un filtro li elimina. Due no: i <strong>prodotti di intermodulazione del terzo ordine</strong> (IM3) a $2\omega_1-\omega_2$ e $2\omega_2-\omega_1$. Se i due toni sono vicini (due canali adiacenti), anche questi sono vicini: con canali equispaziati, cadono <em>esattamente</em> sul canale successivo. Se lì c'è il tuo segnale debole, l'IM3 è un interferente creato dal tuo stesso amplificatore, e nessun filtro può toglierlo. In più crescono con il <strong>cubo</strong> dell'ampiezza: 1 dB in più sugli interferenti, 3 dB in più di IM3.</p>
+</div>
+
+<figure class="widget" id="w-twotone">
+  <figcaption><b>Analizzatore di spettro a due toni</b><span>Valori iniziali dall'esercizio 1.5 del foglio 6: due bloccanti da 10 mV a 942,5 e 945 MHz, segnale utile da 10 µV a 947,5 MHz. Il grafico in alto mostra tutto lo spettro di uscita, quello in basso uno zoom attorno ai toni. Le linee magenta sono IM3.</span></figcaption>
+</figure>
+
+<h3>Desensibilizzazione (blocking)</h3>
+<p>Guarda il termine $\tfrac32\alpha_3\hat v_1\hat v_2^2$ nella riga di $\omega_1$: il guadagno per il tono 1 dipende dall'ampiezza del tono 2. Se $\hat v_1$ è il tuo segnale debole e $\hat v_2$ un interferente forte (un <em>bloccante</em>), il guadagno per il segnale vale circa $\alpha_1 + \tfrac32\alpha_3\hat v_2^2$ e cala: il bloccante "spegne" il segnale anche se sta su un'altra frequenza. Si chiama <strong>desensibilizzazione</strong> o <em>blocking</em>.</p>
+
+<div class="eq key" data-name="Punto di desensibilizzazione a 1 dB">
+  <div class="tex">\sy{v21}{\hat v_{2,1dB}} = \sqrt{\frac23\left(1-10^{-1/20}\right)\left|\frac{\sy{a1}{\alpha_1}}{\sy{a3}{\alpha_3}}\right|} = \frac{\sy{v1dB}{\hat v_{in,1dB}}}{\sqrt2},\qquad \sy{P21}{P_{2,1dB}} = \frac{\sy{P1dB}{P_{1dB}}}{2}\;\hat=\;\mathrm{dB}(\sy{P1dB}{P_{1dB}}) - 3\,\mathrm{dB}</div>
+  <ul class="lg">
+    <li data-k="v21"><b>$\hat v_{2,1dB}$</b> ampiezza del bloccante che riduce di 1 dB il guadagno per il segnale debole <i class="u">V</i></li>
+    <li data-k="v1dB"><b>$\hat v_{in,1dB}$</b> ampiezza di compressione a 1 dB (un tono solo) <i class="u">V</i></li>
+    <li data-k="P21"><b>$P_{2,1dB}$</b> potenza del bloccante corrispondente <i class="u">dBm</i></li>
+    <li data-k="P1dB"><b>$P_{1dB}$</b> punto di compressione a 1 dB <i class="u">dBm</i></li>
+    <li data-k="a1"><b>$\alpha_1$</b> guadagno lineare</li>
+    <li data-k="a3"><b>$\alpha_3$</b> coefficiente del 3° ordine</li>
+  </ul>
+</div>
+
+<p>Il coefficiente è $\tfrac32$ invece di $\tfrac34$: il doppio. Quindi basta metà della potenza: <strong>il punto di desensibilizzazione a 1 dB sta 3 dB sotto il punto di compressione a 1 dB</strong>.</p>
+
+<figure class="widget" id="w-desens">
+  <figcaption><b>Compressione e desensibilizzazione a confronto</b><span>Guadagno in funzione della potenza del segnale forte: in blu un tono solo che si comprime da sé, in magenta il guadagno visto da un segnale debole in presenza del bloccante. Le due curve hanno la stessa forma, spostate di 3 dB.</span></figcaption>
+</figure>
+
+<div class="example"><span class="h">Esempio dagli esercizi (foglio 6, 1.3–1.5)</span>
+<p><strong>1.4.</strong> Con $v_{out} = 60v_{in}-5000v_{in}^3$ e un bloccante da 25 mV, il guadagno per l'altro tono diventa $60 + \tfrac32(-5000)(0{,}025)^2 = 60 - 4{,}69 = 55{,}3$, cioè −0,7 dB: desensibilizzazione.</p>
+<p><strong>1.5.</strong> Bloccanti da 10 mV a 942,5 e 945 MHz, segnale da 10 µV a 947,5 MHz. $2\cdot 945 - 942{,}5 = 947{,}5$ MHz: l'IM3 cade proprio sul segnale. La sua ampiezza è $\tfrac34\cdot5000\cdot0{,}01\cdot0{,}01^2 = 3{,}75$ mV, mentre il segnale utile in uscita è $60\cdot10\,\mu\text{V} = 0{,}6$ mV. L'interferenza è 6 volte (16 dB) più forte del segnale. <span class="small">Soluzioni nostre.</span></p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="IP3 e IP2">Il punto di intercetta IP3 (e IP2)</h2>
+
+<p>Per dare una specifica di intermodulazione indipendente dal livello del segnale si usa un trucco grafico. In un grafico in dB, uscita contro ingresso:</p>
+<ul>
+  <li>la fondamentale cresce con <strong>pendenza 1</strong> (1 dB in più in ingresso, 1 dB in più in uscita);</li>
+  <li>l'IM3 cresce con <strong>pendenza 3</strong> (va con il cubo).</li>
+</ul>
+<p>Prolungando le due rette (ignorando compressione e desensibilizzazione, che in realtà le piegano prima) si incontrano in un punto: il <strong>punto di intercetta del terzo ordine</strong> IP3. La sua ascissa è l'<strong>IIP3</strong> (riferito all'ingresso, in dBm), la sua ordinata l'<strong>OIP3</strong> (riferito all'uscita): OIP3 = IIP3 + G.</p>
+
+<div class="eq key" data-name="IP3">
+  <div class="tex">\left|\sy{a1}{\alpha_1}\sy{vIP3}{\hat v_{IP3}}\right| = \left|\frac34\sy{a3}{\alpha_3}\sy{vIP3}{\hat v_{IP3}}^3\right| \;\Rightarrow\; \sy{vIP3}{\hat v_{IP3}} = \sqrt{\frac43\left|\frac{\sy{a1}{\alpha_1}}{\sy{a3}{\alpha_3}}\right|} = \frac{\sy{v1dB}{\hat v_{1dB}}}{\sqrt{1-10^{-1/20}}},\qquad \sy{PIP3}{P_{IP3}} = \frac{\sy{P1dB}{P_{1dB}}}{1-10^{-1/20}}\;\hat=\;\mathrm{dB}(\sy{P1dB}{P_{1dB}}) + 9{,}6\,\mathrm{dB}</div>
+  <ul class="lg">
+    <li data-k="a1"><b>$\alpha_1$</b> guadagno lineare</li>
+    <li data-k="a3"><b>$\alpha_3$</b> coefficiente del 3° ordine</li>
+    <li data-k="vIP3"><b>$\hat v_{IP3}$</b> ampiezza di ciascuno dei due toni (uguali) alla quale IM3 e fondamentale sarebbero uguali <i class="u">V</i></li>
+    <li data-k="v1dB"><b>$\hat v_{1dB}$</b> ampiezza di compressione a 1 dB <i class="u">V</i></li>
+    <li data-k="PIP3"><b>$P_{IP3}$</b> potenza di ingresso corrispondente: l'IIP3 <i class="u">dBm</i></li>
+    <li data-k="P1dB"><b>$P_{1dB}$</b> punto di compressione a 1 dB <i class="u">dBm</i></li>
+  </ul>
+</div>
+
+<div class="warn"><span class="h">Attenzione alle costanti</span>
+<p>Nella slide l'espressione in potenza compare come $P_{IP3}=\frac{4}{3R_S}\left|\frac{\alpha_1}{\alpha_3}\right|$; con la convenzione $P=\hat v^2/(2R)$ usata per $P_{1dB}$ il coefficiente coerente sarebbe $\frac{2}{3R_S}$. Quello che conta, ed è la relazione da ricordare, è che tra IIP3 e P1dB c'è un rapporto fisso: <strong>IIP3 ≈ P1dB + 9,6 dB</strong> (per un blocco descritto da un polinomio di terzo grado).</p>
+</div>
+
+<div class="idea"><span class="h">Perché un punto "che non esiste" è così utile</span>
+<p>Nessuno misura mai l'amplificatore a IIP3: a quel livello sarebbe già saturo. Ma conoscendo l'IIP3 si calcola l'IM3 a <em>qualunque</em> livello, con una riga: siccome la distanza tra fondamentale e IM3 si riduce di 2 dB per ogni dB in più in ingresso, e si annulla all'IIP3,</p>
+<p style="text-align:center">$P_{IM3,in} = 3P_{in} - 2\,\mathrm{IIP3}$ (tutto in dBm, riferito all'ingresso).</p>
+<p>Esempio: due interferenti da −40 dBm in un LNA con IIP3 = −10 dBm producono un IM3 equivalente in ingresso di $-120+20 = -100$ dBm. Se il segnale utile è a −95 dBm, resta un rapporto segnale/interferenza di soli 5 dB.</p>
+</div>
+
+<h3>Come si misura l'IIP3</h3>
+<p>Si applicano due toni di uguale potenza $P_{in}$, si misurano con un analizzatore di spettro la fondamentale $P_{\omega_1}$ e il prodotto $P_{2\omega_1-\omega_2}$ in uscita, e si estrapola. La distanza $\Delta P$ tra le due righe si dimezza in ingresso perché le pendenze differiscono di 2:</p>
+
+<div class="eq key" data-name="Misura dell'IIP3">
+  <div class="tex">\Delta \sy{P}{P} = \sy{IIP3}{\mathrm{IIP3}} - \mathrm{dB}(\sy{Pin}{P_{in,\omega_1}}) = \tfrac12\left[\mathrm{dB}(\sy{Pw1}{P_{\omega_1}}) - \mathrm{dB}(\sy{Pim}{P_{2\omega_1-\omega_2}})\right]\quad\Rightarrow\quad \sy{IIP3}{\mathrm{IIP3}} = \mathrm{dB}(\sy{Pin}{P_{in,\omega_1}}) + \frac{\mathrm{dB}(\sy{Pw1}{P_{\omega_1}}) - \mathrm{dB}(\sy{Pim}{P_{2\omega_1-\omega_2}})}{2}</div>
+  <ul class="lg">
+    <li data-k="P"><b>$\Delta P$</b> distanza in ingresso tra il livello di prova e l'IIP3 <i class="u">dB</i></li>
+    <li data-k="IIP3"><b>IIP3</b> punto di intercetta del 3° ordine riferito all'ingresso <i class="u">dBm</i></li>
+    <li data-k="Pin"><b>$P_{in,\omega_1}$</b> potenza di ciascun tono in ingresso <i class="u">dBm</i></li>
+    <li data-k="Pw1"><b>$P_{\omega_1}$</b> potenza della fondamentale in uscita <i class="u">dBm</i></li>
+    <li data-k="Pim"><b>$P_{2\omega_1-\omega_2}$</b> potenza del prodotto IM3 in uscita <i class="u">dBm</i></li>
+  </ul>
+</div>
+
+<figure class="widget" id="w-ip3">
+  <figcaption><b>Il diagramma Pout contro Pin</b><span>Fondamentale (blu, pendenza 1, che poi si comprime) e IM3 (magenta, pendenza 3). Le rette tratteggiate si incontrano nel punto IP3. Sposta la potenza di prova: la lettura sotto rifà la misura dell'IIP3 come in laboratorio.</span></figcaption>
+</figure>
+
+<h3>Il secondo ordine: IP2</h3>
+<p>Allo stesso modo si definisce un punto di intercetta del <strong>secondo ordine</strong>, usando i prodotti di $\alpha_2$ (attorno a DC e a $2\omega$, crescono con pendenza 2). Si misura con un tono solo, guardando la seconda armonica (gli analizzatori di spettro non vedono la continua). Conta soprattutto nei ricevitori a conversione diretta, dove i prodotti del secondo ordine cadono in banda base (capitolo 09).</p>
+
+<div class="eq key" data-name="IP2">
+  <div class="tex">\sy{vIP2}{\hat v_{IP2}} = 2\left|\frac{\sy{a1}{\alpha_1}}{\sy{a2}{\alpha_2}}\right|,\qquad \Delta\sy{P}{P} = \sy{IIP2}{\mathrm{IIP2}} - \mathrm{dB}(\sy{Pin}{P_{in,\omega_0}}) = \mathrm{dB}(\sy{Pw0}{P_{\omega_0}}) - \mathrm{dB}(\sy{P2w}{P_{2\omega_0}}),\qquad \sy{IIP2}{\mathrm{IIP2}} = \mathrm{dB}(\sy{Pin}{P_{in,\omega_0}}) + \left[\mathrm{dB}(\sy{Pw0}{P_{\omega_0}}) - \mathrm{dB}(\sy{P2w}{P_{2\omega_0}})\right]</div>
+  <ul class="lg">
+    <li data-k="vIP2"><b>$\hat v_{IP2}$</b> ampiezza alla quale fondamentale ($\alpha_1\hat v$) e seconda armonica ($\tfrac12\alpha_2\hat v^2$) sarebbero uguali <i class="u">V</i></li>
+    <li data-k="a1"><b>$\alpha_1$</b> guadagno lineare</li>
+    <li data-k="a2"><b>$\alpha_2$</b> coefficiente del 2° ordine</li>
+    <li data-k="P"><b>$\Delta P$</b> distanza in ingresso dall'IIP2: qui la differenza di pendenza è 1, quindi non si divide per 2 <i class="u">dB</i></li>
+    <li data-k="IIP2"><b>IIP2</b> intercetta del 2° ordine riferita all'ingresso <i class="u">dBm</i></li>
+    <li data-k="Pin"><b>$P_{in,\omega_0}$</b> potenza del tono di prova <i class="u">dBm</i></li>
+    <li data-k="Pw0"><b>$P_{\omega_0}$</b> fondamentale in uscita <i class="u">dBm</i></li>
+    <li data-k="P2w"><b>$P_{2\omega_0}$</b> seconda armonica in uscita <i class="u">dBm</i></li>
+  </ul>
+</div>
+<p class="small">In potenza le slide scrivono $P_{IP2}=\frac{1}{R_S}\left|\frac{\alpha_1}{\alpha_2}\right|^2$; come per l'IP3, la costante dipende dalla convenzione su tensione di picco o efficace. Le formule di misura in dB sopra non ne dipendono.</p>
+
+<div class="exam"><span class="h">Per l'esame</span>
+<p>Pendenze: fondamentale 1, IM2 2, IM3 3. Quindi $\mathrm{IIP3} = P_{in} + \Delta P/2$ e $\mathrm{IIP2} = P_{in} + \Delta P$, dove $\Delta P$ è la distanza misurata in uscita tra fondamentale e prodotto. Relazioni: IIP3 ≈ P1dB + 9,6 dB; desensibilizzazione a 1 dB = P1dB − 3 dB; $\hat v_{1dB}\approx\sqrt{0{,}145|\alpha_1/\alpha_3|}$, $\hat v_{IP3}=\sqrt{\tfrac43|\alpha_1/\alpha_3|}$.</p>
+</div>
+
+<details class="check"><summary>Verifica veloce</summary><div class="body">
+<p>1. Due toni da −30 dBm; in uscita la fondamentale è a −10 dBm e l'IM3 a −70 dBm. IIP3? OIP3? <em>$\Delta P = 60$ dB, IIP3 = −30 + 30 = 0 dBm; il guadagno è 20 dB, OIP3 = +20 dBm.</em></p>
+<p>2. Un amplificatore ha P1dB = −20 dBm. Stima l'IIP3 e il punto di desensibilizzazione. <em>IIP3 ≈ −10,4 dBm; desensibilizzazione a 1 dB a −23 dBm.</em></p>
+<p>3. Se abbasso di 10 dB i due interferenti, di quanto cala l'IM3? <em>30 dB.</em></p>
+</div></details>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="IP3 in cascata">Amplificatori in cascata: IP3 e IP2</h2>
+
+<p>Come per il rumore, serve sapere la linearità di una catena a partire da quella dei blocchi. Si mettono due stadi in fila, $v_1 = \alpha_1v_{in}+\alpha_2v_{in}^2+\alpha_3v_{in}^3$ e $v_L = \beta_1v_1+\beta_2v_1^2+\beta_3v_1^3$, e si sostituisce il primo nel secondo tenendo i termini fino al terzo ordine:</p>
+
+<div class="eq" data-name="Coefficienti della cascata">
+  <div class="tex">\sy{vL}{v_L} \approx \underbrace{\sy{b1}{\beta_1}\sy{a1}{\alpha_1}}_{\sy{g1}{\gamma_1}}\sy{vin}{v_{in}} + \underbrace{\left[\sy{b1}{\beta_1}\sy{a2}{\alpha_2} + \sy{b2}{\beta_2}\sy{a1}{\alpha_1}^2\right]}_{\sy{g2}{\gamma_2}}\sy{vin}{v_{in}}^2 + \underbrace{\left[\sy{b1}{\beta_1}\sy{a3}{\alpha_3} + 2\sy{b2}{\beta_2}\sy{a2}{\alpha_2}\sy{a1}{\alpha_1} + \sy{b3}{\beta_3}\sy{a1}{\alpha_1}^3\right]}_{\sy{g3}{\gamma_3}}\sy{vin}{v_{in}}^3</div>
+  <ul class="lg">
+    <li data-k="vL"><b>$v_L$</b> uscita della cascata</li>
+    <li data-k="vin"><b>$v_{in}$</b> ingresso della cascata</li>
+    <li data-k="a1"><b>$\alpha_1,\alpha_2,\alpha_3$</b> coefficienti del primo stadio</li>
+    <li data-k="a2"><b>$\alpha_2$</b> 2° ordine del primo stadio</li>
+    <li data-k="a3"><b>$\alpha_3$</b> 3° ordine del primo stadio</li>
+    <li data-k="b1"><b>$\beta_1,\beta_2,\beta_3$</b> coefficienti del secondo stadio</li>
+    <li data-k="b2"><b>$\beta_2$</b> 2° ordine del secondo stadio</li>
+    <li data-k="b3"><b>$\beta_3$</b> 3° ordine del secondo stadio</li>
+    <li data-k="g1"><b>$\gamma_1$</b> guadagno lineare totale</li>
+    <li data-k="g2"><b>$\gamma_2$</b> 2° ordine della cascata</li>
+    <li data-k="g3"><b>$\gamma_3$</b> 3° ordine della cascata</li>
+  </ul>
+</div>
+<p class="small">Nella slide 3.51 il termine centrale di $\gamma_3$ compare come $\beta_2\alpha_2\alpha_1$; quello corretto (e usato nella slide 3.52) è $2\beta_2\alpha_2\alpha_1$, dal doppio prodotto nel quadrato.</p>
+
+<div class="eq key" data-name="IP3 di una cascata">
+  <div class="tex">\frac{1}{\sy{vIP3}{\hat v_{IP3}}^2} = \frac34\left|\frac{\sy{g3}{\gamma_3}}{\sy{g1}{\gamma_1}}\right| \approx \frac{1}{\sy{v1}{\hat v_{IP3,1}}^2} + \frac{\sy{GV1}{G_{V1}}^2}{\sy{v2}{\hat v_{IP3,2}}^2}\qquad\qquad \frac{1}{\sy{PIP3}{P_{IP3}}} = \frac{1}{\sy{P1}{P_{IP3,1}}} + \frac{\sy{G1}{G_{P,1}}}{\sy{P2}{P_{IP3,2}}} + \frac{\sy{G1}{G_{P,1}}\sy{G2}{G_{P,2}}}{\sy{P3}{P_{IP3,3}}} + \dots + \frac{\prod_{i=1}^{n-1}\sy{Gi}{G_{P,i}}}{\sy{Pn}{P_{IP3,n}}}</div>
+  <ul class="lg">
+    <li data-k="vIP3"><b>$\hat v_{IP3}$</b> ampiezza IP3 della cascata, riferita all'ingresso <i class="u">V</i></li>
+    <li data-k="g1"><b>$\gamma_1$</b>, <b>$\gamma_3$</b> coefficienti della cascata</li>
+    <li data-k="g3"><b>$\gamma_3$</b> 3° ordine della cascata</li>
+    <li data-k="v1"><b>$\hat v_{IP3,1}$</b> IP3 del primo stadio</li>
+    <li data-k="v2"><b>$\hat v_{IP3,2}$</b> IP3 del secondo stadio</li>
+    <li data-k="GV1"><b>$G_{V1}$</b> guadagno di tensione del primo stadio ($=\alpha_1$)</li>
+    <li data-k="PIP3"><b>$P_{IP3}$</b> IIP3 della cascata in potenza (lineare, non dB!) <i class="u">W</i></li>
+    <li data-k="P1"><b>$P_{IP3,1}$</b> IIP3 del primo stadio <i class="u">W</i></li>
+    <li data-k="P2"><b>$P_{IP3,2}$</b> IIP3 del secondo stadio <i class="u">W</i></li>
+    <li data-k="P3"><b>$P_{IP3,3}$</b> IIP3 del terzo stadio <i class="u">W</i></li>
+    <li data-k="Pn"><b>$P_{IP3,n}$</b> IIP3 dell'ultimo stadio <i class="u">W</i></li>
+    <li data-k="G1"><b>$G_{P,1}$</b> guadagno di potenza del primo stadio (lineare)</li>
+    <li data-k="G2"><b>$G_{P,2}$</b> guadagno del secondo stadio</li>
+    <li data-k="Gi"><b>$G_{P,i}$</b> guadagni degli stadi che precedono l'ultimo</li>
+  </ul>
+</div>
+
+<div class="idea"><span class="h">Friis al contrario</span>
+<p>Per il rumore, il guadagno davanti a uno stadio <em>riduce</em> il suo peso. Per la linearità, lo <em>aumenta</em>: lo stadio successivo riceve un segnale più grande, quindi va in non linearità prima, e il suo IIP3 riferito all'ingresso della catena si abbassa di $G_1$. Il risultato è un compromesso fondamentale del progetto RF: tanto guadagno all'inizio aiuta il rumore ma peggiora la linearità; gli <strong>ultimi</strong> stadi tendono a dominare la linearità, i <strong>primi</strong> il rumore. (Il termine $\tfrac{3\beta_2\alpha_2}{2\beta_1}$, dovuto ai prodotti del secondo ordine, nell'approssimazione viene trascurato.)</p>
+</div>
+
+<div class="eq" data-name="IP2 di una cascata">
+  <div class="tex">\frac{1}{\sy{vIP2}{\hat v_{IP2}}} = \frac{\sy{g2}{\gamma_2}}{2\sy{g1}{\gamma_1}} = \frac{1}{2\sy{a1}{\alpha_1}/\sy{a2}{\alpha_2}} + \frac{\sy{a1}{\alpha_1}}{2\sy{b1}{\beta_1}/\sy{b2}{\beta_2}} = \frac{1}{\sy{v1}{\hat v_{IP2,1}}} + \frac{\sy{GV1}{G_{V1}}}{\sy{v2}{\hat v_{IP2,2}}},\qquad \sy{PIP2}{P_{IP2}} = \frac{\sy{P1}{P_{IP2,1}}}{\left(1 + \sqrt{\sy{GP1}{G_{P1}}\dfrac{\sy{P1}{P_{IP2,1}}}{\sy{P2}{P_{IP2,2}}}}\right)^2}</div>
+  <ul class="lg">
+    <li data-k="vIP2"><b>$\hat v_{IP2}$</b> IP2 della cascata in ampiezza</li>
+    <li data-k="g2"><b>$\gamma_2$</b>, <b>$\gamma_1$</b> coefficienti della cascata</li>
+    <li data-k="g1"><b>$\gamma_1$</b> guadagno totale</li>
+    <li data-k="a1"><b>$\alpha_1,\alpha_2$</b> primo stadio</li>
+    <li data-k="a2"><b>$\alpha_2$</b> 2° ordine primo stadio</li>
+    <li data-k="b1"><b>$\beta_1,\beta_2$</b> secondo stadio</li>
+    <li data-k="b2"><b>$\beta_2$</b> 2° ordine secondo stadio</li>
+    <li data-k="v1"><b>$\hat v_{IP2,1}$</b>, <b>$\hat v_{IP2,2}$</b> IP2 dei singoli stadi</li>
+    <li data-k="v2"><b>$\hat v_{IP2,2}$</b> IP2 del secondo stadio</li>
+    <li data-k="GV1"><b>$G_{V1}$</b> guadagno di tensione del primo stadio</li>
+    <li data-k="PIP2"><b>$P_{IP2}$</b> IIP2 della cascata in potenza (lineare)</li>
+    <li data-k="P1"><b>$P_{IP2,1}$</b> IIP2 primo stadio</li>
+    <li data-k="P2"><b>$P_{IP2,2}$</b> IIP2 secondo stadio</li>
+    <li data-k="GP1"><b>$G_{P1}$</b> guadagno di potenza del primo stadio</li>
+  </ul>
+</div>
+<p>Anche qui il guadagno del primo stadio peggiora il contributo del secondo. La differenza è che per l'IP2 si sommano le <em>ampiezze</em> (inverse), non i quadrati.</p>
+</section>
+
+<!-- ============================================================ -->
+<section>
+<h2 data-short="Level plan">Il level plan</h2>
+
+<p>Lo standard (GSM, UMTS, LTE…) fissa le specifiche del ricevitore intero: sensibilità, quindi cifra di rumore totale; resistenza agli interferenti, quindi IIP3; guadagno. Il progettista deve <strong>distribuirle</strong> lungo la catena: quanto guadagno, quanto rumore e quanta linearità chiedere a ogni blocco. Il procedimento è iterativo:</p>
+<ol>
+  <li>si scrivono gain, NF e IIP3 di ogni blocco in una tabella;</li>
+  <li>si calcolano guadagno, NF e IIP3 della cascata (Friis per il rumore, la formula sopra per l'IP3);</li>
+  <li>si aggiustano le specifiche dei blocchi finché la catena rispetta le specifiche di sistema.</li>
+</ol>
+
+<figure class="diagram">
+<svg viewBox="0 0 900 160" role="img" aria-label="Catena ricevente del level plan">
+  <defs><marker id="a6e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs>
+  <g data-tip="Filtro di preselezione: seleziona la banda del sistema. Passivo: G = −2 dB, NF = 2 dB, IIP3 altissimo (100 dBm, cioè lineare)."><rect class="blk d" x="20" y="50" width="120" height="56" rx="6"/><text x="80" y="76" text-anchor="middle">preselezione</text><text x="80" y="94" text-anchor="middle" class="muted">−2 dB / 2 dB</text></g>
+  <g data-tip="LNA: G = 15 dB, NF = 2 dB, IIP3 = −12 dBm."><rect class="blk b" x="170" y="50" width="120" height="56" rx="6"/><text x="230" y="76" text-anchor="middle">LNA</text><text x="230" y="94" text-anchor="middle" class="muted">15 dB / 2 dB</text></g>
+  <g data-tip="Filtro d'immagine: G = −6 dB, NF = 6 dB."><rect class="blk d" x="320" y="50" width="120" height="56" rx="6"/><text x="380" y="76" text-anchor="middle">filtro immagine</text><text x="380" y="94" text-anchor="middle" class="muted">−6 dB / 6 dB</text></g>
+  <g data-tip="Mixer: G = 5 dB, NF = 12 dB, IIP3 = 5 dBm."><rect class="blk b" x="470" y="50" width="120" height="56" rx="6"/><text x="530" y="76" text-anchor="middle">mixer</text><text x="530" y="94" text-anchor="middle" class="muted">5 dB / 12 dB</text></g>
+  <g data-tip="Filtro di preselezione di canale: G = −5 dB, NF = 5 dB."><rect class="blk d" x="620" y="50" width="120" height="56" rx="6"/><text x="680" y="76" text-anchor="middle">filtro di canale</text><text x="680" y="94" text-anchor="middle" class="muted">−5 dB / 5 dB</text></g>
+  <g data-tip="Chip demodulatore (VGA, mixer I/Q, filtro di selezione, ADC). Visto dal bordo del chip: G = 32 dB, NF = 39,3 dB, IIP3 = −14,5 dBm."><rect class="blk a" x="770" y="50" width="110" height="56" rx="6"/><text x="825" y="76" text-anchor="middle">demodulatore</text><text x="825" y="94" text-anchor="middle" class="muted">chip I/Q + ADC</text></g>
+  <path class="wire" d="M140 78 H168 M290 78 H318 M440 78 H468 M590 78 H618 M740 78 H768" marker-end="url(#a6e)"/>
+  <text x="400" y="140" text-anchor="middle" class="muted">G / NF di ogni blocco (slide RF-2, 3.57 e 3.64). Passa sui blocchi.</text>
+</svg>
+</figure>
+
+<p>Nella tabella delle slide le righe "cascade NF" e "cascade IIP3" si leggono come la catena vista <strong>da quel blocco fino all'uscita</strong>: il primo valore (7,6 dB, −10,6 dBm) è quello dell'intero ricevitore, l'ultimo è quello del solo blocco finale. Il calcolatore della sezione su Friis mostra entrambe le letture; caricando il preset delle slide si ritrovano 7,6 / 5,6 / 18,2 / 12,2 / 5,0 dB e −10,6 / −12,6 / 11,0 / 5,0 dBm.</p>
+
+<h3>Dentro il chip: niente adattamento</h3>
+<p>Fuori dal chip tutto è adattato a 50 Ω e si ragiona in potenze. Dentro un chip CMOS no: le impedenze non sono ben definite, quindi non c'è adattamento di potenza e <strong>la formula di Friis non si può usare</strong>. Rumore, IP3 e guadagno vanno espressi in <em>tensioni</em>. Le ipotesi tipiche: ingresso dei blocchi ad alta impedenza, uscita a bassa impedenza. Allora la sorgente di corrente di rumore equivalente si può trascurare (è cortocircuitata dalla bassa resistenza d'uscita dello stadio precedente; l'ipotesi cade ad alta frequenza su nodi molto capacitivi) e ogni blocco si descrive con una <strong>tensione di rumore equivalente riferita all'ingresso</strong> (in nV/√Hz), indipendente in prima approssimazione dalle impedenze ($R_{a,n}\ll R_{i,n+1}$). Solo il bordo del chip ha un'impedenza ben definita (50 Ω): lì si riconvertono le tensioni in potenze.</p>
+
+<div class="eq" data-name="Rumore riportato all'ingresso del chip">
+  <div class="tex">\begin{aligned}
+  \sy{vni2}{v_{ni,2}} &amp;= \sy{vn2}{v_{n,2}}\,\frac{\sy{Ri1}{R_{i,1}}+\sy{RS}{R_S}}{\sy{Ri1}{R_{i,1}}}\,\frac{1}{\sy{AV1}{A_{V1}}},\qquad \sy{vni3}{v_{ni,3}} = \sy{vn3}{v_{n,3}}\,\frac{\sy{Ri1}{R_{i,1}}+\sy{RS}{R_S}}{\sy{Ri1}{R_{i,1}}}\,\frac{1}{\sy{AV1}{A_{V1}}}\,\frac{\sy{Ro1}{R_{o,1}}+\sy{Ri2}{R_{i,2}}}{\sy{Ri2}{R_{i,2}}}\,\frac{1}{\sy{AV2}{A_{V2}}}\\
+  \sy{vnit}{v_{n,i}}^2 &amp;= \sy{vni1}{v_{ni,1}}^2+\sy{vni2}{v_{ni,2}}^2+\sy{vni3}{v_{ni,3}}^2 \approx \sy{vn1}{v_{n,1}}^2 + \left(\frac{\sy{Ri1}{R_{i,1}}+\sy{RS}{R_S}}{\sy{Ri1}{R_{i,1}}}\right)^2\left(\frac{\sy{vn2}{v_{n,2}}^2}{\sy{AV1}{A_{V1}}^2} + \frac{\sy{vn3}{v_{n,3}}^2}{\sy{AV1}{A_{V1}}^2\sy{AV2}{A_{V2}}^2}\right)
+  \end{aligned}</div>
+  <ul class="lg">
+    <li data-k="vni2"><b>$v_{ni,2}$</b> rumore del secondo blocco riportato all'ingresso della catena <i class="u">V/√Hz</i></li>
+    <li data-k="vni3"><b>$v_{ni,3}$</b> rumore del terzo blocco riportato all'ingresso <i class="u">V/√Hz</i></li>
+    <li data-k="vni1"><b>$v_{ni,1}$</b> rumore del primo blocco (già all'ingresso)</li>
+    <li data-k="vn1"><b>$v_{n,1}$</b> tensione di rumore equivalente d'ingresso del blocco 1</li>
+    <li data-k="vn2"><b>$v_{n,2}$</b> tensione di rumore equivalente del blocco 2, al suo ingresso</li>
+    <li data-k="vn3"><b>$v_{n,3}$</b> tensione di rumore equivalente del blocco 3</li>
+    <li data-k="vnit"><b>$v_{n,i}$</b> rumore totale riferito all'ingresso: si sommano i quadrati perché le sorgenti sono scorrelate</li>
+    <li data-k="Ri1"><b>$R_{i,1}$</b> resistenza d'ingresso del chip <i class="u">Ω</i></li>
+    <li data-k="RS"><b>$R_S$</b> resistenza della sorgente <i class="u">Ω</i></li>
+    <li data-k="Ro1"><b>$R_{o,1}$</b> resistenza d'uscita del blocco 1 <i class="u">Ω</i></li>
+    <li data-k="Ri2"><b>$R_{i,2}$</b> resistenza d'ingresso del blocco 2 <i class="u">Ω</i></li>
+    <li data-k="AV1"><b>$A_{V1}$</b> guadagno di tensione del blocco 1</li>
+    <li data-k="AV2"><b>$A_{V2}$</b> guadagno di tensione del blocco 2</li>
+  </ul>
+</div>
+
+<div class="eq" data-name="Fattore di rumore equivalente al bordo del chip (ingresso adattato, Ri,1 = RS)">
+  <div class="tex">\sy{vnit}{v_{n,i}}^2 \approx \sy{vn1}{v_{n,1}}^2 + 4\left(\frac{\sy{vn2}{v_{n,2}}^2}{\sy{AV1}{A_{V1}}^2}+\frac{\sy{vn3}{v_{n,3}}^2}{\sy{AV1}{A_{V1}}^2\sy{AV2}{A_{V2}}^2}\right),\qquad \sy{F}{F} = 1 + \frac{\sy{vnit}{v_{n,i}}^2 + \sy{in}{i_n}^2\sy{RS}{R_S}^2}{4\sy{k}{k}\sy{T}{T}\sy{RS}{R_S}} \approx \underbrace{1 + \frac{\sy{vn1}{v_{n,1}}^2}{4\sy{k}{k}\sy{T}{T}\sy{RS}{R_S}}}_{\sy{F1}{F_1}} + \frac{\dfrac{\sy{vn2}{v_{n,2}}^2}{\sy{AV1}{A_{V1}}^2}+\dfrac{\sy{vn3}{v_{n,3}}^2}{\sy{AV1}{A_{V1}}^2\sy{AV2}{A_{V2}}^2}}{\sy{k}{k}\sy{T}{T}\sy{RS}{R_S}}</div>
+  <ul class="lg">
+    <li data-k="vnit"><b>$v_{n,i}$</b> rumore totale riferito all'ingresso</li>
+    <li data-k="vn1"><b>$v_{n,1}$</b>, <b>$v_{n,2}$</b>, <b>$v_{n,3}$</b> rumori dei blocchi</li>
+    <li data-k="vn2"><b>$v_{n,2}$</b> rumore del blocco 2</li>
+    <li data-k="vn3"><b>$v_{n,3}$</b> rumore del blocco 3</li>
+    <li data-k="AV1"><b>$A_{V1}$</b>, <b>$A_{V2}$</b> guadagni di tensione</li>
+    <li data-k="AV2"><b>$A_{V2}$</b> guadagno del blocco 2</li>
+    <li data-k="in"><b>$i_n$</b> corrente di rumore equivalente (qui trascurata) <i class="u">A/√Hz</i></li>
+    <li data-k="RS"><b>$R_S$</b> resistenza della sorgente (50 Ω)</li>
+    <li data-k="k"><b>$k$</b> Boltzmann</li>
+    <li data-k="T"><b>$T$</b> 290 K</li>
+    <li data-k="F"><b>$F$</b> fattore di rumore del chip visto dal suo ingresso a 50 Ω</li>
+    <li data-k="F1"><b>$F_1$</b> contributo del primo blocco</li>
+  </ul>
+</div>
+<p>Il denominatore $4kTR_S$ è il quadrato della tensione di rumore della sorgente; il fattore 4 che compare a moltiplicare i blocchi successivi viene dal partitore d'ingresso adattato ($\frac{R_{i,1}+R_S}{R_{i,1}} = 2$).</p>
+
+<div class="eq" data-name="IIP3 in tensione e conversione al bordo del chip">
+  <div class="tex">\left(\frac{1}{\sy{V}{V_{IIP3}}}\right)^2 = \left(\frac{1}{\sy{V1}{V_{IIP3,1}}}\right)^2 + \left(\frac{\sy{AV1}{A_{V1}}}{\sy{V2}{V_{IIP3,2}}}\right)^2 + \left(\frac{\sy{AV1}{A_{V1}}\sy{AV2}{A_{V2}}}{\sy{V3}{V_{IIP3,3}}}\right)^2 + \dots,\qquad \sy{P}{P_{IIP3}} = \frac{\sy{Vr}{V_{IIP3,rms}}^2}{\sy{Ri1}{R_{i,1}}}</div>
+  <ul class="lg">
+    <li data-k="V"><b>$V_{IIP3}$</b> IIP3 della cascata on-chip, come tensione <i class="u">V</i></li>
+    <li data-k="V1"><b>$V_{IIP3,1}$</b> IIP3 in tensione del blocco 1</li>
+    <li data-k="V2"><b>$V_{IIP3,2}$</b> del blocco 2</li>
+    <li data-k="V3"><b>$V_{IIP3,3}$</b> del blocco 3</li>
+    <li data-k="AV1"><b>$A_{V1}$</b>, <b>$A_{V2}$</b> guadagni di tensione</li>
+    <li data-k="AV2"><b>$A_{V2}$</b> guadagno del blocco 2</li>
+    <li data-k="P"><b>$P_{IIP3}$</b> IIP3 in potenza al bordo del chip <i class="u">W</i></li>
+    <li data-k="Vr"><b>$V_{IIP3,rms}$</b> IIP3 in tensione efficace <i class="u">V</i></li>
+    <li data-k="Ri1"><b>$R_{i,1}$</b> resistenza d'ingresso del chip (50 Ω)</li>
+  </ul>
+</div>
+
+<div class="example"><span class="h">Esempio delle slide: il chip demodulatore (slide 3.63–3.64)</span>
+<p>Il chip (VGA, mixer I/Q, filtro di selezione di canale, ADC) viene analizzato in tensioni: guadagno complessivo 32 dB, rumore d'ingresso equivalente, IIP3 della cascata di −27,5 dBV<sub>rms</sub>. Al bordo del chip, su 50 Ω: $V = 10^{-27{,}5/20} = 42$ mV, $P = V^2/50 = 35{,}6\,\mu$W = <strong>−14,5 dBm</strong>; la cifra di rumore equivalente vale 39,3 dB. Il chip diventa così un "blocco" qualsiasi (G = 32 dB, NF = 39,3 dB, IIP3 = −14,5 dBm) da mettere in coda al level plan esterno. Con lui la catena completa ha IIP3 = −21,8 dBm (si ritrova nel calcolatore con il preset a sei stadi).</p>
+</div>
+
+<div class="warn"><span class="h">Un level plan vero deve anche…</span>
+<p>…includere l'intermodulazione del secondo ordine (si tratta come quella del terzo); riportare l'SNR in uscita da ogni blocco; tenere conto dell'effetto dei filtri. Quest'ultimo è importante per l'IP3 e l'IP2 in cascata: se un filtro attenua gli interferenti prima di un blocco, quel blocco vede interferenti più deboli e la sua non linearità pesa meno di quanto dica la formula.</p>
+</div>
+
+<div class="exam"><span class="h">Riassunto da portare all'esame</span>
+<ul>
+  <li>Rumore: $kT=-174$ dBm/Hz, $P_n = kTB$, $F = snr_{in}/snr_{out}$, $P_{n,out}=GFkTB$, Friis $F=F_1+\frac{F_2-1}{G_1}+\dots$ (in lineare!), sensibilità $=-174+10\log B+NF+SNR$.</li>
+  <li>Mixer: $f_{IF}=f_{RF}-f_{LO}$, immagine a $2f_{IF}$ dal segnale utile, IRR con $\Delta$ ed $\varepsilon$ (30–40 dB tipici).</li>
+  <li>Non linearità: modello $\alpha_0..\alpha_3$; guadagno compresso $\alpha_1+\frac34\alpha_3\hat v^2$; $\hat v_{1dB}=\sqrt{0{,}145|\alpha_1/\alpha_3|}$; IIP3 = P1dB + 9,6 dB; desensibilizzazione = P1dB − 3 dB; IM3 a $2\omega_1-\omega_2$ con ampiezza $\frac34\alpha_3\hat v_1^2\hat v_2$, pendenza 3; IIP3 = $P_{in}+\Delta P/2$, IIP2 = $P_{in}+\Delta P$.</li>
+  <li>Cascata: $\frac{1}{P_{IP3}}=\frac{1}{P_{IP3,1}}+\frac{G_1}{P_{IP3,2}}+\dots$; il guadagno davanti aiuta il rumore e peggiora la linearità.</li>
+</ul>
+</div>
+</section>
+
+</main>
+</body>
+</html>

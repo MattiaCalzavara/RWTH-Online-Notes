@@ -7,21 +7,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fira+Code:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<script src="js/theme.js"></script>
-<link rel="stylesheet" href="css/style.css?v=5">
-<link rel="stylesheet" href="css/demos-ch1.css?v=5">
-<link rel="stylesheet" href="css/demos-ch234.css?v=5">
-<link rel="stylesheet" href="../../assets/study-quizzes.css">
-<script defer src="../../assets/study-quizzes.js"></script>
-<script defer src="js/quizzes.js?v=2"></script>
+<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/demos-ch1.css?v=4">
+<link rel="stylesheet" href="css/demos-ch234.css?v=4">
+<link rel="stylesheet" href="css/demos-ch56.css?v=11">
 </head>
 <body>
 <div class="progress-bar"></div>
-<div class="notes-controls">
-  <a class="btn course-home" href="../../index.html" aria-label="Torna al menu principale" title="Tutti i corsi">←</a>
-  <button class="btn menu-btn" type="button" aria-label="Indice">☰ Indice</button>
-  <button class="btn theme-toggle" type="button" data-theme-toggle aria-label="Tema scuro" aria-pressed="false" title="Tema scuro" hidden>☾</button>
-</div>
+<button class="menu-btn" aria-label="Indice">☰ Indice</button>
 <div class="layout">
 <nav class="sidebar">
   <div class="brand">Graph Decompositions<small>and Algorithmic Applications · appunti interattivi</small></div>
@@ -34,21 +27,19 @@
 
 <!-- ===================================================================== -->
 <header class="hero" id="top">
-  <h1>Graph Decompositions<br><span style="font-size:.62em;color:var(--ink-soft)">appunti interattivi · capitoli 1–5</span></h1>
+  <h1>Graph Decompositions<br><span style="font-size:.62em;color:var(--ink-soft)">appunti interattivi · capitoli 1–6</span></h1>
   <p class="lead">Una tree decomposition è un modo di <b>vedere un grafo come se fosse un albero</b>: lo spezzi in pezzetti (le <i>bag</i>) incollati tra loro lungo una struttura ad albero. Quanto grandi devono essere i pezzetti? Questo numero — il <b>tree width</b> — governa sia la struttura del grafo sia quanto è facile risolverci sopra problemi difficili.</p>
   <div class="goal">
     <b>Come usare questa pagina.</b>
     Passa il mouse su <b>qualsiasi simbolo</b> nelle formule (es. $\B$, $\Binv(v)$, $\sep(st)$, $\tw(\G)$): compare cosa significa.
-    I riquadri <span class="pill" style="background:var(--red);color:var(--on-accent)">▶</span> sono <b>demo interattive</b>.
+    I riquadri <span class="pill" style="background:var(--red);color:#fff">▶</span> sono <b>demo interattive</b>.
     Le dimostrazioni sono chiuse in tendine <span class="pill">▸ Dimostrazione</span>: ognuna inizia con l'<b>idea</b> in parole semplici.
     Ogni enunciato ha un link <span class="pill">↗ mappa</span> che lo apre nella <a href="theorems.html">mappa dei teoremi</a>, dove vedi cosa implica cosa.
   </div>
   <div class="intuition"><b>Il filo rosso del corso.</b> Tutto ruota intorno a una sola grandezza vista da quattro angolazioni diverse:
   $$\tw(\G)+1 \;=\; \mcn(\G) \;=\; \cn(\G) \;=\; \bn(\G)$$
-  <b>tree decomposition</b> (struttura) = <b>poliziotti che vincono in modo monotono</b> (gioco) = <b>poliziotti che vincono</b> = <b>bramble</b> (ostacolo). Le decomposizioni danno <i>upper bound</i> (“si può fare con width $k$”), i bramble danno <i>lower bound</i> (“non si può fare meglio”). I capitoli 1–3 costruiscono gli strumenti, il capitolo 4 dimostra la dualità e il <a href="#ch5">capitolo 5</a> la usa per studiare la complessità del tree width.</div>
+  <b>tree decomposition</b> (struttura) = <b>poliziotti che vincono in modo monotono</b> (gioco) = <b>poliziotti che vincono</b> = <b>bramble</b> (ostacolo). Le decomposizioni danno <i>upper bound</i> (“si può fare con width $k$”), i bramble danno <i>lower bound</i> (“non si può fare meglio”). Capitoli 1–3 costruiscono gli strumenti, il capitolo 4 chiude il cerchio. Il capitolo 5 si chiede quanto costa <b>calcolare</b> il tree width (NP-difficile, ma approssimabile in tempo $2^{O(k)}n^2$), il capitolo 6 lo <b>usa</b>: con una decomposizione di width $k$ molti problemi NP-difficili si risolvono in tempo $2^{O(k)}\cdot n$ con la programmazione dinamica.</div>
 </header>
-
-<div class="study-overview" data-study-overview hidden></div>
 
 <!-- ===================================================================== -->
 <h1 class="chapter-title" id="ch0" data-toc="0 · Notazione"><span class="num">0</span>Notazione essenziale</h1>
@@ -106,7 +97,7 @@ $\Binv(X)$ = i nodi che “toccano” $X$; $\B(S)$ = tutti i vertici che vivono 
 
 <div class="demo" data-demo="td-basics"></div>
 
-<h3 id="td-examples">Esempi da ricordare</h3>
+<h3>Esempi da ricordare</h3>
 <div class="grid2">
 <div class="box ex"><div class="label">Alberi</div><p>Un albero ha una decomposizione con una bag per arco: $\{1,2\},\{1,3\},\{2,5\},\dots$ attaccate come l'albero stesso. Bag di taglia 2 ⇒ width 1.</p></div>
 <div class="box ex"><div class="label">$K_4$ e la decomposizione banale</div><p><b>Ogni</b> grafo ha la decomposizione banale: un solo nodo con bag $\VG$. $K_4$ ha “solo” quella (a meno di bag ridondanti): ogni cricca deve stare in una bag (Lemma 1.6).</p></div>
@@ -116,7 +107,7 @@ $\Binv(X)$ = i nodi che “toccano” $X$; $\B(S)$ = tutti i vertici che vivono 
 
 <div class="demo" data-demo="td-builder"></div>
 
-<h3 id="td-separators">Coni e separatori</h3>
+<h3>Coni e separatori</h3>
 <div class="box def" id="def-cones">
   <div class="label">Coni e separatori <span class="name">(slide 1.9)</span></div>
   <p>Sia $\TD$ una tree decomposition di $\G$. Per ogni arco $st\in\ET$ siano $\Tst{t}{s}$ e $\Tst{s}{t}$ le due componenti di $\T-st$, con $s\in\Tst{t}{s}$ e $t\in\Tst{s}{t}$.</p>
@@ -159,7 +150,7 @@ $\Binv(X)$ = i nodi che “toccano” $X$; $\B(S)$ = tutti i vertici che vivono 
 </div>
 <div class="intuition"><b>Perché “−1”?</b> Così gli alberi (bag di taglia 2) hanno width <b>1</b>, e la width di $K_n$ è $n-1$. Width piccola = “il grafo è localmente piccolo e globalmente ad albero”. Adhesion piccola = “il grafo si spezza facilmente lungo pochi vertici” (es. nel capitolo 2: adhesion ≤ 1 lungo i cutvertex).</div>
 
-<h3 id="td-helly">La proprietà di Helly per gli alberi</h3>
+<h3>La proprietà di Helly per gli alberi</h3>
 <div class="box lemma" id="lemma-1.4">
   <div class="label">Lemma 1.4 <span class="name">proprietà di Helly per alberi</span></div>
   <p>Sia $\T$ un albero e $(S_i)_{i\in I}$ una famiglia di sottoinsiemi <b>connessi</b> di $\VT$ tali che $S_i\cap S_j\neq\emptyset$ per ogni $i,j\in I$. Allora $\bigcap_{i\in I} S_i\neq\emptyset$.</p>
@@ -453,7 +444,7 @@ $\Binv(X)$ = i nodi che “toccano” $X$; $\B(S)$ = tutti i vertici che vivono 
 </div>
 <p>Il resto della sezione è la dimostrazione: una <b>DFS arricchita</b> (Hopcroft–Tarjan).</p>
 
-<h3 id="dfs-low">Alberi DFS e la funzione low</h3>
+<h3>Alberi DFS e la funzione low</h3>
 <div class="box def" id="def-2.11">
   <div class="label">Definizione 2.11 <span class="name">albero DFS, backedge</span></div>
   <p>Sia $\G$ connesso. Un albero ricoprente radicato $\T$ è un <b>albero DFS</b> se per ogni arco $vw\in\EG$ vale $w\anc v$ oppure $v\anc w$ (gli estremi sono sempre <b>confrontabili</b>: antenato/discendente). Un arco orientato $(v,w)$ è un <b>backedge</b> se $w\sanc v$ e $(w,v)\notin\ET$.</p>
@@ -532,7 +523,7 @@ $\Binv(X)$ = i nodi che “toccano” $X$; $\B(S)$ = tutti i vertici che vivono 
 </div>
 <div class="intuition"><b>Upper bound vs lower bound.</b> Per dire $\tw(\G)\le k$ basta <b>esibire</b> una decomposizione. Per dire $\tw(\G)\ge k$ bisogna escludere <b>tutte</b> le decomposizioni — molto più difficile! Come si dimostra $\tw(C_n)\ge2$? Strumenti: cricche (Lemma 1.6), <b>minori</b> (qui sotto), separatori bilanciati (§3.2), poliziotti e bramble (cap. 4).</div>
 
-<h3 id="tw-minors">Minori</h3>
+<h3>Minori</h3>
 <div class="box def" id="def-minor">
   <div class="label">Minori e minor model</div>
   <p>$\H$ è un <b>minore</b> di $\G$ se si ottiene da $\G$ (1) cancellando archi, (2) cancellando vertici, (3) contraendo archi.</p>
@@ -563,7 +554,7 @@ $\Binv(X)$ = i nodi che “toccano” $X$; $\B(S)$ = tutti i vertici che vivono 
 
 <div class="demo" data-demo="minors"></div>
 
-<h3 id="tw-obstructions">Tree width piccolo e minori proibiti</h3>
+<h3>Tree width piccolo e minori proibiti</h3>
 <div class="box def" id="def-hadwiger"><div class="label">Numero di Hadwiger</div><p>$\had(\G)$ è il massimo $n$ tale che $K_n$ è un minore di $\G$.</p></div>
 
 <div class="grid2">
@@ -633,7 +624,7 @@ $\Binv(X)$ = i nodi che “toccano” $X$; $\B(S)$ = tutti i vertici che vivono 
 
 <div class="demo" data-demo="series-parallel"></div>
 
-<h3 id="tw-grids">Griglie</h3>
+<h3>Griglie</h3>
 <div class="box def" id="def-grid">
   <div class="label">Griglia $G_{m,n}$</div>
   $$V(\Gmn{m}{n})=[m]\times[n],\qquad E(\Gmn{m}{n})=\Big\{(i,j)(k,\ell)\;\Big|\; (i=k \wedge |j-\ell|=1)\ \vee\ (|i-k|=1\wedge j=\ell)\Big\}.$$
@@ -641,7 +632,7 @@ $\Binv(X)$ = i nodi che “toccano” $X$; $\B(S)$ = tutti i vertici che vivono 
 </div>
 <div class="demo" data-demo="grid-td"></div>
 
-<h3 id="tw-ktrees">$k$-alberi: i grafi massimali di tree width $k$</h3>
+<h3>$k$-alberi: i grafi massimali di tree width $k$</h3>
 <div class="box def" id="def-3.9">
   <div class="label">Definizione 3.9 <span class="name">$k$-albero</span></div>
   <ol><li>Una $(k+1)$-cricca è un $k$-albero.</li><li>Se $\G$ è un $k$-albero, $u_1,\dots,u_k$ inducono una $k$-cricca in $\G$ e $v$ è un vertice nuovo, allora $\G+\{v\}+\{u_1v,\dots,u_kv\}$ è un $k$-albero.</li></ol>
@@ -668,7 +659,7 @@ $\Binv(X)$ = i nodi che “toccano” $X$; $\B(S)$ = tutti i vertici che vivono 
 
 <div class="demo" data-demo="ktree"></div>
 
-<h3 id="tw-sparsity">Tree width piccolo ⇒ grafo sparso</h3>
+<h3>Tree width piccolo ⇒ grafo sparso</h3>
 <div class="box thm" id="thm-3.12"><div class="label">Teorema 3.12</div><p>Ogni grafo soddisfa $|\EG|\le|G|\cdot\tw(\G)$.</p></div>
 <div class="box lemma" id="lemma-3.13"><div class="label">Lemma 3.13</div><p>Ogni grafo non vuoto ha un vertice $v$ con $\deg(v)\le\tw(\G)$.</p></div>
 <details class="proof"><summary>Dimostrazione <span class="tag">facile</span></summary><div class="proof-body">
@@ -678,7 +669,7 @@ $\Binv(X)$ = i nodi che “toccano” $X$; $\B(S)$ = tutti i vertici che vivono 
 </div></details>
 <div class="intuition">Il viceversa è <b>falso</b>: esistono grafi sparsi (grado 3!) con tree width enorme, gli <i>expander</i>. Tree width piccolo è molto più forte di “pochi archi”.</div>
 
-<h3 id="tw-structural">Due teoremi giganti (senza dimostrazione)</h3>
+<h3>Due teoremi giganti (senza dimostrazione)</h3>
 <div class="box thm" id="thm-excluded-grid">
   <div class="label">Excluded Grid Theorem <span class="name">Robertson & Seymour (1986)</span></div>
   <p>Esiste una funzione $f:\mathbb N\to\mathbb N$ tale che ogni grafo di tree width almeno $f(n)$ contiene $\Gmn{n}{n}$ come minore. ($f$ può essere scelta polinomiale: Chekuri & Chuzhoy, 2014.)</p>
@@ -909,7 +900,7 @@ $\Binv(X)$ = i nodi che “toccano” $X$; $\B(S)$ = tutti i vertici che vivono 
   <p>Sia $\Bram$ di ordine ≥ $k+1$. Strategia del ladro in $\CR(\G,k)$: quando i poliziotti passano da $X'$ a $X$, scegli $B\in\Bram$ con $B\cap X=\emptyset$ (esiste: $|X|\le k\lt\bord(\Bram)$) e corri in $B$. Il ladro sta in $B'\in\Bram$ con $B'\cap X'=\emptyset$. Allora $(B\cup B')\cap(X'\cap X)=\emptyset$, e poiché $B,B'$ sono connessi e si toccano, $B\cup B'$ è connesso: c'è un cammino da $y'$ a $y$ in $\G\setminus(X'\cap X)$. Il ladro non viene mai catturato.</p>
 </div></details>
 
-<h3 id="bramble-flaps">Decomposizioni parziali e flap</h3>
+<h3>Decomposizioni parziali e flap</h3>
 <div class="box def" id="def-4.19">
   <div class="label">Definizione 4.19 <span class="name">partial (&lt;k)-decomposition</span></div>
   <p>Una tree decomposition $\TD$ di $\G$ tale che (PT.1) per ogni $t\in\VT\setminus\LT$ vale $|\B(t)|-1\lt k$ (le bag <b>interne</b> sono piccole); (PT.2) esiste qualche $s$ con $|\B(s)|-1\lt k$.</p>
@@ -962,130 +953,703 @@ $\Binv(X)$ = i nodi che “toccano” $X$; $\B(S)$ = tutti i vertici che vivono 
 </div>
 
 <!-- ===================================================================== -->
-<h1 class="chapter-title" id="ch5" data-toc="5 · Calcolare il tree width"><span class="num">5</span>Calcolare le tree decompositions</h1>
+<h1 class="chapter-title" id="ch5" data-toc="5 · Calcolare il tree width"><span class="num">5</span>Calcolare tree decomposition</h1>
+<div class="goal"><b>Dove siamo.</b> Il capitolo 4 ci ha dato un algoritmo esatto: decidere $\tw(\G)\le k$ e trovare una decomposizione costa $\Oh(n^{k+3})$ (Thm 4.14, Cor 4.15). È polinomiale per ogni $k$ <i>fissato</i>, ma l'esponente cresce con $k$: già con $k=10$ è inutilizzabile.<br>
+<b>Le due domande di questo capitolo.</b> (5.1) Si può fare <b>in tempo polinomiale</b>, per $k$ qualsiasi? <b>No</b> (a meno che P = NP): calcolare il tree width è NP-completo. (5.2) Allora accontentiamoci: si può <b>approssimare</b> in tempo $f(k)\cdot\mathrm{poly}(n)$, con $k$ <i>fuori</i> dall'esponente di $n$? <b>Sì</b>: width $\le 4\tw(\G)+1$ in tempo $2^{\Oh(\tw(G))}n^2$, rendendo algoritmica la dimostrazione del Thm 3.16.</div>
 
-<p>Il <a href="#thm-4.14">Teorema 4.14</a> fornisce un algoritmo polinomiale in $n$ per ogni $k$ fissato. Qui $k$ fa parte dell’input: studiamo la complessità di decidere se $\tw(\G)\le k$. Il capitolo usa due certificati opposti: la decomposizione dà il limite superiore e il bramble dà quello inferiore.</p>
-<p class="muted">Fonti: gd-kap05-1-handout.pdf, pp. 1–4; gd-kap04-2-handout.pdf, pp. 13–16. Il riepilogo a p. 2 del nuovo handout riporta $O(n^{k+2})$ per il Teorema 4.14. Manteniamo $O(n^{k+3})$ come nell’enunciato del capitolo 4: il Lemma 4.13 usa $k+1$ poliziotti, quindi l’esponente è $(k+1)+2$.</p>
-
-<div class="box def" id="def-5-tw">
-  <div class="label">Problema TW <span class="name">decisione</span></div>
-  <p>Dati un grafo $\G$ e un intero $k$, decidere se esiste una tree decomposition di $\G$ di width al più $k$.</p>
+<div class="box def" id="def-tw-problem">
+  <div class="label">Il problema $\TWp$</div>
+  <p><b>Istanza:</b> un grafo $\G$ e un intero $k$. <b>Domanda:</b> vale $\tw(\G)\le k$?</p>
 </div>
-
 <div class="box obs" id="obs-5.1">
-  <div class="label">Osservazione 5.1 <span class="name">certificato polinomiale</span></div>
-  <p>Per ogni grafo con $n$ vertici una tree decomposition <a href="#def-1.7">small</a> ha al più $n$ nodi, a parte il caso banale del grafo vuoto. Di conseguenza $\mathrm{TW}\in\mathrm{NP}$.</p>
+  <div class="label">Osservazione 5.1 <span class="name">$\TWp\in\mathrm{NP}$</span></div>
+  <p>Una tree decomposition <b>small</b> di $\G$ ha al più $|G|$ nodi. Quindi una decomposizione small di width $\le k$ è un certificato di taglia polinomiale, verificabile in tempo polinomiale (controlla (T.1), (T.2) e le taglie delle bag).</p>
 </div>
-<details class="proof"><summary>Perché bastano n bag?</summary><div class="proof-body">
-  <p>Prendi una decomposizione e rendila small con il <a href="#lemma-1.8">Lemma 1.8</a>: la width non aumenta. Radica l’albero in una bag non vuota. Ogni nodo non radice $t$ ha un vertice in $\B(t)$ assente nella bag del genitore. Per la connessione delle occorrenze di quel vertice, $t$ è il suo unico nodo più vicino alla radice. Scegli anche un vertice nella bag radice. Ottieni un vertice distinto per ogni nodo.</p>
-  <p>Il verificatore controlla che il grafo delle bag sia un albero, che ogni bag abbia cardinalità al più $k+1$, che ogni arco di $\G$ compaia in una bag e che le bag di ciascun vertice formino un sottoalbero connesso e non vuoto. Con al più $n$ bag, questi controlli sono polinomiali.</p>
+<details class="proof"><summary>Perché al più $|G|$ nodi? <span class="tag">facile</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> in una decomposizione small ogni nodo “porta” un vertice che nessun altro nodo porta per primo. Radica l'albero: per ogni vertice $v$, il sottoalbero $\Binv(v)$ ha un nodo più in alto, il suo “punto di nascita”. Ogni nodo è il punto di nascita di almeno un vertice, e ogni vertice nasce una volta sola.</div>
+  <p>Radica $\T$ in $r$. Se $t\neq r$ ha genitore $s$, small dà $\B(t)\not\subseteq\B(s)$: c'è $v\in\B(t)\setminus\B(s)$, e per (T.2) $t$ è il nodo più alto di $\Binv(v)$. La radice è il nodo più alto per i vertici di $\B(r)\ne\emptyset$. Nodi diversi hanno “vertici di nascita” diversi ⇒ $|\VT|\le|\VG|$. (Lo useremo di nuovo nel Lemma 6.2.)</p>
 </div></details>
-<p class="muted">Fonte: gd-kap05-1-handout.pdf, p. 4.</p>
 
-<h2 class="section" id="s5-1" data-toc="5.1 Difficoltà computazionale">5.1 Difficoltà computazionale</h2>
+<!-- ===================================================================== -->
+<h2 class="section" id="s5-1" data-toc="5.1 NP-completezza">5.1 Calcolare il tree width è NP-difficile</h2>
+<div class="goal"><b>Il piano in una frase.</b> Da una formula $\varphi$ costruiamo un grafo $\Gphi$ in cui il tree width “conta le clausole insoddisfatte”: più clausole un assegnamento soddisfa, più sottile è la decomposizione che se ne ricava. Per dimostrarlo servono <b>entrambe</b> le direzioni del capitolo 4: una <b>tree decomposition</b> esplicita per l'upper bound (Lemma 5.3) e un <b>bramble</b> esplicito per il lower bound (Lemma 5.4). Questa è la prima volta che la dualità $\tw+1=\bn$ “lavora” per noi.</div>
 
-<div class="box def" id="def-5-sat">
-  <div class="label">Varianti di SAT <span class="name">quante variabili per clausola e quante occorrenze?</span></div>
-  <p>Una formula CNF è una congiunzione di clausole, ciascuna una disgiunzione di letterali. In $\le 3$-SAT ogni clausola ha <b>al più</b> tre letterali. In 3-SAT, nella notazione del corso, ogni clausola ha <b>esattamente</b> tre letterali distinti. Si possono eliminare le clausole tautologiche, quindi in quelle rimaste i letterali usano tre variabili distinte. In $(3,\le 4)$-SAT si impone anche che ogni variabile compaia al massimo quattro volte, contando entrambi i segni.</p>
-  <p>Max-SAT chiede se si può superare una soglia di clausole soddisfatte. Per esempio, 2-SAT è in P mentre Max-2-SAT è NP-completo. Anche il vincolo sulla lunghezza esatta può cambiare la difficoltà: $(3,\le 3)$-SAT è in P, mentre $(\le 3,\le 3)$-SAT è NP-completo. In alcune fonti «3-SAT» indica la versione con al più tre letterali.</p>
-</div>
+<h3>Le varianti di SAT che ci servono</h3>
+<table class="nice">
+<tr><th>Problema</th><th>Istanza</th><th>Domanda</th></tr>
+<tr><td>$\le3$-SAT</td><td>CNF, ogni clausola ha <b>al più</b> 3 letterali</td><td>$\varphi$ è soddisfacibile?</td></tr>
+<tr><td>3-SAT</td><td>CNF, ogni clausola ha <b>esattamente</b> 3 letterali distinti</td><td>idem</td></tr>
+<tr><td>$(k,\le q)$-SAT</td><td>clausole di $k$ letterali, ogni variabile compare <b>al più $q$ volte</b></td><td>idem</td></tr>
+<tr><td>Max-$k$-SAT</td><td>CNF con clausole di $k$ letterali e un numero $s$</td><td>c'è un assegnamento che soddisfa più di $s$ clausole?</td></tr>
+</table>
 
 <div class="box thm" id="thm-5.2">
-  <div class="label">Teorema 5.2 <span class="name">3-SAT con clausole di lunghezza esatta</span></div>
+  <div class="label">Teorema 5.2</div>
   <p>3-SAT è NP-completo.</p>
 </div>
-<details class="proof"><summary>Riduzione da ≤ 3-SAT</summary><div class="proof-body">
-  <p>Normalizza la formula rimuovendo tautologie e letterali ripetuti. Propaga le clausole unitarie: fissa il letterale vero, rimuovi le clausole soddisfatte e cancella il suo opposto dalle altre clausole. Se compare una clausola vuota, produci un’istanza fissa insoddisfacibile. Quando restano solo clausole di lunghezza due o tre, sostituisci ciascuna clausola binaria $C$ con $(C\lor Y)\land(C\lor\neg Y)$ per una variabile nuova $Y$. Entrambe le clausole possono essere vere esattamente quando $C$ è vera. Il numero di clausole cresce al più di un fattore due dopo la propagazione. La verifica di un assegnamento è polinomiale.</p>
-  <p>Questa sostituzione può aumentare le occorrenze di una variabile rispetto all’originale. Il <a href="#thm-5.6">Teorema 5.6</a> usa una costruzione che mantiene il vincolo di quattro occorrenze.</p>
+<details class="proof"><summary>Dimostrazione <span class="tag">riduzione da $\le3$-SAT (Cook–Levin)</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> le clausole corte si eliminano o si “allungano”. Quelle con 1 letterale si propagano; quelle con 2 letterali ricevono un terzo letterale $\neg A$ che vale sempre falso, perché un piccolo gadget (l'<b>enforcer</b>) costringe $A$ a essere vero.</div>
+  <div class="step"><b>Clausole di lunghezza 1.</b> Se c'è la clausola $(\ell)$, $\ell$ deve essere vero: cancella tutte le clausole che contengono $\ell$ e cancella $\neg\ell$ dalle altre (unit propagation). Ripeti finché non ci sono più clausole unitarie. Se compare la clausola vuota, $\varphi$ era insoddisfacibile e la sostituiamo con una qualunque 3-CNF insoddisfacibile. Un assegnamento della formula ridotta si estende a uno di $\varphi$ rendendo veri i letterali propagati.</div>
+  <div class="step"><b>Clausole di lunghezza 2.</b> Nuove variabili $A,B,C,D$. Ogni $\ell_1\vee\ell_2$ diventa $\ell_1\vee\ell_2\vee\neg A$, e aggiungiamo l'enforcer
+  $$E(A):\quad A\vee\neg B\vee C,\quad A\vee\neg C\vee D,\quad A\vee\neg D\vee B,\quad B\vee C\vee D,\quad \neg B\vee\neg C\vee\neg D.$$
+  <b>Perché forza $A=1$:</b> se $A=0$ le prime tre dicono $B\Rightarrow C\Rightarrow D\Rightarrow B$, una <b>ruota di implicazioni</b>: quindi $B=C=D$. Ma allora “non tutte false” ($B\vee C\vee D$) e “non tutte vere” ($\neg B\vee\neg C\vee\neg D$) si contraddicono. Con $A=1$ invece basta $B=1,C=D=0$. Quindi $\neg A$ è sempre falso e $\ell_1\vee\ell_2\vee\neg A\equiv\ell_1\vee\ell_2$.</div>
+  <div class="box warn" style="margin:10px 0"><div class="label">Attenzione alla slide</div><p>Sulla slide la terza clausola è $A\vee B\vee\neg C$. Così la ruota non si chiude: con $A=0$, $B=C=0$, $D=1$ tutte e cinque le clausole sono vere, quindi $A$ non viene forzato. Quasi certamente è un refuso per $A\vee\neg D\vee B$. Nota anche: in questa versione $A$ compare 3 volte e $B,C,D$ 4 volte ciascuna. Ci servirà nel Thm 5.6.</p></div>
 </div></details>
-<p class="muted">Fonte: gd-kap05-1-handout.pdf, pp. 5–8, 19–22. La sostituzione con due clausole è una dimostrazione didattica equivalente per il caso senza vincolo di occorrenza.</p>
 
-<div class="box def" id="def-5-gadget">
-  <div class="label">Da una formula al grafo <span class="name">tre cricche e archi tra cricche</span></div>
-  <p>Sia $\varphi$ una 3-CNF con $n$ variabili e $m>0$ clausole su tre variabili distinte ciascuna. In $G_\varphi$, la cricca $A$ contiene sette vertici per clausola, uno per ogni assegnamento <b>locale</b> che rende vera quella clausola. Le cricche $B,C$ contengono, per ciascuna variabile $X_i$, i blocchi $B_i,C_i$ di $\sy{repliche}{\gamma}$ vertici, rispettivamente per $X_i=1$ e $X_i=0$.</p>
-  <ul>
-    <li>Per ogni $i$ collega completamente $B_i$ a $C_i$.</li>
-    <li>Collega ogni vertice di $A$ a tutti i vertici dei tre blocchi che rappresentano i valori del suo assegnamento locale.</li>
-  </ul>
-  <p>Chiamiamo $F(G_\varphi)$ l’insieme di questi archi tra cricche. Scegli $\sy{repliche}{\gamma}$ almeno pari al massimo numero di vicini in $A$ di un vertice in $B\cup C$. Se ogni variabile compare al più $\lambda$ volte, $\gamma=4\lambda$ basta: in ciascuna clausola al massimo quattro assegnamenti locali usano uno stesso valore della variabile.</p>
+<h3>La costruzione di $\Gphi$</h3>
+<div class="box def" id="def-vc">
+  <div class="label">Prerequisito <span class="name">vertex cover</span></div>
+  <p>Sia $\G$ un grafo. Un <b>vertex cover</b> è un insieme $S\subseteq V(\G)$ che tocca ogni arco: per ogni $uv\in E(\G)$ vale $u\in S$ oppure $v\in S$. Il <b>vertex cover minimo</b> $\mathrm{VC}(\G)$ è la taglia minima di un vertex cover.</p>
 </div>
-<div class="intuition"><b>Esempio didattico.</b> Per la clausola $X_1\lor\neg X_2\lor X_3$, il vertice che rappresenta $(1,1,0)$ è collegato ai blocchi $B_1,B_2,C_3$. L’unica terna esclusa dai sette vertici della clausola è $(0,1,0)$.</div>
-<p class="muted">Fonte: gd-kap05-1-handout.pdf, pp. 8–10, 18.</p>
+<div class="intuition"><b>Guardiani e strade.</b> I vertici sono incroci, gli archi sono strade. Metti dei guardiani su alcuni incroci: una strada è sorvegliata se c'è un guardiano ad <i>almeno uno</i> dei suoi due capi. Mettere un guardiano ovunque funziona sempre, ma non dice niente. L'<b>obiettivo</b> è usarne il <b>meno possibile</b>. Trovare il minimo è NP-difficile in generale, ma qui non dobbiamo calcolarlo: lo usiamo come <b>misura</b>.
+<br>Due regole da tenere a mente, le useremo di continuo:
+<ol>
+  <li><b>Chi resta fuori obbliga i vicini.</b> Se $v\notin S$, ogni vicino di $v$ deve stare in $S$, altrimenti l'arco fra loro è scoperto. Detto altrimenti: due vertici fuori da $S$ non sono mai adiacenti.</li>
+  <li><b>Ogni arco chiede almeno un estremo.</b> Per esempio, per coprire un $K_{\gamma,\gamma}$ serve un lato intero: se lasci fuori anche un solo vertice di un lato, la regola 1 ti obbliga a prendere tutto l'altro lato.</li>
+</ol>
+<b>Perché ci interessa qui.</b> (a) Nella riduzione un vertex cover degli archi speciali <b>codifica un assegnamento</b>, e la sua taglia conta le clausole insoddisfatte. (b) Se un bramble è fatto di archi, i suoi hitting set sono esattamente i vertex cover: $\mathrm{VC}$ dà un <b>lower bound</b> al tree width (Lemma 5.4). (c) Se metti un vertex cover in una bag, ogni arco ha già un estremo lì: è l'idea del <b>tripode</b> (Lemma 5.3).</div>
+
+<div class="demo" data-demo="vc-intro"></div>
+
+<p>Se la definizione formale qui sotto è troppo densa, parti dalla demo: costruisce $\Gphi$ un pezzo alla volta e spiega a cosa serve ogni pezzo.</p>
+<div class="demo" data-demo="sat-build"></div>
+<div class="box def" id="def-gphi">
+  <div class="label">Costruzione <span class="name">(slide 5.9)</span></div>
+  <p>Sia $\varphi$ una 3-CNF con variabili $X_1,\dots,X_n$ e $m$ clausole. Il grafo $\Gphi$ ha tre insiemi di vertici, <b>ognuno reso una cricca</b>:</p>
+  <ul>
+    <li>$\Bx{X_i}=\{b^1_{X_i},\dots,b^{\gc}_{X_i}\}$: $\gc$ copie che rappresentano “$X_i$ <b>vero</b>”; $B:=\bigcup_i\Bx{X_i}$;</li>
+    <li>$\Cx{X_i}=\{c^1_{X_i},\dots,c^{\gc}_{X_i}\}$: $\gc$ copie che rappresentano “$X_i$ <b>falso</b>”; $C:=\bigcup_i\Cx{X_i}$;</li>
+    <li>per ogni clausola $c=\ell_1\vee\ell_2\vee\ell_3$, <b>7 vertici</b> in $A$, uno per ciascuno dei 7 modi di assegnare le sue tre variabili che <b>soddisfano</b> $c$: $\ac{c}(\ell_1,\ell_2,\ell_3),\ \ac{c}(\neg\ell_1,\ell_2,\ell_3),\dots$ (il vertice $\ac{c}(\ell'_1,\ell'_2,\ell'_3)$ significa “rendo veri $\ell'_1,\ell'_2,\ell'_3$”).</li>
+  </ul>
+  <p>Oltre agli archi delle tre cricche, gli archi “speciali” $\Fphi$:</p>
+  <ul>
+    <li>$\ac{c}(\ell'_1,\ell'_2,\ell'_3)$ è adiacente a tutto $\Bx{X}$ se un $\ell'_j=X$, e a tutto $\Cx{X}$ se un $\ell'_j=\neg X$ (cioè: ai lati che <b>sceglie</b>);</li>
+    <li>tutti gli archi $b^a_{X_i}c^b_{X_i}$: $\Bx{X_i}$ e $\Cx{X_i}$ formano un $K_{\gc,\gc}$.</li>
+  </ul>
+  <p>Infine $\gc$ è scelto con $\gc\ge|\Nb(b^1_X)\cap A|$ e $\gc\ge|\Nb(c^1_X)\cap A|$ per ogni variabile $X$.</p>
+</div>
+<div class="intuition"><b>Come leggerla.</b> $A$ è un <b>menù</b>: ogni clausola offre 7 “soluzioni locali”. $B$ e $C$ sono le <b>due facce</b> di ogni variabile. Un arco di $\Fphi$ dice “questa soluzione locale ha scelto questa faccia”. Le $\gc$ copie servono a due cose: (1) sono <b>gemelle</b> (stessi vicini), quindi conviene sempre prenderle tutte o nessuna; (2) prendere <i>entrambe</i> le facce di una variabile costa $\gc$ in più, almeno quanto ogni possibile risparmio. Così “barare” non conviene mai.</div>
+
+<div class="demo" data-demo="sat-reduction"></div>
+
+<div class="intuition"><b>La chiave di tutta la dimostrazione: è un problema di vertex cover.</b> Sia $H:=(V(\Gphi),\Fphi)$ il grafo dei soli archi speciali. Allora:
+<ul>
+  <li><b>(sopra)</b> da un vertex cover “ben fatto” di $H$ (una faccia per variabile, più i vertici di $A$ non coerenti) si costruisce una tree decomposition a <b>tripode</b> con la cover nella bag centrale: width $\approx|\text{cover}|+\gc$ (Lemma 5.3);</li>
+  <li><b>(sotto)</b> gli archi di $H$, visti come insiemi di 2 vertici, formano un <b>bramble</b>, e i suoi hitting set sono esattamente i vertex cover di $H$ (Oss. 5.5): $\tw+1=\bn\ge$ min vertex cover (Lemma 5.4);</li>
+  <li>e il min vertex cover vale $\gc n+7m-(\text{max \# clausole soddisfacibili})$.</li>
+</ul>
+Quindi $\tw(\Gphi)+1$ è <b>schiacciato</b> tra $\mathrm{VC}$ e $\mathrm{VC}+\gc$: misura Max-SAT con un errore di al più $\gc$.</div>
 
 <div class="box lemma" id="lemma-5.3">
-  <div class="label">Lemma 5.3 <span class="name">dall’assegnamento alla decomposizione</span></div>
-  <p>Dato un assegnamento che soddisfa $m'$ clausole, si costruisce una tree decomposition di $G_\varphi$ di width al più $\gamma(n+1)+7m-m'-1$.</p>
+  <div class="label">Lemma 5.3 <span class="name">da un assegnamento a una decomposizione</span></div>
+  <p>Sia $\asg$ un assegnamento. Allora $(T_{\asg},\beta_{\asg})$ (costruita sotto) è una tree decomposition di $\Gphi$, e se $\asg$ soddisfa almeno $m'$ clausole
+  $$\wd(T_{\asg},\beta_{\asg})\le\gc(n+1)+7m-m'-1.$$</p>
 </div>
-<details class="proof"><summary>Costruzione con tre rami</summary><div class="proof-body">
-  <p>Per ogni variabile scegli il blocco $U_i$ coerente con l’assegnamento. Sia $A'$ l’insieme ottenuto da $A$ omettendo, per ciascuna clausola soddisfatta, il solo vertice coerente con l’assegnamento. Metti nella bag centrale $S$ sia $A'$ sia tutti gli $U_i$. Si ha $|S|=\gamma n+7m-m'$. Inoltre $S$ copre tutti gli archi di $F(G_\varphi)$: ogni vertice omesso di $A$ ha in $S$ tutti i suoi vicini fuori da $A$.</p>
-  <ol>
-    <li><b>Ramo verso $B$.</b> Per ogni $i$, aggiungi $B_i$ se manca, poi togli $C_i$ se presente. Ogni modifica genera la bag successiva. Alla fine la bag contiene $B\cup A'$.</li>
-    <li><b>Ramo verso $C$.</b> Aggiungi prima $C_i$ e poi togli $B_i$ per ciascuna variabile. La bag finale contiene $C\cup A'$.</li>
-    <li><b>Ramo verso $A$.</b> Per ogni $i$ aggiungi i vicini di $U_i$ in $A$, poi togli $U_i$. La bag finale contiene $A$.</li>
-  </ol>
-  <p>Le bag finali coprono gli archi interni alle tre cricche. Gli archi $B_i$–$C_i$ sono coperti durante gli scambi di blocco, e gli archi incidenti ai vertici omessi di $A$ quando tali vertici vengono aggiunti nel terzo ramo. Gli altri archi tra cricche sono coperti al centro o nel ramo che aggiunge il loro blocco. In ogni ramo ciascun vertice entra o esce al più una volta, e chi appare in più rami è nella bag centrale. Questo verifica anche la connessione delle occorrenze.</p>
-  <p>Ogni aggiunta costa al più $\gamma$ vertici. Quando c’è uno scambio serve una bag intermedia con vecchio e nuovo blocco, mentre dopo lo scambio si torna alla taglia precedente o a una inferiore. La bag massima ha quindi taglia al più $|S|+\gamma$. Per la width si sottrae uno.</p>
-</div></details>
-<p class="muted">Fonte: gd-kap05-1-handout.pdf, pp. 11–14. Con la regola di p. 11, il passo del ramo verso $B$ è inattivo se è già stato scelto $B_i$, e quello verso $C$ se è stato scelto $C_i$. La nota a p. 12 scambia i due casi.</p>
+<p><b>La costruzione.</b> Siano $\asg^+=\{i\mid\asg(X_i)=1\}$, $\asg^-$ il resto, e</p>
+<ul>
+  <li>$B':=\bigcup_{i\in\asg^+}\Bx{X_i}$, $C':=\bigcup_{i\in\asg^-}\Cx{X_i}$: la faccia <b>vera</b> di ogni variabile ($|B'\cup C'|=\gc n$);</li>
+  <li>$A':=A\setminus\{\ac{c}(\ell_1,\ell_2,\ell_3)\mid \ell_1,\ell_2,\ell_3\text{ tutti veri sotto }\asg\}$: togli da $A$ i vertici <b>coerenti</b> con $\asg$, al più uno per clausola, e uno per ogni clausola soddisfatta. Quindi $|A'|\le 7m-m'$.</li>
+</ul>
+<p>L'albero è un <b>tripode</b>: un nodo centrale $t^*$ con $\B(t^*)=A'\cup B'\cup C'$ e tre gambe, una per $Y\in\{A,B,C\}$, con nodi $t_{Y,1},t'_{Y,1},\dots,t_{Y,n},t'_{Y,n}$. Lungo ogni gamba si elaborano le variabili una alla volta, prima aggiungendo ($t_{Y,i}$) e poi togliendo ($t'_{Y,i}$):</p>
+<table class="nice">
+<tr><th>gamba</th><th>passo $i$: aggiungi</th><th>poi togli</th><th>alla fine</th></tr>
+<tr><td>$B$</td><td>$\Bx{X_i}$</td><td>$\Cx{X_i}$</td><td>$A'\cup B$</td></tr>
+<tr><td>$C$</td><td>$\Cx{X_i}$</td><td>$\Bx{X_i}$</td><td>$A'\cup C$</td></tr>
+<tr><td>$A$</td><td>$\Nb(u_i)\cap A$, con $u_i$ la faccia vera di $X_i$</td><td>$\Bx{X_i}\cup\Cx{X_i}$</td><td>$A$</td></tr>
+</table>
 
-<div class="box obs" id="obs-5.5">
-  <div class="label">Osservazione 5.5 <span class="name">hitting set e vertex cover</span></div>
-  <p>Un hitting set della famiglia delle coppie di estremi di $F(G_\varphi)$ è esattamente un vertex cover del grafo con insieme di archi $F(G_\varphi)$. Ogni coppia va colpita prendendo almeno uno dei due estremi.</p>
+<div class="fig no-math">
+<svg viewBox="0 0 760 270" width="760" style="max-width:100%">
+  <defs><marker id="f53a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#667085"/></marker></defs>
+  <g font-family="Fira Sans, sans-serif" font-size="12.5" text-anchor="middle">
+    <!-- centre -->
+    <rect x="300" y="112" width="160" height="44" rx="8" fill="#fcebed" stroke="#cc071e" stroke-width="2"/>
+    <text x="380" y="130" font-weight="700" fill="#cc071e">t*</text>
+    <text x="380" y="147">A′ ∪ B′ ∪ C′  (vertex cover!)</text>
+    <!-- B leg (up right) -->
+    <line x1="460" y1="122" x2="500" y2="70" stroke="#111"/>
+    <rect x="490" y="40" width="80" height="28" rx="5" fill="#fff" stroke="#1e88e5" stroke-width="1.6"/><text x="530" y="58">+ B(X₁)</text>
+    <line x1="570" y1="54" x2="590" y2="54" stroke="#111"/>
+    <rect x="590" y="40" width="80" height="28" rx="5" fill="#fff" stroke="#1e88e5" stroke-width="1.6"/><text x="630" y="58">− C(X₁)</text>
+    <text x="690" y="58">…</text>
+    <rect x="700" y="74" width="58" height="28" rx="5" fill="#e8f0fa" stroke="#1e88e5" stroke-width="1.6"/><text x="729" y="92">A′∪B</text>
+    <!-- C leg (down right) -->
+    <line x1="460" y1="146" x2="500" y2="198" stroke="#111"/>
+    <rect x="490" y="200" width="80" height="28" rx="5" fill="#fff" stroke="#e30066" stroke-width="1.6"/><text x="530" y="218">+ C(X₁)</text>
+    <line x1="570" y1="214" x2="590" y2="214" stroke="#111"/>
+    <rect x="590" y="200" width="80" height="28" rx="5" fill="#fff" stroke="#e30066" stroke-width="1.6"/><text x="630" y="218">− B(X₁)</text>
+    <text x="690" y="218">…</text>
+    <rect x="700" y="166" width="58" height="28" rx="5" fill="#fde8f1" stroke="#e30066" stroke-width="1.6"/><text x="729" y="184">A′∪C</text>
+    <!-- A leg (left) -->
+    <line x1="300" y1="134" x2="270" y2="134" stroke="#111"/>
+    <rect x="150" y="120" width="120" height="28" rx="5" fill="#fff" stroke="#00965e" stroke-width="1.6"/><text x="210" y="138">+ N(u₁) ∩ A</text>
+    <line x1="150" y1="134" x2="135" y2="134" stroke="#111"/>
+    <rect x="15" y="120" width="120" height="28" rx="5" fill="#fff" stroke="#00965e" stroke-width="1.6"/><text x="75" y="138">− B(X₁), C(X₁)</text>
+    <text x="75" y="172" fill="#667085">… fino ad A</text>
+    <text x="380" y="190" fill="#667085" font-size="12">ogni passo: aggiungi ≤ γ, poi togli γ</text>
+    <text x="380" y="206" fill="#667085" font-size="12">⇒ ogni bag ≤ |β(t*)| + γ</text>
+  </g>
+</svg>
+<div class="cap">Il tripode $(T_{\asg},\beta_{\asg})$: la bag centrale è un vertex cover di $H$; ogni gamba “trasforma” la bag centrale in una delle tre cricche $A$, $B$, $C$, una variabile alla volta.</div>
 </div>
+
+<div class="intuition"><b>L'idea del tripode, in parole.</b> Una tree decomposition deve (T.1) mettere ogni arco in qualche bag e (T.2) far comparire ogni vertice in bag che formano un sottoalbero. In $\Gphi$:
+<ul>
+  <li>ogni <b>cricca</b> deve finire intera in una bag, e le cricche sono tre: $A$, $B$, $C$. Servono quindi tre bag “di arrivo”, una per cricca: sono le punte delle tre gambe;</li>
+  <li>ogni <b>arco speciale</b> va da una cricca a un'altra. Il centro $t^*$ contiene un vertex cover, quindi ogni arco speciale ha già un estremo nel centro. Basta far entrare l'altro estremo lungo una gamba <i>prima</i> che il primo esca;</li>
+  <li>ogni gamba è un <b>morphing</b> dalla bag centrale alla sua cricca, una variabile alla volta: prima si <b>aggiunge</b> il nuovo (al più $\gamma$ vertici), poi si <b>toglie</b> ciò che non serve più ($\gamma$ vertici). Per questo nessuna bag supera il centro di più di $\gamma$.</li>
+</ul>
+La demo qui sotto percorre l'albero nodo per nodo: per ogni nodo dice cosa entra, cosa esce, perché, e quali archi vengono coperti lì.</div>
+
+<div class="demo" data-demo="tripod-build"></div>
+
+<details class="proof"><summary>Dimostrazione <span class="tag hard">tre gambe, un vertex cover</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> (1) La bag centrale $A'\cup B'\cup C'$ è un <b>vertex cover</b> di $H$: ogni arco $B$–$C$ ha un estremo nella faccia vera, e un vertice di $A$ lasciato fuori è coerente, quindi tutti i suoi vicini in $B\cup C$ sono facce vere. (2) Le cricche $A$, $B$, $C$ finiscono intere in fondo alle gambe. (3) Gli archi speciali con un estremo fuori dalla bag centrale vengono coperti lungo la gamba giusta, nel momento in cui il lato mancante viene aggiunto. (4) Ogni passo aggiunge al più $\gc$ e poi toglie $\gc$, quindi nessuna bag supera la bag centrale di più di $\gc$.</div>
+  <div class="step"><b>(T.2)</b> per costruzione: un vertice, una volta tolto lungo una gamba, non viene più aggiunto in quella gamba. Un vertice aggiunto lungo una gamba non sta nelle altre (a meno che non fosse già in $t^*$). Quindi ogni $\Binv(v)$ è un sottoalbero.</div>
+  <div class="step"><b>(T.1), archi delle cricche:</b> $\beta_{\asg}(t'_{Y,n})=Y\cup A'$ per $Y\in\{B,C\}$ e $\beta_{\asg}(t'_{A,n})=A$ (tutti i vertici coerenti sono vicini di qualche faccia vera, quindi vengono aggiunti lungo la gamba $A$). Ogni cricca sta in una bag.</div>
+  <div class="step"><b>(T.1), archi speciali $uv\in\Fphi$:</b> $\{u,v\}\cap(A'\cup B'\cup C')\neq\emptyset$ (vertex cover). Se entrambi sono nella bag centrale, $t^*$ copre l'arco. Altrimenti sia $v\notin A'\cup B'\cup C'$:
+  <ul>
+    <li>$v\in A$ (coerente): allora $u$ è una faccia vera, diciamo $u\in\Bx{X_i}$. $v\in\Nb(u_i)\cap A$ è aggiunto in $t_{A,i}$, dove $\Bx{X_i}$ non è ancora stato tolto ⇒ coperto da $t_{A,i}$.</li>
+    <li>$v\in\Bx{X_i}$ con $X_i$ falso: $v$ è aggiunto in $t_{B,i}$, e lì c'è anche $u$, che è in $A'$ oppure in $\Cx{X_i}\subseteq C'$ (non ancora tolto). Simmetrico per $v\in\Cx{X_i}$.</li>
+  </ul></div>
+  <div class="step"><b>Width:</b> $|\B(t^*)|\le\gc n+7m-m'$. Per la scelta di $\gc$, $|\Nb(u_i)\cap A|\le\gc$, quindi $|\beta(t_{A,i})|\le|\beta(t'_{A,i-1})|+\gc$ e poi $|\beta(t'_{A,i})|\le|\beta(t_{A,i})|-\gc$ (si toglie la faccia vera, che era presente). Sulle gambe $B,C$: se $X_i$ è vero, $\Bx{X_i}$ c'era già e $\Cx{X_i}$ non c'era, quindi i due passi sono vuoti. Altrimenti si aggiungono $\gc$ e se ne tolgono $\gc$. Per induzione ogni bag ha taglia $\le\gc n+7m-m'+\gc$ ⇒ width $\le\gc(n+1)+7m-m'-1$. ∎</div>
+</div></details>
+
 <div class="box lemma" id="lemma-5.4">
-  <div class="label">Lemma 5.4 <span class="name">gli archi tra cricche formano un bramble</span></div>
-  <p>Sia $\sy{maxsat}{m^*}$ il massimo numero di clausole soddisfacibili simultaneamente. Le coppie di estremi degli archi di $F(G_\varphi)$ costituiscono un bramble di ordine $\gamma n+7m-m^*$. Quindi $\tw(G_\varphi)\ge \gamma n+7m-m^*-1$ per la <a href="#thm-4.16">dualità del capitolo 4</a>.</p>
+  <div class="label">Lemma 5.4 <span class="name">un bramble dagli archi speciali</span></div>
+  <p>Sia $m^*$ il massimo numero di clausole di $\varphi$ soddisfacibili da un assegnamento. Allora $\Fphi$ (ogni arco visto come insieme di due vertici) è un bramble in $\Gphi$ di ordine $\gc n+7m-m^*$.</p>
 </div>
-<details class="proof"><summary>Dal hitting set all’assegnamento</summary><div class="proof-body">
-  <p>Ogni coppia è connessa perché è un arco. Due archi tra cricche usano due cricche ciascuno, quindi condividono almeno una delle tre cricche. I rispettivi estremi in quella cricca coincidono o sono adiacenti. Il bramble è dunque a contatto a coppie.</p>
-  <p>La bag centrale del Lemma 5.3 con un assegnamento ottimo è un vertex cover di $F(G_\varphi)$ di taglia $\gamma n+7m-m^*$. Per l’altro verso, prendi un cover minimo. Per coprire tutti gli archi tra $B_i$ e $C_i$, deve contenere interamente almeno uno dei due blocchi. Se include solo una parte dell’altro, quei vertici sono ridondanti: hanno gli stessi vicini in $A$ dei vertici già fuori dal cover. Se include entrambi i blocchi per intero, scarta uno dei due e aggiungi i suoi vicini in $A$. Ne aggiungi al più $\gamma$, perciò il costo non cresce.</p>
-  <p>Nel cover normalizzato $S'$ resta esattamente un blocco per variabile. Leggilo come un assegnamento. Un vertice di $A$ rimasto fuori da $S'$ deve avere tutti i suoi blocchi in $S'$: rappresenta quindi una clausola soddisfatta e non può esserci più di un tale vertice per clausola. Il numero di clausole così individuate è</p>
-  $$|A\setminus S'|=7m-(|S'|-\gamma n)\le m^*.$$
-  <p>Riordinando ottieni $|S'|\ge\gamma n+7m-m^*$. L’uguaglianza segue dal cover dato dalla bag centrale.</p>
+<div class="box obs" id="obs-5.5">
+  <div class="label">Osservazione 5.5</div>
+  <p>Gli hitting set di $\Fphi$ sono esattamente i vertex cover di $H=(V(\Gphi),\Fphi)$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag hard">cassetti + scambio + gemelli</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> <b>È un bramble</b> per il principio dei cassetti: due archi hanno 4 estremi, ma ci sono solo 3 cricche ($A,B,C$). Quindi due estremi di archi diversi cadono nella stessa cricca: o coincidono o sono adiacenti, e i due archi si toccano.<br>
+  <b>Ordine:</b> l'upper bound è facile, perché la bag centrale del Lemma 5.3 è un vertex cover. Per il lower bound si prende un vertex cover minimo $S$ e lo si <b>normalizza</b> in modo che contenga esattamente una faccia per variabile. Questa faccia <i>è</i> un assegnamento, e i vertici di $A$ fuori da $S$ sono soluzioni locali coerenti, al più una per clausola. Quindi $|A\setminus S|\le m^*$.</div>
+  <div class="step"><b>Bramble.</b> Ogni elemento è un arco, quindi connesso (B.1). Due archi $uv,u'v'$: per pigeonhole due dei quattro estremi stanno nella stessa cricca tra $A,B,C$, e appartengono ad archi diversi (un arco speciale non sta mai dentro una cricca). Sono uguali o adiacenti ⇒ si toccano (B.2).</div>
+  <div class="step"><b>Ordine $\le\gc n+7m-m^*$:</b> per un assegnamento ottimo $\asg$, $\B(t^*)$ del Lemma 5.3 è un vertex cover, cioè un hitting set, di taglia $\le\gc n+7m-m^*$.</div>
+  <div class="step"><b>Ordine $\ge\gc n+7m-m^*$.</b> Per assurdo sia $S$ un hitting set minimo con $|S|\lt\gc n+7m-m^*$.
+  <ul>
+    <li>$\Bx{X_i}\cup\Cx{X_i}$ induce in $H$ un $K_{\gc,\gc}$: un vertex cover di $K_{\gc,\gc}$ contiene un intero lato. Quindi $\Bx{X_i}\subseteq S$ oppure $\Cx{X_i}\subseteq S$.</li>
+    <li><b>Gemelli:</b> le copie di una faccia hanno gli stessi vicini. Per minimalità $S\cap(\Bx{X_i}\cup\Cx{X_i})\in\{\Bx{X_i},\Cx{X_i},\Bx{X_i}\cup\Cx{X_i}\}$: se tieni una copia “spaiata”, quella copia è inutile.</li>
+    <li><b>Scambio:</b> se $S$ contiene entrambe le facce, sostituisci $\Cx{X_i}$ con $\Nb(\Cx{X_i})\cap A$. Gli archi $B$–$C$ restano coperti da $\Bx{X_i}$, e gli archi verso $A$ dai nuovi vertici. La taglia non cresce perché $\gc\ge|\Nb(c^1_{X_i})\cap A|$. Otteniamo $S'$ con <b>esattamente una faccia</b> per variabile.</li>
+    <li>Definisci $\asg(X_i)=1$ se $\Bx{X_i}\subseteq S'$, $0$ se $\Cx{X_i}\subseteq S'$. Se $\ac{c}(\ell_1,\ell_2,\ell_3)\notin S'$, i suoi vicini in $B\cup C$ stanno in $S'$, cioè sono facce vere: $\ell_1,\ell_2,\ell_3$ sono veri sotto $\asg$, quindi la clausola $c$ è soddisfatta. Inoltre per ogni clausola c'è al più un vertice così.</li>
+    <li>Quindi $\asg$ soddisfa almeno $|A\setminus S'|=7m-(|S'|-\gc n)>m^*$ clausole, contro la definizione di $m^*$. ⚡ ∎</li>
+  </ul></div>
 </div></details>
-<p class="muted">Fonte: gd-kap05-1-handout.pdf, pp. 15–18. L’uguaglianza per l’ordine usa il valore ottimo $m^*$; un semplice limite superiore su $m^*$ dà soltanto un limite inferiore per l’ordine.</p>
 
-<div class="box obs" id="obs-5-soglia">
-  <div class="label">Separare i due casi <span class="name">perché serve un gap di soddisfacibilità</span></div>
-  <p>Se $\varphi$ è soddisfacibile, il Lemma 5.3 dà $\tw(G_\varphi)\le k_\varphi$ con $k_\varphi=\gamma(n+1)+6m-1$. Se almeno $\sy{gap}{c}$ clausole restano false in ogni assegnamento, il Lemma 5.4 dà</p>
-  $$\tw(G_\varphi)\ge\gamma n+6m+c-1=k_\varphi+c-\gamma.$$
-  <p>La soglia separa i casi se $c\ge\gamma+1$. Con al più quattro occorrenze per variabile si può usare $\gamma=16$ e imporre $c=17$. Per esempio con $n=204$ e $m=272$ il limite superiore è 4911 e il limite inferiore del caso con gap 17 è 4912.</p>
+<h3>Mettere insieme i due bound: serve un “gap”</h3>
+<p>Combinando i due lemmi con $\tw+1=\bn$ (Thm 4.16), per ogni $\varphi$:
+$$\gc n+7m-m^*-1\;\le\;\tw(\Gphi)\;\le\;\gc(n+1)+7m-m^*-1.$$</p>
+<ul>
+  <li>se $\varphi$ è soddisfacibile ($m^*=m$): $\tw(\Gphi)\le\gc(n+1)+6m-1=:k_\varphi$;</li>
+  <li>se $\varphi$ è insoddisfacibile, sappiamo solo $m^*\le m-1$: $\tw(\Gphi)\ge\gc n+6m$.</li>
+</ul>
+<p>Le due finestre <b>si sovrappongono</b> (differiscono di $\gc\ge1$): la soglia $k_\varphi$ non distingue i due casi. Serve una versione di SAT in cui le formule insoddisfacibili sono <b>molto</b> insoddisfacibili, con almeno $\gc+1$ clausole sempre false.</p>
+
+<div class="fig no-math">
+<svg viewBox="0 0 760 170" width="760" style="max-width:100%">
+  <g font-family="Fira Sans, sans-serif" font-size="12.5">
+    <line x1="40" y1="140" x2="730" y2="140" stroke="#111" stroke-width="1.4"/>
+    <text x="735" y="144" font-size="12">tw(G_φ)+1</text>
+    <!-- ticks -->
+    <line x1="160" y1="134" x2="160" y2="146" stroke="#111"/><text x="160" y="162" text-anchor="middle">γn+6m</text>
+    <line x1="400" y1="134" x2="400" y2="146" stroke="#111"/><text x="400" y="162" text-anchor="middle">γn+6m+γ</text>
+    <line x1="520" y1="134" x2="520" y2="146" stroke="#111"/><text x="520" y="162" text-anchor="middle">γn+6m+c</text>
+    <!-- sat -->
+    <rect x="160" y="30" width="240" height="22" rx="5" fill="#e6f5ef" stroke="#00965e" stroke-width="1.6"/>
+    <text x="168" y="46" fill="#00965e" font-weight="700">φ soddisfacibile: tw+1 qui dentro</text>
+    <!-- unsat without gap -->
+    <rect x="200" y="62" width="530" height="22" rx="5" fill="#fff3e0" stroke="#f08c00" stroke-width="1.6" stroke-dasharray="5 3"/>
+    <text x="208" y="78" fill="#b36700">insoddisfacibile, gap 1: si sovrappone ✗</text>
+    <!-- unsat with gap -->
+    <rect x="520" y="94" width="210" height="22" rx="5" fill="#fcebed" stroke="#cc071e" stroke-width="1.6"/>
+    <text x="528" y="110" fill="#cc071e" font-weight="700">gap c > γ: separato ✓</text>
+    <line x1="400" y1="20" x2="400" y2="130" stroke="#00549f" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="404" y="18" fill="#00549f" font-weight="700">soglia k_φ + 1</text>
+  </g>
+</svg>
+<div class="cap">Il tree width è noto solo a meno di $\gc$. Per separare “soddisfacibile” da “insoddisfacibile” serve che nel secondo caso ogni assegnamento violi più di $\gc$ clausole.</div>
 </div>
-<p class="muted">Fonte: gd-kap05-1-handout.pdf, p. 18. Applicando il Lemma 5.4 con $c=1$ si ottiene $\gamma n+6m$, un’unità più del limite riportato nel riepilogo.</p>
+
+<p>Due ingredienti per ottenere il gap:</p>
+<ul>
+  <li><b>$\gc$ costante:</b> un vertice di $\Bx{X}$ è adiacente, per ogni clausola che contiene $X$, ad al più 4 dei suoi 7 vertici (le soluzioni locali con $X$ vero). Se ogni variabile compare al più $\lambda$ volte basta $\gc=4\lambda$.</li>
+  <li><b>gap $>\gc$:</b> una famiglia di formule, NP-difficile, in cui ogni variabile compare al più $\lambda$ volte e ogni formula insoddisfacibile ha sempre almeno $4\lambda+1$ clausole false.</li>
+</ul>
+
+<div class="box ex" id="ex-sat-variants">
+  <div class="label">Excursus: varianti facili e difficili di SAT</div>
+  <table class="nice" style="margin:6px 0">
+  <tr><th>$\le$3-SAT</th><th>3-SAT</th><th>2-SAT</th><th>$(\le3,\le3)$-SAT</th><th>$(3,\le3)$-SAT</th><th>$(r,\le r)$-SAT</th></tr>
+  <tr><td>NPC</td><td>NPC</td><td class="ok">P</td><td>NPC</td><td class="ok">P</td><td class="ok">P</td></tr>
+  <tr><th>$(3,\le4)$-SAT</th><th>$(3,4)$-SAT</th><th>Max-$\le$3-SAT</th><th>Max-$\le$2-SAT</th><th>Max-2-SAT</th><th></th></tr>
+  <tr><td>NPC</td><td>NPC</td><td>NPC</td><td>NPC</td><td>NPC</td><td></td></tr>
+  </table>
+  <p class="muted" style="font-size:14px">Curiosità: $(3,\le3)$-SAT e in generale $(r,\le r)$-SAT sono <b>sempre</b> soddisfacibili (per Hall, ogni clausola si può accoppiare a una propria variabile), ma basta permettere 4 occorrenze per tornare NP-completi. Attenzione alla terminologia: in letteratura “$k$-SAT” a volte indica il nostro $\le k$-SAT, e “Exact-$k$-SAT” a volte indica la variante in cui <i>esattamente un</i> letterale per clausola è vero.</p>
+</div>
 
 <div class="box thm" id="thm-5.6">
   <div class="label">Teorema 5.6 <span class="name">SAT con gap costante</span></div>
-  <p>Per ogni intero positivo $\sy{gap}{c}$ fissato, è NP-completo distinguere formule $(3,\le 4)$-CNF soddisfacibili da formule in cui qualsiasi assegnamento lascia almeno $c$ clausole non soddisfatte, sotto la promessa che l’input rientri in uno dei due casi.</p>
+  <p>Sia $c\in\mathbb N$. Esiste una famiglia di formule $(3,\le4)$-CNF tale che ogni formula con $m$ clausole è <b>o</b> soddisfacibile <b>o</b> ogni assegnamento ne soddisfa al più $m-c$, ed è NP-completo distinguere i due casi.</p>
 </div>
-<details class="proof"><summary>Limitare le occorrenze e amplificare il gap</summary><div class="proof-body">
-  <div class="step"><b>Limitare le occorrenze.</b> Parti da $\le 3$-SAT e propaga le clausole unitarie. Sostituisci ogni variabile troppo frequente con una variabile distinta per occorrenza. Aggiungi un ciclo di implicazioni tra le copie. Se una è vera, per il ciclo sono tutte vere; altrimenti sono tutte false. Ciascuna copia compare una volta nella formula originale e in due implicazioni.</div>
-  <div class="step"><b>Portare le clausole a tre letterali.</b> Per ogni clausola binaria $\ell_1\lor\ell_2$, usa $\ell_1\lor\ell_2\lor\neg U$ con variabili nuove $U,P,Q,R$ e aggiungi le seguenti clausole:
-    $$\begin{aligned}
-    &(U\lor\neg P\lor Q)\ \land\ (U\lor\neg Q\lor R)\\
-    &{}\land(U\lor\neg R\lor P)\ \land\ (P\lor Q\lor R)\\
-    &{}\land(\neg P\lor\neg Q\lor\neg R).
-    \end{aligned}$$
-    Con $U$ falso le prime tre forzano $P=Q=R$, vietato dalle ultime due. Con $U$ vero puoi prendere $P$ vero e $Q,R$ falsi. La clausola allungata equivale quindi alla binaria. Le vecchie variabili conservano il loro numero di occorrenze e ciascuna delle nuove ne ha quattro.
-  </div>
-  <p>Se la propagazione decide già l’istanza, usa una clausola a tre letterali per il caso soddisfacibile. Per il caso insoddisfacibile usa tre gadget disgiunti che forzano $U_1,U_2,U_3$ a vero, insieme alla clausola $\neg U_1\lor\neg U_2\lor\neg U_3$.</p>
-  <div class="step"><b>Amplificare il gap.</b> Prendi $c$ copie della formula risultante su insiemi disgiunti di variabili e congiungile. Se l’originale è soddisfacibile lo sono tutte. Altrimenti ogni copia perde almeno una clausola, quindi l’assegnamento ne perde almeno $c$. Il costo cresce linearmente nel numero di copie, e $c$ è fissato.</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">copie disgiunte + ruote di implicazioni</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea per il gap:</b> fai $c$ copie disgiunte della formula. Se è insoddisfacibile, ogni copia ha almeno una clausola falsa ⇒ almeno $c$ clausole false. <b>Idea per $(3,\le4)$:</b> una variabile usata troppe volte si “clona”, una copia per occorrenza, e una ruota di implicazioni $X_1\Rightarrow X_2\Rightarrow\dots\Rightarrow X_a\Rightarrow X_1$ costringe tutti i cloni ad avere lo stesso valore.</div>
+  <div class="step"><b>Gap.</b> Data $\varphi$ in $(3,\le4)$-CNF, sia $\varphi'$ la congiunzione di $c$ copie con variabili nuove. Se $\varphi$ è soddisfacibile lo è anche $\varphi'$. Se un assegnamento soddisfa più di $m'-c$ clausole di $\varphi'$, per pigeonhole soddisfa per intero una copia ⇒ $\varphi$ è soddisfacibile. Le occorrenze per variabile non cambiano.</div>
+  <div class="step"><b>$(3,\le4)$-SAT è NP-completo</b> (riduzione da $\le3$-SAT). Wlog ogni clausola ha $\ge2$ letterali (propaga le unitarie). Ogni variabile $X$ con $a>4$ occorrenze diventa $X_1,\dots,X_a$, una per occorrenza, più le clausole $\neg X_j\vee X_{j+1}$ e $\neg X_a\vee X_1$. Ogni $X_j$ compare ora 3 volte. Poi, come nel Thm 5.2, ogni clausola di lunghezza 2 riceve un proprio $\neg A_c$ e un proprio enforcer $E(A_c)$ con variabili fresche. Così $A_c$ compare $1+3=4$ volte e $B_c,C_c,D_c$ 4 volte ciascuna.</div>
 </div></details>
-<p class="muted">Fonte: gd-kap05-1-handout.pdf, pp. 7, 23–24. Nella terza clausola del gadget a p. 7 va negata la variabile corrispondente a $R$ per chiudere il ciclo. Con il letterale stampato, $U=P=Q=0$ e $R=1$ soddisfano il gadget e $U$ non è forzata.</p>
 
-<div class="box thm" id="thm-5-tw-np">
-  <div class="label">Teorema <span class="name">TW è NP-completo</span></div>
-  <p>Decidere se $\tw(\G)\le k$ è NP-completo (Arnborg, Corneil e Proskurowski, 1987).</p>
+<div class="box thm" id="thm-acp">
+  <div class="label">Teorema <span class="name">Arnborg, Corneil & Proskurowski (1987)</span></div>
+  <p>Decidere, dati $\G$ e $k\in\mathbb N$, se $\tw(\G)\le k$ è <b>NP-completo</b>.</p>
 </div>
-<details class="proof"><summary>Comporre certificato e riduzione</summary><div class="proof-body">
-  <p>L’Osservazione 5.1 dà l’appartenenza a NP. Per la durezza usa il Teorema 5.6 con gap 17, costruisci $G_\varphi$ con $\gamma=16$ e fornisci all’oracolo TW la soglia $k_\varphi=16(n+1)+6m-1$. Il grafo ha $7m+32n$ vertici e la costruzione richiede tempo polinomiale. Nel caso soddisfacibile la risposta è sì per il Lemma 5.3. Nel caso con gap, il bramble del Lemma 5.4 forza $\tw(G_\varphi)\ge k_\varphi+1$. L’oracolo distingue così i due casi.</p>
+<details class="proof"><summary>Riassunto della dimostrazione <span class="tag">mettiamo insieme i pezzi</span></summary><div class="proof-body">
+  <p>$\TWp\in\mathrm{NP}$ per l'Oss. 5.1. Per la difficoltà: prendi la famiglia del Thm 5.6 con $\lambda=4$ occorrenze, quindi $\gc=16$, e gap $c=\gc+1=17$. Data $\varphi$, costruisci $\Gphi$ (taglia $7m+2\gc n$, polinomiale) e $k_\varphi=\gc(n+1)+6m-1$.</p>
+  <ul>
+    <li>$\varphi$ soddisfacibile ⇒ $\tw(\Gphi)\le k_\varphi$ (Lemma 5.3 con $m'=m$);</li>
+    <li>$\varphi$ insoddisfacibile ⇒ $m^*\le m-17$ ⇒ $\tw(\Gphi)\ge\bn-1\ge\gc n+6m+16>k_\varphi$ (Lemma 5.4 + Thm 4.16).</li>
+  </ul>
 </div></details>
 
 <div class="box thm" id="thm-5.7">
-  <div class="label">Teorema 5.7 <span class="name">limite di approssimabilità (Bonnet)</span></div>
-  <p>Approssimare in tempo polinomiale il tree width entro un fattore $1{,}00005$ è NP-hard. Se $\mathrm P\ne\mathrm{NP}$, tale garanzia non è ottenibile in tempo polinomiale. L’handout enuncia il risultato senza dimostrazione.</p>
+  <div class="label">Teorema 5.7 <span class="name">Bonnet (2026), senza dimostrazione</span></div>
+  <p>Se P $\ne$ NP non esiste un algoritmo polinomiale che approssima il tree width con fattore $1.00005$.</p>
 </div>
-<p class="muted">Fonte: gd-kap05-1-handout.pdf, p. 25. Riferimenti: <a href="https://doi.org/10.1137/0608024">Arnborg, Corneil e Proskurowski</a> · <a href="https://doi.org/10.1145/3833387">Bonnet</a>.</p>
-<p class="muted">Il capitolo annuncia inoltre un algoritmo di approssimazione in tempo $2^{O(k)}n^2$ (p. 3). Questa dispensa si ferma alla difficoltà computazionale.</p>
+<div class="intuition"><b>Morale di 5.1:</b> anche approssimare molto bene è difficile. Quindi, se vogliamo efficienza, dobbiamo <b>pagare in funzione di $k$</b> e non di $n$: è esattamente ciò che fa 5.2.</div>
+
+<!-- ===================================================================== -->
+<h2 class="section" id="s5-2" data-toc="5.2 Approssimazione FPT">5.2 Approssimare il tree width con separazioni bilanciate</h2>
+<div class="goal"><b>Obiettivo:</b> un algoritmo che calcola una decomposizione di width $\le g(\tw(\G))$ in tempo $f(\tw(\G))\cdot|G|^{\Oh(1)}$ (FPT). Lo schema è quello del <a href="#thm-3.16">Thm 3.16</a>: costruisci la decomposizione dall'alto spezzando ricorsivamente con separatori bilanciati. Il problema è che quella dimostrazione dice “<i>sia $S$ un separatore bilanciato</i>”, e trovarlo è difficile. La soluzione: sostituire i <b>separatori</b> con le <b>separazioni</b> (leggermente più grandi), che invece si calcolano con un flusso. Risultato: width $\le4\tw(\G)+1$ in tempo $2^{\Oh(\tw(G))}|G|^2$.</div>
+
+<div class="intuition"><b>Ripasso (Thm 3.16).</b> Se ogni $W$ con $|W|\le2k+3$ ha un $W$-separatore bilanciato di ordine $\le k+1$, si costruisce una TD di width $\le3k+3$ con $W$ nella bag radice: bag radice $W\cup S$, poi si ricorre sulle componenti con confine $(C\cap W)\cup S$. Il bilanciamento impedisce al confine di crescere. Ora vogliamo eseguire questa ricorsione <b>davvero</b>, con un algoritmo.</div>
+
+<div class="box def" id="def-5.8">
+  <div class="label">Definizione 5.8 <span class="name">separazione di vertici</span></div>
+  <p>Una <b>separazione</b> di $\G$ è una coppia $(X,Y)$ di sottoinsiemi di $\VG$ con $X\cup Y=\VG$ e senza archi tra $X\setminus Y$ e $Y\setminus X$, cioè $X\cap Y$ separa $X$ da $Y$. L'<b>ordine</b> è $\sord(X,Y):=|X\cap Y|$.</p>
+</div>
+<div class="box def" id="def-5.9">
+  <div class="label">Definizione 5.9 <span class="name">separazione $W$-bilanciata</span></div>
+  <p>Sia $W\subseteq\VG$. Una separazione $(X,Y)$ è <b>$W$-bilanciata</b> se
+  $$0\lt|(X\setminus Y)\cap W|\le\tfrac23|W|\qquad\text{e}\qquad0\lt|(Y\setminus X)\cap W|\le\tfrac23|W|.$$</p>
+</div>
+<div class="intuition"><b>Separatore vs separazione.</b> Un <b>separatore</b> bilanciato è un muro $S$: <i>ogni</i> stanza (componente di $G-S$) contiene $\le\frac12$ di $W$, e le stanze possono essere tante. Una <b>separazione</b> invece ha esattamente <b>due lati</b> (unioni di stanze) e chiede che entrambi siano <b>non vuoti</b> su $W$ e contengano $\le\frac23$ di $W$. Perché $\frac23$ e non $\frac12$? Con due lati soli non sempre si può fare meglio: tre stanze con $\frac13$ di $W$ ciascuna vanno raggruppate $\frac23+\frac13$.</div>
+
+<div class="demo" data-demo="bal-separation"></div>
+
+<div class="box obs" id="obs-5.10">
+  <div class="label">Osservazioni 5.10–5.12 <span class="name">nessuna delle due nozioni implica l'altra</span></div>
+  <ol>
+    <li><b>(5.10)</b> $G=(\{1,2\},\{12\})$ ha il separatore $\{1\}$, bilanciato per $W=\VG$, ma <b>nessuna</b> separazione bilanciata di ordine 1: servirebbero tre vertici (uno in $X\cap Y$ e uno per lato, perché i lati devono essere non vuoti).</li>
+    <li><b>(5.11)</b> $G=(\{1,2,3\},\{12\})$ ha la separazione $(\{1,2\},\{3\})$ di ordine 0, bilanciata ($2\le\frac23\cdot3$), ma $S=\emptyset$ non è un separatore bilanciato (la componente $\{1,2\}$ ha $2>\frac32$).</li>
+    <li><b>(5.12)</b> Anche con $G$ connesso: una cricca su $[2n]$ e una cricca su $\{2n,\dots,3n\}$ che condividono il vertice $2n$ ($n>2$). La separazione $([2n],\{2n,\dots,3n\})$ ha ordine 1 ed è bilanciata ($2n-1\le2n$, $n\le2n$). L'unico separatore di taglia 1 è $\{2n\}$, che lascia una componente con $2n-1>\frac{3n}2$ vertici.</li>
+  </ol>
+  <p>Prova tutti e tre nella demo sopra (preset “Oss. 5.10/5.11/5.12”).</p>
+</div>
+
+<div class="box obs" id="obs-5.13">
+  <div class="label">Osservazione 5.13 <span class="name">da separatore a separazione</span></div>
+  <p>Se $S$ è un $W$-separatore bilanciato e <b>almeno due</b> componenti di $G-S$ intersecano $W$, allora esiste una separazione $W$-bilanciata di ordine $\le|S|$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">riempire uno zaino</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> le componenti sono “oggetti” di peso $|V(C)\cap W|$ da dividere in due sacchi, $X$ e $Y$, entrambi non vuoti e di peso $\le\frac23|W|$, con $S$ in entrambi. Se un oggetto pesa almeno $\frac13$, mettilo da solo in un sacco. Altrimenti sono tutti leggeri ($\lt\frac13$): riempi un sacco finché puoi restare sotto $\frac23$. Quando ti fermi, il sacco pesa più di $\frac13$ (altrimenti potevi aggiungere un altro oggetto), quindi l'altro pesa meno di $\frac23$.</div>
+  <div class="fig no-math" style="margin:8px 0">
+  <svg viewBox="0 0 640 120" width="640" style="max-width:100%">
+    <g font-family="Fira Sans, sans-serif" font-size="12" text-anchor="middle">
+      <text x="10" y="30" text-anchor="start" font-weight="700" fill="#00549f">caso 1</text>
+      <rect x="70" y="16" width="220" height="22" fill="#e8f0fa" stroke="#1e88e5"/><text x="180" y="31">C₁ (≥ ⅓, ≤ ½)</text>
+      <rect x="290" y="16" width="90" height="22" fill="#fde8f1" stroke="#e30066"/><text x="335" y="31">C₂</text>
+      <rect x="380" y="16" width="70" height="22" fill="#fde8f1" stroke="#e30066"/><text x="415" y="31">C₃</text>
+      <rect x="450" y="16" width="130" height="22" fill="#fde8f1" stroke="#e30066"/><text x="515" y="31">C₄</text>
+      <text x="180" y="52" fill="#1e88e5">X = C₁ ∪ S</text><text x="435" y="52" fill="#e30066">Y = resto (≤ ⅔)</text>
+      <text x="10" y="86" text-anchor="start" font-weight="700" fill="#00549f">caso 2</text>
+      <rect x="70" y="72" width="100" height="22" fill="#e8f0fa" stroke="#1e88e5"/><text x="120" y="87">C₁</text>
+      <rect x="170" y="72" width="110" height="22" fill="#e8f0fa" stroke="#1e88e5"/><text x="225" y="87">C₂</text>
+      <rect x="280" y="72" width="90" height="22" fill="#e8f0fa" stroke="#1e88e5"/><text x="325" y="87">C₃</text>
+      <rect x="370" y="72" width="110" height="22" fill="#fde8f1" stroke="#e30066"/><text x="425" y="87">C₄</text>
+      <rect x="480" y="72" width="100" height="22" fill="#fde8f1" stroke="#e30066"/><text x="530" y="87">C₅</text>
+      <line x1="263" y1="64" x2="263" y2="102" stroke="#111" stroke-dasharray="3 3"/><text x="263" y="114">⅓</text>
+      <line x1="457" y1="64" x2="457" y2="102" stroke="#cc071e" stroke-dasharray="3 3"/><text x="457" y="114" fill="#cc071e">⅔</text>
+    </g>
+  </svg></div>
+  <div class="step">Siano $C_1,\dots,C_a$ ($a\ge2$) le componenti di $G-S$ che intersecano $W$. <b>Caso 1:</b> esiste $C_i$ con $|V(C_i)\cap W|\ge\frac13|W|$. Prendi $(V(C_i)\cup S,\ \VG\setminus V(C_i))$: l'intersezione è $S$, il lato $X$ ha $\le\frac12|W|$ (separatore bilanciato) e $>0$, il lato $Y$ ha $\le|W|-\frac13|W|=\frac23|W|$ e $>0$ (c'è un'altra componente con $W$).</div>
+  <div class="step"><b>Caso 2:</b> tutte hanno $\lt\frac13|W|$. Sia $j\le a-1$ massimo con $|\bigcup_{i\le j}V(C_i)\cap W|\le\frac23|W|$, e prendi $X=\bigcup_{i\le j}V(C_i)\cup S$, $Y=\VG\setminus\bigcup_{i\le j}V(C_i)$. Se $j=a-1$, il lato $Y$ contiene solo $C_a$ ($\lt\frac13$). Altrimenti aggiungere $C_{j+1}$ (che pesa $\lt\frac13$) supera $\frac23$, quindi il prefisso pesa $>\frac13$ e il lato $Y$ pesa $\lt\frac23$. ∎</div>
+</div></details>
+
+<div class="box lemma" id="lemma-5.14">
+  <div class="label">Lemma 5.14 <span class="name">tw piccolo ⇒ separazioni bilanciate</span></div>
+  <p>Sia $k:=\tw(\G)\ge2$ e $W\subseteq\VG$ con $|W|\ge2k+3$. Allora esiste una separazione $W$-bilanciata di ordine $\le k+1$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">facile</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> il Thm 3.15 dà un separatore bilanciato piccolo. Siccome $W$ è grande rispetto a $S$, dopo aver tolto $S$ resta più di metà di $W$, che non entra in una sola componente (ognuna ne ha $\le\frac12$). Quindi almeno due componenti toccano $W$ e si applica l'Oss. 5.13.</div>
+  <p>Sia $S$ il separatore del Thm 3.15, $|S|\le k+1$. Da $|W|\ge2k+3$ segue $k+1\lt\frac{|W|}2$, quindi $|W\setminus S|>\frac12|W|$. Ogni componente contiene $\le\frac12|W|$, quindi almeno due componenti intersecano $W$ ⇒ Oss. 5.13.</p>
+</div></details>
+
+<h3>Calcolare separazioni: il flusso fa il lavoro</h3>
+<div class="box lemma" id="lemma-5.15">
+  <div class="label">Lemma 5.15 <span class="name">$(V,W)$-separazioni</span></div>
+  <p>Dati $\G$, $k$ e $V,W\subseteq\VG$, si decide se esiste una separazione $(X,Y)$ di ordine $\le k$ con $V\subseteq X$, $W\subseteq Y$ (e se esiste la si calcola) in tempo $\Oh(k\cdot(n+m))$.</p>
+</div>
+<details class="proof"><summary>Idea <span class="tag">esercizio: Menger + cammini aumentanti</span></summary><div class="proof-body">
+  <p>Una tale separazione esiste $\iff$ c'è un insieme di $\le k$ vertici che interseca ogni cammino da $V$ a $W$ $\iff$ (Menger) non esistono $k+1$ cammini $V$–$W$ disgiunti. Si cercano cammini aumentanti nel grafo con capacità 1 sui vertici (ogni vertice “sdoppiato” in entrata/uscita): ogni ricerca costa $\Oh(n+m)$ e ne bastano $k+1$. Se ci si ferma prima, i vertici raggiungibili da $V$ nel residuo danno il taglio minimo e quindi la separazione.</p>
+</div></details>
+
+<div class="box cor" id="cor-5.16">
+  <div class="label">Corollario 5.16 <span class="name">$(S,T,U)$-separazioni</span></div>
+  <p>Dati $\G$, $k$ e tre insiemi disgiunti $S,T,U$, si decide (e calcola) in tempo $\Oh(k(n+m))$ se esiste una separazione $(X,Y)$ di ordine $\le k$ con $S\subseteq X\cap Y$, $T\subseteq X\setminus Y$, $U\subseteq Y\setminus X$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">facile</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> “$T$ deve stare strettamente nel lato $X$” significa che i suoi vicini devono stare in $X$. Togli $T$ e $U$ dal grafo e chiedi al Lemma 5.15 di mettere $\Nb(T)\cup S$ in $X$ e $\Nb(U)\cup S$ in $Y$.</div>
+  <p>Se c'è un arco tra $T$ e $U$ rispondi no. Altrimenti sia $G'=\G[\VG\setminus(T\cup U)]$ e applica il Lemma 5.15 a $(G',\ \Nb(T)\cup S,\ \Nb(U)\cup S,\ k)$. Da una risposta $(X',Y')$ si ottiene $(X'\cup T,\ Y'\cup U)$: stessa intersezione, e gli archi uscenti da $T$ vanno in $\Nb(T)\subseteq X'$.</p>
+</div></details>
+
+<div class="box cor" id="cor-5.17">
+  <div class="label">Corollario 5.17 <span class="name">separazioni bilanciate per forza bruta “intelligente”</span></div>
+  <p>Dati $\G$, $k$ e $W$ con $|W|=3k+1$, si decide (e calcola) se esiste una separazione $W$-bilanciata di ordine $\le k+1$ in tempo $\Oh(3^{3k}\cdot k\cdot(n+m))$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">indovina come si divide $W$</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> la difficoltà sta nel <i>bilanciamento</i>. Ma se <b>indoviniamo</b> per ogni vertice di $W$ se finisce in $X\cap Y$ ($S$), solo in $X$ ($T$) o solo in $Y$ ($U$), il bilanciamento diventa un vincolo sulle taglie di $T$ e $U$, e il resto è un taglio minimo (Cor 5.16). I modi di indovinare sono $3^{|W|}=3^{3k+1}$: esponenziale in $k$, lineare in $n$.</div>
+  <p>Per ogni partizione $(S,T,U)$ di $W$ con $|S|\le k+1$ e $1\le|T|,|U|\le\lfloor\frac23|W|\rfloor=2k$, usa il Cor 5.16 con ordine $k+1$. Poiché $(X\setminus Y)\cap W=T$ e $(Y\setminus X)\cap W=U$, ogni risposta positiva è una separazione bilanciata, e viceversa ogni separazione bilanciata è trovata dalla partizione “giusta”. <span class="muted">(Le slide scrivono “ordine al più $k$” nella dimostrazione e omettono $T,U\ne\emptyset$: l'ordine giusto è $k+1$ e la non vuotezza serve.)</span></p>
+</div></details>
+
+<h3>L'algoritmo</h3>
+<div class="box thm" id="thm-5.18">
+  <div class="label">Teorema 5.18 <span class="name">Robertson & Seymour (1995)</span></div>
+  <p>Esiste un algoritmo che, dato $\G$, calcola una tree decomposition di width $\le4\cdot\tw(\G)+1$ in tempo $2^{\Oh(\tw(G))}|G|^2$.</p>
+</div>
+
+<div class="algo">
+<div class="algo-head">$\TDec(\G,W,k)$ <span class="muted">— input: $|W|\le3k+1$; output: TD di width $\le4k+1$ con $W$ in una bag, oppure $\bot$ (solo se $\tw(\G)>k$)</span></div>
+<ol>
+  <li><b>if</b> $\|G\|>k\cdot|G|$ <b>return</b> $\bot$ <span class="cm">// troppi archi: tw > k (Thm 3.12)</span></li>
+  <li><b>if</b> $|G|\le4k+2$ <b>return</b> la decomposizione banale (una bag $=\VG$)</li>
+  <li>scegli $W'\supseteq W$ con $|W'|=3k+1$ <span class="cm">// riempi il confine fino a 3k+1</span></li>
+  <li><b>if</b> esiste una separazione $W'$-bilanciata $(X_1,X_2)$ di ordine $\le k+1$ <span class="cm">// Cor 5.17</span>
+    <ol>
+      <li>$S\leftarrow X_1\cap X_2$</li>
+      <li><b>for</b> $i=1,2$: $G_i:=\G[X_i]$, $W_i:=(X_i\cap W')\cup S$; $(T_i,\beta_i)\leftarrow\TDec(G_i,W_i,k)$, e se è $\bot$ <b>return</b> $\bot$</li>
+      <li><b>return</b> nuova radice $r$ con $\B(r):=W'\cup S$, collegata alle radici $r_1,r_2$ (le bag che contengono $W_1$, $W_2$)</li>
+    </ol></li>
+  <li><b>else return</b> $\bot$ <span class="cm">// Lemma 5.14: allora tw > k</span></li>
+</ol>
+</div>
+<p class="muted" style="font-size:14px">Sulle slide la riga 12 scrive $W_i:=(X_i\cap W)\cup S$ e la riga 19 è un “return” vuoto. Serve $W'$ (non $W$): i vertici aggiunti in $W'\setminus W$ stanno nella nuova radice, e per (T.2) devono stare anche nella radice del figlio dal loro lato. La dimostrazione infatti calcola $|W_i|$ con $W'$.</p>
+
+<div class="fig no-math">
+<svg viewBox="0 0 760 210" width="760" style="max-width:100%">
+  <g font-family="Fira Sans, sans-serif" font-size="12.5" text-anchor="middle">
+    <ellipse cx="150" cy="105" rx="120" ry="80" fill="#1e88e5" fill-opacity=".10" stroke="#1e88e5" stroke-width="1.8"/>
+    <ellipse cx="290" cy="105" rx="120" ry="80" fill="#e30066" fill-opacity=".08" stroke="#e30066" stroke-width="1.8"/>
+    <text x="95" y="40" fill="#1e88e5" font-weight="700">X₁</text><text x="350" y="40" fill="#e30066" font-weight="700">X₂</text>
+    <text x="220" y="60" fill="#00965e" font-weight="700">S = X₁∩X₂</text><text x="220" y="76" fill="#00965e">≤ k+1</text>
+    <circle cx="80" cy="90" r="6" fill="#f08c00"/><circle cx="110" cy="130" r="6" fill="#f08c00"/><circle cx="70" cy="125" r="6" fill="#f08c00"/><circle cx="130" cy="80" r="6" fill="#f08c00"/>
+    <circle cx="330" cy="95" r="6" fill="#f08c00"/><circle cx="360" cy="125" r="6" fill="#f08c00"/><circle cx="310" cy="140" r="6" fill="#f08c00"/>
+    <circle cx="215" cy="105" r="6" fill="#00965e"/><circle cx="225" cy="135" r="6" fill="#00965e"/>
+    <text x="95" y="165" fill="#b36700">W′ ∖ X₂: 1…2k</text><text x="345" y="165" fill="#b36700">W′ ∖ X₁: 1…2k</text>
+    <!-- arrow -->
+    <line x1="430" y1="105" x2="480" y2="105" stroke="#111" stroke-width="1.6" marker-end="url(#f53a)"/>
+    <!-- TD -->
+    <rect x="530" y="20" width="170" height="40" rx="7" fill="#fcebed" stroke="#cc071e" stroke-width="2"/>
+    <text x="615" y="38" font-weight="700" fill="#cc071e">W′ ∪ S</text><text x="615" y="53">≤ (3k+1)+(k+1) = 4k+2</text>
+    <line x1="580" y1="60" x2="545" y2="105" stroke="#111"/><line x1="650" y1="60" x2="685" y2="105" stroke="#111"/>
+    <path d="M545 105 L495 190 L595 190 Z" fill="#e8f0fa" stroke="#1e88e5" stroke-width="1.6"/>
+    <path d="M685 105 L635 190 L735 190 Z" fill="#fde8f1" stroke="#e30066" stroke-width="1.6"/>
+    <text x="545" y="160">TDec(G₁,W₁)</text><text x="685" y="160">TDec(G₂,W₂)</text>
+    <text x="545" y="178" font-size="11">|W₁| ≤ 2k+(k+1)</text><text x="685" y="178" font-size="11">|W₂| ≤ 2k+(k+1)</text>
+  </g>
+</svg>
+<div class="cap">Un passo di $\TDec$: la separazione divide $W'$ in modo bilanciato, così il confine passato a ogni figlio ha di nuovo taglia $\le3k+1$. L'invariante si mantiene.</div>
+</div>
+
+<details class="proof"><summary>Dimostrazione <span class="tag hard">induzione su $|G|$, come il Thm 3.16</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> è la dimostrazione del Thm 3.16 con tre ritocchi: (1) separazioni invece di separatori, perché si trovano col flusso; (2) $\frac23$ invece di $\frac12$, quindi il confine può arrivare a $3k+1$ invece di $2k+3$; (3) un controllo iniziale sugli archi che mantiene $m=\Oh(kn)$ e rende il flusso veloce. L'invariante: <i>il confine $W$ ha al più $3k+1$ vertici</i>. La separazione bilanciata lo spezza in pezzi $\le2k$, a cui si aggiunge $S\le k+1$: di nuovo $\le3k+1$.</div>
+  <div class="step"><b>Enunciato per induzione su $|G|$:</b> per ogni $W$ con $|W|\le3k+1$, $\TDec(\G,W,k)$ restituisce una TD di width $\le4k+1$ con $W$ contenuto in una bag, oppure $\bot$, e $\bot$ solo se $\tw(\G)>k$.</div>
+  <div class="step"><b>Riga 1:</b> corretto per il Thm 3.12 ($\tw\le k\Rightarrow\|G\|\le k|G|$). <b>Riga 2:</b> una sola bag di $\le4k+2$ vertici.</div>
+  <div class="step"><b>Passo</b> ($|G|\ge4k+3$, quindi si può scegliere $W'$). Per $i=1,2$:
+  $$|W_i|=|W'\cap(X_i\setminus X_{3-i})|+|S|\le\lfloor\tfrac23(3k+1)\rfloor+k+1\le3k+1,\qquad(3)$$
+  $$|G_i|\le|G|-|W'\cap(X_{3-i}\setminus X_i)|\lt|G|\quad\text{(il lato opposto è non vuoto su }W').\qquad(4)$$
+  Per (4) l'algoritmo termina, e per (3) le chiamate ricorsive rispettano la precondizione.</div>
+  <div class="step"><b>Correttezza di $\bot$:</b> alla riga 4, $|W'|=3k+1\ge2k+3$ (perché $k\ge2$): se $\tw(\G)\le k$ il Lemma 5.14 garantisce la separazione. Se una chiamata ricorsiva dà $\bot$, $\tw(G_i)>k$ e quindi $\tw(\G)>k$ (sottografo, Lemma 3.4).</div>
+  <div class="step"><b>La TD restituita:</b> (T.1) nessun arco tra $X_1\setminus X_2$ e $X_2\setminus X_1$, quindi ogni arco sta in $G_1$ o $G_2$. (T.2) un vertice in entrambe le parti sta in $S$, quindi in $W_1$, $W_2$ e nella radice. Un vertice di $W'$ sta nella radice e in $W_i$ del suo lato. Width: $|W'\cup S|\le4k+2$, e $W\subseteq W'$ sta nella radice. ∎</div>
+  <div class="step"><b>Tempo</b> <span class="muted">(esercizio sulle slide; ecco uno schema)</span>. Dopo la riga 1 vale $m\le kn$, quindi ogni chiamata costa $3^{3k+1}\cdot\Oh(k(n+m))=2^{\Oh(k)}\cdot n$. Numero di chiamate: i due figli si sovrappongono solo in $S$, quindi $|G_1|+|G_2|\le|G|+k+1$, e ogni figlio è più piccolo del padre. Per induzione su $|G|$ il numero di chiamate è $\le 2|G|-(2k+3)$ per le chiamate interne, e $=1$ per le foglie (verifica i casi “due foglie”, “una foglia + una interna”, “due interne”). Quindi $\Oh(n)$ chiamate e tempo totale $2^{\Oh(k)}n^2$.</div>
+  <div class="step"><b>Dal decisore all'approssimazione:</b> chiama $\TDec(\G,\emptyset,k)$ per $k=2,3,\dots$ fino alla prima risposta $\ne\bot$ (i casi $\tw\le1$, cioè le foreste, si riconoscono direttamente). Si ferma al più a $k=\tw(\G)$, quindi width $\le4\tw(\G)+1$, e il tempo è $\sum_{k\le\tw}2^{\Oh(k)}n^2=2^{\Oh(\tw(G))}n^2$.</div>
+</div></details>
+
+<table class="nice">
+<tr><th></th><th>Thm 3.16 (esistenza)</th><th>Thm 5.18 (algoritmo)</th></tr>
+<tr><td>strumento</td><td>separatore bilanciato ($\le\frac12$ per componente)</td><td>separazione bilanciata ($\le\frac23$ per lato)</td></tr>
+<tr><td>confine $W$</td><td>$\le2k+3$</td><td>$\le3k+1$</td></tr>
+<tr><td>bag radice</td><td>$W\cup S$, $\le3k+4$</td><td>$W'\cup S$, $\le4k+2$</td></tr>
+<tr><td>width</td><td>$3k+3$</td><td>$4k+1$</td></tr>
+<tr><td>come si trova $S$</td><td>“sia $S$…” (non costruttivo)</td><td>$3^{3k+1}$ tentativi × flusso</td></tr>
+</table>
+
+<div class="demo" data-demo="tdec"></div>
+
+<h3>Lo stato dell'arte <span class="muted" style="font-size:15px;font-weight:400">(senza dimostrazione)</span></h3>
+<table class="nice">
+<tr><th>Risultato</th><th>width</th><th>tempo</th></tr>
+<tr><td>Bodlaender & Kloks (1996), Lemma 5.19: da una TD di width $k$ a una ottima</td><td>$\tw(\G)$</td><td>$f(k)\cdot n$</td></tr>
+<tr><td>Korhonen (2022), Thm 5.20</td><td>$2\tw+1$</td><td>$2^{\Oh(\tw)}n$</td></tr>
+<tr><td>Bodlaender (1996), Cor 5.21 (5.19 + 5.20)</td><td>$\tw(\G)$ esatta</td><td>$g(\tw)\cdot n$ — <b>lineare</b>!</td></tr>
+<tr><td>Korhonen & Lokshtanov (2023), Thm 5.22</td><td>$\tw(\G)$ esatta</td><td>$2^{\Oh(\tw^2)}n^4$</td></tr>
+<tr><td>Feige, Hajiaghayi & Lee (2008), Thm 5.23</td><td>$\Oh(k\sqrt{\log k})$</td><td>polinomiale</td></tr>
+<tr><td>Korhonen & Lokshtanov (2023), Thm 5.24</td><td>$(1+\varepsilon)\tw$</td><td>$k^{\Oh(k/\varepsilon)}n^4$</td></tr>
+</table>
+<div class="intuition"><b>Morale del capitolo 5:</b> calcolare il tree width è NP-difficile, ma è <b>fixed-parameter tractable</b>: con $k$ piccolo si trova una decomposizione (quasi) ottima in tempo $f(k)\cdot n^{\Oh(1)}$. Ed è proprio questo che serve per il capitolo 6, dove la decomposizione è il <i>punto di partenza</i> per risolvere altri problemi.</div>
+
+<!-- ===================================================================== -->
+<h1 class="chapter-title" id="ch6" data-toc="6 · Calcolare con le TD"><span class="num">6</span>Calcolare con le tree decomposition</h1>
+<div class="goal"><b>Perché abbiamo fatto tutto questo.</b> Molti problemi NP-difficili (insieme indipendente, SAT, colorazione, …) diventano facili sugli <b>alberi</b>: si risolvono dalle foglie verso la radice, combinando le soluzioni dei sottoalberi. Una tree decomposition di width $k$ permette di fare lo stesso su un grafo qualsiasi, pagando un fattore esponenziale <b>solo in $k$</b>: tempo $f(k)\cdot n$. Tre passi: (1) calcola una decomposizione (capitolo 5); (2) rendila <b>nice</b> (6.1), così ci sono solo tre tipi di nodo da gestire; (3) fai <b>programmazione dinamica</b> dal basso verso l'alto (6.2).</div>
+
+<!-- ===================================================================== -->
+<h2 class="section" id="s6-1" data-toc="6.1 Nice tree decompositions">6.1 Nice tree decompositions</h2>
+<div class="box def" id="def-6.1">
+  <div class="label">Definizione 6.1 <span class="name">nice tree decomposition</span></div>
+  <p>Una <b>nice tree decomposition</b> di $\G$ è una tripla $(T,r,\B)$, con $r\in\VT$ radice e $\TD$ tree decomposition di $\G$, tale che</p>
+  <ul>
+    <li><b>(NT.1)</b> $\B(r)=\emptyset$ e $\B(t)=\emptyset$ per ogni foglia $t$;</li>
+    <li><b>(NT.2)</b> ogni nodo interno $t$ è di uno di tre tipi:
+      <ul>
+        <li><b class="orange">Introduce (I)</b>: un solo figlio $u$ e $\B(t)=\B(u)\cup\{v\}$ con $v\notin\B(u)$ ($v$ è <i>introdotto</i> in $t$);</li>
+        <li><b class="sky">Forget (F)</b>: un solo figlio $u$ e $\B(u)=\B(t)\cup\{v\}$ con $v\notin\B(t)$ ($v$ è <i>dimenticato</i> in $t$);</li>
+        <li><b class="green">Join (J)</b>: due figli $u_1,u_2$ e $\B(t)=\B(u_1)=\B(u_2)$.</li>
+      </ul></li>
+  </ul>
+  <p>La width è quella di $\TD$.</p>
+</div>
+
+<div class="fig no-math">
+<svg viewBox="0 0 700 150" width="700" style="max-width:100%">
+  <g font-family="Fira Sans, sans-serif" font-size="13" text-anchor="middle">
+    <text x="110" y="18" font-weight="700" fill="#f08c00">Introduce v=5</text>
+    <rect x="75" y="35" width="70" height="26" rx="4" fill="#fff" stroke="#f08c00" stroke-width="2"/><text x="110" y="52">2, 4, 5</text>
+    <line x1="110" y1="61" x2="110" y2="92" stroke="#111"/>
+    <rect x="80" y="92" width="60" height="26" rx="4" fill="#fff" stroke="#111"/><text x="110" y="109">2, 4</text>
+    <text x="110" y="140" fill="#667085" font-size="12">“da qui in su, 5 esiste”</text>
+    <text x="350" y="18" font-weight="700" fill="#1e88e5">Forget v=5</text>
+    <rect x="320" y="35" width="60" height="26" rx="4" fill="#fff" stroke="#1e88e5" stroke-width="2"/><text x="350" y="52">2, 4</text>
+    <line x1="350" y1="61" x2="350" y2="92" stroke="#111"/>
+    <rect x="315" y="92" width="70" height="26" rx="4" fill="#fff" stroke="#111"/><text x="350" y="109">2, 4, 5</text>
+    <text x="350" y="140" fill="#667085" font-size="12">“5 non ricomparirà più sopra”</text>
+    <text x="590" y="18" font-weight="700" fill="#00965e">Join</text>
+    <rect x="555" y="35" width="70" height="26" rx="4" fill="#fff" stroke="#00965e" stroke-width="2"/><text x="590" y="52">2, 4, 5</text>
+    <line x1="575" y1="61" x2="540" y2="92" stroke="#111"/><line x1="605" y1="61" x2="640" y2="92" stroke="#111"/>
+    <rect x="505" y="92" width="70" height="26" rx="4" fill="#fff" stroke="#111"/><text x="540" y="109">2, 4, 5</text>
+    <rect x="605" y="92" width="70" height="26" rx="4" fill="#fff" stroke="#111"/><text x="640" y="109">2, 4, 5</text>
+    <text x="590" y="140" fill="#667085" font-size="12">“incolla due mondi lungo la bag”</text>
+  </g>
+</svg>
+<div class="cap">I tre tipi di nodo. Leggendo l'albero dal basso verso l'alto: si parte dal vuoto nelle foglie, i vertici vengono introdotti uno alla volta, dimenticati uno alla volta (per (T.2), una volta sola!), e i rami si fondono nei join. Si finisce col vuoto nella radice.</div>
+</div>
+<div class="intuition"><b>Perché “nice”?</b> Un algoritmo di programmazione dinamica deve dire come combinare l'informazione dei figli. Su una TD generica un nodo può avere 7 figli e bag che differiscono in modo arbitrario: troppi casi. Su una nice TD ci sono solo <b>quattro casi</b> (foglia, I, F, J), ognuno con <b>un solo vertice</b> che cambia. Ogni vertice $v$ ha un unico nodo di forget, il punto in cui “esce di scena” per sempre: lì sappiamo tutto quello che c'è da sapere su $v$.</div>
+
+<div class="box lemma" id="lemma-6.2">
+  <div class="label">Lemma 6.2 <span class="name">rendere nice</span></div>
+  <p>Ogni grafo ha una nice tree decomposition di width $\tw(\G)$. Più precisamente, data una TD $\TD$ di width $k$, si calcola in tempo $\Oh(k|T|+k^2|G|)$ una nice TD $(T',r',\beta')$ di width $k$ con $|T'|=\Oh(k|G|)$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">quattro fasi</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> (1) ordina i vertici dentro le bag, così i confronti costano $\Oh(k)$; (2) rendi la decomposizione <b>small</b>, così ha $\le n$ nodi (Oss. 5.1); (3) sostituisci ogni nodo con $\ell\ge2$ figli con un albero binario di <b>copie</b> (diventano join); (4) tra un nodo e il figlio inserisci una catena di forget e poi di introduce, che cambia un vertice alla volta. Aggiungi catene fino al vuoto sopra la radice e sotto le foglie. Ogni catena è lunga $\le2(k+1)$, quindi il totale è $\Oh(kn)$ nodi.</div>
+  <div class="step"><b>Fase 1 — ordinare le bag</b> ($\Oh(kN)$, $N=|T|$). Wlog $\VG=[n]$. Crea un array $B$ con $B[i]$ = lista dei nodi la cui bag contiene $i$, e scorrilo in ordine appendendo $i$ alle bag. Ora $\B(u)\subseteq\B(t)$ si testa in $\Oh(k)$ con un merge. Nota: $(k+1)N\ge n$.</div>
+  <div class="step"><b>Fase 2 — small.</b> Partendo dai figli della radice, per ogni nodo $u$ con genitore $t$: se $\B(u)\subseteq\B(t)$ o $\B(t)\subseteq\B(u)$, contrai l'arco $tu$ (i figli di $u$ diventano figli di $t$, e $t$ prende la bag più grande). Risultato $(T_1,\beta_1)$ small con $|T_1|\le n$.</div>
+  <div class="step"><b>Fase 3 — binarizzare.</b> Un nodo $t$ con figli $u_1,\dots,u_\ell$, $\ell\ge2$, diventa un albero binario $S_t$ con $\ell$ foglie, tutte con bag $\B(t)$; l'$i$-esima foglia è collegata a $u_i$. I nodi interni di $S_t$ sono join. $|T_2|\le3|T_1|\le3n$.</div>
+  <div class="step"><b>Fase 4 — catene.</b> Ora ogni nodo ha $\le2$ figli, i figli di un join hanno la sua stessa bag, e per un nodo con un solo figlio $u$ vale $\B(t)\not\subseteq\B(u)$ e $\B(u)\not\subseteq\B(t)$ (small). Tra $u$ e $t$ inserisci prima i forget di $\B(u)\setminus\B(t)$, poi gli introduce di $\B(t)\setminus\B(u)$: le bag intermedie stanno in $\B(u)$ o in $\B(t)$, quindi la width non cresce. Sopra la radice aggiungi forget fino a $\emptyset$, sotto ogni foglia introduce a partire da $\emptyset$. $|T'|=\Oh(k|T_2|)=\Oh(kn)$, tempo $\Oh(k|T'|)=\Oh(k^2n)$.</div>
+</div></details>
+
+<div class="box cor" id="cor-6.3">
+  <div class="label">Corollario 6.3</div>
+  <p>Esiste un algoritmo che, dato $\G$ con $n=|G|$ e $k=\tw(\G)$, calcola una nice TD di width $\le5k+4$ e taglia $\Oh(kn)$ in tempo $2^{\Oh(k)}n$.</p>
+</div>
+<p class="muted" style="font-size:14px">(Un'approssimazione in tempo <i>lineare</i> come quelle elencate in 5.2, seguita dal Lemma 6.2. Per gli algoritmi di questo capitolo conta solo che la width sia $\Oh(k)$ e il tempo $2^{\Oh(k)}n$.)</p>
+
+<div class="demo" data-demo="nice-td"></div>
+
+<!-- ===================================================================== -->
+<h2 class="section" id="s6-2" data-toc="6.2 Programmazione dinamica">6.2 Programmazione dinamica sulle tree decomposition</h2>
+<div class="box def" id="def-dp-scheme">
+  <div class="label">Lo schema generale</div>
+  <ol>
+    <li>calcola una nice TD $(T,r,\B)$ di width (approssimativamente) minima;</li>
+    <li><b>dal basso verso l'alto</b>, per ogni nodo $t$ calcola una <b>tabella</b> $\Dt{t}$ tale che
+      <ul><li>da $\Dt{r}$ si legge la risposta (risolubile? valore ottimo?);</li>
+      <li>$\Dt{t}$ si calcola dalle tabelle dei figli in tempo $f(k)$;</li></ul></li>
+    <li><b>dall'alto verso il basso</b>, usa le tabelle per ricostruire una soluzione (a volte si evita salvando più informazione nelle tabelle).</li>
+  </ol>
+  <p>Tempo $f(k)\cdot n$, dove $f(k)$ è di solito la taglia di una tabella: tipicamente $2^{\Oh(k)}$ o $2^{\Oh(k\log k)}$.</p>
+</div>
+
+<div class="box def" id="def-Gt">
+  <div class="label">Notazione <span class="name">(slide 6.9)</span></div>
+  <p>Per $t\ne r$ con genitore $s$: $\Tt{t}:=T_{(s,t)}$ è il sottoalbero radicato in $t$, $\gat{t}:=\cone(s,t)$ sono i vertici nelle bag del sottoalbero, e $\Gt{t}:=\G[\gat{t}]$. Per la radice $T_r=T$, $\gamma_r=\VG$, $G_r=\G$.</p>
+</div>
+
+<div class="fig no-math">
+<svg viewBox="0 0 720 230" width="720" style="max-width:100%">
+  <g font-family="Fira Sans, sans-serif" font-size="12.5">
+    <path d="M200 15 L40 215 L360 215 Z" fill="#f5f7fb" stroke="#9aa3ae" stroke-width="1.4"/>
+    <text x="200" y="40" text-anchor="middle" fill="#667085">T (radice r in alto)</text>
+    <path d="M230 105 L160 215 L300 215 Z" fill="#e8f0fa" stroke="#1e88e5" stroke-width="1.8"/>
+    <rect x="205" y="92" width="50" height="24" rx="4" fill="#fff3e0" stroke="#f08c00" stroke-width="2"/>
+    <text x="230" y="108" text-anchor="middle" font-weight="700">β(t)</text>
+    <text x="230" y="170" text-anchor="middle" fill="#1e88e5" font-weight="700">T_t</text>
+    <text x="230" y="188" text-anchor="middle" fill="#1e88e5">γ_t = vertici visti qui</text>
+    <g text-anchor="start">
+      <text x="400" y="50"><tspan font-weight="700" fill="#1e88e5">G_t = G[γ_t]</tspan>: la parte del grafo già “elaborata”.</text>
+      <text x="400" y="85"><tspan font-weight="700" fill="#f08c00">β(t)</tspan>: l'<tspan font-weight="700">interfaccia</tspan>. Il resto del grafo</text>
+      <text x="400" y="102">vede G_t solo attraverso β(t) (Lemma 1.2: è un separatore).</text>
+      <text x="400" y="137"><tspan font-weight="700">Tabella D_t</tspan>: per ogni modo in cui la</text>
+      <text x="400" y="154">soluzione può “apparire” su β(t), il miglior</text>
+      <text x="400" y="171">completamento dentro G_t.</text>
+      <text x="400" y="205" fill="#667085">I vertici di γ_t ∖ β(t) sono già dimenticati: nessun</text>
+      <text x="400" y="221" fill="#667085">arco li collega a vertici non ancora visti.</text>
+    </g>
+  </g>
+</svg>
+</div>
+<div class="intuition"><b>Il principio che fa funzionare tutto.</b> I vertici di $\gat{t}\setminus\B(t)$ sono stati dimenticati: per (T.2) non ricompaiono sopra $t$, e per il Lemma 1.2 non hanno archi verso vertici fuori da $\gat{t}$. Quindi il futuro (il resto del grafo) interagisce con la soluzione parziale in $\Gt{t}$ <b>solo tramite ciò che succede su $\B(t)$</b>. Basta ricordare, per ogni “configurazione” su $\B(t)$ (al più $2^{k+1}$ se ogni vertice ha 2 stati), il valore migliore. Tutto il resto si può dimenticare.</div>
+
+<h3>Insieme indipendente di peso massimo</h3>
+<div class="box def" id="def-6.4">
+  <div class="label">Definizione 6.4 <span class="name">(w-)IS</span></div>
+  <p>Un <b>insieme indipendente</b> è $Z\subseteq\VG$ con $vw\notin\EG$ per ogni $v,w\in Z$. <b>IS</b>: trovarne uno di taglia massima. <b>w-IS</b>: dato $(\G,\wt)$ con $\wt:\VG\to\mathbb R$, trovarne uno di peso massimo $\wt(Z)=\sum_{v\in Z}\wt(v)$.</p>
+</div>
+<div class="box def" id="def-dp-is">
+  <div class="label">Le tabelle per w-IS</div>
+  <p>Per ogni $t$ e ogni $W\subseteq\B(t)$:
+  $$\Dt{t}[W]:=\max\{\,\wt(Z)\ \mid\ Z\subseteq\gat{t}\text{ indipendente in }\Gt{t},\ Z\cap\B(t)=W\,\}\qquad(-\infty\text{ se non esiste}).$$
+  La risposta è $\Dt{r}[\emptyset]$, perché $\B(r)=\emptyset$ e $\Gt{r}=\G$. Ogni tabella ha $2^{|\B(t)|}\le2^{k+1}$ righe.</p>
+</div>
+<div class="intuition"><b>Lettura:</b> $\Dt{t}[W]$ risponde a “se decido che dentro l'interfaccia prendo <b>esattamente</b> $W$, quanto posso guadagnare al massimo con i vertici già visti?”. La riga $W$ rappresenta tutte le soluzioni parziali che “si presentano” al resto del grafo nello stesso modo. Tra queste basta tenere la migliore, perché il futuro non sa distinguerle.</div>
+
+<table class="nice">
+<tr><th>nodo $t$</th><th>regola</th><th>perché</th></tr>
+<tr><td>foglia</td><td>$\Dt{t}[\emptyset]:=0$</td><td>$\Gt{t}$ è vuoto</td></tr>
+<tr><td><span class="sky"><b>F</b></span>, dimentica $v$, figlio $u$</td><td>$\Dt{t}[W]:=\max\{\Dt{u}[W],\ \Dt{u}[W\cup\{v\}]\}$</td><td>$\Gt{t}=\Gt{u}$; ora $v$ è “invisibile”: scegli il meglio tra prenderlo o no</td></tr>
+<tr><td><span class="orange"><b>I</b></span>, introduce $v$, figlio $u$</td><td>$\Dt{t}[W]:=\Dt{u}[W]$;<br>$\Dt{t}[W\cup\{v\}]:=\Dt{u}[W]+\wt(v)$ se $W\cup\{v\}$ è indipendente, altrimenti $-\infty$</td><td>$v$ è nuovo: i suoi vicini in $\Gt{t}$ stanno tutti nella bag, quindi basta controllare $W$</td></tr>
+<tr><td><span class="green"><b>J</b></span>, figli $u_1,u_2$</td><td>$\Dt{t}[W]:=\Dt{u_1}[W]+\Dt{u_2}[W]-\wt(W)$ (o $-\infty$)</td><td>i due lati si toccano solo in $\B(t)$: unisci, e $W$ è stato contato due volte</td></tr>
+</table>
+<div class="box obs" id="obs-6.5"><div class="label">Osservazioni 6.5 e 6.6</div><p>$\Dt{u_1}[W]=-\infty$ se e solo se $W$ non è indipendente. Ogni riga si calcola in $\Oh(k)$, quindi ogni tabella in $\Oh(2^{k+1}k)=2^{\Oh(k)}$, e tutte le tabelle in $2^{\Oh(k)}n$ (la nice TD ha $\Oh(kn)$ nodi).</p></div>
+
+<div class="box lemma" id="lemma-6.7">
+  <div class="label">Lemma 6.7 <span class="name">correttezza</span></div>
+  <p>Per ogni $t$ e $W\subseteq\B(t)$, $\Dt{t}[W]$ è il peso massimo di un insieme indipendente $Z$ di $\Gt{t}$ con $Z\cap\B(t)=W$, o $-\infty$ se non esiste.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">induzione sull'albero, un caso per tipo</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> ogni caso è “taglia e incolla”. Una soluzione ottima per $t$, ristretta al sottoalbero del figlio, è ottima per il figlio con la riga corrispondente: se non lo fosse, sostituendo la parte del figlio con una migliore si migliorerebbe anche $t$. Il punto delicato è il join: lì serve che $\gat{u_1}\cap\gat{u_2}=\B(t)$ e che non ci siano archi tra $\gat{u_1}\setminus\B(t)$ e $\gat{u_2}\setminus\B(t)$ (Lemma 1.2). Così l'unione di due indipendenti che coincidono su $\B(t)$ è ancora indipendente.</div>
+  <div class="step">Se $W$ non è indipendente non c'è nessuno $Z$ e la tabella vale $-\infty$ (Oss. 6.5). Altrimenti sia $Z$ ottimo per $(t,W)$.</div>
+  <div class="step"><b>Foglia:</b> $\Gt{t}$ vuoto, $Z=W=\emptyset$, valore 0.</div>
+  <div class="step"><b>F (dimentica $v$):</b> $\Gt{t}=\Gt{u}$. Se $v\in Z$, $Z$ è ottimo per $(u,W\cup\{v\})$, altrimenti per $(u,W)$. In entrambi i casi il massimo lo trova.</div>
+  <div class="step"><b>I (introduce $v$):</b> se $v\notin W$, $Z$ non contiene $v$ ed è ottimo per $(u,W)$. Se $v\in W$, $Z\setminus\{v\}$ è ottimo per $(u,W\setminus\{v\})$ e $\wt(Z)=\Dt{u}[W\setminus\{v\}]+\wt(v)$. Basta controllare l'indipendenza dentro $W$, perché tutti i vicini di $v$ in $\Gt{t}$ stanno in $\B(t)$: un vicino dimenticato più in basso non avrebbe mai condiviso una bag con $v$.</div>
+  <div class="step"><b>J:</b> $Z_i:=Z\cap\gat{u_i}$ è ottimo per $(u_i,W)$, e $\wt(Z)=\wt(Z_1)+\wt(Z_2)-\wt(W)$ perché $Z_1\cap Z_2=W$. Viceversa, due ottimi per $(u_1,W)$ e $(u_2,W)$ si uniscono in un indipendente di $\Gt{t}$. ∎</div>
+</div></details>
+
+<div class="box def" id="def-is-topdown">
+  <div class="label">Ricostruire la soluzione (dall'alto verso il basso)</div>
+  <p>Si calcola $Z_t:=Z^*\cap\B(t)$ partendo da $Z_r:=\emptyset$. Per un nodo $t$ con genitore $s$:</p>
+  <ul>
+    <li>$s$ è un <b>F</b>-nodo che dimentica $v$: $Z_t:=Z_s$ se $\Dt{t}[Z_s]\ge\Dt{t}[Z_s\cup\{v\}]$, altrimenti $Z_t:=Z_s\cup\{v\}$ (rifai la scelta del massimo);</li>
+    <li>$s$ è un <b>I</b>-nodo che introduce $v$: $Z_t:=Z_s\setminus\{v\}$;</li>
+    <li>$s$ è un <b>J</b>-nodo: $Z_t:=Z_s$.</li>
+  </ul>
+  <p>Restituisci $Z^*:=\bigcup_t Z_t$. In alternativa si salva in ogni casella anche un insieme ottimo, $\Dt{t}[W]=(\alpha,Z)$: niente seconda passata, ma più memoria. Il tempo asintotico è lo stesso.</p>
+</div>
+
+<div class="box thm" id="thm-6.8">
+  <div class="label">Teorema 6.8</div>
+  <p>IS e w-IS si risolvono in tempo $2^{\Oh(k)}\cdot n\cdot w$, dove $n=|G|$, $k=\tw(\G)$ e $w=\max_v\wt(v)$ (il fattore $w$ tiene conto del costo delle operazioni aritmetiche sui pesi).</p>
+</div>
+
+<div class="demo" data-demo="dp-is"></div>
+
+<!-- ===================================================================== -->
+<h3 id="s6-2-sat">Soddisfacibilità (SAT)</h3>
+<div class="goal"><b>Obiettivo:</b> SAT in tempo $2^{\Oh(k)}(n+m)$, dove $k$ è il tree width di un grafo associato alla formula. Prima dobbiamo dire <i>quale</i> grafo.</div>
+<div class="box def" id="def-incidence">
+  <div class="label">Grafo di incidenza e tree width di una formula</div>
+  <p>Per una CNF $\varphi$ con clausole $\clau(\varphi)$ e variabili $\symb(\varphi)$, il <b>grafo di incidenza</b> $\Gphi$ ha vertici $\clau(\varphi)\cup\symb(\varphi)$ e un arco $x\kappa$ per ogni variabile $x$ che compare nella clausola $\kappa$ (con qualunque segno). Una TD di $\varphi$ è una TD di $\Gphi$, e $\tw(\varphi):=\tw(\Gphi)$.</p>
+</div>
+<div class="intuition"><b>Quando il tree width di una formula è piccolo?</b> Quando le clausole si possono mettere in fila in modo che ogni variabile sia “locale”: compare solo in clausole vicine nella fila (Esempio 6.9). Formule casuali, invece, hanno tree width grande. Ma tree width grande <b>non</b> vuol dire difficile: il Lemma 6.10 mostra formule banalmente soddisfacibili con tree width illimitato.</div>
+
+<div class="box ex" id="ex-6.9">
+  <div class="label">Esempio 6.9 <span class="name">formule “a banda”</span></div>
+  <p>Sia $\varphi$ una $r$-CNF con un'enumerazione $\kappa_1,\dots,\kappa_m$ delle clausole tale che $\symb(\kappa_i)\cap\symb(\kappa_j)\ne\emptyset\Rightarrow|i-j|\lt k$. Allora $\tw(\varphi)\le rk$.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">una path decomposition</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> scorri le clausole in ordine. La bag $i$ contiene $\kappa_i$ e tutte le variabili “ancora vive”, cioè usate sia da una clausola $\le i$ sia da una $\ge i$. Una variabile viva in $i$ compare in una delle ultime $k$ clausole, ognuna con $r$ variabili ⇒ $\le rk$ variabili vive.</div>
+  <p>$T$ è un cammino $p_1,\dots,p_m$ e $\B(p_i):=\{\kappa_i\}\cup\{X\mid\exists j\le i\le j':X\in\symb(\kappa_j)\cap\symb(\kappa_{j'})\}$. (T.1): $\symb(\kappa_i)\subseteq\B(p_i)$. (T.2): $X$ vive esattamente dalla prima all'ultima clausola che la contiene, un sotto-cammino. Width: se $X$ è viva in $i$, la prima clausola $\kappa_j$ che la contiene ha $j\ge i-k+1$ (altrimenti $\kappa_j$ e una clausola $\ge i$ condividerebbero $X$ a distanza $\ge k$). Quindi le variabili vive stanno in $\kappa_{i-k+1},\dots,\kappa_i$: al più $rk$. Con $\kappa_i$, $|\B(p_i)|\le rk+1$.</p>
+</div></details>
+
+<div class="box lemma" id="lemma-6.10">
+  <div class="label">Lemma 6.10 <span class="name">tree width illimitato, anche con poche occorrenze</span></div>
+  <p>Esiste una famiglia $\Phi$ di formule $(\le3,\le3)$-CNF con tree width illimitato.</p>
+</div>
+<details class="proof"><summary>Dimostrazione <span class="tag">una griglia nascosta nel grafo di incidenza</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> metti una variabile $X_{i,j}$ in ogni punto di una griglia $a\times b$ e una clausola $\kappa_{i,j}$ che “collega” $X_{i,j}$ al vicino a destra e a quello in basso. Contraendo ogni clausola sulla sua variabile $X_{i,j}$ si ottiene esattamente la griglia ⇒ $\tw\ge\min(a,b)$ (minori, Lemma 3.5). (Assumendo P ≠ NP, l'esistenza segue anche da NP-completezza di $(\le3,\le3)$-SAT + l'algoritmo di questa sezione. La costruzione dà però una prova incondizionata.)</div>
+  <p>$\kappa_{i,j}:=X_{i,j}\vee X_{i+1,j}\vee X_{i,j+1}$ per $i\lt a$, $j\lt b$; sul bordo $\kappa_{i,b}:=X_{i,b}\vee X_{i+1,b}$ e $\kappa_{a,j}:=X_{a,j}\vee X_{a,j+1}$. $\varphi_{a\times b}$ è la congiunzione di tutte. Ogni variabile compare $\le3$ volte. Contraendo gli archi $X_{i,j}\kappa_{i,j}$ si ottiene $G_{a,b}$ come minore, quindi $\tw(\varphi_{a\times b})\ge\min(a,b)$. E tutte le formule sono soddisfatte dall'assegnamento “tutto vero”!</p>
+</div></details>
+
+<div class="demo" data-demo="sat-grid"></div>
+
+<h3>Soluzioni parziali e pattern</h3>
+<p>Fissiamo una nice TD di $\Gphi$. Per ogni nodo $t$:
+$$\Vt{t}:=\gat{t}\cap\symb(\varphi),\qquad \Kt{t}:=\gat{t}\cap\clau(\varphi),\qquad \Kst{t}:=\{\kappa\in\Kt{t}\mid\symb(\kappa)\subseteq\Vt{t}\}.$$</p>
+<ul>
+  <li>$\Vt{t}$ = variabili già viste, $\Kt{t}$ = clausole già viste, $\Kst{t}$ = clausole viste <b>di cui conosciamo già tutte le variabili</b>;</li>
+  <li>se $\kappa\in\Kt{t}\setminus\Kst{t}$, allora $\kappa$ ha una variabile non ancora vista, quindi $\kappa$ deve ancora comparire sopra: $\kappa\in\B(t)$ (anzi, anche nella bag del genitore);</li>
+  <li>le clausole in $\Kst{t}$ devono essere già soddisfatte dalle variabili in $\Vt{t}$;</li>
+  <li>per una clausola in $\B(t)$ dobbiamo ricordare se è <b>già</b> soddisfatta da $\Vt{t}$ (altrimenti dovrà pensarci qualcuno sopra);</li>
+  <li>le variabili in $\B(t)$ possono ancora soddisfare clausole che vedremo sopra, quindi dobbiamo ricordarne il valore. Quelle in $\Vt{t}\setminus\B(t)$ invece sono dimenticate e non servono più.</li>
+</ul>
+
+<div class="box def" id="def-6.11">
+  <div class="label">Definizione 6.11 <span class="name">pattern</span></div>
+  <p>Un <b>pattern</b> in $t$ è una funzione $\pi:\B(t)\to\{0,1\}$; $\Pit{t}:=\{0,1\}^{\B(t)}$. Un assegnamento $\asg:\Vt{t}\to\{0,1\}$ <b>estende</b> $\pi$ in $t$ se</p>
+  <ol type="i">
+    <li>$\asg$ soddisfa tutte le clausole in $\Kst{t}$;</li>
+    <li>$\asg(X)=\pi(X)$ per ogni variabile $X\in\B(t)$;</li>
+    <li>per ogni clausola $\kappa\in\B(t)$: $\asg$ soddisfa $\kappa\iff\pi(\kappa)=1$.</li>
+  </ol>
+  <p>$\pi$ è <b>estensibile</b> se qualche $\asg$ lo estende.</p>
+</div>
+<div class="intuition"><b>Un pattern è la “fotografia dell'interfaccia”:</b> il valore di ogni variabile nella bag e, per ogni clausola nella bag, un bit “già soddisfatta da sotto?”. Ha $2^{|\B(t)|}\le2^{k+1}$ possibilità. Estensibile = “esiste un modo di assegnare le variabili già viste che produce esattamente questa fotografia e non lascia indietro clausole già chiuse”.</div>
+<div class="box obs" id="obs-6.12"><div class="label">Osservazioni 6.12 e 6.13</div><p>In una foglia il pattern vuoto è estensibile. Nella radice il pattern vuoto è estensibile $\iff\varphi$ è soddisfacibile (lì $\Kst{r}=\clau(\varphi)$).</p></div>
+<div class="box def" id="def-6.14">
+  <div class="label">Definizione 6.14 <span class="name">consistenza locale</span></div>
+  <p>$\pi$ è <b>localmente consistente</b> in $t$ se: (a) per ogni clausola $\kappa\in\B(t)$ e variabile $X\in\symb(\kappa)\cap\B(t)$ tale che $X\mapsto\pi(X)$ soddisfa $\kappa$, vale $\pi(\kappa)=1$; (b) $\pi(\kappa)=1$ per ogni $\kappa\in\B(t)\cap\Kst{t}$.</p>
+</div>
+<div class="box obs" id="obs-6.15"><div class="label">Osservazione 6.15</div><p>Un pattern non localmente consistente non è estensibile: la fotografia si contraddice da sola.</p></div>
+
+<h3>Le tabelle per SAT</h3>
+<p>$\Dt{t}[\pi]\in\{0,1\}$ con $\Dt{t}[\pi]=1\iff\pi$ è estensibile in $t$. Si pone $\Dt{t}[\pi]:=0$ per ogni $\pi$ non localmente consistente, e per gli altri:</p>
+<table class="nice">
+<tr><th>nodo $t$</th><th>regola</th><th>intuizione</th></tr>
+<tr><td>foglia</td><td>$\Dt{t}[\emptyset]:=1$</td><td>niente da soddisfare</td></tr>
+<tr><td><span class="sky"><b>F</b></span>, dimentica $v$</td><td>$\Dt{t}[\pi]:=1\iff\exists\pi'\in\Pit{u}$ che coincide con $\pi$ su $\B(t)$ e $\Dt{u}[\pi']=1$</td><td>“esiste un valore per la colonna che sparisce”. Se $v$ è una clausola, tutte le sue variabili sono già viste ($v\in\Kst{u}$), quindi solo $\pi'(v)=1$ può essere estensibile: <b>una clausola si dimentica solo se è soddisfatta</b></td></tr>
+<tr><td><span class="orange"><b>I</b></span>, introduce variabile $X$</td><td>$K_1$ := clausole nella bag soddisfatte da $X\mapsto\pi(X)$. Un $\pi'\in\Pit{u}$ è <i>buono</i> se coincide con $\pi$ sulle variabili e sulle clausole fuori da $K_1$; $\Dt{t}[\pi]:=1\iff$ esiste $\pi'$ buono con $\Dt{u}[\pi']=1$</td><td>$X$ è nuova: per le clausole che $X$ soddisfa, non importa se erano già soddisfatte da sotto (bit libero nel figlio); per le altre il bit non cambia</td></tr>
+<tr><td><span class="orange"><b>I</b></span>, introduce clausola $\kappa$</td><td>se $\pi(\kappa)\ne[\exists X\in\symb(\kappa)\cap\B(t)\text{ con }X\mapsto\pi(X)\text{ che soddisfa }\kappa]$ allora $0$; altrimenti $\Dt{t}[\pi]:=\Dt{u}[\pi|_{\B(u)}]$</td><td>le variabili di $\kappa$ già viste stanno <b>tutte nella bag</b>, quindi il bit di $\kappa$ si legge direttamente dal pattern</td></tr>
+<tr><td><span class="green"><b>J</b></span></td><td>$\Dt{t}[\pi]:=1\iff\exists\pi_1,\pi_2$ con $\Dt{u_1}[\pi_1]=\Dt{u_2}[\pi_2]=1$ e $\pi=\pi_1\vee\pi_2$ (stesse variabili; $\pi(\kappa)=\pi_1(\kappa)\vee\pi_2(\kappa)$)</td><td>una clausola è soddisfatta da sotto se lo è da sinistra <b>o</b> da destra</td></tr>
+</table>
+
+<details class="proof"><summary>Correttezza del caso F <span class="tag">la clausola dimenticata è “chiusa”</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea:</b> ($\Rightarrow$) un assegnamento che estende $\pi$ estende anche $\pi$ “allungato” col valore giusto della colonna dimenticata. ($\Leftarrow$) se si dimentica una clausola $\kappa$, tutte le sue variabili sono già in $\Vt{u}$: se ce ne fosse una $y$ non vista, l'arco $y\kappa$ andrebbe coperto da una bag fuori dal sottoalbero di $u$, e per (T.2) $\kappa$ starebbe anche in $\B(t)$, ma $\kappa$ è appena stata dimenticata. Quindi $\kappa\in\Kst{u}$ e la condizione (i) in $u$ garantisce che è soddisfatta.</div>
+  <div class="step">($\Rightarrow$) Sia $\asg$ che estende $\pi$. Se $v=X$ è una variabile, $\asg$ estende in $u$ il pattern con $\pi'(X)=\asg(X)$. Se $v=\kappa$ è una clausola, $\kappa\in\Kst{t}$ quindi $\asg$ la soddisfa, ed estende il pattern con $\pi'(\kappa)=1$.</div>
+  <div class="step">($\Leftarrow$) Sia $\asg$ che estende $\pi'$ in $u$; $\Vt{t}=\Vt{u}$, quindi (ii) e (iii) sono ovvie. Per (i) l'unico caso nuovo è $v=\kappa$: come detto $\kappa\in\Kst{u}$, quindi $\Kst{t}=\Kst{u}$ e (i) vale già in $u$.</div>
+</div></details>
+<details class="proof"><summary>Correttezza dei casi I <span class="tag hard">attenzione ai bit delle clausole</span></summary><div class="proof-body">
+  <div class="idea"><b>Idea (variabile $X$):</b> dato $\asg$ che estende $\pi$, toglilo a $X$: si ottiene un $\asg'$ che estende il pattern buono in cui i bit delle clausole di $K_1$ dicono se <i>senza</i> $X$ erano soddisfatte. Viceversa, a un $\asg'$ che estende un pattern buono si aggiunge $X:=\pi(X)$: le clausole in $K_1$ diventano soddisfatte (e $\pi$ dice 1, per consistenza locale), le altre non cambiano. <b>Idea (clausola $\kappa$):</b> $\Vt{t}=\Vt{u}$, quindi non cambia nessuna variabile; il nuovo bit $\pi(\kappa)$ è corretto perché le variabili di $\kappa$ già viste stanno nella bag (stesso argomento del caso F).</div>
+  <div class="step"><b>Variabile, ($\Rightarrow$).</b> Sia $\asg'=\asg|_{\Vt{u}}$ e $\pi'$ l'unico pattern buono con $\pi'(\kappa)=1\iff\asg'$ soddisfa $\kappa$, per $\kappa\in K_1$. Per $\kappa\in K_0$ (le altre clausole viste), $\asg$ soddisfa $\kappa\iff\asg'$ la soddisfa, perché $X$ non la soddisfa. $\Kst{u}\subseteq K_0$: una clausola che contiene $X$ non era chiusa in $u$. Quindi $\asg'$ estende $\pi'$.</div>
+  <div class="step"><b>Variabile, ($\Leftarrow$).</b> Sia $\asg'$ che estende un $\pi'$ buono e $\asg:=\asg'\cup\{X\mapsto\pi(X)\}$. Le clausole in $K_1$ sono soddisfatte e hanno $\pi=1$. Per $\kappa\in K_0\cap\B(t)$: $\asg$ soddisfa $\kappa\iff\asg'$ la soddisfa $\iff\pi'(\kappa)=1\iff\pi(\kappa)=1$. Per $\kappa\in\Kst{t}$: o $\kappa\in K_1$, o $\pi(\kappa)=\pi'(\kappa)=1$ per consistenza locale, e allora $\asg'$ la soddisfa.</div>
+  <div class="step"><b>Clausola.</b> ($\Rightarrow$) immediato: $\Vt{u}=\Vt{t}$, $\Kt{u}\subseteq\Kt{t}$, $\Kst{u}\subseteq\Kst{t}$. ($\Leftarrow$) $\asg$ che estende $\pi|_{\B(u)}$ soddisfa (ii) e, per $\kappa'\ne\kappa$, (i) e (iii). Se $\kappa\in\Kst{t}$, la consistenza locale dà $\pi(\kappa)=1$ e quindi una variabile nella bag la soddisfa. (iii) per $\kappa$ vale perché $\symb(\kappa)\cap\Vt{t}\subseteq\B(t)$.</div>
+</div></details>
+
+<div class="box obs" id="obs-6.16"><div class="label">Osservazione 6.16</div><p>Ogni tabella si calcola in tempo polinomiale in $|\Pit{t}|=2^{\Oh(k)}$ (il join prova tutte le coppie: $2^{\Oh(k)}\cdot2^{\Oh(k)}$ è ancora $2^{\Oh(k)}$). Totale: $2^{\Oh(k)}(n+m)$.</p></div>
+<div class="box thm" id="thm-6.17">
+  <div class="label">Teorema 6.17</div>
+  <p>SAT si risolve in tempo $2^{\Oh(k)}(n+m)$, dove $n=|\symb(\varphi)|$, $m=|\clau(\varphi)|$ e $k=\tw(\varphi)$.</p>
+</div>
+
+<div class="demo" data-demo="dp-sat"></div>
+
+<div class="intuition"><b>La ricetta, una volta per tutte.</b> Per progettare un DP su tree decomposition chiediti: <b>(1)</b> che cosa deve sapere il futuro di una soluzione parziale? Solo il suo “aspetto” sull'interfaccia $\B(t)$: per IS chi è dentro, per SAT i valori e i bit “già soddisfatta”. <b>(2)</b> Cosa succede quando un vertice entra (I)? Va controllato solo contro la bag. <b>(3)</b> Quando esce (F)? È l'ultima occasione per verificare che sia “a posto”: proietta via la sua colonna. <b>(4)</b> Join: combina due soluzioni che coincidono sull'interfaccia, facendo attenzione a non contare due volte la bag. La taglia della tabella, $c^{k+1}$ se ogni elemento ha $c$ stati, dà il tempo.</div>
 
 <!-- ===================================================================== -->
 <h1 class="chapter-title" id="playground-sec" data-toc="★ Playground"><span class="num">★</span>Playground: calcola il tree width</h1>
@@ -1109,14 +1673,13 @@ $\Binv(X)$ = i nodi che “toccano” $X$; $\B(S)$ = tutti i vertici che vivono 
 <tr><td>Separatori bilanciati</td><td>tw ≤ k ⇒ sep. bil. ≤ k+1 ⇒ tw ≤ 3k+3</td><td>Thm 3.15, 3.16</td></tr>
 <tr><td>Giochi</td><td>$\tw+1=\mcn=\cn=\bn$</td><td>Thm 4.8, 4.16</td></tr>
 <tr><td>Algoritmo</td><td>tw ≤ k decidibile in $\Oh(n^{k+3})$</td><td>Thm 4.14</td></tr>
-<tr><td>Complessità</td><td>TW è NP-completo. La riduzione usa un gap di 17 clausole con $\gamma=16$.</td><td><a href="#thm-5-tw-np">§5.1</a></td></tr>
+<tr><td>NP-completezza</td><td>$\TWp$ è NP-completo: $\tw(\Gphi)+1$ è il min vertex cover di $\Fphi$ a meno di $\gc$; serve un gap $>\gc$</td><td>Lem 5.3, 5.4, Thm 5.6, ACP</td></tr>
+<tr><td>Separazioni bilanciate</td><td>tw ≤ k, $|W|\ge2k+3$ ⇒ separazione ($\frac23$) di ordine ≤ k+1; si trova in $3^{3k}\cdot k(n+m)$</td><td>Lem 5.14, Cor 5.17</td></tr>
+<tr><td>Approssimazione</td><td>TD di width ≤ $4\tw+1$ in $2^{\Oh(\tw)}n^2$ (TDec)</td><td>Thm 5.18</td></tr>
+<tr><td>Nice TD</td><td>radice e foglie vuote, solo nodi I / F / J; width invariata, $\Oh(kn)$ nodi</td><td>Def 6.1, Lem 6.2</td></tr>
+<tr><td>Programmazione dinamica</td><td>tabella per ogni “aspetto” della soluzione su $\B(t)$: w-IS in $2^{\Oh(k)}n$, SAT in $2^{\Oh(k)}(n+m)$</td><td>Thm 6.8, 6.17</td></tr>
 </table>
 <p style="text-align:center;margin-top:40px"><a class="btn primary" href="theorems.html" style="text-decoration:none;padding:10px 20px">🕸️ Apri la mappa dei teoremi →</a></p>
-
-<section class="study-review" id="quiz-ripasso" aria-labelledby="study-review-title" data-study-review hidden>
-  <h2 id="study-review-title">Ripasso</h2>
-  <p>Riprova le domande sbagliate e affronta quelle ancora aperte.</p>
-</section>
 </div>
 </main>
 </div>
@@ -1124,8 +1687,10 @@ $\Binv(X)$ = i nodi che “toccano” $X$; $\B(S)$ = tutti i vertici che vivono 
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script src="js/graphlib.js?v=4"></script>
-<script src="js/demos-ch1.js?v=5"></script>
-<script src="js/demos-ch234.js?v=5"></script>
+<script src="js/demos-ch1.js?v=4"></script>
+<script src="js/demos-ch234.js?v=4"></script>
+<script src="js/demos-ch5.js?v=12"></script>
+<script src="js/demos-ch6.js?v=8"></script>
 <script src="js/notes.js?v=5"></script>
 </body>
 </html>
