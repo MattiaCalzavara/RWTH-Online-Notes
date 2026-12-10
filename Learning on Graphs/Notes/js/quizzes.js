@@ -201,6 +201,21 @@
       choice("mpnn-fixed", "Due grafi finiti hanno istogrammi 1-WL diversi al round L. Che cosa garantisce il risultato di separazione a coppie?",
         ["Ogni MPNN del modello li separa", "Serve almeno un round aggiuntivo", "Esiste una MPNN di L round che li separa, costruibile per quella coppia"], 2,
         "Si applica la simulazione esatta alla famiglia formata dai due grafi. La rete così ottenuta può dipendere dalla coppia.")
+    ]],
+    ["mpnn-universality", [
+      numeric("mpnn-sign", "Con punteggi 1, 2, 3 e soglie 1,5, 2,5 e 3,5, quante coordinate positive ha la riga del punteggio 3?", 2,
+        "Il punteggio 3 supera le prime due soglie. Il suo vettore di segni è (+1, +1, −1)."),
+      choice("mpnn-sign-layer", "Che cosa contiene la riga di A₍G₎P quando P rappresenta i colori con righe one-hot?",
+        ["Il numero di vicini per ciascun colore", "Un solo bit per ogni colore presente nel grafo", "Il colore del centro al round successivo"], 0,
+        "La moltiplicazione per l’adiacenza somma le righe dei vicini. Due vicini dello stesso colore contribuiscono due volte alla stessa coordinata."),
+      choice("mpnn-sign-pool", "Quale proprietà garantisce che dalla somma degli stati si distinguano tutti gli istogrammi dei colori?",
+        ["Gli stati distinti hanno norma uno", "Gli stati dei colori distinti sono linearmente indipendenti", "Tutti i vertici hanno lo stesso grado"], 1,
+        "Due somme uguali danno una combinazione nulla degli stati. L’indipendenza impone che la differenza di ogni molteplicità sia zero."),
+      numeric("mpnn-universal-target", "Due grafi indistinguibili da 1-WL hanno target scalari 4 e 10. Quanto vale il minimo possibile del massimo errore assoluto di una predizione comune?", 3,
+        "Il punto medio 7 ha errore 3 su entrambi. Ogni altro valore è più lontano da almeno uno dei target."),
+      choice("mpnn-compact", "Su un dominio compatto con encoder continuo che distingue esattamente le classi WL, quale ipotesi sul target consente di applicare il teorema di approssimazione?",
+        ["È limitato e assume valori interi", "È continuo e può variare entro ogni classe", "È continuo e costante su ogni classe"], 2,
+        "La costanza rende la funzione sull’immagine ben definita. La continuità del target e la proprietà di mappa quoziente la rendono continua.")
     ]]
   ]);
 })();

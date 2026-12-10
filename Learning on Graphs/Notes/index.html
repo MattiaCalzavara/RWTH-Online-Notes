@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learning on Graphs — Appunti interattivi</title>
-<meta name="description" content="Appunti interattivi di Foundations of Learning on Graphs (lezioni 1–9): simmetria, kernel, SVM, Weisfeiler–Leman, CFI, reti neurali e potere espressivo delle MPNN.">
+<meta name="description" content="Appunti interattivi di Foundations of Learning on Graphs (lezioni 1–10): simmetria, kernel, SVM, Weisfeiler–Leman, CFI, reti neurali e potere espressivo delle MPNN.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
@@ -23,14 +23,14 @@
 <script defer src="js/demo_pairs.js?v=8"></script>
 <script defer src="js/core.js?v=8"></script>
 <script defer src="../../assets/study-quizzes.js"></script>
-<script defer src="js/quizzes.js?v=9"></script>
+<script defer src="js/quizzes.js?v=10"></script>
 </head>
 <body>
 <div id="progress"></div>
 <header class="topbar">
   <a class="icon-btn course-home" href="../../index.html" aria-label="Torna al menu principale" title="Tutti i corsi">←</a>
   <button class="icon-btn" id="toc-toggle" aria-label="Indice">☰ Indice</button>
-  <span class="brand">Learning on Graphs</span><span class="muted">· appunti interattivi, lezioni 1–9</span>
+  <span class="brand">Learning on Graphs</span><span class="muted">· appunti interattivi, lezioni 1–10</span>
   <span class="sp"></span>
   <button class="icon-btn" id="theme-toggle" title="Tema chiaro/scuro">◐ tema</button>
 </header>
@@ -41,7 +41,7 @@
 
 <section class="hero">
   <h1>Foundations of Learning on Graphs</h1>
-  <p class="sub">Lezioni 1–9, dalle simmetrie dei grafi al potere espressivo delle reti neurali, con formule, esempi e verifiche interattive.</p>
+  <p class="sub">Lezioni 1–10, dalle simmetrie dei grafi al potere espressivo delle reti neurali, con formule, esempi e verifiche interattive.</p>
   <p class="meta">Basato su slide, script e note a mano del corso (C. Morris, RWTH Aachen, WS 2026/27). Le parti segnate «fuori dalle slide» sono aggiunte mie per dare contesto.</p>
 </section>
 
@@ -69,6 +69,7 @@
   <a href="#mpnn"><b>12 · Lez. 8</b>Message passing</a>
   <a href="#pyg"><b>13 · Lez. 9</b>PyTorch Geometric</a>
   <a href="#mpnn-wl"><b>14 · Lez. 9</b>Espressività delle MPNN</a>
+  <a href="#mpnn-universality"><b>15 · Lez. 10</b>Approssimazione modulo 1-WL</a>
 </div>
 
 <div class="box note">
@@ -1276,13 +1277,54 @@ s_{vu}&=\operatorname{LeakyReLU}\!\left(\mathbf a_t^\top[\mathbf z_v\|\mathbf z_
 <tr><td>Grafi di ordine finito arbitrario</td><td>Se gli istogrammi coincidono, ogni rete del modello dà la stessa rappresentazione. Se sono diversi, la costruzione sulla famiglia <span class="m">\{G,H\}</span> fornisce una rete che distingue la coppia. La rete del secondo enunciato può dipendere dalla coppia.</td></tr>
 </table></div>
 
+<h2 id="mpnn-universality" data-num="15" data-short="Approssimazione modulo 1-WL"><span class="num">15</span>Approssimazione universale modulo 1-WL <span class="lecture-tag">Lez. 10</span></h2>
+<p class="lead">Quali funzioni di un grafo può imparare una MPNN con un numero fissato di round? La risposta passa per due costruzioni. I layer assegnano un vettore a ciascun colore di 1-WL. Dopo la somma sui vertici, una rete feedforward associa una predizione a ciascun istogramma distinguibile.</p>
+<p><small>Fonte della sezione: 10_handout.pdf, pp. 3–5 (richiamo della <a href="#mpnn-wl">lezione 9</a>), 8–22 (costruzione con il segno) e 24–30 (approssimazione).</small></p>
+
+<h3 id="mpnn-sign">Separare le firme con soglie</h3>
+<p>Una matrice è <b>indipendente per righe modulo uguaglianza</b> se, tenendo una copia di ogni riga distinta, si ottengono vettori linearmente indipendenti. Per esempio, una matrice con righe <span class="m">e_1,e_1,e_2</span> soddisfa la condizione. Le ripetizioni rappresentano vertici dello stesso colore.</p>
+<p>Sia <span class="m">B</span> una matrice con <span class="m">s</span> righe distinte di lunghezza <span class="m">r</span> e interi fra 0 e <span class="m">n</span>, con <span class="m">n,r,s\ge1</span>. Il lemma costruisce una matrice <span class="m">X</span> per cui <span class="m">S=\operatorname{sgn}(BX-J_s)</span> è invertibile. Qui <span class="m">J_s</span> è la matrice quadrata di tutti uno e il segno vale +1 sui valori positivi, −1 altrove.</p>
+<ol>
+<li>Leggi ogni riga come un numero in base <span class="m">q=n+1</span> moltiplicandola per <span class="m">z=(1,q,\ldots,q^{r-1})^\top</span>. Le righe hanno punteggi distinti, ordinabili come <span class="m">b_1&lt;\cdots&lt;b_s</span>.</li>
+<li>Scegli una soglia <span class="m">b_j&lt;\tau_j&lt;b_{j+1}</span> per ogni coppia consecutiva e <span class="m">\tau_s&gt;b_s</span>. La colonna <span class="m">j</span> di <span class="m">X</span> è <span class="m">z/\tau_j</span>. Ogni confronto è stretto e <span class="m">S_{ij}=+1</span> esattamente quando <span class="m">i&gt;j</span>.</li>
+<li>Sottrarre la riga <span class="m">i</span> dalla successiva produce <span class="m">2e_i^\top</span>. Queste differenze coprono le prime <span class="m">s-1</span> coordinate e la prima riga ha ultima coordinata −1. Il rango è quindi <span class="m">s</span>.</li>
+</ol>
+<div class="box ex"><div class="bt">Esempio didattico</div>
+<p>Le righe binarie (1,0), (0,1), (1,1) danno i punteggi 1, 2, 3. Con soglie 1,5, 2,5 e 3,5 le righe dei segni sono (−,−,−), (+,−,−) e (+,+,−). Si vede direttamente quale coordinata cambia fra righe consecutive.</p></div>
+
+<h3 id="mpnn-sign-layer">Un layer con il segno realizza un round</h3>
+<p>Sia <span class="m">F\in\R^{n\times d}</span> la matrice degli stati di un grafo con almeno un vertice. Le sue <span class="m">r</span> righe distinte formano <span class="m">\widehat F</span>. Per indipendenza, <span class="m">\widehat F</span> ha un’inversa destra <span class="m">M</span>, per esempio <span class="m">\widehat F^\top(\widehat F\widehat F^\top)^{-1}</span>. Quindi <span class="m">P=FM</span> assegna la stessa riga one-hot a tutti i vertici dello stesso colore. La riga di <span class="m">A_G P</span> conta i vicini per colore.</p>
+<p>La concatenazione <span class="m">[P\mid A_G P]</span> codifica <a href="#mpnn-code">la firma del centro e dei vicini</a>. Applica il lemma alle sue <span class="m">s</span> righe distinte e dividi <span class="m">X</span> in due blocchi da <span class="m">r</span> righe. Con <span class="m">W_{\rm self}=MX_{\rm self}</span> e <span class="m">W_{\rm nbr}=MX_{\rm nbr}</span> si ottiene il layer</p>
+<div class="eq">F'=\operatorname{sgn}\!\left(FW_{\rm self}+\T{A}{A_G} F W_{\rm nbr}-J_{n,s}\right).</div>
+<p>Ogni firma riceve una riga della matrice invertibile del lemma. L’uguaglianza degli stati coincide così con il nuovo colore WL e le righe distinte restano indipendenti per il round successivo.</p>
+
+<h3 id="mpnn-sign-pool">Dagli stati dei vertici all’istogramma del grafo</h3>
+<p>Per una famiglia finita di grafi, inizializza le etichette con una codifica one-hot condivisa e applica la costruzione all’unione disgiunta. L’adiacenza è diagonale a blocchi, quindi i pesi ottenuti funzionano anche su ciascun grafo preso da solo. Al round <span class="m">L</span>, sia <span class="m">f_i</span> il vettore del colore <span class="m">i</span> e sia <span class="m">m_{G,i}</span> la sua molteplicità in <span class="m">G</span>. La somma sui vertici dà</p>
+<div class="eq">\T{mpReadout}{\phi(G)}=\sum_i m_{G,i}f_i,\qquad
+\phi(G)=\phi(H)\iff m_{G,i}=m_{H,i}\quad\text{per ogni }i.</div>
+<p>Infatti, sottraendo le somme, l’indipendenza dei vettori impone che ogni differenza di molteplicità sia zero. Il grafo vuoto ha somma nulla. Per grafi con al più <span class="m">N</span> vertici ed etichette in un alfabeto finito <span class="m">\Sigma</span>, basta scegliere un rappresentante per classe di isomorfismo. Si ottiene <b>un solo encoder per tutto il dominio</b>, con il segno oppure con la <a href="#mpnn-exact">costruzione ReLU</a>.</p>
+
+<h3 id="mpnn-universal-target">Quali funzioni si possono approssimare?</h3>
+<div class="box thm"><div class="bt">Teorema <span class="name">Approssimazione a profondità fissata</span></div>
+<p>Sul dominio con ordine limitato ed etichette finite, una MPNN di <span class="m">L</span> round con somma sui vertici e rete ReLU finale può approssimare uniformemente <span class="m">f</span> con errore arbitrariamente piccolo se e solo se <span class="m">f</span> assegna lo stesso valore a grafi con lo stesso istogramma 1-WL al round <span class="m">L</span>.</p></div>
+<p><b>Sufficienza.</b> Fissa l’encoder precedente e poni <span class="m">g(\phi(G))=f(G)</span>. La condizione sugli istogrammi rende univoco il valore di <span class="m">g</span>. L’immagine <span class="m">K</span> dell’encoder è finita, dunque compatta, e ogni funzione su di essa è continua. Il teorema di approssimazione per FNN garantisce, su ogni compatto non vuoto e per ogni funzione continua a valori vettoriali, uno strato nascosto di larghezza finita con bias e attivazione continua non polinomiale, come ReLU, tale che</p>
+<div class="eq">\rho(z)=W_2\T{fnActivation}{\sigma}(W_1z+b_1)+b_2,\qquad \sup_{z\in K}\|g(z)-\rho(z)\|_\infty&lt;\varepsilon.</div>
+<p>Il massimo errore su <span class="m">K</span> è anche il massimo errore sui grafi. Per cambiare target basta cambiare la rete finale. Su questa immagine finita, il <a href="#mpnn-relu">lemma di interpolazione ReLU</a> permette persino di ottenere errore zero.</p>
+<p><b>Necessità.</b> Per il <a href="#mpnn-bound">limite superiore 1-WL</a>, due grafi indistinguibili ricevono la stessa predizione <span class="m">y</span>. Se i loro target distano <span class="m">\Delta</span>, la disuguaglianza triangolare impone un errore almeno <span class="m">\Delta/2</span> su uno dei due.</p>
+<div class="box ex"><div class="bt">Esempio della dispensa <span class="name">Contare i triangoli</span></div>
+<p>Il ciclo di lunghezza sei e l’unione disgiunta di due triangoli hanno entrambi sei vertici di grado due. Con una sola etichetta, a ogni round ciascun vertice vede due vicini identici e i due istogrammi coincidono. I conteggi dei triangoli sono 0 e 2. Perfino la migliore predizione comune, 1, ha errore assoluto 1 su entrambi.</p></div>
+
+<h3 id="mpnn-compact">Quando il dominio è compatto</h3>
+<p>Sul dominio di ordine limitato si può portare 1-WL a stabilizzazione sull’unione finita dei rappresentanti. La profondità comune così ottenuta dà il risultato per tutte le funzioni costanti sulle classi stabili.</p>
+<p>Su un dominio compatto anche infinito serve un’ipotesi ulteriore. Deve esistere un encoder MPNN continuo <span class="m">\phi</span> che identifichi esattamente le classi di 1-WL considerate. Per un target continuo e costante sulle classi, la funzione indotta <span class="m">g</span> sull’immagine è continua: la suriezione continua da un compatto alla sua immagine in spazio euclideo è una mappa quoziente. L’immagine è compatta, quindi la rete finale dà di nuovo approssimazione uniforme.</p>
+
 <section class="study-review" id="quiz-ripasso" aria-labelledby="study-review-title" data-study-review hidden>
   <h2 id="study-review-title">Ripasso</h2>
   <p>Riprova le domande sbagliate e affronta quelle ancora aperte.</p>
 </section>
 
 </div><!-- .col -->
-<footer>Appunti interattivi · Foundations of Learning on Graphs (lezioni 1–9) · costruiti da slide, script e annotazioni del corso. Formule con <a href="https://katex.org">KaTeX</a>; tutti i risultati delle demo sono calcolati nel browser.</footer>
+<footer>Appunti interattivi · Foundations of Learning on Graphs (lezioni 1–10) · costruiti da slide, script e annotazioni del corso. Formule con <a href="https://katex.org">KaTeX</a>; tutti i risultati delle demo sono calcolati nel browser.</footer>
 </main>
 </div>
 </body>

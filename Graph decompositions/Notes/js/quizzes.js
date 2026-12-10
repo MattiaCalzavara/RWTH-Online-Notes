@@ -121,7 +121,16 @@
         "Per la dualità, tw è il massimo ordine di un bramble meno uno. Un bramble di ordine almeno kφ + 2 dà tw ≥ kφ + 1."),
       choice("thm-5.7", "Che cosa esclude il Teorema 5.7 se P ≠ NP?",
         ["Qualunque algoritmo esatto, a prescindere dal tempo", "Un’approssimazione polinomiale con fattore 1,00005 garantito su tutte le istanze", "Una decomposizione più larga del tree width ottimo"], 1,
-        "L’impossibilità riguarda la combinazione di tempo polinomiale e garanzia di approssimazione così vicina a 1.")
+        "L’impossibilità riguarda la combinazione di tempo polinomiale e garanzia di approssimazione così vicina a 1."),
+      numeric("thm-5.18", "Con parametro k = 3, quale limite superiore sulla width garantisce una chiamata a TDec che restituisce una decomposizione?", 13,
+        "La radice unisce al più 3k + 1 vertici del confine e k + 1 del separatore. La bag ha taglia al più 14, quindi width al più 13.")
+    ]],
+    ["ch6", [
+      numeric("lemma-6.7", "In un join di w-IS, per la stessa scelta W i figli hanno valori 12 e 9. I vertici di W pesano 4 in totale. Quale valore riceve il padre?", 17,
+        "Sommando 12 e 9 si conta due volte il peso dei vertici comuni. Sottraendo 4 una volta si ottiene 17."),
+      choice("def-6.14", "In un join per SAT, i pattern dei figli concordano sulle variabili. Per una clausola della bag il figlio sinistro ha bit 0 e il destro ha bit 1. Quale bit riceve la clausola nel pattern combinato?",
+        ["0, perché occorre soddisfarla in entrambi i figli", "1, perché basta che sia soddisfatta in un figlio", "Può essere scelto indipendentemente"], 1,
+        "Il bit registra se almeno un letterale visto soddisfa la clausola. Unendo i sottoalberi si prende l’OR dei bit.")
     ]],
     ["playground-sec", [
       numeric("playground-sec", "Disegna nel playground un ciclo di quattro vertici e aggiungi una sola diagonale. Qual è il tree width del risultato?", 2,

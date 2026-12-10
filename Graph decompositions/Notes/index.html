@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/demos-ch234.css?v=5">
 <link rel="stylesheet" href="../../assets/study-quizzes.css">
 <script defer src="../../assets/study-quizzes.js"></script>
-<script defer src="js/quizzes.js?v=2"></script>
+<script defer src="js/quizzes.js?v=3"></script>
 <link rel="stylesheet" href="css/demos-ch56.css?v=12">
 </head>
 <body>
@@ -1235,6 +1235,7 @@ $$\gc n+7m-m^*-1\;\le\;\tw(\Gphi)\;\le\;\gc(n+1)+7m-m^*-1.$$</p>
 
 <!-- ===================================================================== -->
 <h2 class="section" id="s5-2" data-toc="5.2 Approssimazione FPT">5.2 Approssimare il tree width con separazioni bilanciate</h2>
+<p class="muted"><small>Fonte: gd-kap05-2-handout.pdf, pp. 2–17 (separatori, separazioni e flusso), 18–22 (algoritmo TDec) e 23–24 (altri limiti di complessità).</small></p>
 <div class="goal"><b>Obiettivo:</b> un algoritmo che calcola una decomposizione di width $\le g(\tw(\G))$ in tempo $f(\tw(\G))\cdot|G|^{\Oh(1)}$ (FPT). Lo schema è quello del <a href="#thm-3.16">Thm 3.16</a>: costruisci la decomposizione dall'alto spezzando ricorsivamente con separatori bilanciati. Il problema è che quella dimostrazione dice “<i>sia $S$ un separatore bilanciato</i>”, e trovarlo è difficile. La soluzione: sostituire i <b>separatori</b> con le <b>separazioni</b> (leggermente più grandi), che invece si calcolano con un flusso. Risultato: width $\le4\tw(\G)+1$ in tempo $2^{\Oh(\tw(G))}|G|^2$.</div>
 
 <div class="intuition"><b>Ripasso (Thm 3.16).</b> Se ogni $W$ con $|W|\le2k+3$ ha un $W$-separatore bilanciato di ordine $\le k+1$, si costruisce una TD di width $\le3k+3$ con $W$ nella bag radice: bag radice $W\cup S$, poi si ricorre sulle componenti con confine $(C\cap W)\cup S$. Il bilanciamento impedisce al confine di crescere. Ora vogliamo eseguire questa ricorsione <b>davvero</b>, con un algoritmo.</div>
@@ -1348,7 +1349,7 @@ $$\gc n+7m-m^*-1\;\le\;\tw(\Gphi)\;\le\;\gc(n+1)+7m-m^*-1.$$</p>
   <li><b>else return</b> $\bot$ <span class="cm">// Lemma 5.14: allora tw > k</span></li>
 </ol>
 </div>
-<p class="muted" style="font-size:14px">Sulle slide la riga 12 scrive $W_i:=(X_i\cap W)\cup S$ e la riga 19 è un “return” vuoto. Serve $W'$ (non $W$): i vertici aggiunti in $W'\setminus W$ stanno nella nuova radice, e per (T.2) devono stare anche nella radice del figlio dal loro lato. La dimostrazione infatti calcola $|W_i|$ con $W'$.</p>
+<p class="muted" style="font-size:14px">Nel disegno a p. 20 di gd-kap05-2-handout.pdf, la riga 19 restituisce un albero con radice $W'\cup S$ e due figli che contengono $W_1$ e $W_2$. A p. 19 la riga 12 usa $X_i\cap W$. Per incollare gli alberi come nel disegno, si usa $W_i=(X_i\cap W')\cup S$, come nel calcolo della taglia a p. 21. Ogni vertice aggiunto in $W'\setminus W$ può così comparire nella nuova radice e nel sottoalbero del proprio lato lungo un insieme connesso di bag.</p>
 
 <div class="fig no-math">
 <svg viewBox="0 0 760 210" width="760" style="max-width:100%">
@@ -1404,12 +1405,12 @@ $$\gc n+7m-m^*-1\;\le\;\tw(\Gphi)\;\le\;\gc(n+1)+7m-m^*-1.$$</p>
 <h3>Lo stato dell'arte <span class="muted" style="font-size:15px;font-weight:400">(senza dimostrazione)</span></h3>
 <table class="nice">
 <tr><th>Risultato</th><th>width</th><th>tempo</th></tr>
-<tr><td>Bodlaender & Kloks (1996), Lemma 5.19: da una TD di width $k$ a una ottima</td><td>$\tw(\G)$</td><td>$f(k)\cdot n$</td></tr>
-<tr><td>Korhonen (2022), Thm 5.20</td><td>$2\tw+1$</td><td>$2^{\Oh(\tw)}n$</td></tr>
-<tr><td>Bodlaender (1996), Cor 5.21 (5.19 + 5.20)</td><td>$\tw(\G)$ esatta</td><td>$g(\tw)\cdot n$ — <b>lineare</b>!</td></tr>
-<tr><td>Korhonen & Lokshtanov (2023), Thm 5.22</td><td>$\tw(\G)$ esatta</td><td>$2^{\Oh(\tw^2)}n^4$</td></tr>
-<tr><td>Feige, Hajiaghayi & Lee (2008), Thm 5.23</td><td>$\Oh(k\sqrt{\log k})$</td><td>polinomiale</td></tr>
-<tr><td>Korhonen & Lokshtanov (2023), Thm 5.24</td><td>$(1+\varepsilon)\tw$</td><td>$k^{\Oh(k/\varepsilon)}n^4$</td></tr>
+<tr id="lemma-5.19"><td>Bodlaender & Kloks (1996), <a href="theorems.html#lemma-5.19">Lemma 5.19</a>: da una TD di width $k$ a una ottima</td><td>$\tw(\G)$</td><td>$f(k)\cdot n$</td></tr>
+<tr id="thm-5.20"><td>Korhonen (2022), <a href="theorems.html#thm-5.20">Thm 5.20</a></td><td>$2\tw+1$</td><td>$2^{\Oh(\tw)}n$</td></tr>
+<tr id="cor-5.21"><td>Bodlaender (1996), <a href="theorems.html#cor-5.21">Cor 5.21</a> (5.19 + 5.20)</td><td>$\tw(\G)$ esatta</td><td>$g(\tw)\cdot n$ — <b>lineare</b>!</td></tr>
+<tr id="thm-5.22"><td>Korhonen & Lokshtanov (2023), <a href="theorems.html#thm-5.22">Thm 5.22</a></td><td>$\tw(\G)$ esatta</td><td>$2^{\Oh(\tw^2)}n^4$</td></tr>
+<tr id="thm-5.23"><td>Feige, Hajiaghayi & Lee (2008), <a href="theorems.html#thm-5.23">Thm 5.23</a></td><td>$\Oh(k\sqrt{\log k})$</td><td>polinomiale</td></tr>
+<tr id="thm-5.24"><td>Korhonen & Lokshtanov (2023), <a href="theorems.html#thm-5.24">Thm 5.24</a></td><td>$\le(1+\varepsilon)\tw$ per $\varepsilon\in\mathbb Q_{>0}$</td><td>$k^{\Oh(k/\varepsilon)}n^4$</td></tr>
 </table>
 <div class="intuition"><b>Morale del capitolo 5:</b> calcolare il tree width è NP-difficile, ma è <b>fixed-parameter tractable</b>: con $k$ piccolo si trova una decomposizione (quasi) ottima in tempo $f(k)\cdot n^{\Oh(1)}$. Ed è proprio questo che serve per il capitolo 6, dove la decomposizione è il <i>punto di partenza</i> per risolvere altri problemi.</div>
 
@@ -1419,6 +1420,7 @@ $$\gc n+7m-m^*-1\;\le\;\tw(\Gphi)\;\le\;\gc(n+1)+7m-m^*-1.$$</p>
 
 <!-- ===================================================================== -->
 <h2 class="section" id="s6-1" data-toc="6.1 Nice tree decompositions">6.1 Nice tree decompositions</h2>
+<p class="muted"><small>Fonte: gd-kap06-1-handout.pdf, pp. 3–8 (definizione e costruzione di una nice tree decomposition).</small></p>
 <div class="box def" id="def-6.1">
   <div class="label">Definizione 6.1 <span class="name">nice tree decomposition</span></div>
   <p>Una <b>nice tree decomposition</b> di $\G$ è una tripla $(T,r,\B)$, con $r\in\VT$ radice e $\TD$ tree decomposition di $\G$, tale che</p>
@@ -1481,6 +1483,7 @@ $$\gc n+7m-m^*-1\;\le\;\tw(\Gphi)\;\le\;\gc(n+1)+7m-m^*-1.$$</p>
 
 <!-- ===================================================================== -->
 <h2 class="section" id="s6-2" data-toc="6.2 Programmazione dinamica">6.2 Programmazione dinamica sulle tree decomposition</h2>
+<p class="muted"><small>Fonte: gd-kap06-1-handout.pdf, pp. 9–16 (tabelle per w-IS), 17–22 (correttezza, ricostruzione e complessità).</small></p>
 <div class="box def" id="def-dp-scheme">
   <div class="label">Lo schema generale</div>
   <ol>
@@ -1571,13 +1574,14 @@ $$\gc n+7m-m^*-1\;\le\;\tw(\Gphi)\;\le\;\gc(n+1)+7m-m^*-1.$$</p>
 
 <div class="box thm" id="thm-6.8">
   <div class="label">Teorema 6.8</div>
-  <p>IS e w-IS si risolvono in tempo $2^{\Oh(k)}\cdot n\cdot w$, dove $n=|G|$, $k=\tw(\G)$ e $w=\max_v\wt(v)$ (il fattore $w$ tiene conto del costo delle operazioni aritmetiche sui pesi).</p>
+  <p>IS e w-IS si risolvono in tempo $2^{\Oh(k)}\cdot n\cdot w$, dove $n=|G|$, $k=\tw(\G)$ e $w=\max_v\wt(v)$ come riportato a p. 22. La definizione ammette pesi reali e la dispensa lascia implicita la loro codifica. La stima di p. 16 conta $2^{\Oh(k)}n$ operazioni sulle tabelle. Per convertirla in un costo in bit occorre specificare come sono rappresentati i pesi.</p>
 </div>
 
 <div class="demo" data-demo="dp-is"></div>
 
 <!-- ===================================================================== -->
 <h3 id="s6-2-sat">Soddisfacibilità (SAT)</h3>
+<p class="muted"><small>Fonte: gd-kap06-2-handout.pdf, pp. 3–8 (grafo di incidenza), 9–11 (pattern), 12–18 (tabelle e complessità).</small></p>
 <div class="goal"><b>Obiettivo:</b> SAT in tempo $2^{\Oh(k)}(n+m)$, dove $k$ è il tree width di un grafo associato alla formula. Prima dobbiamo dire <i>quale</i> grafo.</div>
 <div class="box def" id="def-incidence">
   <div class="label">Grafo di incidenza e tree width di una formula</div>
@@ -1635,6 +1639,7 @@ $$\Vt{t}:=\gat{t}\cap\symb(\varphi),\qquad \Kt{t}:=\gat{t}\cap\clau(\varphi),\qq
 <div class="box obs" id="obs-6.15"><div class="label">Osservazione 6.15</div><p>Un pattern non localmente consistente non è estensibile: la fotografia si contraddice da sola.</p></div>
 
 <h3>Le tabelle per SAT</h3>
+<p class="muted"><small>A p. 17 di gd-kap06-2-handout.pdf la formula del join contiene il segnaposto «highlighted text». La definizione immediatamente sopra fornisce la condizione $\pi=\pi_1\vee\pi_2$. I figli devono concordare sui valori delle variabili condivise. Per ciascuna clausola si prende l’OR dei loro bit, poi si verifica che ogni clausola già chiusa nella bag abbia bit 1.</small></p>
 <p>$\Dt{t}[\pi]\in\{0,1\}$ con $\Dt{t}[\pi]=1\iff\pi$ è estensibile in $t$. Si pone $\Dt{t}[\pi]:=0$ per ogni $\pi$ non localmente consistente, e per gli altri:</p>
 <table class="nice">
 <tr><th>nodo $t$</th><th>regola</th><th>intuizione</th></tr>
