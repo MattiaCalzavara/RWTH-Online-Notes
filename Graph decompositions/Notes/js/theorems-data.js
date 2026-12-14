@@ -25,8 +25,10 @@
     "5.2": { label: "5.2 · Approssimazione FPT",           color: "#a11035" },
     "6.1": { label: "6.1 · Nice tree decompositions",      color: "#00965e" },
     "6.2": { label: "6.2 · Programmazione dinamica",       color: "#00965e" },
+    "6.3": { label: "6.3 · Logica MSO", color: "#00965e" },
+    "6.4": { label: "6.4 · Dimostrazione di Courcelle", color: "#00965e" },
   };
-  const depRows = [["1.1", "1.2", "0"], ["1.3", "1.4", "2"], ["3.1", "3.2"], ["4.1", "4.2", "4.3", "4.4"], ["5.1", "5.2"], ["6.1", "6.2"]];
+  const depRows = [["1.1", "1.2", "0"], ["1.3", "1.4", "2"], ["3.1", "3.2"], ["4.1", "4.2", "4.3", "4.4"], ["5.1", "5.2"], ["6.1", "6.2", "6.3", "6.4"]];
 
   const kinds = {
     def:   { label: "Definizione",   color: "#00549f", bg: "#e8f0fa" },
@@ -490,6 +492,20 @@
       st: R`Se una variabile nella bag soddisfa $\kappa\in\beta(t)$ allora $\pi(\kappa)=1$; e $\pi(\kappa)=1$ per $\kappa\in\beta(t)\cap K^*_t$.`, in: R`Condizione necessaria (Oss. 6.15), verificabile guardando solo la bag.`, uses: ["def-6.11"] },
     { id: "thm-6.17", kind: "thm", ch: "6.2", num: "Thm 6.17", name: "SAT in 2^{O(k)}(n+m)",
       st: R`SAT si risolve in $2^{O(k)}(n+m)$ con $k=\mathrm{tw}(\varphi)$.`, in: R`Tabelle di $2^{k+1}$ pattern; join = OR dei bit delle clausole.`, uses: ["def-6.14", "def-6.11", "cor-6.3"] },
+    { id: "def-6.18", kind: "def", ch: "6.2", num: "Def. 6.18/20", name: "Pattern per il ciclo hamiltoniano",
+      st: R`Una funzione parziale iniettiva collega gli estremi dei tratti di ciclo nella bag.`, in: R`I tratti coprono tutti i vertici già dimenticati.`, uses: ["def-dp-scheme"] },
+    { id: "thm-6.24", kind: "thm", ch: "6.2", num: "Thm 6.24", name: "Ciclo hamiltoniano",
+      st: R`HC si risolve in $2^{O(k\log k)}n$.`, in: R`Un punto fisso nella bag finale di un vertice rappresenta il ciclo ricoprente.`, uses: ["def-6.18", "cor-6.3"] },
+    { id: "def-6.30", kind: "def", ch: "6.3", num: "Def. 6.30/31", name: "Grafo di Gaifman",
+      st: R`Ogni tupla di una relazione induce una cricca sui suoi elementi distinti.`, in: R`Il tree width del grafo di Gaifman definisce quello della struttura.`, uses: ["def-3.1"] },
+    { id: "lemma-6.38", kind: "lemma", ch: "6.4", num: "Lemma 6.38", name: "Composizione FO",
+      st: R`Le risposte locali a formule di rango al più $q$ determinano la risposta a una formula di rango $q$ sull’unione.`, in: R`Le variabili condivise nominano l’interfaccia. Un testimone esistenziale può cadere lì o in una delle due parti esclusive.`, uses: [] },
+    { id: "thm-6.33", kind: "thm", ch: "6.3", num: "Thm 6.33", name: "Teorema di Courcelle",
+      st: R`Il model checking MSO richiede tempo $f(k,\ell)n$ per una funzione calcolabile.`, in: R`La composizione si estende agli insiemi (Lemma 6.39). Le due visite calcolano il bit richiesto alla radice.`, uses: ["def-6.30", "lemma-6.38", "cor-6.3"] },
+    { id: "thm-6.41", kind: "thm", ch: "6.4", num: "Thm 6.41", name: "Limite inferiore già sugli alberi",
+      st: R`Se $P\ne NP$, anche sugli alberi il fattore parametrico per MSO non è limitabile con una torre di altezza sublineare nella lunghezza della formula, con esponente di $n$ costante.`, in: R`La difficoltà può crescere con la formula anche a width uno.`, uses: [] },
+    { id: "thm-6.43", kind: "thm", ch: "6.4", num: "Thm 6.43", name: "Ottimizzazione MSO",
+      st: R`Min-MSO e max-MSO si risolvono in $f(k,\ell)n$.`, in: R`Una formula specifica gli insiemi ammissibili. Il peso distingue le soluzioni ottime.`, uses: ["def-6.30"] },
   ];
 
   /* ---------------- view B: properties ---------------- */
@@ -676,6 +692,10 @@
       st: R`Insieme indipendente di peso massimo in $2^{O(k)}nw$.`, in: R`Tabelle indicizzate da $W\subseteq\beta(t)$.` },
     { id: "p-satfpt", cl: "dp", label: "SAT in 2^{O(tw(φ))}(n+m)", ref: "thm-6.17",
       st: R`SAT in $2^{O(k)}(n+m)$, $k$ tree width del grafo di incidenza.`, in: R`Tabelle sui pattern.` },
+    { id: "p-hcfpt", cl: "dp", label: "Ciclo hamiltoniano in tempo FPT", ref: "thm-6.24",
+      st: R`HC si decide in tempo lineare per width fissata.`, in: R`Si può usare la DP sui cammini oppure applicare Courcelle alla codifica di incidenza.` },
+    { id: "p-msofpt", cl: "dp", label: "Model checking MSO in tempo FPT", ref: "thm-6.33",
+      st: R`A formula e width fissate il tempo è lineare.`, in: R`La width si misura sul grafo di Gaifman.` },
     { id: "p-satunb", cl: "dp", label: "(≤3,≤3)-CNF con tw illimitato", ref: "lemma-6.10",
       st: R`Il tree width delle formule non è limitato neanche con ≤ 3 occorrenze.`, in: R`Una griglia come minore del grafo di incidenza.` },
   ];
@@ -772,6 +792,9 @@
     ["p-twk", "p-nice", "imp", "Lemma 6.2", "lemma-6.2"],
     ["p-approx", "p-nicefast", "aux", "Cor 6.3", "cor-6.3"],
     ["p-nice", "p-nicefast", "imp", "Cor 6.3", "cor-6.3"],
+    ["p-nicefast", "p-hcfpt", "aux", "Thm 6.24", "thm-6.24"],
+    ["p-nicefast", "p-msofpt", "aux", "Thm 6.33", "thm-6.33"],
+    ["p-msofpt", "p-hcfpt", "imp", "Es. 6.29", "thm-6.33"],
     ["p-nicefast", "p-isfpt", "imp", "Thm 6.8", "thm-6.8"],
     ["p-nicefast", "p-satfpt", "imp", "Thm 6.17", "thm-6.17"],
     ["p-sep", "p-isfpt", "aux", "bag = interfaccia", "lemma-1.2"],

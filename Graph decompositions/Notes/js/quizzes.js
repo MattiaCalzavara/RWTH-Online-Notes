@@ -130,7 +130,18 @@
         "Sommando 12 e 9 si conta due volte il peso dei vertici comuni. Sottraendo 4 una volta si ottiene 17."),
       choice("def-6.14", "In un join per SAT, i pattern dei figli concordano sulle variabili. Per una clausola della bag il figlio sinistro ha bit 0 e il destro ha bit 1. Quale bit riceve la clausola nel pattern combinato?",
         ["0, perché occorre soddisfarla in entrambi i figli", "1, perché basta che sia soddisfatta in un figlio", "Può essere scelto indipendentemente"], 1,
-        "Il bit registra se almeno un letterale visto soddisfa la clausola. Unendo i sottoalberi si prende l’OR dei bit.")
+        "Il bit registra se almeno un letterale visto soddisfa la clausola. Unendo i sottoalberi si prende l’OR dei bit."),
+      choice("def-6.18", "Nel figlio trovi le frecce a → v e v → b. Dimenticando v, quale informazione conservi?",
+        ["Due estremi scollegati", "Una freccia a → b", "Un punto fisso su v"], 1,
+        "I due tratti ora formano un cammino il cui vertice interno v è fuori dalla bag."),
+      choice("s6-3", "Quale codifica consente a una variabile monadica di selezionare gli archi di un ciclo?",
+        ["La codifica di incidenza", "La codifica standard", "Entrambe le codifiche hanno gli archi come elementi"], 0,
+        "Nella struttura di incidenza gli archi appartengono all’universo. Un predicato unario li distingue dai vertici."),
+      numeric("s6-4", "Qual è il rango di quantificazione della formula ∃X ∀x (X(x) ∨ ∃y E(x,y))?", 3,
+        "Il ramo che arriva a E(x,y) attraversa in ordine i quantificatori su X, x e y."),
+      choice("lemma-6.38", "A un join, dove può trovarsi il testimone di un quantificatore esistenziale?",
+        ["Solo nella bag", "Solo in uno dei due interni", "Nella bag comune oppure in uno dei due interni"], 2,
+        "L’interfaccia e le due parti esclusive partizionano l’universo dell’unione.")
     ]],
     ["playground-sec", [
       numeric("playground-sec", "Disegna nel playground un ciclo di quattro vertici e aggiungi una sola diagonale. Qual è il tree width del risultato?", 2,

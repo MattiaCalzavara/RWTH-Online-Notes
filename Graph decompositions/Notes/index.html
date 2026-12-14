@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/demos-ch234.css?v=5">
 <link rel="stylesheet" href="../../assets/study-quizzes.css">
 <script defer src="../../assets/study-quizzes.js"></script>
-<script defer src="js/quizzes.js?v=3"></script>
+<script defer src="js/quizzes.js?v=4"></script>
 <link rel="stylesheet" href="css/demos-ch56.css?v=12">
 </head>
 <body>
@@ -1416,7 +1416,7 @@ $$\gc n+7m-m^*-1\;\le\;\tw(\Gphi)\;\le\;\gc(n+1)+7m-m^*-1.$$</p>
 
 <!-- ===================================================================== -->
 <h1 class="chapter-title" id="ch6" data-toc="6 · Calcolare con le TD"><span class="num">6</span>Calcolare con le tree decomposition</h1>
-<div class="goal"><b>Perché abbiamo fatto tutto questo.</b> Molti problemi NP-difficili (insieme indipendente, SAT, colorazione, …) diventano facili sugli <b>alberi</b>: si risolvono dalle foglie verso la radice, combinando le soluzioni dei sottoalberi. Una tree decomposition di width $k$ permette di fare lo stesso su un grafo qualsiasi, pagando un fattore esponenziale <b>solo in $k$</b>: tempo $f(k)\cdot n$. Tre passi: (1) calcola una decomposizione (capitolo 5); (2) rendila <b>nice</b> (6.1), così ci sono solo tre tipi di nodo da gestire; (3) fai <b>programmazione dinamica</b> dal basso verso l'alto (6.2).</div>
+<div class="goal"><b>Perché abbiamo fatto tutto questo.</b> Molti problemi NP-difficili (insieme indipendente, SAT, colorazione, …) diventano facili sugli <b>alberi</b>: si risolvono dalle foglie verso la radice, combinando le soluzioni dei sottoalberi. Una tree decomposition di width $k$ permette di fare lo stesso su un grafo qualsiasi, pagando un fattore che dipende <b>solo da $k$</b> per ciascun problema fissato: tempo $f(k)\cdot n$. Tre passi: (1) calcola una decomposizione (capitolo 5); (2) rendila <b>nice</b> (6.1), così ci sono solo tre tipi di nodo da gestire; (3) fai <b>programmazione dinamica</b> dal basso verso l'alto (6.2). Le sezioni <a href="#s6-3">6.3</a> e <a href="#s6-4">6.4</a> mostrano come ricavare le tabelle da una formula logica.</div>
 
 <!-- ===================================================================== -->
 <h2 class="section" id="s6-1" data-toc="6.1 Nice tree decompositions">6.1 Nice tree decompositions</h2>
@@ -1672,6 +1672,55 @@ $$\Vt{t}:=\gat{t}\cap\symb(\varphi),\qquad \Kt{t}:=\gat{t}\cap\clau(\varphi),\qq
 
 <div class="intuition"><b>La ricetta, una volta per tutte.</b> Per progettare un DP su tree decomposition chiediti: <b>(1)</b> che cosa deve sapere il futuro di una soluzione parziale? Solo il suo “aspetto” sull'interfaccia $\B(t)$: per IS chi è dentro, per SAT i valori e i bit “già soddisfatta”. <b>(2)</b> Cosa succede quando un vertice entra (I)? Va controllato solo contro la bag. <b>(3)</b> Quando esce (F)? È l'ultima occasione per verificare che sia “a posto”: proietta via la sua colonna. <b>(4)</b> Join: combina due soluzioni che coincidono sull'interfaccia, facendo attenzione a non contare due volte la bag. La taglia della tabella, $c^{k+1}$ se ogni elemento ha $c$ stati, dà il tempo.</div>
 
+<h3 id="s6-2-hc">Ciclo hamiltoniano</h3>
+<p class="muted"><small>gd-kap06-3-handout.pdf, pp. 3–8 per i pattern, pp. 9–11 per le transizioni e il costo.</small></p>
+<p>Immagina di tagliare un ciclo hamiltoniano lungo la bag. Nel sottoalbero restano tratti del ciclo. Per poterli ricucire più in alto occorre ricordare <em>quali estremi sono collegati</em>. Due soluzioni che usano gli stessi vertici della bag possono collegarli in modi diversi.</p>
+<div class="box def" id="def-6.18"><div class="label">Definizioni 6.18 e 6.20 <span class="name">pattern ed estensione</span></div>
+<p>Fissato un verso di percorrenza, un pattern è una funzione parziale iniettiva $\pi$ dalla bag in sé. Una freccia $a\mapsto b$ rappresenta un cammino da $a$ a $b$ i cui vertici interni sono già fuori dalla bag. Un punto fisso rappresenta un intero ciclo che incontra la bag solo in quel vertice. Il pattern è estensibile se questi tratti esistono in $G_t$, coprono con i loro interni tutti i vertici di $\gamma_t\setminus\beta(t)$ e si incontrano solo agli estremi consecutivi. I tratti devono essere distinti. Invertendo il verso si ottiene un testimone per $\pi^{-1}$.</p></div>
+<p><b>Esempio didattico.</b> Il tratto $a,x,b$ dà la freccia $a\mapsto b$ appena si dimentica $x$. Se anche l’altro lato fornisce un cammino da $b$ ad $a$, si può chiudere un ciclo. Se restano vertici da visitare altrove, quel ciclo chiuso da solo non basta per accettare.</p>
+<table class="nice"><tr><th>Nodo</th><th>Come verificare una riga di $D_t$</th></tr>
+<tr><td>Foglia</td><td>Si realizza il pattern vuoto.</td></tr>
+<tr><td>Introduce $v$</td><td>Si può lasciare $v$ inutilizzato, oppure aggiungere un arco entrante, uno uscente o entrambi. Ogni arco scelto collega $v$ a un vicino nella bag. Con due archi i vicini devono essere distinti. Togliendo gli archi scelti deve restare un pattern realizzabile dal figlio.</td></tr>
+<tr><td>Forget $v$</td><td>Ora $v$ deve essere interno al ciclo. Nel figlio cerca $a\mapsto v$ e $v\mapsto b$, poi sostituiscili con $a\mapsto b$. Se $a=b$ la nuova freccia è un punto fisso.</td></tr>
+<tr><td>Join</td><td>Unisci due pattern estensibili con domini disgiunti e immagini disgiunte. Un vertice può ricevere un tratto da un figlio e proseguirlo nell’altro. I due testimoni devono usare archi distinti.</td></tr></table>
+<p class="muted"><small>Dettaglio della p. 10. Se si lavora con sottografi indotti, un arco della bag è disponibile in entrambi i figli. Due frecce opposte potrebbero usare lo stesso arco. Per implementare il vincolo della Def. 6.20 basta annotare per ogni freccia se rappresenta un singolo arco e scartare al join le coppie che riusano lo medesimo arco del grafo in versi opposti. Dopo un forget la freccia composta ha almeno due archi.</small></p>
+<div class="box thm" id="thm-6.24"><div class="label">Teorema 6.24 <span class="name">ciclo hamiltoniano</span></div>
+<p>Nel figlio della radice la bag contiene l’ultimo vertice $v$. Si accetta il pattern $v\mapsto v$ esattamente quando un unico ciclo copre tutto il grafo. Salvando le scelte delle transizioni si ricostruiscono gli archi del ciclo. Con $b$ vertici in una bag ci sono al più $(b+1)^b$ pattern, perché ogni vertice ha al più $b$ immagini possibili oppure è fuori dal dominio. Anche provando coppie di pattern e annotando un bit per freccia il tempo totale è $2^{O(k\log k)}n$ per $k=\mathrm{tw}(G)$.</p></div>
+
+<h2 class="section" id="s6-3" data-toc="6.3 Logica MSO e Courcelle">6.3 Logica monadica del secondo ordine</h2>
+<p class="muted"><small>gd-kap06-4-handout.pdf, pp. 2–6 per strutture e sintassi, pp. 7–10 per gli esempi, pp. 11–13 per tree width e teorema.</small></p>
+<p>Una struttura finita $A$ interpreta ogni simbolo $R$ di arità $d$ del vocabolario come una relazione $R^A\subseteq A^d$ sul suo universo. La logica del primo ordine (FO) quantifica sugli elementi. MSO permette anche di quantificare su insiemi di elementi e di scrivere $X(x)$ per l’appartenenza. Una formula con variabili libere si valuta dopo aver assegnato loro valori. Un <em>enunciato</em> ha tutte le variabili legate e ammette una risposta sì o no sulla sola struttura.</p>
+<table class="nice"><tr><th>Codifica del grafo</th><th>Che cosa si può scegliere con $\exists X$?</th></tr>
+<tr><td>Standard $G_S$ (Def. 6.25)</td><td>L’universo è $V(G)$ e la relazione binaria $E(x,y)$ indica adiacenza. $X$ sceglie vertici.</td></tr>
+<tr><td>Di incidenza $G_I$ (Def. 6.26)</td><td>L’universo è $V(G)\uplus E(G)$. Due predicati unari distinguono vertici e archi, e $I(v,e)$ indica che $v$ è un estremo di $e$. Imponendo $X\subseteq E$ si sceglie un insieme di archi.</td></tr></table>
+<p><b>Dominazione e colorazione.</b> Su $G_S$, la formula $\forall x\,(D(x)\lor\exists y\,(E(x,y)\land D(y)))$ verifica se $D$ domina il grafo. Per la colorabilità con $h$ colori fissati, quantifica $h$ insiemi indipendenti e chiedi che la loro unione copra tutti i vertici. Un vertice presente in più insiemi può scegliere uno qualsiasi dei rispettivi colori, perché due vicini non condividono alcun insieme.</p>
+<p><b>Ciclo hamiltoniano (Es. 6.29).</b> Su $G_I$ scegli un insieme di archi $Y$. Richiedi che ogni vertice sia incidente a esattamente due archi distinti di $Y$ e che ogni taglio non banale dei vertici sia attraversato da un arco di $Y$. Per un grafo semplice non vuoto le due condizioni danno un unico ciclo ricoprente. Tutti i test usano solo elementi e insiemi dell’universo. Sulla codifica standard la proprietà hamiltoniana non è esprimibile in MSO in generale.</p>
+<p class="muted"><small>Precisazione sulla p. 9. La formula stampata conta, per ogni arco scelto, gli altri archi scelti che lo toccano. Su una stella a tre foglie ciascuno dei tre archi ne tocca esattamente due, eppure ogni foglia ha grado uno. La condizione di grado va applicata ai vertici.</small></p>
+<div class="box def" id="def-6.30"><div class="label">Definizioni 6.30–6.31 <span class="name">grafo di Gaifman</span></div>
+<p>Due elementi distinti dell’universo sono adiacenti in $G_A$ quando compaiono insieme in una tupla di una relazione. Una tupla ternaria con tre elementi distinti induce quindi un triangolo. Si pone $\mathrm{tw}(A)=\mathrm{tw}(G_A)$. Per $G_S$ si ritrova $G$, per $G_I$ si suddivide ogni arco una volta. Entrambe le codifiche conservano il tree width (Oss. 6.32).</p></div>
+<div class="box thm" id="thm-6.33"><div class="label">Teorema 6.33 <span class="name">Courcelle</span></div>
+<p>Data una struttura $A$ e un enunciato MSO $\varphi$ sul suo vocabolario, si decide $A\models\varphi$ in tempo $f(k,\ell)n$, con $k=\mathrm{tw}(A)$, $\ell=|\varphi|$, $n=|A|$ e $f$ calcolabile. Fissati formula e limite sulla width, il tempo è lineare nella taglia della struttura. Per il ciclo hamiltoniano si può così ottenere un algoritmo di decisione dalla sola specifica su $G_I$. Il <a href="#thm-6.24">Teorema 6.24</a> fornisce in più un costo esplicito in $k$ e la ricostruzione del ciclo.</p></div>
+
+<h2 class="section" id="s6-4" data-toc="6.4 Dimostrazione di Courcelle">6.4 Come si dimostra il teorema di Courcelle</h2>
+<p class="muted"><small>gd-kap06-5-handout.pdf, pp. 3–14 per il lemma di composizione, pp. 15–19 per l’algoritmo, pp. 20–25 per i limiti e l’ottimizzazione.</small></p>
+<p>Il Lemma 6.34 tratta prima FO sui grafi in codifica standard. L’idea è calcolare per ciascun sottoalbero le risposte alle domande logiche che il padre gli farà. Il <b>rango di quantificazione</b> è la massima profondità di annidamento dei quantificatori. La formula di dominazione con $D$ libero ha rango 2. La formula di colorazione con $h$ quantificatori sugli insiemi seguiti dal controllo delle adiacenze ha rango $h+2$.</p>
+<div class="box lemma" id="lemma-6.38"><div class="label">Lemma 6.38 <span class="name">composizione FO</span></div>
+<p>Siano $G,H$ due pezzi la cui intersezione è elencata dalla tupla $\bar u$. Le altre variabili libere sono assegnate alla parte esclusiva di $G$ o a quella di $H$. Per ogni formula $\chi$ di rango $q$ si calcolano liste di formule locali di rango al più $q$ e una funzione booleana $B_\chi$. Applicata ai bit di verità delle due liste, $B_\chi$ dà il valore di $\chi$ su $G\cup H$. Questa <em>sequenza di riduzione</em> dipende dalla formula e dalle lunghezze delle tuple, quindi si può riutilizzare su altri pezzi con la stessa interfaccia.</p></div>
+<details><summary>Come si costruisce la sequenza di riduzione?</summary>
+<p>Per un atomo $E(a,b)$ con entrambi gli argomenti nell’intersezione basta l’OR dei due test locali. Se $a$ e $b$ sono esclusivi di lati opposti, l’atomo è falso perché l’unione prende solo archi già presenti in uno dei pezzi. Per negazione e congiunzione si combinano le funzioni booleane delle sottoformule.</p>
+<p>Per $\exists x\,\psi$ il testimone può essere un elemento dell’interfaccia, un elemento esclusivo di sinistra o uno esclusivo di destra. Nel primo caso si sostituiscono a turno i nomi dell’interfaccia. Nel secondo si scrive la combinazione booleana per $\psi$ in forma normale disgiuntiva. Per ogni termine si quantifica <em>un solo testimone</em> per tutti i suoi test di sinistra, imponendo che sia esterno all’interfaccia. I test di destra si valutano senza quel testimone. Il terzo caso è simmetrico e i tre risultati si combinano con OR. Per MSO (Lemma 6.39), un insieme si spezza nella parte comune e nelle due parti esclusive. Le scelte locali devono concordare sulla parte comune.</p></details>
+<p><b>Prima discesa, poi risalita.</b> Alla radice basta conoscere $\Pi_r=\{\varphi\}$. Scendendo, si assegnano nomi distinti ai vertici di ciascuna bag e si propagano le formule richieste. A un join, ciascun figlio riceve la propria lista della riduzione. Risalendo si mantiene l’invariante $D_t[\chi]=1$ se e solo se $G_t$ soddisfa $\chi$ con i nomi interpretati dai vertici della bag.</p>
+<table class="nice"><tr><th>Nodo</th><th>Da dove arrivano i bit per $D_t$?</th></tr>
+<tr><td>Foglia</td><td>Si valuta la formula direttamente sulla struttura vuota.</td></tr>
+<tr><td>Introduce</td><td>Si compone il grafo del figlio con il grafo indotto dalla nuova bag. Il figlio ha già calcolato i bit del primo pezzo. Il secondo è abbastanza piccolo per una valutazione diretta.</td></tr>
+<tr><td>Forget</td><td>Il grafo del sottoalbero è lo stesso e la formula richiesta dal padre non usa il nome dimenticato. Si copia il bit.</td></tr>
+<tr><td>Join</td><td>Si applica $B_\chi$ ai bit di entrambi i figli per la bag comune. Alla radice si legge $D_r[\varphi]$.</td></tr></table>
+<p><b>Perché il costo è lineare in $n$?</b> A vocabolario, rango e numero di nomi liberi fissati, esistono solo finitamente molte formule distinte a meno di equivalenza logica. Al rango zero bastano le combinazioni booleane di un insieme finito di atomi. A ogni rango successivo si aggiungono le quantificazioni di rappresentanti del rango precedente e si prendono di nuovo le combinazioni booleane. Si possono quindi tabulare le risposte usando rappresentanti fissati. Il costo per bag dipende da width e formula, mentre il numero di bag è lineare in $n$ a width fissata.</p>
+<div class="box thm" id="thm-6.41"><div class="label">Teorema 6.41 <span class="name">il costo della formula</span></div>
+<p>Si definisce $\mathrm{tow}(0)=1$ e $\mathrm{tow}(i+1)=2^{\mathrm{tow}(i)}$. Se $P\ne NP$, già sugli alberi il model checking MSO non ammette un tempo $f(\ell)n^c$ con $c$ costante e $f(\ell)$ limitata da una torre di altezza $o(\ell)$. A width fissata, dunque, la lunghezza della formula può ancora incidere enormemente sul costo.</p></div>
+<div class="box thm" id="thm-6.43"><div class="label">Teorema 6.43 <span class="name">ottimizzazione MSO</span></div>
+<p>Su una struttura con pesi $\zeta$ e una formula $\varphi(X)$, max-MSO trova, se esiste, un insieme ammissibile $W$ di peso massimo $\sum_{w\in W}\zeta(w)$. Anche il minimo si calcola in $f(k,\ell)n$. Per un <b>albero di Steiner</b>, nella codifica di incidenza un predicato unario marca i terminali. Una formula fissa seleziona gli archi di un albero che li contiene tutti. Minimizzare il peso degli archi scelti dà un albero di Steiner ottimo in $g(k)n$, con la lunghezza della formula assorbita in $g$.</p></div>
+
 <!-- ===================================================================== -->
 <h1 class="chapter-title" id="playground-sec" data-toc="★ Playground"><span class="num">★</span>Playground: calcola il tree width</h1>
 <p>Disegna un grafo qualsiasi e guarda la sua tree decomposition ottimale: bag, width, adhesion, ordini di eliminazione. Prova a costruire grafi con tree width alto usando pochi archi (griglie!), o a verificare che aggiungere una corda a un ciclo non cambia il tree width.</p>
@@ -1699,6 +1748,9 @@ $$\Vt{t}:=\gat{t}\cap\symb(\varphi),\qquad \Kt{t}:=\gat{t}\cap\clau(\varphi),\qq
 <tr><td>Approssimazione</td><td>TD di width ≤ $4\tw+1$ in $2^{\Oh(\tw)}n^2$ (TDec)</td><td>Thm 5.18</td></tr>
 <tr><td>Nice TD</td><td>radice e foglie vuote, solo nodi I / F / J; width invariata, $\Oh(kn)$ nodi</td><td>Def 6.1, Lem 6.2</td></tr>
 <tr><td>Programmazione dinamica</td><td>tabella per ogni “aspetto” della soluzione su $\B(t)$: w-IS in $2^{\Oh(k)}n$, SAT in $2^{\Oh(k)}(n+m)$</td><td>Thm 6.8, 6.17</td></tr>
+<tr><td>Ciclo hamiltoniano</td><td>Pattern di cammini fra estremi nella bag, tempo $2^{O(k\log k)}n$</td><td><a href="#thm-6.24">Thm 6.24</a></td></tr>
+<tr><td>Courcelle</td><td>Verifica MSO in $f(k,\ell)n$, con $k$ tree width del grafo di Gaifman</td><td><a href="#thm-6.33">Thm 6.33</a></td></tr>
+<tr><td>Ottimizzazione MSO</td><td>Una formula con un insieme libero descrive le soluzioni ammissibili. Si minimizza o massimizza il loro peso.</td><td><a href="#thm-6.43">Thm 6.43</a></td></tr>
 </table>
 <p style="text-align:center;margin-top:40px"><a class="btn primary" href="theorems.html" style="text-decoration:none;padding:10px 20px">🕸️ Apri la mappa dei teoremi →</a></p>
 <section class="study-review" id="quiz-ripasso" aria-labelledby="study-review-title" data-study-review hidden>
@@ -1716,6 +1768,6 @@ $$\Vt{t}:=\gat{t}\cap\symb(\varphi),\qquad \Kt{t}:=\gat{t}\cap\clau(\varphi),\qq
 <script src="js/demos-ch234.js?v=5"></script>
 <script src="js/demos-ch5.js?v=13"></script>
 <script src="js/demos-ch6.js?v=9"></script>
-<script src="js/notes.js?v=6"></script>
+<script src="js/notes.js?v=7"></script>
 </body>
 </html>
