@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learning on Graphs — Appunti interattivi</title>
-<meta name="description" content="Appunti interattivi di Foundations of Learning on Graphs (lezioni 1–10): simmetria, kernel, SVM, Weisfeiler–Leman, CFI, reti neurali e potere espressivo delle MPNN.">
+<meta name="description" content="Appunti interattivi di Foundations of Learning on Graphs (lezioni 1–11): simmetria, kernel, SVM, Weisfeiler–Leman, CFI, reti neurali e potere espressivo delle MPNN.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
@@ -23,14 +23,14 @@
 <script defer src="js/demo_pairs.js?v=8"></script>
 <script defer src="js/core.js?v=8"></script>
 <script defer src="../../assets/study-quizzes.js"></script>
-<script defer src="js/quizzes.js?v=10"></script>
+<script defer src="js/quizzes.js?v=11"></script>
 </head>
 <body>
 <div id="progress"></div>
 <header class="topbar">
   <a class="icon-btn course-home" href="../../index.html" aria-label="Torna al menu principale" title="Tutti i corsi">←</a>
   <button class="icon-btn" id="toc-toggle" aria-label="Indice">☰ Indice</button>
-  <span class="brand">Learning on Graphs</span><span class="muted">· appunti interattivi, lezioni 1–10</span>
+  <span class="brand">Learning on Graphs</span><span class="muted">· appunti interattivi, lezioni 1–11</span>
   <span class="sp"></span>
   <button class="icon-btn" id="theme-toggle" title="Tema chiaro/scuro">◐ tema</button>
 </header>
@@ -41,7 +41,7 @@
 
 <section class="hero">
   <h1>Foundations of Learning on Graphs</h1>
-  <p class="sub">Lezioni 1–10, dalle simmetrie dei grafi al potere espressivo delle reti neurali, con formule, esempi e verifiche interattive.</p>
+  <p class="sub">Lezioni 1–11, dalle simmetrie dei grafi al potere espressivo delle reti neurali, con formule, esempi e verifiche interattive.</p>
   <p class="meta">Basato su slide, script e note a mano del corso (C. Morris, RWTH Aachen, WS 2026/27). Le parti segnate «fuori dalle slide» sono aggiunte mie per dare contesto.</p>
 </section>
 
@@ -70,6 +70,7 @@
   <a href="#pyg"><b>13 · Lez. 9</b>PyTorch Geometric</a>
   <a href="#mpnn-wl"><b>14 · Lez. 9</b>Espressività delle MPNN</a>
   <a href="#mpnn-universality"><b>15 · Lez. 10</b>Approssimazione modulo 1-WL</a>
+  <a href="#gnn-tuple"><b>16 · Lez. 11</b>GNN su tuple e conteggi</a>
 </div>
 
 <div class="box note">
@@ -1082,6 +1083,8 @@
 <tr><td>1-WL ≢ isomorfismo</td><td>Lez. 4</td><td>grafi regolari: <span class="m">C_6</span> vs <span class="m">2C_3</span></td></tr>
 <tr><td>3-WL ≢ isomorfismo</td><td>Lez. 4</td><td>Rook 4×4 vs Shrikhande (16,6,2,2)</td></tr>
 <tr><td>1-WL e MPNN a <span class="m">L</span> round separano le stesse coppie, come classe di modelli</td><td>9_handout.pdf, pp. 17–22 e 25–38 del PDF</td><td><a href="#mpnn-bound">Limite superiore</a> per ogni rete e <a href="#mpnn-exact">simulazione esatta</a> su famiglie finite</td></tr>
+<tr><td>GNN dense, folklore e locali simulano i rispettivi raffinamenti su famiglie finite</td><td>11_handout.pdf, pp. 14–27</td><td><a href="#gnn-simulazione">Codifica delle firme su tuple</a></td></tr>
+<tr><td>Una MPNN con conteggi di triangoli radicati supera una MPNN ordinaria con feature uniformi</td><td>11_handout.pdf, pp. 32–36</td><td><a href="#gnn-counting">Ciclo e triangoli disgiunti</a></td></tr>
 </table></div>
 
 <h3 id="cmp-lab">Il tabellone (calcolato dal vivo)</h3>
@@ -1318,13 +1321,40 @@ s_{vu}&=\operatorname{LeakyReLU}\!\left(\mathbf a_t^\top[\mathbf z_v\|\mathbf z_
 <p>Sul dominio di ordine limitato si può portare 1-WL a stabilizzazione sull’unione finita dei rappresentanti. La profondità comune così ottenuta dà il risultato per tutte le funzioni costanti sulle classi stabili.</p>
 <p>Su un dominio compatto anche infinito serve un’ipotesi ulteriore. Deve esistere un encoder MPNN continuo <span class="m">\phi</span> che identifichi esattamente le classi di 1-WL considerate. Per un target continuo e costante sulle classi, la funzione indotta <span class="m">g</span> sull’immagine è continua: la suriezione continua da un compatto alla sua immagine in spazio euclideo è una mappa quoziente. L’immagine è compatta, quindi la rete finale dà di nuovo approssimazione uniforme.</p>
 
+<h2 id="gnn-tuple" data-num="16" data-short="GNN su tuple e conteggi"><span class="num">16</span>GNN su tuple e conteggi radicati <span class="lecture-tag">Lez. 11</span></h2>
+<p class="lead">Per distinguere grafi che ricevono la stessa rappresentazione da una MPNN, la lezione modifica due ingredienti diversi. Una rete può scambiare messaggi tra tuple di vertici. Oppure può continuare a scambiarli tra singoli vertici, arricchendo le loro feature iniziali.</p>
+
+<h3 id="gnn-densa">Uno stato per ogni tupla ordinata</h3>
+<p>Fissato <span class="m">k\ge 2</span>, un grafo di ordine <span class="m">n</span> ha <span class="m">n^k</span> stati indicizzati da tuple, comprese quelle con ripetizioni. Il tipo atomico iniziale registra uguaglianze, adiacenze e attributi discreti nell’ordine delle posizioni. Con etichette A e B, le coppie (a,b) e (b,a) sullo stesso arco hanno sequenze di etichette diverse.</p>
+<p>Per la posizione <span class="m">j</span>, il layer denso considera tutti i vertici <span class="m">w</span> del grafo e la tupla figlia <span class="m">\phi_j(\mathbf v,w)</span> ottenuta sostituendo la sola coordinata <span class="m">j</span>. Calcola un messaggio dal centro e dalla figlia, aggrega senza dipendere dall’ordine dei vertici, poi combina il centro con i <span class="m">k</span> aggregati, uno per posizione. Una rinomina trasporta ciascuna sostituzione nella sostituzione corrispondente. Con mappe condivise gli stati seguono la rinomina e un readout invariante dà lo stesso risultato. Fonte: 11_handout.pdf, pp. 9–16.</p>
+
+<h3 id="gnn-simulazione">Quale raffinamento simula un layer?</h3>
+<div class="tblwrap"><table class="cmp">
+<tr><th>Layer</th><th>Quale informazione raggiunge il centro?</th><th>Raffinamento</th></tr>
+<tr><td>Denso</td><td>Un istogramma di figli per posizione, sostituendo con tutti i vertici del singolo grafo.</td><td><span class="m">k</span>-WL ordinario</td></tr>
+<tr><td>Folklore</td><td>Per lo stesso <span class="m">w</span> si forma prima il blocco ordinato dei <span class="m">k</span> colori figli. Si contano i blocchi interi, conservando quali colori sono comparsi insieme.</td><td>Folklore <span class="m">k</span>-WL</td></tr>
+<tr><td>Locale</td><td>Per la posizione <span class="m">j</span> si sommano solo i figli con <span class="m">w\in N(v_j)</span>. Sul cammino a–b–c, dalla coppia (b,a) la prima posizione genera (a,a) e (c,a).</td><td><span class="m">\delta</span>-<span class="m">k</span>-LWL</td></tr>
+</table></div>
+<div class="box thm"><div class="bt">Teorema <span class="name">Equivalenza round per round</span></div>
+<p>Per ogni scelta dei parametri, stesso colore implica stesso stato nel modello corrispondente. Infatti, per induzione, firme uguali danno gli stessi input alle mappe condivise. Il readout riceve quindi lo stesso multinsieme quando gli istogrammi coincidono.</p>
+<p>Per il verso costruttivo si fissano una famiglia finita di grafi con attributi discreti e una profondità <span class="m">L</span>. Si inizializza con vettori one-hot dei tipi atomici. Una somma di vettori one-hot registra le molteplicità. Nel folklore una rete codifica prima ogni blocco con un solo vettore one-hot. Concatenando gli istogrammi al centro si ottiene un codice diverso per ciascuna firma. Il <a href="#mpnn-relu">lemma di interpolazione ReLU</a> trasforma questi codici finiti nei nuovi colori one-hot. Sommando sulle tuple si recupera l’istogramma finale. La codifica è comune alla famiglia, ma le sostituzioni restano interne a ciascun grafo. Fonte: 11_handout.pdf, pp. 14–27.</p></div>
+
+<h3 id="gnn-radici">Che cosa conta un pattern radicato?</h3>
+<p>Fissare una radice <span class="m">r</span> nel pattern <span class="m">F</span> significa assegnare al nodo osservato <span class="m">v</span> un ruolo preciso. Il numero <span class="m">\operatorname{inj}(F^r,G^v)</span> conta le mappe iniettive che mandano <span class="m">r</span> in <span class="m">v</span> e preservano ogni arco. Per il conteggio indotto anche le coppie senza arco devono restare tali. Si contano le mappe, perciò la stessa immagine può contribuire più volte.</p>
+<p>Nell’esempio della lezione un cammino di tre vertici, radicato a un estremo, entra in un triangolo in due modi per radice fissata. Entrambi aggiungono un arco tra le immagini degli estremi. Il conteggio indotto vale quindi zero. Fonte: 11_handout.pdf, pp. 29–31.</p>
+
+<h3 id="gnn-counting">Separare un ciclo da due triangoli senza scambiare messaggi</h3>
+<p>Una counting MPNN concatena alle feature iniziali i conteggi di una famiglia finita di pattern radicati. Un isomorfismo trasporta le mappe radicate per composizione e l’inverso le riporta indietro. I conteggi seguono dunque i vertici sotto rinomina e i layer successivi sono quelli di una MPNN ordinaria.</p>
+<div class="box ex"><div class="bt">Esempio della dispensa <span class="name">Un conteggio prima del primo layer</span></div>
+<p>Riprendi <a href="#mpnn-universal-target">il ciclo di sei vertici e i due triangoli disgiunti</a>. Con feature uniformi, entrambi hanno sei vertici di grado due e identici istogrammi 1-WL a ogni profondità. Fissata la radice di un triangolo, nel ciclo ci sono zero mappe per vertice. Nei due triangoli ce ne sono due per vertice, una per ciascun ordine degli altri due vertici. Il readout a somma vale rispettivamente 0 e 12 già al round zero. Ignorando il conteggio si ritrova ogni MPNN ordinaria, quindi l’inclusione è stretta per questa famiglia di pattern. Fonte: 11_handout.pdf, pp. 32–36.</p></div>
+
 <section class="study-review" id="quiz-ripasso" aria-labelledby="study-review-title" data-study-review hidden>
   <h2 id="study-review-title">Ripasso</h2>
   <p>Riprova le domande sbagliate e affronta quelle ancora aperte.</p>
 </section>
 
 </div><!-- .col -->
-<footer>Appunti interattivi · Foundations of Learning on Graphs (lezioni 1–10) · costruiti da slide, script e annotazioni del corso. Formule con <a href="https://katex.org">KaTeX</a>; tutti i risultati delle demo sono calcolati nel browser.</footer>
+<footer>Appunti interattivi · Foundations of Learning on Graphs (lezioni 1–11) · costruiti da slide, script e annotazioni del corso. Formule con <a href="https://katex.org">KaTeX</a>; tutti i risultati delle demo sono calcolati nel browser.</footer>
 </main>
 </div>
 </body>

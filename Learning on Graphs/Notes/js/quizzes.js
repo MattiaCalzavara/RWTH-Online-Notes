@@ -216,6 +216,17 @@
       choice("mpnn-compact", "Su un dominio compatto con encoder continuo che distingue esattamente le classi WL, quale ipotesi sul target consente di applicare il teorema di approssimazione?",
         ["È limitato e assume valori interi", "È continuo e può variare entro ogni classe", "È continuo e costante su ogni classe"], 2,
         "La costanza rende la funzione sull’immagine ben definita. La continuità del target e la proprietà di mappa quoziente la rendono continua.")
+    ]],
+    ["gnn-tuple", [
+      numeric("gnn-densa", "Su 4 vertici, quanti stati ha una GNN densa su triple ordinate con ripetizioni?", 64,
+        "Ogni posizione ammette quattro scelte. In totale 4 × 4 × 4 = 64."),
+      choice("gnn-simulazione", "Quale informazione conserva una firma folklore che le somme separate per posizione possono perdere?",
+        ["Il solo numero di vertici", "La combinazione dei colori figli per lo stesso vertice sostitutivo", "L’ordine in cui si visitano i vertici"], 1,
+        "Il blocco ordinato viene codificato prima della somma sui vertici sostitutivi."),
+      numeric("gnn-radici", "Quanti embedding indotti di un cammino di tre vertici esistono in un triangolo con radice fissata?", 0,
+        "Le immagini dei due estremi sarebbero adiacenti, mentre gli estremi del cammino sono separati."),
+      numeric("gnn-counting", "Quanto vale la somma dei conteggi di triangolo radicato su tre triangoli disgiunti?", 18,
+        "Per ciascuno dei nove vertici si possono scambiare le immagini degli altri due vertici del pattern.")
     ]]
   ]);
 })();

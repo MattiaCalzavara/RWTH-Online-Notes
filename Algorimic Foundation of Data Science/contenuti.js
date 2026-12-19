@@ -850,13 +850,71 @@ Il risultato citato di Jerrum e Sinclair dà mixing polinomiale per campionare m
   "La passeggiata resta nello spazio valido e usa mosse locali, invece di pescare fra tutti i sottoinsiemi di archi.",
   "Aggiunto. Partendo da qualunque matching di tre archi, puoi raggiungere lo stato vuoto in tre rimozioni, mantenendo un matching a ogni passo.",
   choice("Quale argomento dimostra la connessione del grafo dei matching?", ["Si può andare da qualsiasi matching al vuoto per cancellazioni e invertire le mosse.", "Il numero di matching è sempre polinomiale.", "Ogni coppia di matching è adiacente."], 0, "I cammini verso lo stato vuoto si concatenano con quelli percorsi in senso inverso."))
+]),
+chapter("mapreduce", 7, "Algoritmi per il calcolo massivamente parallelo", "MapReduce, prodotti sparsi e join multi-relazionali", ["fondamenti","probabilita"],
+  "Segui le coppie chiave-valore dal disco al reducer. La scelta della chiave decide quali dati si incontrano, quante copie attraversano la rete e quale nodo rischia di saturarsi.", [
+n("mr-cluster", "Dati distribuiti e recupero dei guasti", "3–8, 13–17", "Quale lavoro si perde quando si guasta un worker?",
+  "Un file system distribuito suddivide i file in blocchi e li protegge dai guasti con repliche o codici di ridondanza. Lo scheduler cerca di eseguire il map vicino al blocco da leggere. Nel modello della dispensa il risultato intermedio del map resta sul disco locale, mentre l’output finale del reduce viene scritto nel file system distribuito.",
+  "La posizione dell’unica copia utilizzabile di un risultato determina se quel task va rieseguito.",
+  "Aggiunto. Se un map ha finito ma il suo disco si guasta prima dello shuffle, il master riassegna il task a un worker che può leggere una replica dell’input.",
+  choice("Nel modello del corso quale risultato sopravvive al guasto del worker che lo ha prodotto?", ["L’output di un reduce già scritto nel file system distribuito", "Ogni risultato map sul disco locale", "Lo stato in RAM di un reduce in corso"], 0, "L’output finale è già stato affidato al file system distribuito.")),
+n("mr-shuffle", "Map, shuffle, reduce e combiner", "9–18", "Come si contano tutte le occorrenze di una parola distribuite su più dischi?",
+  "Map emette coppie intermedie. Lo shuffle riunisce i valori con la stessa chiave. Reduce riceve la chiave e il gruppo di valori. Un combiner può anticipare una parte dell’aggregazione se il risultato resta valido per ogni raggruppamento e ordine.",
+  "La somma è associativa e commutativa. Per una media con gruppi di taglie diverse occorre trasmettere sia somma sia conteggio.",
+  "Dal PDF. Nel conteggio delle parole un mapper può inviare una sola coppia con la frequenza locale per parola. Il reducer somma le frequenze di tutti i mapper.",
+  numeric("Due mapper leggono rispettivamente 4 e 7 occorrenze della stessa parola. Con un combiner per mapper, quanti valori riceve il reducer per quella parola?", 2, "Arrivano due conteggi locali. La loro somma vale 11.")),
+n("mr-chiavi", "Scegliere la chiave per prodotti e relazioni", "20–33", "Che cosa deve trovarsi sullo stesso reducer?",
+  t`Per $y=Av$ il mapper legge $a_{ij}$ e invia $(i,a_{ij}v_j)$. Reduce somma per riga. Se $v$ supera la memoria, si dividono il vettore in segmenti e la matrice in strisce di colonne corrispondenti.
+
+Una relazione è un insieme di tuple. Per una proiezione si usa come chiave la tupla proiettata e se ne emette una copia per gruppo. Per l’intersezione si usa la tupla intera e si verifica la presenza di entrambe le provenienze. Per il join naturale di $R(A,B)$ e $S(B,C)$ si usa $B$ e si conservano le etichette delle relazioni. Per una media per gruppo la chiave è il valore degli attributi di raggruppamento.`,
+  "La chiave identifica l’informazione condivisa. I valori devono conservare tutto ciò che serve a costruire il risultato.",
+  "Aggiunto. Due tuple di R e tre di S con lo stesso B formano sei combinazioni. Il reducer abbina ogni A a ogni C di quel gruppo.",
+  choice("Quale chiave raccoglie i contributi parziali alla stessa entrata del prodotto matrice-vettore?", ["La colonna j", "La riga i", "Il valore del coefficiente"], 1, "Tutti i prodotti della riga i contribuiscono alla stessa coordinata di uscita.")),
+n("mr-prodotto", "Moltiplicare due matrici sparse", "34–36, 43–50", "Che cosa cambia passando da due round a uno?",
+  t`Per $A$ di forma $\ell\times m$ e $B$ di forma $m\times n$, il primo round raggruppa per $j$ e genera i prodotti non nulli $a_{ij}b_{jk}$. Il secondo raggruppa per $(i,k)$ e somma. In un round solo, ogni $a_{ij}$ va a tutte le $n$ chiavi $(i,k)$ e ogni $b_{jk}$ a tutte le $\ell$ chiavi $(i,k)$. Il reducer abbina per $j$.
+
+Supponiamo che le entrate siano non nulle indipendentemente con probabilità $p$ in $A$ e $q$ in $B$. Contando gli input di tutti i task, i costi attesi sono
+
+$$\begin{aligned}
+C_2 &= 2p\ell m+2qmn+2pq\ell mn \\
+C_1 &= p\ell m+qmn+(p+q)\ell mn .
+\end{aligned}$$`,
+  "Nella versione a due round un prodotto intermedio esiste soltanto se esistono entrambi i fattori. In un round le copie partono prima di sapere se troveranno il fattore corrispondente.",
+  t`Aggiunto. Con $\ell=m=n=100$ e $p=q=0{,}01$ i costi attesi sono 600 e 20 200 coppie rispettivamente.`,
+  numeric("Nel metodo a un round, se B ha 8 colonne, a quanti reducer viene inviata ciascuna entrata memorizzata di A?", 8, "Va a tutte le colonne di uscita per la sua riga.")),
+n("mr-carico", "Round, comunicazione e carico massimo", "38–41, 47–49, 51–55", "Perché ridurre il traffico può allungare il lavoro di un singolo nodo?",
+  t`Il costo di comunicazione del corso somma le taglie degli input di tutti i task. Il tasso di replica divide il numero di coppie emesse dai map per la taglia dell’input. Il carico massimo è il maggiore input ricevuto da un singolo reducer.
+
+Con matrici quadrate dense di lato $n$, dividi le righe di $A$ e le colonne di $B$ in $s$ strisce uguali, con $s$ divisore di $n$. I reducer sono $s^2$. Ogni entrata è replicata $s$ volte. Il costo è $2n^2(1+s)$ e il carico per reducer è $2n^2/s$.`,
+  t`Nel caso sparso delle pp. 47–49, i carichi medi per chiave sono $p\ell+qn$ e $pqm$ nei due round, oppure $(p+q)m$ nel round unico. Per $R$ chiavi con carico medio $\mu$, Chernoff e union bound limitano la probabilità di superare $(1+\varepsilon)\mu$ in almeno una chiave a $R\exp(-\varepsilon^2\mu/3)$ per $0<\varepsilon\le1$. Con media piccola il limite può essere inutile.`,
+  "Aggiunto. Con matrici dense 12 × 12 e tre strisce, ciascun reducer riceve quattro righe e quattro colonne, ossia 96 entrate.",
+  numeric("Con 6 strisce per matrice, quanti reducer calcolano i blocchi di uscita?", 36, "Occorre una chiave per ogni coppia di strisce.")),
+n("mr-ipercubo", "Join multiway con l’algoritmo Hypercube", "57–65", "Dove si incontrano le proiezioni di una tupla completa?",
+  t`Assegna a ogni attributo $A_j$ uno share $s_j$ e una funzione hash verso $[s_j]$. Ci sono $s=\prod_j s_j$ reducer. Una tupla della relazione $R_i$ fissa le coordinate hash dei suoi attributi $I_i$ e viene inviata a tutte le combinazioni delle coordinate mancanti. Ogni reducer calcola il join naturale locale.
+
+Il Lemma 7.3 segue in entrambe le direzioni. Ogni risposta locale usa tuple delle relazioni originali. Viceversa, per una risposta globale, il vettore degli hash di tutti i suoi attributi individua il reducer che riceve ogni proiezione necessaria.`,
+  t`Una tupla di $R_i$ genera $\prod_{j\notin I_i}s_j$ copie. Il tasso di replica complessivo è la media di questi prodotti pesata con le cardinalità $|R_i|$.`,
+  t`Dal PDF. Con share $(4,3,2)$ la tupla $(67,48)$ di $R_1(A_1,A_2)$ raggiunge $(3,3,1)$ e $(3,3,2)$. Nella prima cella incontra le tuple che completano $(67,48,13)$.`,
+  numeric("Con share (4,3,2), quante copie genera una tupla che contiene soltanto il secondo e il terzo attributo?", 4, "La prima coordinata è libera e può assumere quattro valori."),
+  {note:"A p. 60 l’intestazione della terza tabella ripete R₂. Lo schema e l’esempio a p. 61 identificano la relazione come R₃."}),
+n("mr-skew", "Share, carico atteso e skew", "64–72", "Quando il carico medio descrive anche la cella più affollata?",
+  t`Poniamo $m_i=|R_i|$. Con hash uniformi indipendenti fra attributi, la probabilità che una tupla di $R_i$ raggiunga una cella fissata è il reciproco del prodotto degli share dei suoi attributi. Sommando sulle tuple si ottiene il carico atteso.
+
+@formula
+
+La linearità dell’attesa vale anche quando tuple diverse condividono valori. Il Teorema 7.5 dà, nel regime della dispensa con relazioni grandi rispetto al numero di reducer, il limite con alta probabilità $O(\sum_i m_i/\min_{j\in I_i}s_j)$ sul massimo.
+
+Per ogni sottoinsieme $J\subseteq I_i$, la condizione **skew-free** richiede che ciascuna tupla proiettata su $J$ compaia al più $m_i/\prod_{j\in J}s_j$ volte. Il Teorema 7.6 limita allora il massimo a $O(L\log^k s)$ con alta probabilità, per $k$ attributi. A numero di reducer fissato si scelgono share interi cercando di ridurre $L$.`,
+  "Molte tuple con lo stesso valore finiscono nella stessa fetta dell’ipercubo. La condizione di frequenza controlla la concentrazione anche su combinazioni di attributi.",
+  t`Dal PDF. Nel join triangolare con cardinalità $10^{11},10^{10},10^{11}$ e share $(100,10,10)$, ciascuna relazione contribuisce $10^8$ al carico atteso, per un totale di $3\cdot10^8$.`,
+  numeric("Una relazione di 960 tuple usa due attributi con share 4 e 3. Qual è il suo contributo al carico atteso di un reducer?", 80, "Ciascuna tupla raggiunge una cella fissata con probabilità 1/12."))
 ])
 ];
 
 const sources = [
   ["ds-chap00-handout.pdf", 16, "Introduzione e programma del corso"],
   ["ds-notation.pdf", 8, "Scheda di notazione"],
-  ...chapters.slice(1).map((item, i) => [item.pdf, [105,59,42,42,86,83][i], item.title + " · slide e note"])
+  ...chapters.slice(1).map((item, i) => [item.pdf, [105,59,42,42,86,83,72][i], item.title + " · slide e note"])
 ];
 
 const revision = [
@@ -866,10 +924,15 @@ const revision = [
   ["PAC", t`$m\ge\ln(|\mathcal H|/\delta)/\varepsilon$`, t`Vale per consistenza con classe finita. La garanzia agnostica ha ordine $1/\varepsilon^2$ e si confronta con la migliore ipotesi della classe.`],
   ["MWU e Exp3", t`$p_a=(1-\gamma)w_a/\sum_r w_r+\gamma/n$`, "MWU vede tutte le perdite. Exp3 vede il solo premio scelto e forza esplorazione."],
   ["Riduzione", t`$k=O(\varepsilon^{-2}\ln n)$ (JL), $C=A^\top A$ (PCA)`, "JL conserva distanze tra punti fissati. PCA conserva varianza. Il clustering spettrale usa gli autovettori del Laplaciano dal basso."],
+  ["MapReduce", t`$L=\sum_i |R_i|/\prod_{j\in I_i}s_j$`, "Carico atteso di una cella Hypercube. Gli attributi presenti fissano la cella, quelli mancanti determinano il numero di copie."],
   ["Campionamento", t`$a=Z/\sum\Delta$, $\operatorname{dist}_{TV}=\frac12\|P-P'\|_1$`, "Rejection produce campioni esatti a costo 1/a in media. MCMC controlla il bias tramite il mixing time."]
 ];
 
 const mainFormulas = {
+  "mr-skew": formula(t`\htmlData{symbol=load}{L}=\sum_i\frac{\htmlData{symbol=size}{m_i}}{\prod_{j\in\htmlData{symbol=attrs}{I_i}}\htmlData{symbol=share}{s_j}}`, {
+    load:["L","Numero atteso di tuple ricevute da una cella."], size:["m_i","Numero di tuple nella relazione i."],
+    attrs:["I_i","Indici degli attributi presenti nella relazione i."], share:["s_j","Numero di partizioni hash dell’attributo j."]
+  }),
   hoeffding: formula(t`\Pr(|\htmlData{symbol=x}{\bar X_n}-\mathbb E\htmlData{symbol=x}{\bar X_n}|\ge\htmlData{symbol=d}{d})\le2\exp\!\left(-\frac{2\htmlData{symbol=n}{n}\htmlData{symbol=d}{d}^2}{(\htmlData{symbol=b}{b}-\htmlData{symbol=a}{a})^2}\right)`,{
     x:[t`\bar X_n`,"Media dei campioni."],d:["d","Tolleranza additiva sulla media."],n:["n","Numero di osservazioni i.i.d."],a:["a","Estremo inferiore per ogni osservazione."],b:["b","Estremo superiore per ogni osservazione."]
   }),
@@ -907,6 +970,7 @@ const mainFormulas = {
 
 // Una frase per identificare ogni formula principale senza dover leggere il riquadro.
 const formulaCaptions = {
+  "mr-skew": ["Carico atteso di una cella", "Ogni relazione contribuisce in proporzione alla sua cardinalità e alla probabilità che una tupla raggiunga la cella."],
   norme: ["Norma euclidea", "Calcola la lunghezza del vettore come radice del suo prodotto scalare con se stesso."],
   "markov-chebyshev": ["Disuguaglianza di Chebyshev", "Limita la probabilità di uno scarto dalla media usando la varianza e il quadrato della soglia."],
   hoeffding: ["Disuguaglianza di Hoeffding a due code", "Limita la probabilità che la media di campioni indipendenti e limitati si discosti dal proprio valore atteso."],

@@ -38,6 +38,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Audion">Dall'Audion al problema della selettività</h2>
+<p class="small">Fonte: PDCS-RF-05-receiver-concepts.pdf, pp. 2–3.</p>
 
 <p>Il primo ricevitore radio amplificato è l'<strong>Audion</strong> di De Forest (1907), un <span class="t" data-tip="In tedesco 'Geradeausempfänger': ricevitore 'diritto', senza conversione di frequenza. Filtra e amplifica direttamente alla frequenza RF">ricevitore a conversione diretta in RF</span>: un circuito risonante all'ingresso seleziona la stazione, un triodo amplifica, poi c'è il demodulatore AM. Semplice, ma ha un limite fondamentale: la <strong>selettività</strong>, cioè la capacità di separare la stazione voluta da quella accanto.</p>
 
@@ -66,6 +67,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Supereterodina">Il ricevitore supereterodina</h2>
+<p class="small">Fonte: PDCS-RF-05-receiver-concepts.pdf, pp. 4–7.</p>
 
 <figure class="diagram">
 <svg viewBox="0 0 860 200" role="img" aria-label="Ricevitore supereterodina">
@@ -147,6 +149,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="SAW">Filtri SAW e limiti di selettività</h2>
+<p class="small">Fonte: PDCS-RF-05-receiver-concepts.pdf, pp. 8–9.</p>
 
 <p>I filtri <span class="t" data-tip="Surface Acoustic Wave: il segnale elettrico è convertito in un'onda acustica su un cristallo piezoelettrico, filtrato dalla geometria degli elettrodi e riconvertito. Filtri passa-banda molto ripidi e piccoli">SAW</span> sono il cavallo di battaglia della selettività RF e IF.</p>
 <ul>
@@ -162,6 +165,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Qualità LO">La qualità dell'oscillatore locale</h2>
+<p class="small">Fonte: PDCS-RF-05-receiver-concepts.pdf, pp. 10–14.</p>
 
 <p>Finora abbiamo trattato il LO come una riga perfetta. Un LO reale ha <strong>spurie</strong> (righe indesiderate a distanza $f_{spur}$ dalla portante) e <strong>rumore di fase</strong> (una "gonna" continua attorno alla portante). Entrambi rovinano la selettività in un modo subdolo: non è il segnale voluto a sporcarsi, sono gli interferenti vicini che vengono trasportati sopra di lui.</p>
 
@@ -274,6 +278,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Omodino">Il ricevitore omodino (conversione diretta)</h2>
+<p class="small">Fonte: PDCS-RF-05-receiver-concepts.pdf, pp. 15–23.</p>
 
 <figure class="diagram">
 <svg viewBox="0 0 820 230" role="img" aria-label="Ricevitore omodino con percorsi di fuga del LO">
@@ -419,6 +424,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Front-end moderni">Front-end moderni: più bande, meno filtri</h2>
+<p class="small">Fonte: PDCS-RF-05-receiver-concepts.pdf, pp. 24–28, 34–35.</p>
 
 <p>Il traffico dati cresce, quindi deve crescere la capacità del sistema: più banda totale, frequenze più alte, più bande diverse. Lo spettro sotto 1 GHz è il più pregiato (si propaga meglio), le bande dipendono dalle regolazioni locali, si riusano le bande della TV, si usa lo spettro in modo intelligente (dispositivi <em>white space</em>, radio cognitiva). La domanda della slide: quali sono i limiti di complessità, e quali i limiti fisici?</p>
 <ul>
@@ -431,6 +437,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Full duplex FDD">Full duplex FDD: il proprio trasmettitore come peggior nemico</h2>
+<p class="small">Fonte: PDCS-RF-05-receiver-concepts.pdf, pp. 29–33.</p>
 
 <p>In FDD (<em>frequency division duplex</em>, per esempio UMTS) il telefono trasmette e riceve <strong>contemporaneamente</strong> su due frequenze separate dalla <em>distanza di duplex</em>. Il trasmettitore emette fino a +24 dBm, il ricevitore deve sentire −96 dBm sulla stessa antenna: 120 dB di differenza.</p>
 

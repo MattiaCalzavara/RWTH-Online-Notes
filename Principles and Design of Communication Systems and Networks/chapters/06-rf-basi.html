@@ -48,6 +48,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Perché l'RF">Perché il front-end RF è così complesso</h2>
+<p class="small">Fonte: PDCS-RF-01-introduction.pdf, pp. 2–7.</p>
 
 <p>Nella prima parte del corso il ricevitore era un blocco matematico: un filtro adattato, un campionatore, un decisore. Ma prima che il segnale diventi una sequenza di numeri deve essere raccolto dall'antenna, amplificato, filtrato e portato a bassa frequenza. Questa parte analogica si chiama <strong>front-end RF</strong> (<em>radio frequency</em>). La seconda metà del corso, quella del prof. Heinen, guarda il sistema da qui.</p>
 
@@ -93,6 +94,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Impedenze e guadagno">Impedenze, adattamento e guadagno</h2>
+<p class="small">Fonte: PDCS-RF-02-rf-basics.pdf, pp. 3–4.</p>
 
 <p>In RF i blocchi non si collegano "a caso": ogni porta ha un'<span class="t" data-tip="Il rapporto tra tensione e corrente a una porta; per un resistore è la resistenza R in ohm">impedenza</span> fissa, e tutti i blocchi sono progettati per la stessa <strong>impedenza di sistema</strong>, tipicamente 50 Ω (75 Ω per TV e satellite). Così filtri, amplificatori e cavi di produttori diversi si possono mettere in fila senza sorprese.</p>
 
@@ -176,6 +178,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Mixer">Il mixer: spostare il segnale in frequenza</h2>
+<p class="small">Fonte: PDCS-RF-02-rf-basics.pdf, pp. 5–10.</p>
 
 <p>Un <strong>mixer</strong> ideale è un <em>moltiplicatore</em>: prende il segnale in ingresso e lo moltiplica per una sinusoide prodotta da un <strong>oscillatore locale</strong> (LO, <em>local oscillator</em>). Moltiplicazione nel tempo vuol dire convoluzione in frequenza: lo spettro del segnale viene copiato attorno alla frequenza del LO (vedi capitolo 00).</p>
 
@@ -239,6 +242,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Reiezione immagine">Il mixer a reiezione d'immagine e il suo limite</h2>
+<p class="small">Fonte: PDCS-RF-02-rf-basics.pdf, pp. 11–14.</p>
 
 <p>Invece di filtrare l'immagine, si può costruire un mixer che la cancelli per interferenza. L'idea: usare due mixer, uno con il LO in coseno e uno con il LO in seno (sfasati di 90°), poi sfasare di altri 90° uno dei due rami e sommare. Nel risultato il segnale utile si somma con sé stesso, l'immagine si somma con il proprio opposto.</p>
 
@@ -324,6 +328,7 @@
 </div>
 
 <div class="idea"><span class="h">Leggere la formula</span>
+<p class="small">A p. 13 di PDCS-RF-02-rf-basics.pdf la prima frazione stampata inverte utile e immagine rispetto alla definizione verbale e alla formula con il coseno. Qui si segue la convenzione utile su immagine, per cui una cancellazione ideale dà IRR infinito.</p>
 <p>Il numeratore è la potenza di due fasori quasi allineati (circa 4); il denominatore è quella della loro <em>differenza</em>, che con rami perfetti ($\Delta=0$, $\varepsilon=0$) vale $1+1-2=0$: IRR infinito. Per errori piccoli il denominatore vale circa $\Delta^2+\varepsilon^2$, quindi $\mathrm{IRR}\approx 10\log\frac{4}{\Delta^2+\varepsilon^2}$. Un errore di 1° ($\varepsilon=0{,}017$ rad) da solo limita l'IRR a circa 41 dB; un 2% di ampiezza a circa 40 dB. Per questo nella pratica si ottengono <strong>30–40 dB</strong>: spesso non bastano, e serve comunque un filtro d'immagine o una calibrazione digitale.</p>
 </div>
 
@@ -341,6 +346,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Rumore termico">Il rumore termico</h2>
+<p class="small">Fonte: PDCS-RF-02-rf-basics.pdf, pp. 15–19.</p>
 
 <p>Il rumore è una fluttuazione casuale di energia. Ogni resistore la genera, anche la <span class="t" data-tip="Il 'resistore equivalente' con cui un'antenna rappresenta la potenza che irradia o riceve">resistenza di radiazione</span> dell'antenna: gli elettroni si agitano per effetto della temperatura e producono una piccola tensione casuale. Il rumore fissa il <strong>limite inferiore</strong> dei segnali che si possono ricevere.</p>
 
@@ -398,6 +404,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Cifra di rumore">Fattore di rumore e cifra di rumore</h2>
+<p class="small">Fonte: PDCS-RF-02-rf-basics.pdf, pp. 19–22.</p>
 
 <p>Il rumore minimo è quello della sorgente, $kTB$. Ogni blocco della catena però ne aggiunge di suo (i transistor sono rumorosi), e quindi l'SNR può solo <em>peggiorare</em> andando avanti. Quanto peggiora lo dice il <strong>fattore di rumore</strong> $F$.</p>
 
@@ -456,6 +463,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Friis">Stadi in cascata: la formula di Friis</h2>
+<p class="small">Fonte: PDCS-RF-02-rf-basics.pdf, pp. 23–26.</p>
 
 <p>Un ricevitore è una catena: filtro di preselezione, LNA, filtro d'immagine, mixer, filtro di canale, amplificatori. Quello che decide la qualità della demodulazione è l'SNR all'uscita, davanti al demodulatore. Per calcolarlo serve il fattore di rumore dell'<em>intera</em> catena, a partire da guadagni e fattori di rumore dei singoli blocchi.</p>
 
@@ -537,6 +545,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Sensibilità">La sensibilità del ricevitore</h2>
+<p class="small">Fonte: PDCS-RF-02-rf-basics.pdf, pp. 27–28.</p>
 
 <p>La <strong>sensibilità</strong> è la minima potenza in ingresso che il ricevitore riesce a demodulare con un dato tasso di errore (per esempio BER = $10^{-3}$). Si misura collegando un generatore di segnale e un misuratore di BER e abbassando la potenza finché il BER non supera la soglia.</p>
 
@@ -572,6 +581,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Non linearità">Le non linearità</h2>
+<p class="small">Fonte: PDCS-RF-02-rf-basics.pdf, pp. 29–35.</p>
 
 <p>Un amplificatore ideale moltiplica il segnale per una costante: raddoppi l'ingresso, raddoppia l'uscita. Uno vero no. Le slide partono da un amplificatore differenziale a transistor bipolari, il cui comportamento esatto è una tangente iperbolica:</p>
 
@@ -649,6 +659,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Compressione">Il punto di compressione a 1 dB</h2>
+<p class="small">Fonte: PDCS-RF-02-rf-basics.pdf, pp. 36–37.</p>
 
 <p>Per quantificare la compressione si usa il <strong>punto di compressione a 1 dB</strong>: l'ampiezza (o potenza) in ingresso alla quale il guadagno è sceso di 1 dB (circa l'11%) rispetto al valore lineare. L'uscita alla fondamentale è $v_{out}(t) = \alpha_1\hat v_{in}\cos\omega_0 t + \tfrac34\alpha_3\hat v_{in}^3\cos\omega_0 t$; imponendo che il guadagno sia $10^{-1/20}$ volte $\alpha_1$:</p>
 
@@ -688,6 +699,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Intermodulazione">Due toni: intermodulazione e desensibilizzazione</h2>
+<p class="small">Fonte: PDCS-RF-02-rf-basics.pdf, pp. 38–44.</p>
 
 <p>All'antenna non arriva mai un segnale solo. Che succede se in ingresso ci sono due sinusoidi, per esempio il segnale utile e un interferente, oppure due interferenti?</p>
 
@@ -770,6 +782,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="IP3 e IP2">Il punto di intercetta IP3 (e IP2)</h2>
+<p class="small">Fonte: PDCS-RF-02-rf-basics.pdf, pp. 44–49.</p>
 
 <p>Per dare una specifica di intermodulazione indipendente dal livello del segnale si usa un trucco grafico. In un grafico in dB, uscita contro ingresso:</p>
 <ul>
@@ -850,6 +863,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="IP3 in cascata">Amplificatori in cascata: IP3 e IP2</h2>
+<p class="small">Fonte: PDCS-RF-02-rf-basics.pdf, pp. 50–53.</p>
 
 <p>Come per il rumore, serve sapere la linearità di una catena a partire da quella dei blocchi. Si mettono due stadi in fila, $v_1 = \alpha_1v_{in}+\alpha_2v_{in}^2+\alpha_3v_{in}^3$ e $v_L = \beta_1v_1+\beta_2v_1^2+\beta_3v_1^3$, e si sostituisce il primo nel secondo tenendo i termini fino al terzo ordine:</p>
 
@@ -920,6 +934,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Level plan">Il level plan</h2>
+<p class="small">Fonte: PDCS-RF-02-rf-basics.pdf, pp. 54–65.</p>
 
 <p>Lo standard (GSM, UMTS, LTE…) fissa le specifiche del ricevitore intero: sensibilità, quindi cifra di rumore totale; resistenza agli interferenti, quindi IIP3; guadagno. Il progettista deve <strong>distribuirle</strong> lungo la catena: quanto guadagno, quanto rumore e quanta linearità chiedere a ogni blocco. Il procedimento è iterativo:</p>
 <ol>

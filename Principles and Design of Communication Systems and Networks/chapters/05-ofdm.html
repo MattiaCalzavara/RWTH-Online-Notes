@@ -38,6 +38,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Perché OFDM">Dove si usa e perché</h2>
+<p class="small">Fonte: L5 - OFDM.pdf, p. 2.</p>
 
 <p>L'OFDM (<em>Orthogonal Frequency Division Multiplex</em>) è stato inventato negli anni Sessanta ma è diventato popolare solo negli anni Novanta, quando l'elettronica digitale è diventata abbastanza veloce da calcolare una FFT in tempo reale. Oggi è la tecnologia alla base di quasi tutto ciò che usi:</p>
 <ul>
@@ -51,6 +52,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Delay spread">Il canale multipath e il delay spread</h2>
+<p class="small">Fonte: L5 - OFDM.pdf, p. 3.</p>
 
 <p>In un ambiente reale il segnale trasmesso raggiunge il ricevitore per più strade: il cammino diretto, un rimbalzo su un palazzo, uno sul pavimento… Ogni cammino ha la sua attenuazione e il suo ritardo. Se trasmettessimo un "colpo" istantaneo, il ricevitore vedrebbe una raffica di colpi: è la <span class="t" data-tip="Risposta all'impulso: cosa esce dal canale se in ingresso c'è un impulso istantaneo $\delta(t)$. Vedi capitolo 00.">risposta all'impulso</span> del canale.</p>
 
@@ -97,6 +99,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Banda di coerenza">Banda di coerenza: fading piatto o selettivo</h2>
+<p class="small">Fonte: L5 - OFDM.pdf, p. 4.</p>
 
 <p>Lo stesso canale visto in frequenza ha una risposta $H(f)$ che non è piatta: a certe frequenze le eco si sommano in fase (picchi), ad altre si cancellano (buche). Più le eco sono sparpagliate nel tempo, più in fretta $H(f)$ cambia con la frequenza. La <strong>banda di coerenza</strong> misura su che intervallo di frequenze $H(f)$ si può considerare costante:</p>
 
@@ -152,6 +155,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="ISI">Il problema: interferenza intersimbolica</h2>
+<p class="small">Fonte: L5 - OFDM.pdf, pp. 5–7.</p>
 
 <p>Nel tempo, il fading selettivo ha un nome preciso: <strong>interferenza intersimbolica</strong> (ISI, <em>inter-symbol interference</em>). L'eco di un simbolo arriva quando il ricevitore sta già guardando il simbolo successivo, e il valore campionato dipende quindi anche dai simboli vicini.</p>
 
@@ -186,6 +190,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Principio OFDM">Il principio dell'OFDM</h2>
+<p class="small">Fonte: L5 - OFDM.pdf, pp. 8–10.</p>
 
 <p>Come si trasmette ad alta velocità usando solo segnali a banda stretta? La risposta della slide 8:</p>
 <ol>
@@ -227,6 +232,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Simbolo e IDFT">Il simbolo OFDM e la IDFT</h2>
+<p class="small">Fonte: L5 - OFDM.pdf, pp. 11–15.</p>
 
 <p>Mettiamo tutto in formule. Sia $T$ il periodo di campionamento, $N$ il numero di sottoportanti e $a_{m,n}$ il simbolo (QPSK, QAM…) trasmesso sulla sottoportante $n$ durante il simbolo OFDM $m$-esimo. Il simbolo OFDM è la somma delle $N$ sottoportanti, ciascuna una sinusoide complessa a frequenza $n\Delta f$:</p>
 
@@ -332,6 +338,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Prefisso ciclico">Il canale e il prefisso ciclico</h2>
+<p class="small">Fonte: L5 - OFDM.pdf, pp. 16–22.</p>
 
 <p>Sul canale selettivo il ricevitore vede, dopo il campionamento (supponendo di aver già corretto tempo, fase e frequenza):</p>
 
@@ -397,6 +404,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Ricevitore">Il ricevitore: un canale piatto per sottoportante</h2>
+<p class="small">Fonte: L5 - OFDM.pdf, pp. 23–29.</p>
 
 <p>Con il prefisso ciclico la durata di un simbolo diventa $T_{sym} = NT + T_{CP}$. Il ricevitore scarta il CP e fa la DFT degli $N$ campioni restanti:</p>
 
@@ -464,6 +472,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Sincronizzazione">Errori di tempo, fase e frequenza</h2>
+<p class="small">Fonte: L5 - OFDM.pdf, pp. 30–31.</p>
 
 <p>Le formule precedenti supponevano tempo, fase e frequenza perfetti. Cosa succede altrimenti? L'OFDM ha una proprietà comoda: la maggior parte di questi errori si vede in frequenza in modo molto semplice.</p>
 
@@ -534,6 +543,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Stima di canale">Stima del canale</h2>
+<p class="small">Fonte: L5 - OFDM.pdf, pp. 32–33.</p>
 
 <p>Per dividere per $H_n$ bisogna conoscerlo. I sistemi OFDM usano <strong>simboli pilota</strong> (o di <em>training</em>): valori noti al ricevitore, trasmessi in certe sottoportanti e in certi istanti. Dal confronto tra ricevuto e atteso si stima $\hat H = Y/a_{\text{pilota}}$ in quei punti; tra un pilota e l'altro, in tempo e in frequenza, si <strong>interpola</strong>.</p>
 <ul>
@@ -549,6 +559,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Esempi">L'esempio 802.11 e gli esercizi</h2>
+<p class="small">Fonte: L5 - OFDM.pdf, pp. 34–35.</p>
 
 <div class="example"><span class="h">IEEE 802.11 (slide 34–35)</span>
 <p>Il Wi-Fi a 5 GHz usa una banda $B = 20$ MHz, $N = 64$ sottoportanti di cui 48 per i dati, 4 pilota per la stima di canale e le 12 più esterne spente (azzerate) per ridurre l'interferenza sui canali adiacenti. Il CP è lungo $G = 16$ campioni. Il trasmettitore riceve un feedback periodico sul tasso di errore dei pacchetti e sceglie codice e modulazione (uguali per tutte le sottoportanti): codice convoluzionale di tasso 1/2, 2/3 o 3/4; BPSK, QPSK, 16-QAM o 64-QAM.</p>

@@ -167,6 +167,7 @@ summary { cursor: pointer; color: var(--accent); font-weight: 680; min-height: 4
 .meter { height: 12px; background: var(--paper); border-radius: 30px; overflow: hidden; margin-top: .55rem; }
 .meter span { display: block; background: var(--teal); height: 100%; }
 .review-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-top: .9rem; }
+.review-controls select { max-width: 100%; }
 #review-next { display: block; margin: .7rem auto 1.3rem; }
 #review-quiz + h3, #ripasso h3 { margin-top: 1.6rem; }
 .table-wrap { overflow: auto; margin-top: .75rem; }
@@ -206,4 +207,9 @@ footer { padding: 0 0 2rem; }
   .top-actions { gap: .42rem; }
   .brand { gap: .45rem; }
   .review-link { padding-inline: .5rem; }
+}
+
+@media (max-width: 420px) {
+  .mobile-index { justify-content: center; min-width: 44px; }
+  .mobile-index span { display: none; }
 }

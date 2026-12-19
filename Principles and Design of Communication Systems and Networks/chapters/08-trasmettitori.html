@@ -41,6 +41,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Inviluppo">Inviluppo costante o variabile: la prima scelta</h2>
+<p class="small">Fonte: PDCS-RF-04-transmitter-concepts.pdf, pp. 2–4.</p>
 
 <p>Ricorda dal capitolo 04 e 07 che ogni segnale modulato si scrive come $I(t)\cos(2\pi f_c t) - Q(t)\sin(2\pi f_c t)$, cioè come un punto $I+jQ$ che si muove nel piano complesso. La lunghezza di quella freccia è l'<span class="t" data-tip="L'ampiezza istantanea della portante, cioè la lunghezza della freccia I+jQ">inviluppo</span>, e il suo quadrato è la potenza istantanea:</p>
 
@@ -72,6 +73,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="GMSK e VCO">Il trasmettitore GMSK ideale e il VCO libero</h2>
+<p class="small">Fonte: PDCS-RF-04-transmitter-concepts.pdf, pp. 4–6.</p>
 
 <p>I dati digitali "nudi" sono una sequenza di gradini: hanno spettro larghissimo (capitolo 00: fronti ripidi = banda larga). Un sistema cellulare invece impone uno spettro stretto, non più largo del necessario, per non disturbare i canali adiacenti. Il GMSK lo ottiene così: i dati passano per un <strong>filtro gaussiano</strong> che arrotonda i gradini, e il risultato pilota direttamente la frequenza di un oscillatore.</p>
 
@@ -117,6 +119,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="PLL">Sintesi di frequenza con il PLL</h2>
+<p class="small">Fonte: PDCS-RF-04-transmitter-concepts.pdf, p. 7.</p>
 
 <p>Un <strong>phase-locked loop</strong> (anello ad aggancio di fase) è un sistema di controllo che costringe un VCO a oscillare a una frequenza multipla esatta di un riferimento al quarzo. Funziona come un cruise control: misura l'errore e corregge.</p>
 
@@ -193,6 +196,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Fractional-N">Fractional-N: dividere per un numero non intero</h2>
+<p class="small">Fonte: PDCS-RF-04-transmitter-concepts.pdf, p. 8.</p>
 
 <p>Per avere risoluzione fine con un riferimento alto, si fa cambiare il rapporto di divisione nel tempo: per esempio $N$ per 3 cicli su 4 e $N+1$ per 1 ciclo su 4. In media il divisore divide per $N + 0{,}25$, e il VCO oscilla a $(N+0{,}25)\,f_{ref}$. Questo trucco si chiama <strong>dithering</strong> del divisore, e il PLL risultante <strong>fractional-N</strong>.</p>
 
@@ -222,6 +226,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Sigma-delta">Il modulatore sigma-delta</h2>
+<p class="small">Fonte: PDCS-RF-04-transmitter-concepts.pdf, pp. 9–12.</p>
 
 <p>Un modulatore sigma-delta (ΣΔ) trasforma un numero "fine" (con tanti decimali) in una sequenza di numeri "grossolani" (per esempio solo interi) la cui <em>media</em> è il numero fine, e il cui errore è concentrato alle alte frequenze. È lo stesso principio dei convertitori audio a 1 bit.</p>
 
@@ -292,6 +297,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Divisore MMD">Il divisore multi-modulo</h2>
+<p class="small">Fonte: PDCS-RF-04-transmitter-concepts.pdf, pp. 13–14.</p>
 
 <p>Il divisore deve funzionare alla frequenza del VCO (gigahertz) e cambiare rapporto a ogni ciclo di riferimento. Lo si costruisce con celle elementari <strong>:2/:3</strong>: un flip-flop che normalmente divide per 2, ma che, se il segnale di controllo <em>mod</em> è attivo, "inghiotte" un fronte in più e divide per 3 una volta per ogni periodo d'uscita.</p>
 <p>Mettendo in cascata $n$ celle si ottiene il <strong>multi-modulus divider</strong> (MMD). Ogni stadio lavora a frequenza dimezzata rispetto al precedente, quindi solo il primo deve essere velocissimo: questo riduce molto il consumo. Ogni stadio con il suo bit $b_i$ attivo aggiunge $2^i$ cicli al periodo complessivo; i flip-flop servono ad assegnare in modo sincrono le nuove parole di controllo.</p>
@@ -313,6 +319,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="PLL modulatore">Il PLL come modulatore</h2>
+<p class="small">Fonte: PDCS-RF-04-transmitter-concepts.pdf, pp. 15–18.</p>
 
 <p>Mettendo insieme i pezzi si ottiene un <strong>transceiver basato su PLL fractional-N</strong>, molto diffuso per GSM e Bluetooth:</p>
 <ul>
@@ -381,6 +388,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Rumore PLL">Il rumore di un PLL fractional-N</h2>
+<p class="small">Fonte: PDCS-RF-04-transmitter-concepts.pdf, pp. 19–21.</p>
 
 <p>Ogni blocco del PLL aggiunge rumore di fase, ma non tutti arrivano in uscita allo stesso modo. Il modello di fase del PLL (riferimento, PFD, charge pump, filtro d'anello, VCO, divisore, ΣΔ) mostra che:</p>
 <ul>
@@ -402,6 +410,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Eterodina">Trasmettitori a inviluppo non costante: l'eterodina</h2>
+<p class="small">Fonte: PDCS-RF-04-transmitter-concepts.pdf, pp. 22–25.</p>
 
 <p>Per QAM e OFDM serve il modulatore I/Q. La prima architettura, l'<strong>eterodina</strong>, lo fa in due passi:</p>
 
@@ -447,6 +456,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Omodina">Trasmettitore omodino (conversione diretta)</h2>
+<p class="small">Fonte: PDCS-RF-04-transmitter-concepts.pdf, pp. 26–30.</p>
 
 <p>L'<strong>omodino</strong> elimina la IF: il modulatore I/Q lavora direttamente alla frequenza del canale. L'oscillatore locale sta al centro del canale, e cambiare canale vuol dire spostare il LO. Non c'è filtraggio vicino all'RF: dopo il PA c'è solo un filtro di banda (passa-banda o passa-basso).</p>
 
@@ -476,6 +486,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Polare">Trasmettitore polare</h2>
+<p class="small">Fonte: PDCS-RF-04-transmitter-concepts.pdf, p. 31.</p>
 
 <p>"C'è un'altra soluzione?" chiedono le slide dopo aver elencato i problemi dell'omodino. L'idea: invece di descrivere il segnale con le coordinate cartesiane $I$, $Q$, lo si descrive con le <strong>coordinate polari</strong>, ampiezza e fase, e si generano separatamente.</p>
 

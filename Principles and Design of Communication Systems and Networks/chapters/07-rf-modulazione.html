@@ -37,6 +37,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Misure di base">Le misure di base su un segnale modulato</h2>
+<p class="small">Fonte: PDCS-RF-03-modulation.pdf, pp. 3–5.</p>
 
 <p>Chi progetta un trasmettitore non vede bit: vede un segnale su un <span class="t" data-tip="Strumento che mostra la potenza di un segnale in funzione della frequenza, tipicamente in dBm su una scala logaritmica">analizzatore di spettro</span> e su un oscilloscopio. Le prime domande sono sempre tre: quanto è largo lo spettro, quanto sono alti i picchi rispetto alla media, quanto è grande il segnale rispetto al rumore.</p>
 
@@ -133,6 +134,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Modulatore e I/Q">L'equazione del modulatore e la rappresentazione I/Q</h2>
+<p class="small">Fonte: PDCS-RF-03-modulation.pdf, pp. 6–11.</p>
 
 <p>Ogni modulazione, analogica o digitale, si può scrivere con una sola equazione: una sinusoide i cui tre parametri cambiano nel tempo seguendo l'informazione.</p>
 
@@ -223,6 +225,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="ENB e Eb/N0">Rumore e banda: ENB, $E_b/N_0$ e SNR</h2>
+<p class="small">Fonte: PDCS-RF-03-modulation.pdf, pp. 12–16.</p>
 
 <h3>Banda equivalente di rumore (ENB)</h3>
 <p>Nella formula $P_n = BN_0$ abbiamo finto che il filtro di ricezione fosse un rettangolo perfetto. I filtri veri hanno fianchi in discesa graduale e lasciano passare un po' di rumore anche fuori dalla banda a 3 dB. Per non portarsi dietro la forma esatta del filtro si definisce una banda "fittizia": la larghezza del rettangolo che, con la stessa altezza, lascerebbe passare la <em>stessa potenza di rumore</em> del filtro vero.</p>
@@ -304,6 +307,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="PSK e DQPSK">Modulazioni di fase: PSK e DQPSK</h2>
+<p class="small">Fonte: PDCS-RF-03-modulation.pdf, pp. 18–21.</p>
 
 <p>Nella <span class="t" data-tip="Phase Shift Keying: i bit scelgono la fase della portante, l'ampiezza resta (idealmente) costante">PSK</span> i simboli sono punti sul cerchio unitario del piano I/Q. Per massimizzare la distanza tra loro (e quindi la robustezza al rumore) si distribuiscono a intervalli uguali:</p>
 
@@ -357,6 +361,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="MSK e QAM">MSK e QAM</h2>
+<p class="small">Fonte: PDCS-RF-03-modulation.pdf, pp. 22–25.</p>
 
 <h3>Il problema delle transizioni brusche</h3>
 <p>In una FSK "ingenua" la frequenza salta da $f_1$ a $f_2$ a ogni cambio di bit e la fase può saltare insieme a lei. Ogni salto è un fronte ripido, e i fronti ripidi hanno spettri larghi (capitolo 00): nascono grandi lobi laterali che invadono i canali adiacenti.</p>
@@ -403,6 +408,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="Emissioni e filtri">Emissioni indesiderate: filtrare prima di modulare</h2>
+<p class="small">Fonte: PDCS-RF-03-modulation.pdf, pp. 26–42.</p>
 
 <p>Problema: l'energia dei lobi laterali superiori va ridotta, perché disturba i canali vicini. Soluzione: <strong>filtrare i dati prima della modulazione</strong>, così che il segnale cambi in modo dolce. Si usano due famiglie di filtri: i filtri a coseno rialzato (in versione radice, RRC) e i filtri gaussiani.</p>
 
@@ -499,6 +505,7 @@
 <!-- ============================================================ -->
 <section>
 <h2 data-short="OFDM dall'RF">L'OFDM visto dall'RF</h2>
+<p class="small">Fonte: PDCS-RF-03-modulation.pdf, pp. 43–74.</p>
 
 <p>Il <a href="05-ofdm.html">capitolo 05</a> spiega l'OFDM con la matematica della DFT. Heinen lo guarda invece da progettista RF (la sezione è adattata da una presentazione di Earl McCune) e arriva a una conclusione volutamente provocatoria: l'OFDM risolve molto bene il problema del multipath, ma quasi tutto il resto, dal punto di vista dell'hardware, peggiora.</p>
 
