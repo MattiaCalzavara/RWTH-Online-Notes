@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trasformazioni e incompatibilità | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/optics.js"></script>
+<script src="../js/w/05.js"></script>
+</head>
+<body data-ch="05">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 5, lezione 5</p>
+  <h1>Trasformazioni e incompatibilità</h1>
+  <p class="lead">Finché nessuno lo guarda, uno stato si limita a ruotare. Quando lo guardi, la risposta dipende dalla domanda, e certe domande non possono avere una risposta certa insieme.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>riconoscere quali matrici possono descrivere una trasformazione fisica, e perché;</li>
+    <li>leggere ogni trasformazione di un qubit come una rotazione della sfera: attorno a quale asse, di quanto, in che verso;</li>
+    <li>non confondere più uno stato, un’osservabile e un’unitaria, anche quando sono la stessa matrice;</li>
+    <li>dire quando due osservabili sono incompatibili, e dimostrare il principio di indeterminazione;</li>
+    <li>spiegare perché quel principio non parla di strumenti maldestri.</li>
+  </ul>
+</section>
+
+<section id="nessuno-guarda">
+<h2>Che cosa succede quando nessuno guarda</h2>
+<p>Finora lo stato ha fatto due sole cose: è stato preparato ed è stato misurato. In laboratorio, però, il bello sta in mezzo. Il fotone attraversa una lamina, lo spin passa in un campo magnetico, un impulso di microonde colpisce un circuito superconduttore. Lo stato cambia e nessuno lo ha ancora guardato.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 238" role="img" aria-label="Una sorgente prepara uno stato, una trasformazione U lo cambia in modo certo e reversibile, poi una misura dà a caso uno di due esiti">
+<g class="sk"><path class="i" d="M22 82H116V142H22z"/><path class="i arr" d="M116 112H268"/><path class="b" d="M282 70H398V154H282z"/><path class="i arr" d="M398 112H556"/><path class="i" d="M570 68H706V156H570z"/><path class="i2" d="M592 132A48 48 0 0 1 684 132"/><path class="r arr" d="M638 134L664 92"/><path class="i arr" d="M706 100L806 62"/><path class="i arr" d="M706 124L806 162"/><path class="g" d="M24 186V198H552V186"/><path class="r" d="M572 186V198H850V186"/></g>
+<text class="c" x="69" y="118">sorgente</text><text class="m c" x="340" y="122"><tspan class="mi" style="font-size:32px">Û</tspan></text><text class="m c" x="192" y="98">|<tspan class="mi">ψ</tspan>⟩ entra</text><text class="m c" x="477" y="98"><tspan class="mi">Û</tspan>|<tspan class="mi">ψ</tspan>⟩ esce</text><text class="h c" x="638" y="58">misura</text><text class="h c" x="340" y="58">trasformazione</text><text class="m" x="816" y="68">+1, stato |0⟩</text><text class="m" x="816" y="168">−1, stato |1⟩</text><text class="t c" x="288" y="224">nessuno guarda: un solo risultato, e si può tornare indietro</text><text class="t c" x="712" y="224">si guarda: esce uno dei due, a caso</text></svg>
+<figcaption>Una trasformazione dà sempre lo stesso risultato e si può disfare. Una misura no, né l’una né l’altra cosa.</figcaption></figure>
+<div class="aula"><span class="lab">In aula</span>
+<p>La lezione si apre con un riepilogo degli ingredienti. La sola riga nuova è la trasformazione, segnata nel quaderno di Matteo con “today we will see this”:</p></div>
+<div class="table"><table>
+<thead><tr><th>Ingrediente</th><th>Oggetto matematico</th><th>Dove</th></tr></thead>
+<tbody>
+<tr><td>Stato</td><td>$|\psi\rangle$, oppure $\op\rho$ se è misto</td><td><a href="02-qubit.html">capitolo 2</a>, <a href="04-stati-misti.html">capitolo 4</a></td></tr>
+<tr><td>Misura</td><td>$\op A=\op A^\dagger$, con esiti $\lambda_k$ e probabilità $P_k=|\langle\lambda_k|\psi\rangle|^2$</td><td><a href="03-osservabili.html">capitolo 3</a></td></tr>
+<tr><td>Collasso</td><td>$|\psi\rangle$ diventa $|\lambda_k\rangle$</td><td><a href="02-qubit.html#collasso">capitolo 2</a></td></tr>
+<tr><td><strong>Trasformazione</strong></td><td>$|\psi_{\text{in}}\rangle$ diventa $\op U|\psi_{\text{in}}\rangle$</td><td>qui</td></tr>
+</tbody></table></div>
+<p>Una trasformazione (<i>state transformation</i>) prende lo stato che entra, $|\psi_{\text{in}}\rangle$, e restituisce quello che esce, $|\psi_{\text{out}}\rangle=\op U|\psi_{\text{in}}\rangle$. Il simbolo $\op U$ indica un <span class="gl" data-g="operatore">operatore lineare</span>, cioè una matrice. Lineare vuol dire che lavora sulle somme un pezzo alla volta:</p>
+$$\op U\bigl(\alpha|0\rangle+\beta|1\rangle\bigr)=\alpha\,\op U|0\rangle+\beta\,\op U|1\rangle .$$
+<p>È il principio di sovrapposizione applicato alle trasformazioni, e fa risparmiare lavoro: se sai dove finiscono $|0\rangle$ e $|1\rangle$ sai tutto. Quei due arrivi sono le due colonne della matrice.</p>
+</section>
+
+<section id="lunghezze">
+<h2>Una trasformazione non può cambiare le lunghezze</h2>
+<p>Va bene una matrice qualsiasi? Proviamo con $\begin{pmatrix}1&0{,}7\\0&1\end{pmatrix}$ sullo stato $|1\rangle=\binom01$. Esce $\binom{0{,}7}{1}$: probabilità $0{,}49$ per 0 e $1$ per 1, in tutto il 149%. Non ha senso. La lunghezza al quadrato di uno stato è la somma delle probabilità: se era 1 prima, deve essere 1 anche dopo, per <em>ogni</em> stato di partenza.</p>
+<p>Le matrici lineari che superano l’esame si chiamano <strong><span class="gl" data-g="unitario">unitarie</span></strong> (<i>unitary</i>), e si riconoscono con un conto solo.</p>
+
+<figure class="fx" data-name="Operatore unitario">
+<div class="fx-tex">\sy{d}{\op U^\dagger}\,\sy{u}{\op U}\sy{eq}{=}\sy{id}{\id}</div>
+<figcaption>“Trasforma, poi applica l’aggiunto: sei tornato esattamente al punto di partenza.”</figcaption>
+<dl>
+<dt data-k="u">$\op U$</dt><dd>la trasformazione. Agisce per prima, perché è la più vicina allo stato che scriveremo a destra</dd>
+<dt data-k="d">$\op U^\dagger$</dt><dd>l’aggiunto di $\op U$: righe e colonne scambiate, ogni numero coniugato. Qui fa la parte dell’operazione inversa</dd>
+<dt data-k="eq">$=$</dt><dd>deve valere come uguaglianza tra matrici, quindi per qualunque stato e non solo per alcuni</dd>
+<dt data-k="id">$\id$</dt><dd>l’identità: 1 sulla diagonale, 0 altrove. Vuol dire “non fare niente”</dd>
+</dl></figure>
+
+<p>Il motivo sta in una riga. Il bra di $\op U|\psi\rangle$ è $\langle\psi|\op U^\dagger$, quindi la nuova lunghezza al quadrato è</p>
+$$\langle\psi_{\text{out}}|\psi_{\text{out}}\rangle=\langle\psi_{\text{in}}|\,\op U^\dagger\op U\,|\psi_{\text{in}}\rangle=\langle\psi_{\text{in}}|\psi_{\text{in}}\rangle=1 .$$
+
+<figure class="fig"><svg viewBox="0 0 680 238" role="img" aria-label="Tre frecce di lunghezza uno su una griglia: una rotazione le gira insieme senza deformarle, un taglio le allunga e chiude l’angolo tra loro">
+<g class="sk"><path class="i2" d="M47.0 195.0L47.0 102.0" style="opacity:.6"/><path class="i2" d="M47.0 195.0L140.0 195.0" style="opacity:.6"/><path class="i2" d="M78.0 195.0L78.0 102.0" style="opacity:.6"/><path class="i2" d="M47.0 164.0L140.0 164.0" style="opacity:.6"/><path class="i2" d="M109.0 195.0L109.0 102.0" style="opacity:.6"/><path class="i2" d="M47.0 133.0L140.0 133.0" style="opacity:.6"/><path class="i2" d="M140.0 195.0L140.0 102.0" style="opacity:.6"/><path class="i2" d="M47.0 102.0L140.0 102.0" style="opacity:.6"/><path class="i2" d="M88.5 164.0L88.5 153.5L78.0 153.5"/><path class="b arr" d="M78.0 164.0L140.0 164.0"/><path class="r arr" d="M78.0 164.0L78.0 102.0"/><path class="g arr" d="M78.0 164.0L116.5 115.4"/><path class="i2" d="M306.7 206.3L260.2 125.8" style="opacity:.6"/><path class="i2" d="M306.7 206.3L387.2 159.8" style="opacity:.6"/><path class="i2" d="M333.5 190.8L287.0 110.3" style="opacity:.6"/><path class="i2" d="M291.2 179.5L371.7 133.0" style="opacity:.6"/><path class="i2" d="M360.3 175.3L313.8 94.8" style="opacity:.6"/><path class="i2" d="M275.7 152.7L356.2 106.2" style="opacity:.6"/><path class="i2" d="M387.2 159.8L340.7 79.3" style="opacity:.6"/><path class="i2" d="M260.2 125.8L340.7 79.3" style="opacity:.6"/><path class="i2" d="M327.1 158.7L321.9 149.6L312.7 154.9"/><path class="b arr" d="M318.0 164.0L371.7 133.0"/><path class="r arr" d="M318.0 164.0L287.0 110.3"/><path class="g arr" d="M318.0 164.0L327.1 102.7"/><path class="i2" d="M467.3 195.0L532.4 102.0" style="opacity:.6"/><path class="i2" d="M467.3 195.0L560.3 195.0" style="opacity:.6"/><path class="i2" d="M498.3 195.0L563.4 102.0" style="opacity:.6"/><path class="i2" d="M489.0 164.0L582.0 164.0" style="opacity:.6"/><path class="i2" d="M529.3 195.0L594.4 102.0" style="opacity:.6"/><path class="i2" d="M510.7 133.0L603.7 133.0" style="opacity:.6"/><path class="i2" d="M560.3 195.0L625.4 102.0" style="opacity:.6"/><path class="i2" d="M532.4 102.0L625.4 102.0" style="opacity:.6"/><path class="i2" d="M530.5 164.0L537.9 153.5L527.4 153.5"/><path class="b arr" d="M520.0 164.0L582.0 164.0"/><path class="r arr" d="M520.0 164.0L563.4 102.0"/><path class="g arr" d="M520.0 164.0L592.5 115.4"/><path class="i2 arr" d="M176 128H232"/></g>
+<text class="h c" x="98" y="34">Prima</text><text class="t c" x="98" y="226">tre frecce lunghe 1</text><text class="m" x="157" y="170">|0⟩</text><text class="m c" x="78" y="94">|1⟩</text><text class="h c" x="338" y="34">Rotazione</text><text class="t c" x="338" y="226">lunghezze e angoli intatti</text><text class="m" x="393" y="131">|0⟩</text><text class="m c" x="281" y="104">|1⟩</text><text class="t c" x="444" y="34">oppure</text><text class="h c" x="540" y="34">Taglio</text><text class="t c" x="540" y="226">lunghezze e angoli cambiati</text><text class="m" x="599" y="170">|0⟩</text><text class="m c" x="572" y="94">|1⟩</text></svg>
+<figcaption>Una rotazione porta la griglia in giro senza deformarla. Un taglio allunga alcune frecce e cambia gli angoli: due stati perfettamente distinguibili smetterebbero di esserlo.</figcaption></figure>
+
+<p>Da $\op U^\dagger\op U=\id$ discendono altre tre proprietà, tutte utili.</p>
+<ol>
+<li><strong>Si torna sempre indietro.</strong> L’inversa di $\op U$ è $\op U^\dagger$. Nessuna informazione va persa.</li>
+<li><strong>La somiglianza tra stati si conserva.</strong> $\langle\varphi_{\text{out}}|\psi_{\text{out}}\rangle=\langle\varphi_{\text{in}}|\psi_{\text{in}}\rangle$. Stati ortogonali restano ortogonali, e se $|\langle\varphi|\psi\rangle|^2$ valeva $0{,}3$ vale ancora $0{,}3$.</li>
+<li><strong>Le colonne formano una base ortonormale.</strong> È il modo più rapido per controllare a mano: ogni colonna lunga 1, colonne diverse perpendicolari.</li>
+</ol>
+<div class="example"><span class="lab">Esempio</span>
+<p>La matrice $H=\frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$ ha colonne lunghe 1 e con prodotto scalare $\frac12-\frac12=0$: è unitaria. Applicata a $0{,}6|0\rangle+0{,}8|1\rangle$ dà $\frac{1{,}4}{\sqrt2}|0\rangle-\frac{0{,}2}{\sqrt2}|1\rangle$. Le probabilità erano 36% e 64%, ora sono 98% e 2%. Cambiate, ma la somma è ancora 1.</p></div>
+
+<div class="bench" data-w="c05-piano" id="p-piano">
+<h3>Matrici sotto esame</h3>
+<p>A sinistra tutte le frecce lunghe 1 con numeri reali, cioè un cerchio, e due di loro da trascinare. A destra ciò che la matrice ne fa. Se il cerchio resta un cerchio, la matrice è unitaria.</p>
+<ol class="try">
+<li>Scegli il taglio e porta $|\psi\rangle$ a 90°, cioè su $|1\rangle$: lunghezza 1,22, probabilità totale 149%. È il conto di poco fa.</li>
+<li>Con la rotazione, con Hadamard e con lo scambio muovi le frecce come vuoi: il prodotto scalare prima e dopo è identico.</li>
+<li>Prova il proiettore. Tutto il cerchio si schiaccia su un segmento: due stati diversi possono finire nello stesso posto, quindi non si torna indietro.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: conserva tutte le lunghezze se e solo se è unitaria</summary>
+<p><strong>L’idea.</strong> Un verso è la riga scritta sopra. Per l’altro: se una matrice hermitiana ha valor medio zero su <em>ogni</em> stato, allora ogni suo autovalore è zero, e quindi è la matrice nulla.</p>
+<ol class="steps">
+<li>$$\op U^\dagger\op U=\id\ \Rightarrow\ \langle\psi|\op U^\dagger\op U|\psi\rangle=\langle\psi|\psi\rangle$$ chi è unitario conserva le lunghezze. Vale per ogni $|\psi\rangle$</li>
+<li>$$\op M=\op U^\dagger\op U-\id,\qquad\langle\psi|\op M|\psi\rangle=0\ \text{ per ogni }|\psi\rangle$$ viceversa, supponiamo che $\op U$ conservi tutte le lunghezze. La differenza tra dopo e prima è sempre nulla</li>
+<li>$$\op M^\dagger=(\op U^\dagger\op U)^\dagger-\id=\op U^\dagger\op U-\id=\op M$$ $\op M$ è hermitiana, perché l’aggiunto di un prodotto si scrive in ordine inverso. Quindi ha una base di autovettori $|m\rangle$ con autovalori reali $m$ (<a href="03-osservabili.html">capitolo 3</a>)</li>
+<li>$$0=\langle m|\op M|m\rangle=m\,\langle m|m\rangle=m$$ si usa il passo 2 con $|\psi\rangle=|m\rangle$: tutti gli autovalori sono zero, dunque $\op M=0$ e $\op U^\dagger\op U=\id$</li>
+<li>$$\langle\varphi_{\text{out}}|\psi_{\text{out}}\rangle=\langle\varphi|\op U^\dagger\op U|\psi\rangle=\langle\varphi|\psi\rangle$$ di conseguenza si conservano anche tutti i prodotti scalari</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per il taglio $\op M=\begin{pmatrix}0&0{,}7\\0{,}7&0{,}49\end{pmatrix}$, che non è nulla. Su $|1\rangle$ dà $\langle1|\op M|1\rangle=0{,}49$: proprio il 49% di troppo.</p>
+</details>
+
+<div class="aula"><span class="lab">In aula</span>
+<p>Lo slogan della lezione: “unitarity” equivale a “physicality preservation”. Uno stato fisico, cioè normalizzato, resta fisico. E subito dopo l’avvertenza: “when I measure, I ‘break’ everything”.</p></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Anche la misura è una trasformazione unitaria, solo un po’ più brusca.</span> No, per tre motivi indipendenti. Il collasso è <em>casuale</em>. Non è <em>reversibile</em>: se esce 0, sia $|0\rangle$ sia $|+\rangle$ finiscono in $|0\rangle$, e dall’arrivo non si risale alla partenza. Non è <em>lineare</em>: dopo la proiezione bisogna dividere per $\sqrt{P_k}$, che dipende dallo stato.</p></div>
+<div class="quiz"><p class="q">Quale di queste matrici può descrivere una trasformazione di un qubit isolato?</p>
+<ul>
+<li>$\frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&1\end{pmatrix}$<span class="why">Le colonne sono lunghe 1 ma uguali tra loro: $|0\rangle$ e $|1\rangle$ finirebbero nello stesso stato, e l’informazione andrebbe persa.</span></li>
+<li data-ok>$\begin{pmatrix}0&i\\i&0\end{pmatrix}$<span class="why">Colonne lunghe 1 (il modulo di $i$ è 1) e perpendicolari. È $i\,\op\sigma_x$, cioè lo scambio di 0 e 1 con una fase globale.</span></li>
+<li>$\begin{pmatrix}1&0\\0&0\end{pmatrix}$<span class="why">È il proiettore su $|0\rangle$: cancella $|1\rangle$. Descrive un pezzo di una misura, non una trasformazione.</span></li>
+<li>$\begin{pmatrix}2&0\\0&\frac12\end{pmatrix}$<span class="why">Le colonne sono perpendicolari ma lunghe 2 e $\frac12$. Il fatto che il determinante sia 1 non basta.</span></li>
+</ul></div>
+</section>
+
+<section id="esponenziale">
+<h2>Ogni unitaria è un esponenziale</h2>
+<p>Un numero complesso di modulo 1 si scrive $e^{ia}$ con $a$ reale: moltiplicare per lui gira una freccia senza allungarla. Le unitarie sono i “numeri di modulo 1” del mondo delle matrici, e a fare la parte dei numeri reali sono gli operatori <span class="gl" data-g="hermitiano">hermitiani</span>, quelli delle osservabili.</p>
+
+<figure class="fx" data-name="Unitaria come esponenziale">
+<div class="fx-tex">\sy{u}{\op U}=\sy{e}{e^{\sy{i}{i}\sy{a}{\op A}}}=\sy{s}{\sum_{n=0}^{\infty}}\frac{\sy{p}{(i\op A)^n}}{\sy{f}{n!}}=\id+i\op A-\frac{\op A^2}{2}+\dots</div>
+<figcaption>“Prendi un’osservabile, mettila all’esponente con una $i$ davanti, e ottieni una trasformazione. Le ottieni tutte così.”</figcaption>
+<dl>
+<dt data-k="u">$\op U$</dt><dd>una trasformazione unitaria, di qualunque dimensione</dd>
+<dt data-k="e">$e^{i\op A}$</dt><dd>esponenziale di una matrice: un’altra matrice, definita dalla serie a destra</dd>
+<dt data-k="i">$i$</dt><dd>l’unità immaginaria. Senza di lei $e^{\op A}$ allungherebbe e accorcerebbe invece di ruotare</dd>
+<dt data-k="a">$\op A$</dt><dd>un operatore hermitiano, $\op A=\op A^\dagger$, che si chiama generatore della trasformazione</dd>
+<dt data-k="s">$\sum_{n=0}^\infty$</dt><dd>somma di infiniti termini, sempre più piccoli grazie al denominatore</dd>
+<dt data-k="p">$(i\op A)^n$</dt><dd>la matrice $i\op A$ moltiplicata per se stessa $n$ volte. Per $n=0$ è l’identità</dd>
+<dt data-k="f">$n!$</dt><dd>il fattoriale, $1\cdot2\cdots n$, con $0!=1$: la stessa ricetta dell’esponenziale dei numeri</dd>
+</dl></figure>
+
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Una rotazione grande è fatta di tante rotazioni minuscole. Un passo minuscolo è “non fare quasi niente”: $\id+\frac{i\op A}{N}$. Un singolo passo non è unitario, perché esce un pelo dal cerchio lungo la tangente. Ma se fai $N$ passi e fai crescere $N$, lo sbandamento sparisce e resta esattamente $e^{i\op A}$. L’esponenziale dice “fai infiniti passi infinitesimi, tutti nella stessa direzione”.</p></div>
+
+<figure class="fig"><svg viewBox="0 0 680 246" role="img" aria-label="Un quarto di giro fatto con tre passi rettilinei allontana dal cerchio, con sedici passi quasi lo segue">
+<g class="sk"><path class="i2 dash" d="M171.9 219.6L172.0 214.8L171.9 210.0L171.7 205.2L171.2 200.4L170.5 195.7L169.6 191.0L168.5 186.3L167.2 181.7L165.8 177.1L164.1 172.6L162.2 168.2L160.2 163.9L157.9 159.6L155.5 155.5L152.9 151.4L150.1 147.5L147.2 143.7L144.1 140.1L140.9 136.5L137.5 133.1L133.9 129.9L130.3 126.8L126.5 123.9L122.6 121.1L118.5 118.5L114.4 116.1L110.1 113.8L105.8 111.8L101.4 109.9L96.9 108.2L92.3 106.8L87.7 105.5L83.0 104.4L78.3 103.5L73.6 102.8L68.8 102.3L64.0 102.1L59.2 102.0L54.4 102.1"/><path class="i2" d="M46 214H228M60 224V44" style="opacity:.7"/><path class="b arr" d="M172.0 214.0L172.0 155.4"/><path class="b arr" d="M172.0 155.4L141.3 96.7"/><path class="b arr" d="M141.3 96.7L79.9 54.1"/><path class="r arr" d="M60.0 214.0L79.9 54.1"/><circle cx="172.0" cy="214.0" r="4" class="fi"/><circle cx="60.0" cy="102.0" r="5" class="fg"/><path class="i2 dash" d="M501.9 219.6L502.0 214.8L501.9 210.0L501.7 205.2L501.2 200.4L500.5 195.7L499.6 191.0L498.5 186.3L497.2 181.7L495.8 177.1L494.1 172.6L492.2 168.2L490.2 163.9L487.9 159.6L485.5 155.5L482.9 151.4L480.1 147.5L477.2 143.7L474.1 140.1L470.9 136.5L467.5 133.1L463.9 129.9L460.3 126.8L456.5 123.9L452.6 121.1L448.5 118.5L444.4 116.1L440.1 113.8L435.8 111.8L431.4 109.9L426.9 108.2L422.3 106.8L417.7 105.5L413.0 104.4L408.3 103.5L403.6 102.8L398.8 102.3L394.0 102.1L389.2 102.0L384.4 102.1"/><path class="i2" d="M376 214H558M390 224V44" style="opacity:.7"/><path class="b" d="M502.0 214.0L502.0 203.0"/><path class="b" d="M502.0 203.0L500.9 192.0"/><path class="b" d="M500.9 192.0L498.8 181.1"/><path class="b" d="M498.8 181.1L495.5 170.4"/><path class="b" d="M495.5 170.4L491.3 160.1"/><path class="b" d="M491.3 160.1L486.0 150.1"/><path class="b" d="M486.0 150.1L479.7 140.7"/><path class="b" d="M479.7 140.7L472.5 131.9"/><path class="b" d="M472.5 131.9L464.4 123.8"/><path class="b" d="M464.4 123.8L455.6 116.5"/><path class="b" d="M455.6 116.5L446.0 110.1"/><path class="b" d="M446.0 110.1L435.8 104.6"/><path class="b" d="M435.8 104.6L425.1 100.1"/><path class="b" d="M425.1 100.1L413.9 96.6"/><path class="b" d="M413.9 96.6L402.4 94.3"/><path class="b" d="M402.4 94.3L390.6 93.1"/><path class="b arr" d="M402.4 94.3L390.6 93.1"/><path class="r arr" d="M390.0 214.0L390.6 93.1"/><circle cx="502.0" cy="214.0" r="4" class="fi"/><circle cx="390.0" cy="102.0" r="5" class="fg"/></g>
+<text class="m c" x="176" y="236">1</text><text class="m c" x="38" y="109"><tspan class="mi">i</tspan></text><text class="h" x="196" y="60">3 passi</text><text class="t" x="196" y="82">lunghezza finale 1,44</text><text class="m c" x="506" y="236">1</text><text class="m c" x="368" y="109"><tspan class="mi">i</tspan></text><text class="h" x="526" y="60">16 passi</text><text class="t" x="526" y="82">lunghezza finale 1,08</text></svg>
+<figcaption>Un quarto di giro costruito con passi rettilinei. Con tre passi si finisce fuori dal cerchio, con sedici quasi lo si segue. Nel limite si arriva esattamente a $i$.</figcaption></figure>
+
+<p>Per i conti serve una regola pratica. Se $\op A|a\rangle=a|a\rangle$, applicare $\op A$ tante volte moltiplica per $a$ tante volte, e la serie diventa quella di un numero:</p>
+$$e^{i\op A}|a\rangle=e^{ia}|a\rangle .$$
+<p>L’esponenziale ha gli stessi autovettori di $\op A$, e come autovalori le fasi $e^{ia}$.</p>
+<div class="example"><span class="lab">Esempio</span>
+<p>Con $\op A=\begin{pmatrix}0&0\\0&\pi/2\end{pmatrix}$ gli autovettori sono $|0\rangle$ e $|1\rangle$, gli autovalori $0$ e $\frac\pi2$. Quindi $e^{i\op A}=\begin{pmatrix}e^{0}&0\\0&e^{i\pi/2}\end{pmatrix}=\begin{pmatrix}1&0\\0&i\end{pmatrix}$. È una porta che incontreremo tra poco con il nome di $S$.</p></div>
+
+<details class="proof"><summary>Dimostrazione: $e^{i\op A}$ è unitario, e ogni unitario si scrive così</summary>
+<p><strong>L’idea.</strong> Coniugare cambia il segno della $i$, quindi l’aggiunto gira all’indietro e annulla. Per l’altro verso: si guarda $\op U$ nella base in cui è diagonale, dove ogni numero ha modulo 1, e si legge l’angolo di ciascuno.</p>
+<ol class="steps">
+<li>$$\bigl(e^{i\op A}\bigr)^\dagger=\sum_n\frac{(-i)^n(\op A^\dagger)^n}{n!}=e^{-i\op A}$$ si prende l’aggiunto termine per termine e si usa $\op A^\dagger=\op A$</li>
+<li>$$e^{-i\op A}\,e^{i\op A}=e^{0}=\id$$ gli esponenti si sommano perché $\op A$ commuta con se stesso. Quindi $e^{i\op A}$ è unitario</li>
+<li>$$\op U=\op C+i\op D,\quad\op C=\tfrac{\op U+\op U^\dagger}{2},\quad\op D=\tfrac{\op U-\op U^\dagger}{2i}$$ viceversa, sia $\op U$ unitario. $\op C$ e $\op D$ sono hermitiani, e commutano perché $\op U^\dagger\op U=\op U\op U^\dagger=\id$. Due hermitiani che commutano hanno una base comune di autovettori (lo dimostriamo <a href="#incompatibili">più avanti</a>), che chiamiamo $|k\rangle$</li>
+<li>$$\op U=\sum_k u_k|k\rangle\langle k|,\qquad|u_k|^2=1$$ in quella base anche $\op U$ è diagonale. Da $\op U^\dagger\op U=\id$ segue che ogni $u_k$ ha modulo 1, cioè $u_k=e^{ia_k}$ con $a_k$ reale</li>
+<li>$$\op A=\sum_k a_k|k\rangle\langle k|\ \Rightarrow\ e^{i\op A}=\sum_ke^{ia_k}|k\rangle\langle k|=\op U$$ per la regola degli autovalori. $\op A$ è hermitiano perché gli $a_k$ sono reali</li>
+</ol>
+<p><strong>Un dettaglio.</strong> Il generatore non è unico: aggiungere $2\pi$ a un $a_k$ non cambia $e^{ia_k}$. Nell’esempio di prima anche $\op A=\operatorname{diag}(0,\frac{5\pi}2)$ genera la stessa porta.</p>
+</details>
+<p>Nel <a href="09-evoluzione.html">capitolo 9</a> il generatore avrà un nome e un significato fisico: sarà l’energia, moltiplicata per il tempo.</p>
+</section>
+
+<section id="generale">
+<h2>L’unitaria più generale di un qubit</h2>
+<p>Per un qubit possiamo scrivere <em>tutte</em> le unitarie in una formula. Dal capitolo 3 sappiamo che ogni matrice hermitiana 2×2 è una combinazione, con numeri reali, dell’identità e delle tre <span class="gl" data-g="pauli">matrici di Pauli</span>. Servono quattro numeri: $\alpha$ e le tre componenti di un vettore $\vec v$,</p>
+$$\op A=\alpha\,\id+\vec v\cdot\vec\sigma,\qquad\vec v\cdot\vec\sigma=v_x\op\sigma_x+v_y\op\sigma_y+v_z\op\sigma_z .$$
+<p>Il vettore ha una lunghezza e una direzione. Chiamiamo $\frac\phi2$ la lunghezza e $\hat n$ la direzione, cioè $\vec v=\frac\phi2\hat n$. (Qui il cappuccio su $\hat n$ vuol dire “freccia lunga 1”, non “operatore”.) Quel mezzo sembra un capriccio: servirà a far sì che $\phi$ sia proprio un angolo di rotazione. Mettendo $\op A$ all’esponente si trova:</p>
+
+<figure class="fx" data-name="Unitaria generale di un qubit">
+<div class="fx-tex">\op U=\sy{al}{e^{i\alpha}}\,\sy{ex}{e^{i\frac\phi2\hat n\cdot\vec\sigma}}=e^{i\alpha}\Bigl[\sy{c}{\cos\tfrac{\sy{ph}{\phi}}{2}}\,\sy{id}{\id}+i\,\sy{s}{\sin\tfrac{\phi}{2}}\;\sy{n}{\hat n}\cdot\sy{sg}{\vec\sigma}\Bigr]</div>
+<figcaption>“Una fase che nessuno vede, un po’ di “non fare niente” e un po’ di Pauli lungo un asse. Non c’è altro da fare a un qubit.”</figcaption>
+<dl>
+<dt data-k="al">$e^{i\alpha}$</dt><dd>fase globale: moltiplica tutto lo stato e non ha effetti osservabili</dd>
+<dt data-k="ex">$e^{i\frac\phi2\hat n\cdot\vec\sigma}$</dt><dd>l’esponenziale della parte che fa davvero qualcosa</dd>
+<dt data-k="c">$\cos\frac\phi2$</dt><dd>quanto pesa il “non fare niente”. Vale 1 se $\phi=0$</dd>
+<dt data-k="ph">$\phi$</dt><dd>un angolo. Vedremo che è l’angolo di cui gira la sfera di Bloch (non è la longitudine del capitolo 2)</dd>
+<dt data-k="id">$\id$</dt><dd>la matrice identità</dd>
+<dt data-k="s">$\sin\frac\phi2$</dt><dd>quanto pesa la parte di Pauli. Vale 1 se $\phi=180°$</dd>
+<dt data-k="n">$\hat n$</dt><dd>una direzione nello spazio, $(n_x,n_y,n_z)$ con $n_x^2+n_y^2+n_z^2=1$: sarà l’asse di rotazione</dd>
+<dt data-k="sg">$\vec\sigma$</dt><dd>le tre matrici di Pauli in fila. $\hat n\cdot\vec\sigma$ è l’osservabile “spin lungo $\hat n$”</dd>
+</dl></figure>
+
+<p>È la formula di Eulero, $e^{ix}=\cos x+i\sin x$, con $i\,\hat n\cdot\vec\sigma$ al posto di $i$. Funziona per un solo motivo: come $i^2=-1$, anche $(i\,\hat n\cdot\vec\sigma)^2=-\id$. Per esteso, a parte $e^{i\alpha}$:</p>
+$$\begin{pmatrix}\cos\frac\phi2+i\,n_z\sin\frac\phi2&(i\,n_x+n_y)\sin\frac\phi2\\[2pt](i\,n_x-n_y)\sin\frac\phi2&\cos\frac\phi2-i\,n_z\sin\frac\phi2\end{pmatrix}$$
+
+<details class="proof"><summary>Dimostrazione: dalla serie a coseno e seno</summary>
+<p><strong>L’idea.</strong> Le potenze di $\hat n\cdot\vec\sigma$ si alternano: quelle pari sono l’identità, quelle dispari sono di nuovo $\hat n\cdot\vec\sigma$. La serie si divide in due, e le due metà sono proprio le serie del coseno e del seno.</p>
+<ol class="steps">
+<li>$$\begin{pmatrix}a&c-id\\c+id&b\end{pmatrix}=\tfrac{a+b}{2}\,\id+c\,\op\sigma_x+d\,\op\sigma_y+\tfrac{a-b}{2}\,\op\sigma_z$$ la matrice hermitiana più generale: numeri reali sulla diagonale, coniugati fuori. Quattro numeri reali, che rinominiamo $\alpha$ e $\vec v=\frac\phi2\hat n$</li>
+<li>$$e^{i\alpha\id+i\frac\phi2\hat n\cdot\vec\sigma}=e^{i\alpha\id}\,e^{i\frac\phi2\hat n\cdot\vec\sigma}=e^{i\alpha}\,e^{i\frac\phi2\hat n\cdot\vec\sigma}$$ si può spezzare perché l’identità commuta con tutto. In generale $e^{\op A}e^{\op B}$ non è $e^{\op A+\op B}$</li>
+<li>$$(\hat n\cdot\vec\sigma)^2=\sum_jn_j^2\,\op\sigma_j^2+\sum_{j\lt k}n_jn_k(\op\sigma_j\op\sigma_k+\op\sigma_k\op\sigma_j)=\id$$ ogni Pauli al quadrato è $\id$, e due Pauli diverse anticommutano, quindi le parentesi sono nulle. Resta $n_x^2+n_y^2+n_z^2=1$</li>
+<li>$$(\hat n\cdot\vec\sigma)^{2k}=\id,\qquad(\hat n\cdot\vec\sigma)^{2k+1}=\hat n\cdot\vec\sigma$$ potenze pari e dispari, ripetendo il passo 3</li>
+<li>$$e^{i\frac\phi2\hat n\cdot\vec\sigma}=\underbrace{\sum_k\frac{(i\phi/2)^{2k}}{(2k)!}}_{\cos\frac\phi2}\,\id+\underbrace{\sum_k\frac{(i\phi/2)^{2k+1}}{(2k+1)!}}_{i\sin\frac\phi2}\;\hat n\cdot\vec\sigma$$ si separano i termini pari dai dispari e si riconoscono le due serie note</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\alpha=0$, $\phi=90°$, $\hat n$ lungo x: $\cos45°=\sin45°=\frac{1}{\sqrt2}$, quindi $\op U=\frac{1}{\sqrt2}\begin{pmatrix}1&i\\i&1\end{pmatrix}$. È la matrice del beam splitter 50/50 del <a href="01-crepe.html">capitolo 1</a>: trasmissione $\frac{1}{\sqrt2}$, riflessione $\frac{i}{\sqrt2}$.</p>
+</details>
+
+<div class="bench" data-w="c05-serie" id="p-serie">
+<h3>La serie che diventa coseno e seno</h3>
+<p>Ogni somma parziale ha la forma (un numero) $\id$ + (un numero) $i\,\hat n\cdot\vec\sigma$. I due numeri sono le coordinate di un punto. Il cerchio tratteggiato raccoglie gli operatori unitari.</p>
+<ol class="try">
+<li>Con $\phi=180°$ aggiungi i termini uno alla volta. Con 2 termini sei a $(1;\ 1{,}5708),$ con 3 a $(-0{,}2337;\ 1{,}5708),$ con 7 a $(-0{,}0009;\ 1{,}0045).$ L’arrivo è $(0;\ 1)$, cioè $\op U=i\,\hat n\cdot\vec\sigma$.</li>
+<li>Passa ai passi piccoli. La spirale esce dal cerchio, e rientra se aumenti il numero di passi. La serie è molto più veloce.</li>
+<li>Porta $\phi$ a 360°: l’arrivo è $(-1;\ 0)$, non $(1;\ 0)$. Un giro completo dà $-\id$. Ne riparliamo tra poco.</li>
+</ol></div>
+
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel riquadro “note” del quaderno di Matteo, $e^{\op A}e^{\op B}=e^{\op A+\op B}$ è dato come <em>equivalente</em> a $[\op A,\op B]=0$ (cioè $\op A\op B=\op B\op A$). Vale solo in un verso: se commutano, si può spezzare. Il contrario può fallire per coincidenza. Con $\op A=3\pi i\,\op\sigma_x$ e $\op B=4\pi i\,\op\sigma_z$, che non commutano, entrambi i membri valgono $-\id$ (il trucco è la terna 3, 4, 5). Al conto della lezione serve soltanto il verso giusto.</p></div>
+<div class="aula"><span class="lab">In aula</span>
+<p>A margine, a matita, nel quaderno di Matteo: “Pauli matrices” e “quaternions”, uniti da una doppia freccia. È un legame vero. Le matrici $-i\op\sigma_x,\,-i\op\sigma_y,\,-i\op\sigma_z$ si moltiplicano come le unità $\mathbf i,\mathbf j,\mathbf k$ dei quaternioni, i numeri che la robotica e la grafica 3D usano per ruotare gli oggetti. Non è un caso: anche qui stiamo ruotando qualcosa.</p></div>
+</section>
+
+<section id="rotazioni">
+<h2>Le unitarie di un qubit sono rotazioni della sfera</h2>
+<p>Che cosa fa, visto sulla <span class="gl" data-g="bloch">sfera di Bloch</span>, l’operatore che abbiamo trovato? Una cosa sola: prende la sfera intera e la gira. L’asse è $\hat n$, l’angolo è $\phi$.</p>
+<figure class="fig"><svg viewBox="0 0 680 322" role="img" aria-label="A sinistra uno stato sulla sfera di Bloch ruota di un angolo phi attorno all’asse n, a destra la stessa rotazione vista dalla punta dell’asse gira in senso antiorario">
+<g class="sk"><circle class="i" cx="190" cy="160" r="122"/><path class="i2" d="M131.5 193.7L143.0 195.4L155.0 196.8L167.5 197.7L180.1 198.3L192.9 198.4L205.6 198.1L218.2 197.3L230.4 196.2L242.2 194.7L253.5 192.8L264.0 190.5L273.8 187.9L282.6 185.0L290.4 181.8L297.1 178.4L302.6 174.8L306.9 171.0L309.9 167.1L311.6 163.1L312.0 159.1"/><path class="i2 dash" d="M312.0 159.1L311.0 155.1L308.7 151.1L305.1 147.3L300.3 143.6L294.2 140.0L287.0 136.7L278.7 133.7L269.5 130.9L259.4 128.4L248.5 126.3L237.0 124.6L225.0 123.2L212.5 122.3L199.9 121.7L187.1 121.6L174.4 121.9L161.8 122.7L149.6 123.8L137.8 125.3L126.5 127.2L116.0 129.5L106.2 132.1L97.4 135.0L89.6 138.2L82.9 141.6L77.4 145.2L73.1 149.0L70.1 152.9L68.4 156.9L68.0 160.9"/><path class="i2" d="M68.0 160.9L69.0 164.9L71.3 168.9L74.9 172.7L79.7 176.4L85.8 180.0L93.0 183.3L101.3 186.3L110.5 189.1L120.6 191.6L131.5 193.7"/><path class="i2" d="M102.1 123.7L105.0 133.1L108.9 142.5L114.0 151.9L120.0 161.0L127.0 169.9L134.9 178.3L143.5 186.3L152.8 193.7L162.7 200.5L173.1 206.5L183.8 211.7L194.8 216.1L205.8 219.6L216.9 222.2L227.9 223.7L238.6 224.3L249.0 224.0L258.9 222.6L268.2 220.3L276.8 217.0L284.7 212.8L291.7 207.8L297.7 201.9L302.7 195.3L306.7 188.1L309.6 180.2L311.3 171.8L311.9 163.1"/><path class="i2 dash" d="M311.9 163.1L311.3 154.0L309.6 144.7L306.7 135.3L302.7 125.8L297.7 116.5L291.6 107.3L284.7 98.5L276.8 90.0L268.2 82.1L258.9 74.6L249.0 67.9L238.6 61.9L227.9 56.6L216.9 52.2L205.8 48.8L194.7 46.2L183.8 44.6L173.0 44.0L162.7 44.4L152.8 45.7L143.5 48.1L134.8 51.4L127.0 55.5"/><path class="i2" d="M127.0 55.5L120.0 60.6L114.0 66.4L108.9 73.0L104.9 80.3L102.1 88.1L100.3 96.5L99.8 105.3L100.3 114.4L102.1 123.7"/><path class="g arr" d="M102.8 126.4L103.6 129.0L104.5 131.7L105.4 134.3L106.5 137.0L107.6 139.7L108.8 142.3L110.2 145.0L111.5 147.6L113.0 150.2L114.6 152.9L116.2 155.5L117.9 158.0L119.7 160.6L121.6 163.1L123.5 165.6L125.5 168.1L127.6 170.6L129.8 173.0L132.0 175.4L134.3 177.7L136.6 180.0L139.0 182.3L141.5 184.6L144.0 186.7L146.6 188.9L149.2 191.0L151.9 193.0L154.6 195.0L157.4 197.0L160.2 198.8L163.0 200.7L165.9 202.4L168.8 204.1L171.8 205.8L174.8 207.4L177.8 208.9L180.8 210.4L183.9 211.8L186.9 213.1L190.0 214.3L193.1 215.5L196.3 216.6L199.4 217.7L202.5 218.6L205.6 219.5L208.8 220.4L211.9 221.1L215.0 221.8L218.2 222.4L221.3 222.9L224.4 223.3L227.4 223.7L230.5 224.0L233.5 224.2L236.5 224.3L239.5 224.4L242.5 224.3L245.4 224.2L248.3 224.0L251.1 223.8"/><path class="b arr" d="M190.0 160.0L236.2 84.7"/><path class="b dash" d="M236.2 84.7L255.6 53.1"/><path class="b dash" d="M190.0 160.0L143.8 235.3" style="opacity:.5"/><path class="i arr" d="M190.0 160.0L102.1 123.7"/><path class="r arr" d="M190.0 160.0L254.0 223.4"/><path class="g arr" d="M243.5 48.1L241.3 48.1L239.1 48.4L237.1 48.9L235.3 49.6L233.7 50.6L232.3 51.8L231.2 53.2L230.3 54.8L229.7 56.5L229.5 58.3L229.5 60.3L229.8 62.3L230.4 64.3L231.3 66.3L232.5 68.3L233.9 70.3L235.5 72.1L237.4 73.9L239.4 75.4L241.6 76.9L243.9 78.1L246.2 79.1L248.6 79.8L251.0 80.4L253.4 80.7L255.6 80.7L257.8 80.5L259.8 80.0L261.7 79.3L263.3 78.3L264.8 77.2L265.9 75.8L266.8 74.3L267.5 72.6L267.8 70.7L267.8 68.8L267.5 66.8L267.0 64.8L266.1 62.8"/><path class="i2" d="M419.9 212.0L425.0 220.0L430.8 227.5L437.3 234.4L444.4 240.7L452.0 246.3L460.1 251.2L468.6 255.4L477.4 258.8L486.5 261.3L495.8 263.0L505.3 263.9L514.7 263.9L524.2 263.0L533.5 261.3L542.6 258.8L551.4 255.4L559.9 251.2L568.0 246.3L575.6 240.7L582.7 234.4L589.2 227.5L595.0 220.0L600.1 212.0L604.4 203.6L608.0 194.8L610.8 185.8L612.7 176.5L613.8 167.1L614.0 157.6L613.3 148.2L611.8 138.8L609.5 129.7L606.3 120.7L602.3 112.2L597.6 104.0L592.1 96.2L586.0 89.0L579.2 82.4L571.9 76.4L564.0 71.1L555.7 66.6L547.0 62.8L538.1 59.9L528.8 57.7L519.5 56.4L510.0 56.0L500.5 56.4L491.2 57.7L481.9 59.9L473.0 62.8L464.3 66.6L456.0 71.1L448.1 76.4L440.8 82.4L434.0 89.0L427.9 96.2L422.4 104.0L417.7 112.2L413.7 120.7L410.5 129.7L408.2 138.8L406.7 148.2L406.0 157.6L406.2 167.1L407.3 176.5L409.2 185.8L412.0 194.8L415.6 203.6L419.9 212.0"/><path class="g arr" d="M422.1 215.6L424.7 219.4L427.4 223.2L430.3 226.8L433.4 230.3L436.6 233.7L439.9 236.9L443.4 239.9L447.1 242.8L450.8 245.5L454.7 248.1L458.7 250.5L462.8 252.7L467.0 254.7L471.3 256.5L475.6 258.2L480.0 259.6L484.5 260.8L489.0 261.9L493.6 262.7L498.2 263.3L502.8 263.8L507.5 264.0L512.1 264.0L516.8 263.8L521.4 263.4L526.0 262.8L530.6 261.9L535.1 260.9L539.6 259.7L544.0 258.3L548.4 256.7L552.7 254.8L556.9 252.8L561.0 250.7L564.9 248.3L568.8 245.8L572.6 243.0L576.3 240.2L579.8 237.1"/><path class="i arr" d="M510.0 160.0L419.9 212.0"/><path class="r arr" d="M510.0 160.0L583.5 233.5"/><circle class="b" cx="510" cy="160" r="7"/><circle cx="510.0" cy="160.0" r="2.6" class="fb"/><path class="g" d="M481.2 176.6L482.3 178.4L483.5 180.1L484.8 181.8L486.3 183.3L487.8 184.8L489.4 186.1L491.1 187.4L492.8 188.5L494.7 189.5L496.6 190.5L498.5 191.2L500.5 191.9L502.6 192.4L504.6 192.8L506.7 193.1L508.8 193.3L510.9 193.3L513.0 193.1L515.1 192.9L517.2 192.5L519.2 192.0L521.2 191.3L523.2 190.6L525.1 189.7L526.9 188.7L528.7 187.5L530.4 186.3L532.0 185.0L533.5 183.5"/></g>
+<text class="m" x="265" y="51"><tspan class="mi">n̂</tspan></text><text class="m fg" x="283" y="68"><tspan class="mi">ϕ</tspan></text><text class="m c" x="106" y="114"><tspan class="mi">r</tspan></text><text class="m c" x="258" y="247"><tspan class="mi">r</tspan>′</text><text class="m fg c" x="503" y="219"><tspan class="mi">ϕ</tspan></text><text class="m c" x="400" y="226"><tspan class="mi">r</tspan></text><text class="m c" x="603" y="253"><tspan class="mi">r</tspan>′</text><text class="m c" x="490" y="148"><tspan class="mi">n̂</tspan></text><text class="t c" x="190" y="308">la rotazione sulla sfera</text><text class="t c" x="510" y="308">la stessa, guardata dalla punta di <tspan font-style="italic">n̂</tspan></text></svg>
+<figcaption>Lo stato $\vec r$ si muove su un cerchio attorno all’asse, sempre alla stessa distanza. Guardando dalla punta di $\hat n$, l’angolo positivo gira in senso antiorario: è la regola della mano destra, con il pollice lungo $\hat n$.</figcaption></figure>
+
+<p>Resta da fissare il verso. Nella formula della lezione c’è $+i$, e con quel segno la sfera gira in senso <em>orario</em>. I libri, e in questo sito anche tutte le porte, usano il segno opposto, così che angolo positivo e mano destra vadano d’accordo:</p>
+
+<figure class="fx" data-name="Rotazione di un qubit">
+<div class="fx-tex">\sy{R}{\op R_{\hat n}(\phi)}=e^{\sy{m}{-}i\sy{h}{\frac\phi2}\,\sy{ns}{\hat n\cdot\vec\sigma}}=\cos\tfrac\phi2\,\id-i\sin\tfrac\phi2\;\hat n\cdot\vec\sigma</div>
+<figcaption>“Gira la sfera di $\phi$ attorno a $\hat n$, in senso antiorario per chi guarda dalla punta.”</figcaption>
+<dl>
+<dt data-k="R">$\op R_{\hat n}(\phi)$</dt><dd>l’operatore di rotazione. Per gli assi principali si scrive $\op R_x,\op R_y,\op R_z$</dd>
+<dt data-k="m">$-$</dt><dd>il segno che fissa il verso. Con il più, che è la formula della lezione, l’angolo diventa $-\phi$</dd>
+<dt data-k="h">$\frac\phi2$</dt><dd>metà dell’angolo di cui gira la sfera: nello spazio dei ket gli angoli sono la metà</dd>
+<dt data-k="ns">$\hat n\cdot\vec\sigma$</dt><dd>il generatore: l’osservabile il cui asse è proprio $\hat n$</dd>
+</dl></figure>
+
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>In entrambi i quaderni il disegno suggerisce una rotazione antioraria di $\phi$ accanto a $e^{+i\frac\phi2\hat n\cdot\vec\sigma}$. L’algebra è giusta, il verso no. Prova: $e^{+i\frac\pi4\op\sigma_z}|+\rangle$ è, a parte una fase, $|0\rangle-i|1\rangle$. Da $+x$ si va a $-y$, cioè in senso orario visto da sopra. Se all’esame usi la formula della lezione, basta dire che ruota di $-\phi$.</p></div>
+
+<p>In coordinate, il vettore di Bloch si trasforma così (è la formula di Rodrigues, la stessa della meccanica e della grafica 3D):</p>
+<figure class="fx" data-name="Rotazione del vettore di Bloch">
+<div class="fx-tex">\sy{r1}{\vec r\,'}=\sy{c}{\cos\phi}\;\sy{r}{\vec r}+\sy{s}{\sin\phi}\,(\sy{x}{\hat n\times\vec r})+\sy{k}{(1-\cos\phi)}\,\sy{d}{(\hat n\cdot\vec r)\,\hat n}</div>
+<figcaption>“La parte lungo l’asse resta com’è, quella perpendicolare gira.”</figcaption>
+<dl>
+<dt data-k="r">$\vec r$</dt><dd>il punto di partenza sulla sfera, o dentro la palla se lo stato è misto</dd>
+<dt data-k="r1">$\vec r\,'$</dt><dd>il punto di arrivo</dd>
+<dt data-k="c">$\cos\phi$</dt><dd>quanto resta della direzione iniziale. Qui l’angolo è intero, senza il mezzo</dd>
+<dt data-k="s">$\sin\phi$</dt><dd>quanto ci si è spostati di lato</dd>
+<dt data-k="x">$\hat n\times\vec r$</dt><dd>prodotto vettoriale: una freccia perpendicolare sia all’asse sia allo stato, cioè la direzione in cui il punto comincia a muoversi</dd>
+<dt data-k="k">$1-\cos\phi$</dt><dd>rimette a posto la componente lungo l’asse, che il primo termine aveva accorciato</dd>
+<dt data-k="d">$(\hat n\cdot\vec r)\,\hat n$</dt><dd>l’ombra dello stato sull’asse: non deve cambiare</dd>
+</dl></figure>
+
+<div class="bench" data-w="c05-rotazione" id="p-rotazione">
+<h3>Rotatore di Bloch</h3>
+<p>Trascina la punta bianca (stato di partenza) e quella azzurra (asse). La scia gialla è il percorso fino allo stato di arrivo. Trascina altrove per girare il punto di vista.</p>
+<ol class="try">
+<li>Parti da $|+\rangle$ con l’asse z e $\phi=90°$: arrivi a $|{+i}\rangle$. Accendi il segno della lezione: arrivi a $|{-i}\rangle$.</li>
+<li>Muovi solo la fase $\alpha$. La matrice e il ket cambiano, il punto e le probabilità no.</li>
+<li>Porta $\phi$ a 360°. Il punto è tornato, ma la matrice è $-\id$. Serve arrivare a 720° per riavere $\id$.</li>
+<li>Metti lo stato sull’asse: qualunque angolo tu scelga, resta fermo. È un autostato della rotazione.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: è proprio una rotazione, di un angolo $\phi$</summary>
+<p><strong>L’idea.</strong> Conviene seguire $\op\rho$ invece del ket, così la fase globale sparisce da sola. Con l’asse lungo z si vede a occhio: $\op R_z(\phi)=\operatorname{diag}(e^{-i\phi/2},e^{i\phi/2})$ non tocca la diagonale di $\op\rho$, cioè $r_z$, e moltiplica l’elemento in basso a sinistra, $\frac{r_x+ir_y}{2}$, per $e^{i\phi}$: il punto $(r_x,r_y)$ gira di $\phi$. Per un asse qualunque basta sapere come si moltiplicano le Pauli.</p>
+<ol class="steps">
+<li>$$(\vec a\cdot\vec\sigma)(\vec b\cdot\vec\sigma)=(\vec a\cdot\vec b)\,\id+i\,(\vec a\times\vec b)\cdot\vec\sigma$$ si aprono i prodotti usando $\op\sigma_j^2=\id$ e $\op\sigma_x\op\sigma_y=i\op\sigma_z$, con le due uguaglianze che si ottengono facendo scorrere x, y, z in cerchio. Nell’ordine opposto il segno cambia</li>
+<li>$$N=\hat n\cdot\vec\sigma,\quad P=\vec r\cdot\vec\sigma,\quad c=\cos\tfrac\phi2,\ s=\sin\tfrac\phi2$$ abbreviazioni. Lo stato è $\op\rho=\frac12(\id+P)$, e l’identità non cambia: $\op R\,\id\,\op R^\dagger=\id$. Basta trasformare $P$</li>
+<li>$$(c-isN)\,P\,(c+isN)=c^2P+s^2NPN-isc\,(NP-PN)$$ si aprono le parentesi. L’aggiunto cambia segno alla $i$</li>
+<li>$$NP-PN=2i\,(\hat n\times\vec r)\cdot\vec\sigma,\qquad NP+PN=2(\hat n\cdot\vec r)\,\id$$ dal passo 1, scambiando $\vec a$ e $\vec b$: il prodotto vettoriale cambia segno, quello scalare no</li>
+<li>$$NPN=\bigl(2(\hat n\cdot\vec r)\,\id-PN\bigr)N=2(\hat n\cdot\vec r)N-P$$ dal passo 4, ricordando che $N^2=\id$</li>
+<li>$$(c^2-s^2)\,P+2sc\,(\hat n\times\vec r)\cdot\vec\sigma+2s^2(\hat n\cdot\vec r)\,N$$ si sostituisce nel passo 3. Con $c^2-s^2=\cos\phi$, $2sc=\sin\phi$ e $2s^2=1-\cos\phi$ è la formula di Rodrigues</li>
+</ol>
+<p><strong>Con i numeri.</strong> Asse x, $\phi=90°$, stato $|0\rangle$, cioè $\vec r=(0,0,1)$: $\hat x\times\hat z=-\hat y$, quindi $\vec r\,'=(0,-1,0)$, lo stato $|{-i}\rangle$. In effetti $\op R_x(90°)|0\rangle=\frac{1}{\sqrt2}(|0\rangle-i|1\rangle)$.</p>
+</details>
+
+<h3>Il giro di 360° che non torna del tutto</h3>
+<p>Il mezzo angolo ha una conseguenza curiosa. Con $\phi=360°$ la sfera torna su se stessa, ma $\cos180°=-1$ e l’operatore è $-\id$: il ket ha cambiato segno. Su un qubit isolato è una fase globale e nessuna misura se ne accorge. Se però ruoti solo <em>una</em> delle due strade di un interferometro, quel segno diventa una fase relativa e sposta le frange. L’esperimento è stato fatto con i neutroni nel 1975, e ci vogliono davvero 720° per tornare da capo.</p>
+<div class="quiz"><p class="q">Applichi $\op R_{\hat n}(360°)$ a un qubit isolato in uno stato qualunque. Quale misura su quel qubit può scoprirlo?</p>
+<ul>
+<li>Una misura lungo $\hat n$<span class="why">Lungo $\hat n$ le probabilità non cambiano nemmeno per angoli qualsiasi: l’ombra sull’asse di rotazione è sempre la stessa.</span></li>
+<li>Una misura in una base con fasi complesse, come $|{\pm i}\rangle$<span class="why">Il segno meno moltiplica tutto lo stato, quindi esce dal modulo quadro in qualunque base.</span></li>
+<li data-ok>Nessuna<span class="why">$\op U=-\id$ è solo una fase globale. Per vederla serve un riferimento: un’altra strada, o un altro qubit, che non abbia fatto il giro.</span></li>
+</ul></div>
+</section>
+
+<section id="porte">
+<h2>Le porte famose sono giri</h2>
+<p>Nel calcolo quantistico le trasformazioni più usate si chiamano <span class="gl" data-g="porta">porte</span> (<i>gate</i>) e hanno nomi di una lettera. $X$, $Y$ e $Z$ sono le tre matrici di Pauli usate come trasformazioni. $H$ è la porta di <span class="gl" data-g="hadamard">Hadamard</span>, che abbiamo già incontrato. $S$ e $T$ aggiungono una fase a $|1\rangle$. Sulla sfera sono tutte giri.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 246" role="img" aria-label="Sei sfere di Bloch: X, Y e Z sono mezzi giri attorno ai tre assi, H è un mezzo giro attorno alla diagonale tra x e z, S e T sono un quarto e un ottavo di giro attorno a z">
+<g class="sk"><circle class="i" cx="80" cy="120" r="54"/><path class="i2" d="M54.1 134.9L59.2 135.7L64.5 136.3L70.0 136.7L75.6 136.9L81.3 137.0L86.9 136.8L92.5 136.5L97.9 136.0L103.1 135.4L108.1 134.5L112.8 133.5L117.1 132.4L121.0 131.1L124.4 129.7L127.4 128.1L129.8 126.5L131.7 124.9L133.1 123.1L133.8 121.4L134.0 119.6"/><path class="i2 dash" d="M134.0 119.6L133.6 117.8L132.5 116.1L130.9 114.4L128.8 112.7L126.1 111.2L122.9 109.7L119.3 108.3L115.2 107.1L110.7 106.0L105.9 105.1L100.8 104.3L95.5 103.7L90.0 103.3L84.4 103.1L78.7 103.0L73.1 103.2L67.5 103.5L62.1 104.0L56.9 104.6L51.9 105.5L47.2 106.5L42.9 107.6L39.0 108.9L35.6 110.3L32.6 111.9L30.2 113.5L28.3 115.1L26.9 116.9L26.2 118.6L26.0 120.4"/><path class="i2" d="M26.0 120.4L26.4 122.2L27.5 123.9L29.1 125.6L31.2 127.3L33.9 128.8L37.1 130.3L40.7 131.7L44.8 132.9L49.3 134.0L54.1 134.9"/><path class="b arr" d="M113.1 100.9L45.8 139.7"/><path class="g" d="M77.2 68.3L74.8 68.2L72.5 68.1L70.2 68.2L67.9 68.4L65.6 68.7L63.4 69.1L61.2 69.7L59.1 70.4L57.0 71.2L55.0 72.2L53.0 73.2"/><path class="g dash arr" d="M53.0 73.2L51.1 74.4L49.3 75.7L47.5 77.1L45.8 78.6L44.2 80.2L42.7 81.9L41.3 83.7L40.0 85.6L38.8 87.6L37.7 89.6L36.7 91.8L35.8 94.0L35.0 96.2L34.3 98.6L33.7 100.9L33.3 103.3L32.9 105.8L32.7 108.3L32.6 110.8L32.6 113.4L32.8 115.9L33.0 118.5L33.4 121.1L33.8 123.7L34.4 126.2L35.1 128.8L35.9 131.3L36.9 133.8L37.9 136.3L39.0 138.7L40.3 141.1L41.6 143.4L43.0 145.7L44.5 147.9L46.1 150.1L47.8 152.1L49.6 154.1L51.4 156.0L53.4 157.8L55.3 159.5L57.4 161.2L59.5 162.7L61.6 164.1L63.8 165.4L66.1 166.6L68.3 167.7L70.6 168.6L72.9 169.5L75.3 170.2"/><circle cx="80.0" cy="68.7" r="4.5" class="fi"/><circle cx="80.0" cy="171.3" r="5.5" class="fr"/><circle class="i" cx="240" cy="120" r="54"/><path class="i2" d="M214.1 134.9L219.2 135.7L224.5 136.3L230.0 136.7L235.6 136.9L241.3 137.0L246.9 136.8L252.5 136.5L257.9 136.0L263.1 135.4L268.1 134.5L272.8 133.5L277.1 132.4L281.0 131.1L284.4 129.7L287.4 128.1L289.8 126.5L291.7 124.9L293.1 123.1L293.8 121.4L294.0 119.6"/><path class="i2 dash" d="M294.0 119.6L293.6 117.8L292.5 116.1L290.9 114.4L288.8 112.7L286.1 111.2L282.9 109.7L279.3 108.3L275.2 107.1L270.7 106.0L265.9 105.1L260.8 104.3L255.5 103.7L250.0 103.3L244.4 103.1L238.7 103.0L233.1 103.2L227.5 103.5L222.1 104.0L216.9 104.6L211.9 105.5L207.2 106.5L202.9 107.6L199.0 108.9L195.6 110.3L192.6 111.9L190.2 113.5L188.3 115.1L186.9 116.9L186.2 118.6L186.0 120.4"/><path class="i2" d="M186.0 120.4L186.4 122.2L187.5 123.9L189.1 125.6L191.2 127.3L193.9 128.8L197.1 130.3L200.7 131.7L204.8 132.9L209.3 134.0L214.1 134.9"/><path class="b arr" d="M179.3 109.6L302.6 130.7"/><path class="g" d="M238.4 69.7L237.2 70.7L235.9 71.8L234.6 73.0L233.4 74.3L232.1 75.7L230.9 77.2L229.7 78.9L228.6 80.6L227.4 82.4L226.3 84.4L225.2 86.4L224.2 88.5L223.2 90.7L222.2 92.9L221.3 95.2L220.5 97.6L219.6 100.1L218.9 102.5L218.2 105.1L217.5 107.6L216.9 110.2L216.3 112.8L215.8 115.5L215.4 118.1L215.0 120.8L214.7 123.4L214.5 126.1L214.3 128.7L214.2 131.3L214.1 133.9L214.1 136.4L214.2 138.9L214.3 141.4L214.5 143.8L214.8 146.1L215.1 148.4L215.5 150.6L215.9 152.8L216.4 154.8L217.0 156.8L217.6 158.7L218.3 160.4L219.0 162.1L219.8 163.7L220.6 165.2L221.5 166.5L222.4 167.8L223.4 168.9L224.4 169.9L225.4 170.8L226.5 171.5L227.6 172.2L228.8 172.7L230.0 173.0L231.2 173.3"/><path class="g dash arr" d="M231.2 173.3L232.4 173.4L233.6 173.4L234.9 173.2L236.1 172.9L237.4 172.5"/><circle cx="240.0" cy="68.7" r="4.5" class="fi"/><circle cx="240.0" cy="171.3" r="5.5" class="fr"/><circle class="i" cx="400" cy="120" r="54"/><path class="i2" d="M374.1 134.9L379.2 135.7L384.5 136.3L390.0 136.7L395.6 136.9L401.3 137.0L406.9 136.8L412.5 136.5L417.9 136.0L423.1 135.4L428.1 134.5L432.8 133.5L437.1 132.4L441.0 131.1L444.4 129.7L447.4 128.1L449.8 126.5L451.7 124.9L453.1 123.1L453.8 121.4L454.0 119.6"/><path class="i2 dash" d="M454.0 119.6L453.6 117.8L452.5 116.1L450.9 114.4L448.8 112.7L446.1 111.2L442.9 109.7L439.3 108.3L435.2 107.1L430.7 106.0L425.9 105.1L420.8 104.3L415.5 103.7L410.0 103.3L404.4 103.1L398.7 103.0L393.1 103.2L387.5 103.5L382.1 104.0L376.9 104.6L371.9 105.5L367.2 106.5L362.9 107.6L359.0 108.9L355.6 110.3L352.6 111.9L350.2 113.5L348.3 115.1L346.9 116.9L346.2 118.6L346.0 120.4"/><path class="i2" d="M346.0 120.4L346.4 122.2L347.5 123.9L349.1 125.6L351.2 127.3L353.9 128.8L357.1 130.3L360.7 131.7L364.8 132.9L369.3 134.0L374.1 134.9"/><path class="b arr" d="M400.0 185.6L400.0 52.3"/><path class="g" d="M377.0 135.4L379.5 135.7L382.0 136.0L384.5 136.3L387.1 136.5L389.7 136.7L392.4 136.8L395.0 136.9L397.7 137.0L400.4 137.0L403.1 137.0L405.7 136.9L408.4 136.8L411.0 136.6L413.7 136.4L416.2 136.2L418.8 135.9L421.3 135.6L423.7 135.3L426.1 134.9L428.4 134.4L430.6 134.0L432.8 133.5L434.9 133.0L436.9 132.4L438.8 131.8L440.6 131.2L442.4 130.5L444.0 129.9L445.5 129.2L446.9 128.4L448.1 127.7L449.3 126.9L450.3 126.2L451.2 125.4L452.0 124.6L452.7 123.7L453.2 122.9L453.6 122.1L453.9 121.2L454.0 120.4L454.0 119.5"/><path class="g dash arr" d="M454.0 119.5L453.8 118.7L453.6 117.9L453.2 117.0L452.6 116.2L452.0 115.4L451.2 114.6L450.3 113.8L449.2 113.0L448.0 112.2L446.8 111.5L445.4 110.8L443.9 110.1L442.2 109.4L440.5 108.8L438.7 108.2L436.8 107.6L434.8 107.0L432.7 106.5L430.5 106.0"/><circle cx="374.1" cy="134.9" r="4.5" class="fi"/><circle cx="425.9" cy="105.1" r="5.5" class="fr"/><circle class="i" cx="560" cy="120" r="54"/><path class="i2" d="M534.1 134.9L539.2 135.7L544.5 136.3L550.0 136.7L555.6 136.9L561.3 137.0L566.9 136.8L572.5 136.5L577.9 136.0L583.1 135.4L588.1 134.5L592.8 133.5L597.1 132.4L601.0 131.1L604.4 129.7L607.4 128.1L609.8 126.5L611.7 124.9L613.1 123.1L613.8 121.4L614.0 119.6"/><path class="i2 dash" d="M614.0 119.6L613.6 117.8L612.5 116.1L610.9 114.4L608.8 112.7L606.1 111.2L602.9 109.7L599.3 108.3L595.2 107.1L590.7 106.0L585.9 105.1L580.8 104.3L575.5 103.7L570.0 103.3L564.4 103.1L558.7 103.0L553.1 103.2L547.5 103.5L542.1 104.0L536.9 104.6L531.9 105.5L527.2 106.5L522.9 107.6L519.0 108.9L515.6 110.3L512.6 111.9L510.2 113.5L508.3 115.1L506.9 116.9L506.2 118.6L506.0 120.4"/><path class="i2" d="M506.0 120.4L506.4 122.2L507.5 123.9L509.1 125.6L511.2 127.3L513.9 128.8L517.1 130.3L520.7 131.7L524.8 132.9L529.3 134.0L534.1 134.9"/><path class="b arr" d="M583.4 152.9L535.8 86.1"/><path class="g arr" d="M558.0 68.5L556.3 68.3L554.5 68.2L552.8 68.3L551.0 68.4L549.2 68.6L547.4 68.8L545.6 69.2L543.9 69.6L542.1 70.1L540.3 70.7L538.6 71.4L536.9 72.1L535.2 72.9L533.5 73.8L531.9 74.8L530.3 75.8L528.7 76.9L527.2 78.0L525.7 79.2L524.3 80.5L523.0 81.8L521.7 83.1L520.4 84.6L519.3 86.0L518.2 87.5L517.2 89.0L516.2 90.6L515.3 92.2L514.5 93.8L513.8 95.4L513.2 97.1L512.6 98.7L512.2 100.4L511.8 102.0L511.5 103.7L511.3 105.4L511.2 107.0L511.1 108.7L511.2 110.3L511.3 111.9L511.6 113.5L511.9 115.0L512.3 116.5L512.8 118.0L513.4 119.5L514.1 120.9L514.8 122.2L515.6 123.5L516.5 124.8L517.5 125.9L518.6 127.1L519.7 128.1L520.9 129.2L522.1 130.1L523.4 131.0L524.8 131.7L526.3 132.5L527.7 133.1L529.3 133.7L530.8 134.2"/><circle cx="560.0" cy="68.7" r="4.5" class="fi"/><circle cx="534.1" cy="134.9" r="5.5" class="fr"/><circle class="i" cx="720" cy="120" r="54"/><path class="i2" d="M694.1 134.9L699.2 135.7L704.5 136.3L710.0 136.7L715.6 136.9L721.3 137.0L726.9 136.8L732.5 136.5L737.9 136.0L743.1 135.4L748.1 134.5L752.8 133.5L757.1 132.4L761.0 131.1L764.4 129.7L767.4 128.1L769.8 126.5L771.7 124.9L773.1 123.1L773.8 121.4L774.0 119.6"/><path class="i2 dash" d="M774.0 119.6L773.6 117.8L772.5 116.1L770.9 114.4L768.8 112.7L766.1 111.2L762.9 109.7L759.3 108.3L755.2 107.1L750.7 106.0L745.9 105.1L740.8 104.3L735.5 103.7L730.0 103.3L724.4 103.1L718.7 103.0L713.1 103.2L707.5 103.5L702.1 104.0L696.9 104.6L691.9 105.5L687.2 106.5L682.9 107.6L679.0 108.9L675.6 110.3L672.6 111.9L670.2 113.5L668.3 115.1L666.9 116.9L666.2 118.6L666.0 120.4"/><path class="i2" d="M666.0 120.4L666.4 122.2L667.5 123.9L669.1 125.6L671.2 127.3L673.9 128.8L677.1 130.3L680.7 131.7L684.8 132.9L689.3 134.0L694.1 134.9"/><path class="b arr" d="M720.0 185.6L720.0 52.3"/><path class="g arr" d="M697.0 135.4L698.2 135.5L699.3 135.7L700.5 135.8L701.7 136.0L702.9 136.1L704.1 136.2L705.3 136.3L706.5 136.5L707.8 136.5L709.0 136.6L710.3 136.7L711.5 136.8L712.8 136.8L714.0 136.9L715.3 136.9L716.6 137.0L717.8 137.0L719.1 137.0L720.4 137.0L721.6 137.0L722.9 137.0L724.2 136.9L725.4 136.9L726.7 136.9L728.0 136.8L729.2 136.7L730.5 136.7L731.7 136.6L732.9 136.5L734.2 136.4L735.4 136.3L736.6 136.2L737.8 136.0L739.0 135.9L740.2 135.8L741.4 135.6L742.5 135.4L743.7 135.3L744.8 135.1L745.9 134.9L747.0 134.7L748.1 134.5L749.2 134.3L750.2 134.1L751.3 133.8L752.3 133.6L753.3 133.4L754.3 133.1L755.3 132.9L756.2 132.6L757.2 132.3L758.1 132.0L759.0 131.8L759.8 131.5L760.7 131.2L761.5 130.9L762.3 130.6L763.1 130.2L763.8 129.9L764.6 129.6"/><circle cx="694.1" cy="134.9" r="4.5" class="fi"/><circle cx="767.4" cy="128.1" r="5.5" class="fr"/><circle class="i" cx="880" cy="120" r="54"/><path class="i2" d="M854.1 134.9L859.2 135.7L864.5 136.3L870.0 136.7L875.6 136.9L881.3 137.0L886.9 136.8L892.5 136.5L897.9 136.0L903.1 135.4L908.1 134.5L912.8 133.5L917.1 132.4L921.0 131.1L924.4 129.7L927.4 128.1L929.8 126.5L931.7 124.9L933.1 123.1L933.8 121.4L934.0 119.6"/><path class="i2 dash" d="M934.0 119.6L933.6 117.8L932.5 116.1L930.9 114.4L928.8 112.7L926.1 111.2L922.9 109.7L919.3 108.3L915.2 107.1L910.7 106.0L905.9 105.1L900.8 104.3L895.5 103.7L890.0 103.3L884.4 103.1L878.7 103.0L873.1 103.2L867.5 103.5L862.1 104.0L856.9 104.6L851.9 105.5L847.2 106.5L842.9 107.6L839.0 108.9L835.6 110.3L832.6 111.9L830.2 113.5L828.3 115.1L826.9 116.9L826.2 118.6L826.0 120.4"/><path class="i2" d="M826.0 120.4L826.4 122.2L827.5 123.9L829.1 125.6L831.2 127.3L833.9 128.8L837.1 130.3L840.7 131.7L844.8 132.9L849.3 134.0L854.1 134.9"/><path class="b arr" d="M880.0 185.6L880.0 52.3"/><path class="g arr" d="M857.0 135.4L857.5 135.4L858.0 135.5L858.5 135.6L859.1 135.7L859.6 135.7L860.1 135.8L860.6 135.9L861.1 135.9L861.7 136.0L862.2 136.0L862.7 136.1L863.3 136.2L863.8 136.2L864.3 136.3L864.9 136.3L865.4 136.4L866.0 136.4L866.5 136.4L867.1 136.5L867.6 136.5L868.2 136.6L868.7 136.6L869.3 136.6L869.8 136.7L870.4 136.7L870.9 136.7L871.5 136.8L872.0 136.8L872.6 136.8L873.1 136.8L873.7 136.9L874.3 136.9L874.8 136.9L875.4 136.9L875.9 136.9L876.5 137.0L877.1 137.0L877.6 137.0L878.2 137.0L878.8 137.0L879.3 137.0L879.9 137.0L880.4 137.0L881.0 137.0L881.6 137.0L882.1 137.0L882.7 137.0L883.3 137.0L883.8 136.9L884.4 136.9L884.9 136.9L885.5 136.9L886.1 136.9L886.6 136.9L887.2 136.8L887.7 136.8L888.3 136.8L888.8 136.8L889.4 136.7L890.0 136.7"/><circle cx="854.1" cy="134.9" r="4.5" class="fi"/><circle cx="895.2" cy="136.3" r="5.5" class="fr"/></g>
+<text class="h c" x="80" y="30" style="font-size:22px">X</text><text class="t c" x="80" y="214">mezzo giro</text><text class="t c" x="80" y="234">attorno a x</text><text class="h c" x="240" y="30" style="font-size:22px">Y</text><text class="t c" x="240" y="214">mezzo giro</text><text class="t c" x="240" y="234">attorno a y</text><text class="h c" x="400" y="30" style="font-size:22px">Z</text><text class="t c" x="400" y="214">mezzo giro</text><text class="t c" x="400" y="234">attorno a z</text><text class="h c" x="560" y="30" style="font-size:22px">H</text><text class="t c" x="560" y="214">mezzo giro</text><text class="t c" x="560" y="234">a metà tra x e z</text><text class="h c" x="720" y="30" style="font-size:22px">S</text><text class="t c" x="720" y="214">un quarto di giro</text><text class="t c" x="720" y="234">attorno a z</text><text class="h c" x="880" y="30" style="font-size:22px">T</text><text class="t c" x="880" y="214">un ottavo di giro</text><text class="t c" x="880" y="234">attorno a z</text></svg>
+<figcaption>Il punto rosso è l’arrivo, l’altro la partenza. In verde la strada, in blu l’asse. $Z$, $S$ e $T$ girano attorno allo stesso asse di angoli via via dimezzati.</figcaption></figure>
+<div class="table"><table>
+<thead><tr><th>Porta</th><th>Matrice</th><th>Asse $\hat n$</th><th>Angolo $\phi$</th><th>Fase $\alpha$</th><th>Che cosa fa</th></tr></thead>
+<tbody>
+<tr><td>$X$</td><td>$\begin{pmatrix}0&1\\1&0\end{pmatrix}$</td><td>$(1,0,0)$</td><td>$180°$</td><td>$90°$</td><td>scambia $|0\rangle$ e $|1\rangle$</td></tr>
+<tr><td>$Y$</td><td>$\begin{pmatrix}0&-i\\i&0\end{pmatrix}$</td><td>$(0,1,0)$</td><td>$180°$</td><td>$90°$</td><td>scambia $|0\rangle$ e $|1\rangle$, $|+\rangle$ e $|-\rangle$</td></tr>
+<tr><td>$Z$</td><td>$\begin{pmatrix}1&0\\0&-1\end{pmatrix}$</td><td>$(0,0,1)$</td><td>$180°$</td><td>$90°$</td><td>scambia $|+\rangle$ e $|-\rangle$</td></tr>
+<tr><td>$H$</td><td>$\frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$</td><td>$\frac{1}{\sqrt2}(1,0,1)$</td><td>$180°$</td><td>$90°$</td><td>scambia $|0\rangle$ e $|+\rangle$, $|1\rangle$ e $|-\rangle$</td></tr>
+<tr><td>$S$</td><td>$\begin{pmatrix}1&0\\0&i\end{pmatrix}$</td><td>$(0,0,1)$</td><td>$90°$</td><td>$45°$</td><td>porta $|+\rangle$ in $|{+i}\rangle$</td></tr>
+<tr><td>$T$</td><td>$\begin{pmatrix}1&0\\0&e^{i\pi/4}\end{pmatrix}$</td><td>$(0,0,1)$</td><td>$45°$</td><td>$22{,}5°$</td><td>due $T$ fanno una $S$</td></tr>
+</tbody></table></div>
+<p>Ogni riga si legge $\op U=e^{i\alpha}\op R_{\hat n}(\phi)$. Con la formula della lezione, che ha il segno $+i$, l’angolo cambia segno. La scrittura non è unica: per $X$ vanno bene sia $\alpha=90°$ con $\op R_x(180°)$, sia $\alpha=-90°$ con $e^{+i\frac\pi2\op\sigma_x}$. Puoi controllare ogni riga con i pulsanti del pannello qui sopra.</p>
+<div class="example"><span class="lab">Esempio: la riga di Hadamard</span>
+<p>Con $\phi=180°$ si ha $\cos\frac\phi2=0$ e $\sin\frac\phi2=1$, quindi $\op R_{\hat n}(180°)=-i\,\hat n\cdot\vec\sigma=-\frac{i}{\sqrt2}(\op\sigma_x+\op\sigma_z)$. La fase $e^{i90°}=i$ cancella il $-i$ e resta $\frac{1}{\sqrt2}(\op\sigma_x+\op\sigma_z)=\frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$.</p></div>
+
+<h3>L’ordine conta</h3>
+<p>Fare prima $\op U_1$ e poi $\op U_2$ dà $\op U_2\op U_1|\psi\rangle$: nel prodotto di matrici si legge da destra a sinistra, perché agisce per prima quella più vicina allo stato. Il risultato è di nuovo un’unitaria, quindi di nuovo un singolo giro. Ma scambiare l’ordine, di solito, dà un giro diverso. Non è una stranezza quantistica: succede a qualunque oggetto. Prova con un libro.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 330" role="img" aria-label="Un libro ruotato di novanta gradi prima attorno a x e poi attorno a z finisce in una posizione diversa da quella che si ottiene scambiando le due rotazioni">
+<g class="sk"><path class="i2 arr" d="M66.0 254.0L45.1 270.3"/><path class="i2 arr" d="M66.0 254.0L100.1 264.0"/><path class="i2 arr" d="M66.0 254.0L66.0 218.9"/><path class="i fp" d="M205.2 132.1L260.8 148.5L214.8 184.4L159.2 168.1z"/><path class="r" d="M184.5 166.1L213.0 143.8L237.8 151.1" style="stroke-width:4"/><path class="r" d="M199.9 154.1L218.7 159.6" style="stroke-width:4"/><path class="i " d="M260.8 163.9L260.8 148.5L214.8 184.4L214.8 199.9z" style="fill:var(--paper)"/><path class="i2" d="M260.8 158.9L214.8 194.8"/><path class="i2" d="M260.8 153.5L214.8 189.4"/><path class="i " d="M159.2 183.5L159.2 168.1L214.8 184.4L214.8 199.9z" style="fill:var(--paper)"/><path class="i2" d="M159.2 178.5L214.8 194.8"/><path class="i2" d="M159.2 173.1L214.8 189.4"/><path class="i fp" d="M550.5 96.8L550.5 39.6L504.5 75.6L504.5 132.8z"/><path class="i2" d="M550.5 96.8L504.5 75.6M504.5 132.8L550.5 39.6"/><path class="i " d="M550.5 39.6L535.5 35.2L489.5 71.2L504.5 75.6z" style="fill:var(--paper)"/><path class="i2" d="M545.6 38.2L499.6 74.2"/><path class="i2" d="M540.4 36.7L494.4 72.6"/><path class="i " d="M504.5 132.8L489.5 128.4L489.5 71.2L504.5 75.6z" style="fill:var(--paper)"/><path class="i2" d="M499.6 131.3L499.6 74.2"/><path class="i2" d="M494.4 129.8L494.4 72.6"/><path class="i fp" d="M767.9 105.1L767.9 48.0L842.9 70.0L842.9 127.2z"/><path class="r" d="M828.7 106.0L782.1 92.3L782.1 66.9" style="stroke-width:4"/><path class="r" d="M803.5 98.6L803.5 79.3" style="stroke-width:4"/><path class="i " d="M777.1 40.8L767.9 48.0L842.9 70.0L852.1 62.9z" style="fill:var(--paper)"/><path class="i2" d="M774.1 43.1L849.1 65.2"/><path class="i2" d="M770.9 45.7L845.9 67.7"/><path class="i " d="M852.1 120.0L842.9 127.2L842.9 70.0L852.1 62.9z" style="fill:var(--paper)"/><path class="i2" d="M849.1 122.3L849.1 65.2"/><path class="i2" d="M845.9 124.9L845.9 67.7"/><path class="i2 arr" d="M288 150L432 98"/><path class="i2 arr" d="M604 84H728"/><path class="i fp" d="M465.5 244.6L499.5 217.9L574.5 240.0L540.5 266.6z"/><path class="r" d="M536.4 254.5L489.8 240.8L505.0 229.0" style="stroke-width:4"/><path class="r" d="M511.2 247.1L522.7 238.1" style="stroke-width:4"/><path class="i fb" d="M465.5 260.0L465.5 244.6L540.5 266.6L540.5 282.1z"/><path class="i " d="M540.5 282.1L540.5 266.6L574.5 240.0L574.5 255.4z" style="fill:var(--paper)"/><path class="i2" d="M540.5 277.0L574.5 250.4"/><path class="i2" d="M540.5 271.6L574.5 245.0"/><path class="i fp" d="M800.5 304.1L834.5 277.5L834.5 200.3L800.5 226.9z"/><path class="i2" d="M800.5 304.1L834.5 200.3M800.5 226.9L834.5 277.5"/><path class="i fb" d="M800.5 304.1L785.5 299.7L785.5 222.5L800.5 226.9z"/><path class="i " d="M800.5 226.9L785.5 222.5L819.5 195.9L834.5 200.3z" style="fill:var(--paper)"/><path class="i2" d="M795.6 225.5L829.6 198.9"/><path class="i2" d="M790.4 223.9L824.4 197.3"/><path class="i2 arr" d="M288 182L432 236"/><path class="i2 arr" d="M604 250H728"/></g>
+<text class="m c" x="38" y="282"><tspan class="mi">x</tspan></text><text class="m c" x="111" y="273"><tspan class="mi">y</tspan></text><text class="m c" x="66" y="214"><tspan class="mi">z</tspan></text><text class="t c" x="346" y="96"></text><text class="t c" x="666" y="72">90° attorno a z</text><text class="t c" x="352" y="92">90° attorno a x</text><text class="t c" x="346" y="238"></text><text class="t c" x="666" y="238">90° attorno a x</text><text class="t c" x="352" y="256">90° attorno a z</text><text class="h c" x="210" y="116">all’inizio</text><text class="h c" x="916" y="90" style="font-size:15px">arrivo 1</text><text class="h c" x="916" y="256" style="font-size:15px">arrivo 2</text></svg>
+<figcaption>Lo stesso libro, gli stessi due quarti di giro attorno ad assi fissi nella stanza. Scambiando l’ordine si arriva in due posizioni diverse. La F è sulla copertina, la X sul retro, il blu è il dorso.</figcaption></figure>
+<div class="bench" data-w="c05-ordine" id="p-ordine">
+<h3>Due rotazioni, due ordini</h3>
+<p>Scegli due rotazioni. A sinistra agisce prima A, a destra prima B. Il punto bianco è la partenza, la freccia gialla l’arrivo.</p>
+<ol class="try">
+<li>$\op R_x(90°)$ e $\op R_z(90°)$ da $|0\rangle$: in un ordine arrivi a $|+\rangle$, nell’altro a $|{-i}\rangle$. In entrambi i casi l’insieme è un solo giro di 120°, ma attorno ad assi diversi.</li>
+<li>Scegli due rotazioni attorno allo stesso asse, per esempio $\op R_z(90°)$ e $Z$: l’ordine non conta.</li>
+<li>Prova $X$ e $Z$. Le matrici non commutano, eppure gli arrivi coincidono per ogni stato. Leggi il messaggio: c’entra la fase globale.</li>
+</ol></div>
+</section>
+
+<section id="matrice-densita">
+<h2>Trasformare uno stato misto</h2>
+<p>Se la sorgente è imperfetta lo stato è una <span class="gl" data-g="matrice-densita">matrice densità</span> $\op\rho$, non un ket. Come si trasforma? Un’unitaria da sola non basta: ne servono due, una per lato.</p>
+
+<figure class="fx" data-name="Unitaria su una matrice densità">
+<div class="fx-tex">\sy{r1}{\op\rho\,'}=\sy{u}{\op U}\;\sy{r}{\op\rho}\;\sy{d}{\op U^\dagger}</div>
+<figcaption>“Dentro $\op\rho$ ci sono ket e bra: $\op U$ trasforma i ket, $\op U^\dagger$ trasforma i bra.”</figcaption>
+<dl>
+<dt data-k="r">$\op\rho$</dt><dd>lo stato prima, puro o misto</dd>
+<dt data-k="u">$\op U$</dt><dd>agisce da sinistra, sui ket</dd>
+<dt data-k="d">$\op U^\dagger$</dt><dd>agisce da destra, sui bra. È anche ciò che cancella la fase globale: $e^{i\alpha}e^{-i\alpha}=1$</dd>
+<dt data-k="r1">$\op\rho\,'$</dt><dd>lo stato dopo: ancora hermitiano, positivo e con traccia 1</dd>
+</dl></figure>
+
+<p>Sulla palla di Bloch non cambia niente rispetto a prima: il vettore $\vec r$ gira, e la sua lunghezza resta la stessa. Quindi un’unitaria non può rendere puro uno stato misto, né il contrario. In particolare lo stato di puro rumore, $\op\rho=\frac12\id$, sta al centro e resta lì qualunque cosa tu faccia.</p>
+<div class="example"><span class="lab">Esempio</span>
+<p>Una sorgente emette $|0\rangle$ tre volte su quattro e $|1\rangle$ una volta su quattro: $\op\rho=\begin{pmatrix}\frac34&0\\0&\frac14\end{pmatrix}$, con $\vec r=(0,0,\frac12)$. Dopo la porta $H$ diventa $\begin{pmatrix}\frac12&\frac14\\\frac14&\frac12\end{pmatrix}$, con $\vec r=(\frac12,0,0)$. Gli autovalori sono ancora $\frac34$ e $\frac14$, la purezza ancora $0{,}625$. Sono comparse delle <span class="gl" data-g="coerenza">coerenze</span>, ma l’incertezza sulla sorgente è rimasta tutta.</p></div>
+
+<div class="bench" data-w="c05-rho" id="p-rho">
+<h3>La matrice cambia, la purezza no</h3>
+<p>Ogni disco è un elemento della matrice: l’area è il modulo, il colore e la lancetta sono la fase. Al centro lo stesso stato come vettore nella palla.</p>
+<ol class="try">
+<li>Applica $Z$: i dischi sulla diagonale restano fermi, quelli fuori girano di mezzo giro.</li>
+<li>Applica $H$: diagonale e fuori diagonale si scambiano informazione. Autovalori e purezza restano identici.</li>
+<li>Accorcia il vettore fino a zero. Nessuna porta riesce più a cambiare la matrice.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: perché $\op U\op\rho\,\op U^\dagger$, e che cosa si conserva</summary>
+<p><strong>L’idea.</strong> Una matrice densità è una lista di stati con le loro probabilità. Si trasforma ogni stato della lista. Le probabilità con cui la sorgente sceglie non c’entrano con quello che succede dopo.</p>
+<ol class="steps">
+<li>$$\op\rho=\sum_ip_i\,|\psi_i\rangle\langle\psi_i|$$ la sorgente emette $|\psi_i\rangle$ con probabilità $p_i$ (<a href="04-stati-misti.html">capitolo 4</a>)</li>
+<li>$$\op\rho\,'=\sum_ip_i\,\op U|\psi_i\rangle\langle\psi_i|\op U^\dagger=\op U\op\rho\,\op U^\dagger$$ ogni ket diventa $\op U|\psi_i\rangle$, ogni bra $\langle\psi_i|\op U^\dagger$. $\op U$ non dipende da $i$ e si porta fuori dalla somma</li>
+<li>$$\Tr\op\rho\,'=\Tr[\op U^\dagger\op U\op\rho]=\Tr\op\rho=1$$ la traccia non cambia se si fa scorrere in cerchio l’ordine dei fattori</li>
+<li>$$\Tr\op\rho\,'^{\,2}=\Tr[\op U\op\rho\,\op U^\dagger\op U\op\rho\,\op U^\dagger]=\Tr\op\rho^{\,2}$$ al centro compare $\op U^\dagger\op U=\id$, poi di nuovo la traccia ciclica: la purezza si conserva</li>
+<li>$$\op\rho|k\rangle=\lambda_k|k\rangle\ \Rightarrow\ \op\rho\,'\bigl(\op U|k\rangle\bigr)=\op U\op\rho|k\rangle=\lambda_k\bigl(\op U|k\rangle\bigr)$$ gli autovettori ruotano, gli autovalori restano</li>
+</ol>
+</details>
+
+<details class="proof"><summary>L’homework 0.2, esercizio 1: distanze e angoli sulla sfera</summary>
+<p><strong>Il testo.</strong> Due stati puri hanno matrici densità $\op\rho_1=|\phi\rangle\langle\phi|=\frac12(\id+\vec r\cdot\vec\sigma)$ e $\op\rho_2=|\psi\rangle\langle\psi|=\frac12(\id+\vec s\cdot\vec\sigma)$. Si chiede di scrivere $|\langle\psi|\phi\rangle|^2$ con $\vec r$ e $\vec s$, di dimostrare che punti antipodali sono stati ortogonali e viceversa, e di calcolare gli esiti di $\op\sigma_z$ e $\op\sigma_y$ sullo stato misto $\vec r=r\,(0,\frac{1}{\sqrt2},\frac{1}{\sqrt2})$.</p>
+<p><strong>L’idea.</strong> Un numero è la traccia di se stesso. Dentro la traccia si può cambiare l’ordine, e i due stati si ricompongono in $\op\rho_1$ e $\op\rho_2$.</p>
+<ol class="steps">
+<li>$$|\langle\psi|\phi\rangle|^2=\Tr[\langle\psi|\phi\rangle\langle\phi|\psi\rangle]=\Tr[\op\rho_1\op\rho_2]$$ si porta $|\psi\rangle$ in fondo a sinistra con la proprietà ciclica</li>
+<li>$$\Tr[\op\rho_1\op\rho_2]=\tfrac14\Bigl(\Tr\id+\Tr[\vec r\cdot\vec\sigma]+\Tr[\vec s\cdot\vec\sigma]+\Tr[(\vec r\cdot\vec\sigma)(\vec s\cdot\vec\sigma)]\Bigr)$$ si aprono i prodotti</li>
+<li>$$=\tfrac14\bigl(2+0+0+2\,\vec r\cdot\vec s\bigr)=\frac{1+\vec r\cdot\vec s}{2}$$ le Pauli hanno traccia zero, e $(\vec r\cdot\vec\sigma)(\vec s\cdot\vec\sigma)=(\vec r\cdot\vec s)\,\id+i(\vec r\times\vec s)\cdot\vec\sigma$</li>
+<li>$$\vec s=-\vec r\ \Rightarrow\ \vec r\cdot\vec s=-1\ \Rightarrow\ \langle\psi|\phi\rangle=0$$ punti antipodali, stati ortogonali. Si usa $|\vec r|=1$</li>
+<li>$$\langle\psi|\phi\rangle=0\ \Rightarrow\ |\vec r+\vec s|^2=1+1+2\,\vec r\cdot\vec s=2-2=0\ \Rightarrow\ \vec s=-\vec r$$ stati ortogonali, punti antipodali</li>
+<li>$$P_{\pm}(\hat n)=\frac{1\pm\hat n\cdot\vec r}{2}\ \Rightarrow\ \op\sigma_z:\ \frac{1\pm r/\sqrt2}{2},\qquad\op\sigma_y:\ \frac{1\pm r/\sqrt2}{2}$$ stessa formula, ora con uno stato misto. Le due misure danno le stesse probabilità perché $r_y=r_z$. Con $r=0{,}8$: $0{,}783$ e $0{,}217$</li>
+</ol>
+<p><strong>Il legame con questo capitolo.</strong> Le unitarie conservano $|\langle\psi|\phi\rangle|^2$, quindi conservano $\vec r\cdot\vec s$, cioè tutti gli angoli sulla sfera: la possono muovere soltanto in modo rigido, senza deformarla.</p>
+<div class="fix"><span class="lab">Correzione alle soluzioni</span>
+<p>Nell’ultimo punto il testo chiede $\op\sigma_z$ e $\op\sigma_y$, ma le soluzioni distribuite calcolano le probabilità di $|\pm\rangle$, cioè di $\op\sigma_x$, e trovano $\frac12$. Il numero è giusto per quella misura, che però non era richiesta.</p></div>
+</details>
+</section>
+
+<section id="chi-e-chi">
+<h2>Stato, osservabile, unitaria: tre mestieri diversi</h2>
+<p>A questo punto abbiamo tre specie di matrici 2×2, e prese sulla carta si somigliano. Tenerle distinte è metà del corso.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 276" role="img" aria-label="Tre sfere: uno stato è un punto nella palla, un’osservabile è un asse con un esito scritto a ogni estremo, un’unitaria è un giro della palla attorno a un asse">
+<g class="sk"><circle class="i" cx="170" cy="128" r="84"/><path class="i2" d="M129.7 151.2L137.7 152.4L145.9 153.3L154.5 154.0L163.2 154.3L172.0 154.4L180.7 154.2L189.4 153.7L197.8 152.9L206.0 151.9L213.7 150.6L221.0 149.0L227.7 147.2L233.7 145.2L239.1 143.0L243.7 140.7L247.5 138.2L250.5 135.6L252.6 132.9L253.7 130.1L254.0 127.4"/><path class="i2 dash" d="M254.0 127.4L253.3 124.6L251.7 121.9L249.3 119.2L245.9 116.7L241.7 114.3L236.8 112.0L231.1 109.9L224.7 108.0L217.8 106.3L210.3 104.8L202.3 103.6L194.1 102.7L185.5 102.0L176.8 101.7L168.0 101.6L159.3 101.8L150.6 102.3L142.2 103.1L134.0 104.1L126.3 105.4L119.0 107.0L112.3 108.8L106.3 110.8L100.9 113.0L96.3 115.3L92.5 117.8L89.5 120.4L87.4 123.1L86.3 125.9L86.0 128.6"/><path class="i2" d="M86.0 128.6L86.7 131.4L88.3 134.1L90.7 136.8L94.1 139.3L98.3 141.7L103.2 144.0L108.9 146.1L115.3 148.0L122.2 149.7L129.7 151.2"/><path class="r arr" d="M170.0 128.0L197.1 103.7"/><circle cx="198.8" cy="102.2" r="5" class="fr"/><circle class="i" cx="480" cy="128" r="84"/><path class="i2" d="M439.7 151.2L447.7 152.4L455.9 153.3L464.5 154.0L473.2 154.3L482.0 154.4L490.7 154.2L499.4 153.7L507.8 152.9L516.0 151.9L523.7 150.6L531.0 149.0L537.7 147.2L543.7 145.2L549.1 143.0L553.7 140.7L557.5 138.2L560.5 135.6L562.6 132.9L563.7 130.1L564.0 127.4"/><path class="i2 dash" d="M564.0 127.4L563.3 124.6L561.7 121.9L559.3 119.2L555.9 116.7L551.7 114.3L546.8 112.0L541.1 109.9L534.7 108.0L527.8 106.3L520.3 104.8L512.3 103.6L504.1 102.7L495.5 102.0L486.8 101.7L478.0 101.6L469.3 101.8L460.6 102.3L452.2 103.1L444.0 104.1L436.3 105.4L429.0 107.0L422.3 108.8L416.3 110.8L410.9 113.0L406.3 115.3L402.5 117.8L399.5 120.4L397.4 123.1L396.3 125.9L396.0 128.6"/><path class="i2" d="M396.0 128.6L396.7 131.4L398.3 134.1L400.7 136.8L404.1 139.3L408.3 141.7L413.2 144.0L418.9 146.1L425.3 148.0L432.2 149.7L439.7 151.2"/><path class="b" d="M417.5 207.1L542.5 48.9"/><circle cx="532.1" cy="62.1" r="5.5" class="fb"/><circle cx="427.9" cy="193.9" r="5.5" class="fb"/><circle class="i" cx="790" cy="128" r="84"/><path class="i2" d="M749.7 151.2L757.7 152.4L765.9 153.3L774.5 154.0L783.2 154.3L792.0 154.4L800.7 154.2L809.4 153.7L817.8 152.9L826.0 151.9L833.7 150.6L841.0 149.0L847.7 147.2L853.7 145.2L859.1 143.0L863.7 140.7L867.5 138.2L870.5 135.6L872.6 132.9L873.7 130.1L874.0 127.4"/><path class="i2 dash" d="M874.0 127.4L873.3 124.6L871.7 121.9L869.3 119.2L865.9 116.7L861.7 114.3L856.8 112.0L851.1 109.9L844.7 108.0L837.8 106.3L830.3 104.8L822.3 103.6L814.1 102.7L805.5 102.0L796.8 101.7L788.0 101.6L779.3 101.8L770.6 102.3L762.2 103.1L754.0 104.1L746.3 105.4L739.0 107.0L732.3 108.8L726.3 110.8L720.9 113.0L716.3 115.3L712.5 117.8L709.5 120.4L707.4 123.1L706.3 125.9L706.0 128.6"/><path class="i2" d="M706.0 128.6L706.7 131.4L708.3 134.1L710.7 136.8L714.1 139.3L718.3 141.7L723.2 144.0L728.9 146.1L735.3 148.0L742.2 149.7L749.7 151.2"/><path class="i2" d="M773.6 212.6L808.1 34.8"/><path class="g arr" d="M744.4 124.8L745.9 125.7L747.4 126.5L749.0 127.3L750.5 128.1L752.1 128.9L753.8 129.7L755.4 130.5L757.1 131.2L758.8 131.9L760.5 132.6L762.2 133.3L764.0 133.9L765.8 134.6L767.6 135.2L769.4 135.8L771.2 136.4L773.1 136.9L775.0 137.5L776.8 138.0L778.7 138.5L780.6 139.0L782.5 139.4L784.4 139.8L786.3 140.2L788.3 140.6L790.2 141.0L792.1 141.3L794.1 141.6L796.0 141.9L797.9 142.1L799.9 142.4L801.8 142.6L803.7 142.7L805.6 142.9L807.6 143.0L809.5 143.1L811.4 143.2L813.2 143.3L815.1 143.3L817.0 143.3L818.8 143.3L820.7 143.2L822.5 143.2L824.3 143.1L826.1 142.9L827.8 142.8L829.6 142.6L831.3 142.4L833.0 142.2L834.6 141.9L836.3 141.7L837.9 141.4L839.5 141.0L841.1 140.7L842.6 140.3L844.1 139.9L845.6 139.5L847.1 139.1L848.5 138.6L849.8 138.1"/><path class="g" d="M774.4 197.8L776.2 198.2L778.1 198.5L779.9 198.8L781.7 199.1L783.5 199.4L785.3 199.7L787.1 199.9L788.9 200.1L790.7 200.3L792.5 200.4L794.3 200.6L796.1 200.7L797.9 200.8L799.7 200.8L801.5 200.9L803.2 200.9L804.9 200.9L806.7 200.8L808.4 200.8L810.1 200.7L811.8 200.6L813.4 200.4L815.1 200.3L816.7 200.1L818.3 199.9L819.9 199.7L821.4 199.4L823.0 199.2L824.5 198.9L825.9 198.6L827.4 198.2L828.8 197.9L830.2 197.5L831.6 197.1L832.9 196.6L834.3 196.2L835.5 195.7L836.8 195.2L838.0 194.7L839.2 194.2L840.3 193.6L841.4 193.1L842.5 192.5L843.5 191.9L844.5 191.2L845.5 190.6L846.4 189.9L847.3 189.3L848.1 188.6L848.9 187.8L849.7 187.1L850.4 186.4"/><path class="g dash arr" d="M850.4 186.4L851.1 185.6L851.7 184.8L852.3 184.1L852.8 183.3L853.3 182.4L853.8 181.6L854.2 180.8L854.6 179.9"/></g>
+<text class="m" x="213" y="100"><tspan class="mi">ρ</tspan></text><text class="m" x="216" y="101">ˆ</text><text class="fb" x="552" y="59">esito +1</text><text class="fb e" x="408" y="209">esito −1</text><text class="h c" x="170" y="244">Stato: un punto della palla</text><text class="h c" x="480" y="244">Osservabile: un asse</text><text class="h c" x="790" y="244">Unitaria: un giro della palla</text><text class="t c" x="170" y="266">dice com’è il sistema</text><text class="t c" x="480" y="266">dice che cosa gli chiedi</text><text class="t c" x="790" y="266">dice che cosa gli succede</text></svg>
+<figcaption>Per un qubit ognuna ha la sua immagine: un punto, un asse, un giro.</figcaption></figure>
+<div class="table"><table>
+<thead><tr><th></th><th>Matrice densità $\op\rho$</th><th>Osservabile $\op A$</th><th>Unitaria $\op U$</th></tr></thead>
+<tbody>
+<tr><td>Risponde a</td><td>in che stato è?</td><td>che cosa misuro?</td><td>che cosa gli succede?</td></tr>
+<tr><td>Condizione</td><td>$\op\rho=\op\rho^\dagger$, positiva, $\Tr\op\rho=1$</td><td>$\op A=\op A^\dagger$</td><td>$\op U^\dagger\op U=\id$</td></tr>
+<tr><td>Autovalori</td><td>tra 0 e 1, somma 1: probabilità</td><td>reali qualsiasi: gli esiti</td><td>$e^{ia_k}$, di modulo 1: fasi</td></tr>
+<tr><td>Per un qubit</td><td>$\frac12(\id+\vec r\cdot\vec\sigma)$ con $|\vec r|\le1$</td><td>$a_0\id+\vec a\cdot\vec\sigma$</td><td>$e^{i\alpha}\op R_{\hat n}(\phi)$</td></tr>
+<tr><td>Come si usa</td><td>si mette nella traccia</td><td>$\langle\op A\rangle=\Tr[\op\rho\op A]$</td><td>$\op\rho$ diventa $\op U\op\rho\,\op U^\dagger$</td></tr>
+</tbody></table></div>
+
+<h3>Moltiplicare per l’osservabile non è misurare</h3>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Misurare $\op A$ vuol dire applicare la matrice $\op A$ allo stato, quindi dopo la misura lo stato è $\op A|\psi\rangle$.</span> È uno scivolone facile, e a lezione è stato segnalato. Se $\op A$ è un’osservabile, il vettore $\op A|\psi\rangle$ non è lo stato di niente. Ciò che ha significato fisico è il <span class="gl" data-g="valor-medio">valor medio</span> $\langle\psi|\op A|\psi\rangle$, insieme agli autovalori (gli esiti) e agli autovettori (gli stati dopo).</p></div>
+<div class="example"><span class="lab">Esempio</span>
+<p>Un’osservabile con esiti 2 e 5: $\op A=2|0\rangle\langle0|+5|1\rangle\langle1|$. Su $|+\rangle$ si ha $\op A|+\rangle=\frac{1}{\sqrt2}\binom25$, che ha lunghezza al quadrato $\frac{4+25}{2}=14{,}5$: non è uno stato. La misura vera dà 2 e lascia $|0\rangle$, oppure 5 e lascia $|1\rangle$, metà e metà. Il valor medio è $3{,}5$.</p></div>
+<p>E se $\op A$ è una matrice di Pauli? Allora è insidioso, perché è hermitiana <em>e</em> unitaria, $\op\sigma_k^\dagger=\op\sigma_k=\op\sigma_k^{-1}$, quindi $\op\sigma_k|\psi\rangle$ è uno stato vero. È però lo stato dopo la <em>porta</em>, non dopo la misura. Su $|+\rangle$:</p>
+<ul>
+<li>$\op\sigma_z$ come porta: $\op\sigma_z|+\rangle=|-\rangle$, sempre, e applicandola di nuovo si torna a $|+\rangle$;</li>
+<li>$\op\sigma_z$ come osservabile: esce $+1$ e resta $|0\rangle$, oppure $-1$ e resta $|1\rangle$, 50 e 50. Mai $|-\rangle$.</li>
+</ul>
+<div class="aula"><span class="lab">In aula</span>
+<p>“For Pauli we need to specify if it is an observable or a rotation”. La stessa lettera può indicare due apparati diversi, come la parola “pesca” può indicare un frutto o uno sport. All’esame dichiaralo sempre.</p></div>
+<div class="bench" data-w="c05-porta" id="p-porta">
+<h3>Porta o misura?</h3>
+<p>Lo stesso operatore, lo stesso stato preparato (punta bianca). A sinistra l’operatore agisce, a destra interroga.</p>
+<ol class="try">
+<li>$\op\sigma_z$ su $|+\rangle$. A sinistra arrivi sempre a $|-\rangle$, e con un secondo clic torni indietro. A destra finisci a un polo, ogni volta a caso.</li>
+<li>Scegli $0{,}6|0\rangle+0{,}8|1\rangle$ e misura 100 copie: circa 36 volte $+1$ e 64 volte $-1$, con media vicina a $-0{,}28$. Nessuna singola misura dà mai $-0{,}28$.</li>
+<li>Metti lo stato su $|0\rangle$ con $\op\sigma_z$: porta e misura lo lasciano entrambe dov’è. È un autostato, l’unico caso in cui i due mestieri non si distinguono.</li>
+</ol></div>
+<details class="proof"><summary>Quali operatori fanno entrambi i mestieri</summary>
+<p><strong>L’idea.</strong> Un hermitiano ha autovalori reali, un unitario li ha di modulo 1. I numeri reali di modulo 1 sono solo due.</p>
+<ol class="steps">
+<li>$$\op A=\op A^\dagger\ \text{ e }\ \op A^\dagger\op A=\id\ \Rightarrow\ \op A^2=\id$$ si sostituisce la prima condizione nella seconda</li>
+<li>$$\op A|a\rangle=a|a\rangle\ \Rightarrow\ a^2=1\ \Rightarrow\ a=\pm1$$ applicando $\op A$ due volte a un autovettore</li>
+<li>$$\op A=\pm\id\quad\text{oppure}\quad\op A=\hat n\cdot\vec\sigma$$ per un qubit: o i due autovalori sono uguali, e allora $\op A$ è $\pm$ l’identità, o sono $+1$ e $-1$, e allora è la Pauli lungo un asse $\hat n$</li>
+</ol>
+<p>L’identità, con segno $+$ o $-$, è il caso banale: come porta non gira niente, come osservabile risponde sempre lo stesso numero. Tutti gli altri come porte sono mezzi giri, $\hat n\cdot\vec\sigma=i\,\op R_{\hat n}(180°)$, e come osservabili sono domande con risposte $\pm1$. Hadamard è uno di questi, con $\hat n=\frac{1}{\sqrt2}(1,0,1)$.</p>
+</details>
+<div class="quiz"><p class="q">Un qubit è in $|0\rangle$ e misuri $\op\sigma_x$. In che stato lo trovi dopo?</p>
+<ul>
+<li>In $|1\rangle$, perché $\op\sigma_x|0\rangle=|1\rangle$<span class="why">Questo è l’effetto della porta $X$. La misura porta sempre su un autovettore di $\op\sigma_x$, e $|1\rangle$ non lo è.</span></li>
+<li data-ok>In $|+\rangle$ o in $|-\rangle$, con probabilità $\frac12$ ciascuno<span class="why">Sono gli autovettori di $\op\sigma_x$, con esiti $+1$ e $-1$, e $|\langle\pm|0\rangle|^2=\frac12$.</span></li>
+<li>Ancora in $|0\rangle$, con esito medio 0<span class="why">Il valor medio è davvero 0, ma è la media su tante copie. In ogni singola misura esce $+1$ o $-1$, e lo stato cambia.</span></li>
+</ul></div>
+</section>
+
+<section id="incompatibili">
+<h2>Domande che si escludono</h2>
+<p>Nel <a href="02-qubit.html#collasso">capitolo 2</a> una catena di magneti ci aveva lasciato una sorpresa: selezioni gli atomi “su” lungo z, li fai passare in un magnete lungo x, e tornando a z metà risultano “giù”. La domanda su x ha cancellato la risposta su z. Vale la pena di ripetere il gioco con calma, su un solo qubit interrogato molte volte.</p>
+<div class="bench" data-w="c05-alternate" id="p-alternate">
+<h3>Due domande a turno</h3>
+<p>Lo stesso qubit viene misurato di continuo. A chiede sempre “su o giù lungo z?”, B chiede lungo un asse inclinato. Il nastro in basso registra gli esiti: una linea tra due risposte di A dice se si è ripetuta.</p>
+<ol class="try">
+<li>Solo A: dopo la prima misura la risposta non cambia più. Le misure sono ripetibili.</li>
+<li>Alterna A e B con assi a 90° (cioè $\op\sigma_z$ e $\op\sigma_x$) e fai 200 misure: A ripete la propria risposta metà delle volte. Ogni B la azzera.</li>
+<li>Porta l’angolo a 60°: la previsione è 62,5%. A 0° le due domande sono la stessa, e l’accordo torna al 100%.</li>
+</ol></div>
+<p>La curva del pannello è la regola di Born usata due volte. Da un estremo di A si finisce sull’estremo vicino di B con probabilità $\cos^2\frac\delta2$ e su quello lontano con $\sin^2\frac\delta2$, dove $\delta$ è l’angolo tra gli assi. Per tornare alla stessa risposta di A la seconda probabilità è uguale alla prima, quindi in tutto $\cos^4\frac\delta2+\sin^4\frac\delta2=1-\frac12\sin^2\delta$.</p>
+<p>Due osservabili si dicono <strong><span class="gl" data-g="incompatibili">incompatibili</span></strong> (<i>incompatible observables</i>) quando non esiste una base di stati in cui <em>entrambe</em> abbiano risposta certa. Per $\op\sigma_z$ e $\op\sigma_x$ si vede nel disegno.</p>
+<figure class="fig"><svg viewBox="0 0 680 274" role="img" aria-label="La freccia zero ha ombre uguali su più e su meno: sulla sfera il polo nord è equidistante dai due estremi dell’asse x">
+<g class="sk"><circle class="i2" cx="150" cy="128" r="96" style="opacity:.6"/><path class="b arr" d="M150.0 128.0L246.0 128.0"/><path class="b arr" d="M150.0 128.0L150.0 32.0"/><path class="r arr" d="M150.0 128.0L217.9 60.1"/><path class="r arr" d="M150.0 128.0L217.9 195.9"/><path class="i2 dash" d="M246.0 128.0L198.0 80.0"/><path class="i2 dash" d="M246.0 128.0L198.0 176.0"/><circle class="i" cx="500" cy="128" r="96"/><path class="i2" d="M454.0 154.5L463.0 155.9L472.5 156.9L482.3 157.7L492.2 158.1L502.3 158.2L512.3 158.0L522.2 157.4L531.8 156.5L541.1 155.3L549.9 153.8L558.2 152.0L565.9 150.0L572.8 147.7L579.0 145.2L584.2 142.5L588.6 139.6L592.0 136.7L594.3 133.6L595.7 130.4L596.0 127.3"/><path class="i2 dash" d="M596.0 127.3L595.2 124.1L593.4 121.0L590.6 118.0L586.8 115.1L582.0 112.3L576.3 109.7L569.8 107.3L562.5 105.1L554.6 103.2L546.0 101.5L537.0 100.1L527.5 99.1L517.7 98.3L507.8 97.9L497.7 97.8L487.7 98.0L477.8 98.6L468.2 99.5L458.9 100.7L450.1 102.2L441.8 104.0L434.1 106.0L427.2 108.3L421.0 110.8L415.8 113.5L411.4 116.4L408.0 119.3L405.7 122.4L404.3 125.6L404.0 128.7"/><path class="i2" d="M404.0 128.7L404.8 131.9L406.6 135.0L409.4 138.0L413.2 140.9L418.0 143.7L423.7 146.3L430.2 148.7L437.5 150.9L445.4 152.8L454.0 154.5"/><path class="b" d="M500.0 219.1L500.0 36.9" style="opacity:.55"/><path class="r" d="M546.0 101.5L454.0 154.5" style="opacity:.55"/><path class="g" d="M496.3 39.3L495.2 40.1L494.2 41.0L493.1 41.9L492.0 42.8L491.0 43.8L489.9 44.9L488.9 46.0L487.8 47.1L486.8 48.3L485.7 49.6L484.7 50.9L483.7 52.2L482.7 53.5L481.7 54.9L480.7 56.4L479.7 57.9L478.8 59.4L477.8 61.0L476.9 62.5L475.9 64.2L475.0 65.9L474.1 67.6L473.2 69.3L472.4 71.1L471.5 72.9L470.7 74.7L469.8 76.6L469.0 78.4L468.2 80.4L467.5 82.3L466.7 84.3L466.0 86.3L465.2 88.3L464.5 90.3L463.9 92.4L463.2 94.5L462.6 96.5L461.9 98.7L461.3 100.8L460.8 102.9L460.2 105.1L459.7 107.3L459.2 109.5L458.7 111.6L458.2 113.8L457.8 116.1L457.4 118.3L457.0 120.5L456.6 122.7L456.2 125.0L455.9 127.2L455.6 129.4L455.3 131.6L455.1 133.9L454.9 136.1L454.7 138.3L454.5 140.5L454.3 142.7L454.2 144.9L454.1 147.1"/><path class="g" d="M503.7 35.0L504.8 34.6L505.8 34.3L506.9 33.9L508.0 33.7L509.0 33.4L510.1 33.3L511.1 33.2L512.2 33.1L513.2 33.1L514.3 33.1L515.3 33.2L516.3 33.4"/><path class="g dash" d="M516.3 33.4L517.3 33.6L518.3 33.9L519.3 34.2L520.3 34.5L521.2 34.9L522.2 35.4L523.1 35.9L524.1 36.5L525.0 37.1L525.9 37.7L526.8 38.5L527.6 39.2L528.5 40.0L529.3 40.9L530.2 41.8L531.0 42.8L531.8 43.8L532.5 44.8L533.3 45.9L534.0 47.1L534.8 48.3L535.5 49.5L536.1 50.8L536.8 52.1L537.4 53.4L538.1 54.8L538.7 56.3L539.2 57.8L539.8 59.3L540.3 60.8L540.8 62.4L541.3 64.1L541.8 65.7L542.2 67.4L542.6 69.2L543.0 70.9L543.4 72.7L543.8 74.6L544.1 76.4L544.4 78.3L544.7 80.2L544.9 82.2L545.1 84.1L545.3 86.1L545.5 88.1L545.7 90.2L545.8 92.2L545.9 94.3"/><circle cx="500.0" cy="36.9" r="5.5" class="fb"/><circle cx="500.0" cy="219.1" r="5.5" class="fb"/><circle cx="454.0" cy="154.5" r="5.5" class="fr"/><circle cx="546.0" cy="101.5" r="5.5" class="fr"/></g>
+<text class="m fb" x="254" y="134">|0⟩</text><text class="m fb c" x="144" y="22">|1⟩</text><text class="m fr" x="223" y="55">|+⟩</text><text class="m fr" x="223" y="215">|−⟩</text><text class="t c" x="150" y="264">nello spazio dei ket: 45° da entrambi</text><text class="m fb c" x="500" y="25">|0⟩</text><text class="m fb c" x="500" y="243">|1⟩</text><text class="m fr c" x="440" y="175">|+⟩</text><text class="m fr" x="558" y="103">|−⟩</text><text class="fg e" x="453" y="84">90°</text><text class="fg" x="545" y="41">90°</text><text class="t c" x="500" y="264">sulla sfera: 90° da entrambi</text></svg>
+<figcaption>Gli stati con risposta certa su z sono i due punti blu, quelli con risposta certa su x i due rossi. Nessun punto è insieme blu e rosso. Anzi, chi sta su un punto blu è alla stessa distanza dai due rossi: la risposta su x è puro caso.</figcaption></figure>
+
+<h3>Il commutatore: quanto conta l’ordine</h3>
+<p>Per scoprire se due osservabili sono compatibili non serve cercare gli autovettori. Basta un conto, lo stesso che abbiamo fatto con il libro: provare i due ordini e guardare la differenza.</p>
+
+<figure class="fx" data-name="Commutatore">
+<div class="fx-tex">\sy{c}{[\op A,\op B]}=\sy{ab}{\op A\op B}\sy{m}{-}\sy{ba}{\op B\op A}</div>
+<figcaption>“Prima un ordine, poi l’altro: che differenza fa?”</figcaption>
+<dl>
+<dt data-k="c">$[\op A,\op B]$</dt><dd>il <em>commutatore</em> (<i>commutator</i>): un’altra matrice, non un numero</dd>
+<dt data-k="ab">$\op A\op B$</dt><dd>prodotto di matrici nel primo ordine</dd>
+<dt data-k="m">$-$</dt><dd>la differenza. Se è la matrice nulla, l’ordine non conta e si dice che commutano</dd>
+<dt data-k="ba">$\op B\op A$</dt><dd>prodotto nell’ordine opposto</dd>
+</dl></figure>
+<div class="key">$$[\op A,\op B]=0\iff\text{esiste una base comune di autovettori}\iff\text{sono compatibili}$$</div>
+<div class="example"><span class="lab">Esempio: le Pauli</span>
+<p>$\op\sigma_x\op\sigma_z=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ e $\op\sigma_z\op\sigma_x=\begin{pmatrix}0&1\\-1&0\end{pmatrix}$. La differenza è $\begin{pmatrix}0&-2\\2&0\end{pmatrix}=-2i\,\op\sigma_y$, che non è zero: incompatibili. In generale $[\hat a\cdot\vec\sigma,\hat b\cdot\vec\sigma]=2i\,(\hat a\times\hat b)\cdot\vec\sigma$ (è il passo 4 della dimostrazione sulle <a href="#rotazioni">rotazioni</a>). Il prodotto vettoriale si annulla solo tra vettori paralleli, quindi due osservabili di un qubit sono compatibili soltanto se chiedono lungo lo stesso asse.</p></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>In entrambi i quaderni si legge $[\op\sigma_x,\op\sigma_z]=-i\op\sigma_y$. Manca un fattore 2: il risultato giusto è $-2i\op\sigma_y$. Senza il 2 la formula vale per gli operatori di spin $\op S_k=\frac12\op\sigma_k$ (con $\hbar=1$), oppure per il solo prodotto $\op\sigma_x\op\sigma_z$.</p></div>
+
+<details class="proof"><summary>Dimostrazione: commutano se e solo se hanno una base comune di autovettori</summary>
+<p><strong>L’idea.</strong> Se l’ordine non conta, applicare $\op B$ a un autovettore di $\op A$ non può portarlo fuori dal suo autovalore. Se a quell’autovalore corrisponde una sola direzione, il vettore è costretto a restare su quella: è un autovettore anche di $\op B$.</p>
+<ol class="steps">
+<li>$$\op A|k\rangle=a_k|k\rangle,\ \op B|k\rangle=b_k|k\rangle\ \Rightarrow\ \op A\op B|k\rangle=a_kb_k|k\rangle=\op B\op A|k\rangle$$ se c’è una base comune, sui suoi vettori i due ordini danno lo stesso risultato, perché i numeri commutano. E se due matrici coincidono su una base sono uguali</li>
+<li>$$\op A\bigl(\op B|a\rangle\bigr)=\op B\op A|a\rangle=a\,\bigl(\op B|a\rangle\bigr)$$ viceversa, supponiamo che commutino e prendiamo un autovettore $|a\rangle$ di $\op A$. Anche $\op B|a\rangle$ è autovettore di $\op A$, con lo stesso autovalore</li>
+<li>$$\op B|a\rangle=b\,|a\rangle$$ se all’autovalore $a$ corrisponde una sola direzione. Quindi $|a\rangle$ è autovettore di entrambi</li>
+<li>$$\op B:\ \mathcal V_a\to\mathcal V_a$$ se invece più vettori indipendenti hanno lo stesso $a$ (autovalore degenere), il passo 2 dice che $\op B$ non esce dallo spazio $\mathcal V_a$ che generano. Dentro $\mathcal V_a$ l’operatore $\op B$ è ancora hermitiano e ha una propria base di autovettori. Per $\op A$ vanno bene tutti, perché in $\mathcal V_a$ ogni vettore è suo autovettore</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\op\sigma_z$ e $3\,\id+2\,\op\sigma_z=\operatorname{diag}(5,1)$ commutano: sono la stessa domanda con le risposte scritte in un altro modo, $+1$ diventa 5 e $-1$ diventa 1.</p>
+</details>
+<div class="quiz"><p class="q">Quale coppia di osservabili si può misurare insieme, con risposta certa per entrambe su una stessa base?</p>
+<ul>
+<li>$\op\sigma_x$ e $\op\sigma_y$<span class="why">$[\op\sigma_x,\op\sigma_y]=2i\,\op\sigma_z$: assi perpendicolari, incompatibilità massima.</span></li>
+<li>$\op\sigma_z$ e $\frac{1}{\sqrt2}(\op\sigma_x+\op\sigma_z)$<span class="why">Gli assi formano 45°. Il commutatore vale $\frac{1}{\sqrt2}[\op\sigma_z,\op\sigma_x]=\sqrt2\,i\,\op\sigma_y$: più piccolo, ma non nullo.</span></li>
+<li data-ok>$\op\sigma_z$ e $|0\rangle\langle0|$<span class="why">$|0\rangle\langle0|=\frac12(\id+\op\sigma_z)$: stesso asse, stessi autovettori $|0\rangle$ e $|1\rangle$. Il commutatore è zero.</span></li>
+</ul></div>
+</section>
+
+<section id="indeterminazione">
+<h2>Il principio di indeterminazione</h2>
+<p>“Incompatibili” è un sì o un no. Il <strong><span class="gl" data-g="indeterminazione">principio di indeterminazione</span></strong> (<i>uncertainty principle</i>) ci mette i numeri. Prima serve una misura di quanto una risposta sia incerta. Prepara molte copie identiche, misura $\op A$ su ciascuna e guarda quanto gli esiti sono sparpagliati attorno alla media: è la <span class="gl" data-g="varianza">deviazione standard</span> della statistica.</p>
+
+<figure class="fx" data-name="Indeterminazione di un’osservabile">
+<div class="fx-tex">\sy{D}{\Delta A}=\sqrt{\sy{q}{\langle\op A^2\rangle}-\sy{m}{\langle\op A\rangle^2}}</div>
+<figcaption>“Media dei quadrati meno quadrato della media, sotto radice.”</figcaption>
+<dl>
+<dt data-k="D">$\Delta A$</dt><dd>quanto sono sparpagliati gli esiti di $\op A$ su molte copie dello stesso stato. Vale zero solo se l’esito è certo</dd>
+<dt data-k="q">$\langle\op A^2\rangle$</dt><dd>media dei quadrati degli esiti</dd>
+<dt data-k="m">$\langle\op A\rangle^2$</dt><dd>quadrato della media degli esiti</dd>
+</dl></figure>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel quaderno di Matteo $\langle\op A^2\rangle-\langle\op A\rangle^2$ è chiamato, giustamente, varianza, ma è indicato con $\Delta A$. Manca un quadrato: la <em>varianza</em> è $(\Delta A)^2$, come scrive Mattia. La differenza conta: se nella disuguaglianza qui sotto mettessi le varianze sarebbe falsa. Per lo stato $\vec r=\frac{1}{\sqrt3}(1,1,1)$ il loro prodotto è $0{,}444$, meno del limite $0{,}577$.</p></div>
+
+<figure class="fx" data-name="Principio di indeterminazione (Robertson)">
+<div class="fx-tex">\sy{a}{\Delta A}\,\sy{b}{\Delta B}\;\sy{g}{\ge}\;\sy{h}{\tfrac12}\,\bigl|\,\sy{m}{\langle}\sy{c}{[\op A,\op B]}\sy{m}{\rangle}\,\bigr|</div>
+<figcaption>“Il prodotto dei due sparpagliamenti non può scendere sotto un limite, che dipende da quanto conta l’ordine.”</figcaption>
+<dl>
+<dt data-k="a">$\Delta A$</dt><dd>sparpagliamento degli esiti che ottieni misurando $\op A$ su una parte delle copie</dd>
+<dt data-k="b">$\Delta B$</dt><dd>sparpagliamento degli esiti che ottieni misurando $\op B$ su <em>altre</em> copie, preparate allo stesso modo</dd>
+<dt data-k="g">$\ge$</dt><dd>vale per ogni stato, puro o misto. L’uguaglianza è possibile solo per alcuni</dd>
+<dt data-k="h">$\frac12$</dt><dd>esce dalla dimostrazione: è il 2 di $\operatorname{Im}z=\frac{z-z^*}{2i}$</dd>
+<dt data-k="c">$[\op A,\op B]$</dt><dd>il commutatore. Se è zero non c’è alcun vincolo</dd>
+<dt data-k="m">$\langle\cdot\rangle$</dt><dd>valor medio sullo stato preparato: il limite può dipendere dallo stato</dd>
+</dl></figure>
+<p>Il caso storico è quello di posizione e impulso, per i quali $[\op x,\op p]=i\hbar$ in ogni stato: $\Delta x\,\Delta p\ge\frac\hbar2$. Lì il limite è una costante, e se un fattore è piccolo l’altro è grande per forza.</p>
+
+<details class="proof"><summary>Dimostrazione: due frecce e un cateto</summary>
+<p><strong>L’idea.</strong> $\Delta A$ e $\Delta B$ sono le lunghezze di due frecce. Il loro prodotto è almeno il modulo del prodotto scalare (Cauchy–Schwarz: l’ombra di una freccia non è più lunga della freccia). Il prodotto scalare è un numero complesso, e la sua parte immaginaria è mezzo commutatore.</p>
+<figure class="fig"><svg viewBox="0 0 680 250" role="img" aria-label="A sinistra due frecce lunghe delta A e delta B, l’ombra dell’una sull’altra non supera la sua lunghezza; a destra il numero complesso z, la cui parte immaginaria è un cateto e quindi non supera il modulo">
+<g class="sk"><path class="b arr" d="M50.0 190.0L270.0 190.0"/><path class="r arr" d="M50.0 190.0L150.4 78.5"/><path class="i2 dash" d="M150.4 78.5L150.4 190.0"/><path class="i2" d="M138 190V178H150"/><path class="g" d="M50 206V214H150V206"/><path class="i2 arr" d="M446 190H640"/><path class="i2 arr" d="M470 206V34"/><path class="i arr" d="M470.0 190.0L562.0 62.0"/><path class="g" d="M562.0 62.0L562.0 190.0"/><path class="i2 dash" d="M562.0 62.0L470.0 62.0"/></g>
+<text class="m fb" x="280" y="196">|<tspan class="mi">f</tspan>⟩, lunga Δ<tspan class="mi">A</tspan></text><text class="m fr c" x="144" y="67">|<tspan class="mi">g</tspan>⟩, lunga Δ<tspan class="mi">B</tspan></text><text class="t c" x="100" y="234">ombra, mai più lunga di Δ<tspan font-style="italic">B</tspan></text><text class="m" x="570" y="56"><tspan class="mi">z</tspan> = ⟨<tspan class="mi">f</tspan>|<tspan class="mi">g</tspan>⟩</text><text class="m fg" x="572" y="132">Im <tspan class="mi">z</tspan></text><text class="m c" x="516" y="214">Re <tspan class="mi">z</tspan></text><text class="t c" x="540" y="238">il cateto è più corto dell’ipotenusa</text></svg>
+<figcaption>I due passi della dimostrazione. A sinistra: il prodotto scalare è “lunghezza di uno per ombra dell’altro”. A destra: la parte immaginaria di un numero complesso non supera il modulo.</figcaption></figure>
+<ol class="steps">
+<li>$$\op A_0=\op A-\langle\op A\rangle\id,\qquad\op B_0=\op B-\langle\op B\rangle\id$$ si sposta lo zero sulla media. I numeri commutano con tutto, quindi $[\op A_0,\op B_0]=[\op A,\op B]$</li>
+<li>$$|f\rangle=\op A_0|\psi\rangle,\quad|g\rangle=\op B_0|\psi\rangle\ \Rightarrow\ \langle f|f\rangle=\langle\op A_0^2\rangle=(\Delta A)^2,\quad\langle g|g\rangle=(\Delta B)^2$$ si usa che $\op A_0$ è hermitiano, e che $\langle(\op A-\langle\op A\rangle)^2\rangle=\langle\op A^2\rangle-\langle\op A\rangle^2$</li>
+<li>$$|h\rangle=|g\rangle-\frac{\langle f|g\rangle}{\langle f|f\rangle}|f\rangle\ \Rightarrow\ 0\le\langle h|h\rangle=\langle g|g\rangle-\frac{|\langle f|g\rangle|^2}{\langle f|f\rangle}$$ Cauchy–Schwarz: a $|g\rangle$ si toglie la sua ombra su $|f\rangle$, e quello che resta ha una lunghezza non negativa. (Se $|f\rangle=0$ entrambi i membri della tesi sono nulli.)</li>
+<li>$$(\Delta A)^2(\Delta B)^2\ge|z|^2,\qquad z=\langle f|g\rangle=\langle\op A_0\op B_0\rangle$$ si moltiplica il passo 3 per $\langle f|f\rangle$</li>
+<li>$$\operatorname{Im}z=\frac{z-z^*}{2i}=\frac{\langle\op A_0\op B_0\rangle-\langle\op B_0\op A_0\rangle}{2i}=\frac{\langle[\op A,\op B]\rangle}{2i}$$ scambiare $f$ e $g$ coniuga il prodotto scalare, quindi $z^*=\langle\op B_0\op A_0\rangle$</li>
+<li>$$(\Delta A)^2(\Delta B)^2\ge|z|^2\ge(\operatorname{Im}z)^2=\tfrac14\bigl|\langle[\op A,\op B]\rangle\bigr|^2$$ si butta via la parte reale, poi si prende la radice</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\op A=\op\sigma_x$, $\op B=\op\sigma_z$, stato $\vec r=\frac{1}{\sqrt3}(1,1,1)$: $\Delta A=\Delta B=0{,}816$, prodotto $0{,}667$. Il numero $z$ vale $-0{,}333-0{,}577\,i$, di modulo $0{,}667$. Buttando la parte reale resta il limite, $0{,}577$. Per uno stato misto la prova è identica, con $\Tr[\op\rho\,\op X^\dagger\op Y]$ al posto del prodotto scalare.</p>
+</details>
+
+<h3>Per un qubit si vede tutto</h3>
+<p>Prendiamo $\op A=\op\sigma_x$ e $\op B=\op\sigma_z$. Il quadrato di una Pauli è l’identità, quindi $\langle\op\sigma_k^2\rangle=1$ sempre, e la media di $\op\sigma_k$ è la coordinata $r_k$ del vettore di Bloch. Perciò $\Delta\sigma_k=\sqrt{1-r_k^2}$. Il commutatore dà $|\langle\op\sigma_y\rangle|=|r_y|$, e la disuguaglianza diventa pura geometria:</p>
+$$\sqrt{(1-r_x^2)(1-r_z^2)}\ \ge\ |r_y| .$$
+<p>Che sia vera si controlla aprendo il prodotto. Con $|\vec r|^2=r_x^2+r_y^2+r_z^2$,</p>
+$$(1-r_x^2)(1-r_z^2)=r_y^2+\underbrace{(1-|\vec r|^2)}_{\ge0}+\underbrace{r_x^2r_z^2}_{\ge0} .$$
+<p>Si supera il limite per due soli motivi: perché lo stato è misto, o perché ha componenti sia lungo x sia lungo z.</p>
+<div class="table"><table>
+<thead><tr><th>Stato</th><th>$\Delta\sigma_x$</th><th>$\Delta\sigma_z$</th><th>Prodotto</th><th>Limite $|r_y|$</th><th>$(\Delta\sigma_x)^2+(\Delta\sigma_z)^2$</th></tr></thead>
+<tbody>
+<tr><td>$|0\rangle$</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>$|+\rangle$</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>$|{+i}\rangle$</td><td>1</td><td>1</td><td>1</td><td>1</td><td>2</td></tr>
+<tr><td>$\vec r=\frac{1}{\sqrt3}(1,1,1)$</td><td>0,816</td><td>0,816</td><td>0,667</td><td>0,577</td><td>1,333</td></tr>
+<tr><td>$\op\rho=\frac12\id$</td><td>1</td><td>1</td><td>1</td><td>0</td><td>2</td></tr>
+</tbody></table></div>
+<p>La prima riga merita attenzione. In $|0\rangle$ il limite è zero, e la disuguaglianza dice solo $0\ge0$. Per i qubit è più espressiva la somma:</p>
+$$(\Delta\sigma_x)^2+(\Delta\sigma_z)^2=2-r_x^2-r_z^2\ \ge\ 1,$$
+<p>perché $r_x^2+r_z^2\le|\vec r|^2\le1$. Questa non è mai banale, e dice la cosa importante: <mark>non esiste uno stato in cui entrambe le risposte siano certe</mark>. Su questo fatto, scritto in bit invece che in varianze, si regge la sicurezza della <a href="12-qkd.html">crittografia quantistica</a>.</p>
+<div class="fix"><span class="lab">Precisazione</span>
+<p>“If a quantity is small the other must be large”, si legge a margine nel quaderno di Matteo. È vero per posizione e impulso. Per un qubit “grande” vuol dire al massimo 1, e il limite dipende dallo stato. La frase resta un buon promemoria se la si legge sulla somma: se $\Delta\sigma_z=0$ allora $\Delta\sigma_x=1$, il massimo possibile.</p></div>
+
+<div class="bench" data-w="c05-indet" id="p-indet">
+<h3>Prova a violarla</h3>
+<p>Trascina lo stato. La barra gialla in alto è il prodotto delle indeterminazioni e non scende mai sotto il segno rosso. Quella in basso è la somma dei quadrati, che non scende mai sotto 1.</p>
+<ol class="try">
+<li>La sfida: rendi certi entrambi gli istogrammi. Per il primo devi andare a un estremo di x, per il secondo a un polo.</li>
+<li>Vai su $|{+i}\rangle$: prodotto e limite valgono 1. Uguaglianza, con la massima incertezza su tutti e due.</li>
+<li>Scegli $(1,1,1)/\sqrt3$ e accorcia il vettore: il limite cala, il prodotto sale da 0,667 verso 1. Il rumore della sorgente aggiunge incertezza, non ne toglie. Da $|{+i}\rangle$ il prodotto è già al massimo, e lì resta.</li>
+<li>Misura 500 + 500 copie: gli sparpagliamenti calcolati dai dati sono quelli previsti.</li>
+</ol></div>
+
+<h3>Che cosa dice davvero, e che cosa no</h3>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Il principio dice che misurare A disturba B, e che con strumenti più delicati si potrebbe fare di meglio.</span> Rileggi la formula: ci sono uno stato e due statistiche, nessuno strumento e nessuna sequenza di misure. $\Delta A$ si ricava da una metà delle copie, $\Delta B$ dall’altra. Nessuna copia viene misurata due volte, quindi niente può averla “disturbata”.</p></div>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 256" role="img" aria-label="Da una sorgente escono copie identiche: su metà si misura A, sull’altra metà si misura B. Il principio di indeterminazione confronta le larghezze dei due istogrammi">
+<g class="sk"><path class="i" d="M20 100H112V160H20z"/><path class="i2" d="M112 106H150"/><path class="i2" d="M112 116H150"/><path class="i2" d="M112 125H150"/><path class="i2" d="M112 135H150"/><path class="i2" d="M112 144H150"/><path class="i2" d="M112 154H150"/><path class="i arr" d="M156 118Q230 70 300 66"/><path class="i arr" d="M156 142Q230 190 300 194"/><path class="b" d="M310 36H412V96H310z"/><path class="r" d="M310 164H412V224H310z"/><path class="i2 arr" d="M412 66H470"/><path class="i2 arr" d="M412 194H470"/><path class="i2" d="M486 96H686"/><path class="i2" d="M486 224H686"/><path class="b" d="M491.0 96.0L494.2 96.0L497.3 96.0L500.5 96.0L503.7 96.0L506.8 96.0L510.0 96.0L513.2 96.0L516.3 96.0L519.5 96.0L522.7 95.9L525.8 95.9L529.0 95.8L532.2 95.6L535.3 95.2L538.5 94.7L541.7 93.8L544.8 92.5L548.0 90.6L551.2 87.9L554.3 84.4L557.5 79.8L560.7 74.3L563.8 67.8L567.0 60.7L570.2 53.2L573.3 46.0L576.5 39.5L579.7 34.4L582.8 31.1L586.0 30.0L589.2 31.1L592.3 34.4L595.5 39.5L598.7 46.0L601.8 53.2L605.0 60.7L608.2 67.8L611.3 74.3L614.5 79.8L617.7 84.4L620.8 87.9L624.0 90.6L627.2 92.5L630.3 93.8L633.5 94.7L636.7 95.2L639.8 95.6L643.0 95.8L646.2 95.9L649.3 95.9L652.5 96.0L655.7 96.0L658.8 96.0L662.0 96.0L665.2 96.0L668.3 96.0L671.5 96.0L674.7 96.0L677.8 96.0L681.0 96.0"/><path class="r" d="M491.0 219.9L494.2 219.2L497.3 218.5L500.5 217.6L503.7 216.7L506.8 215.7L510.0 214.6L513.2 213.3L516.3 212.0L519.5 210.6L522.7 209.1L525.8 207.5L529.0 205.9L532.2 204.1L535.3 202.4L538.5 200.5L541.7 198.7L544.8 196.9L548.0 195.1L551.2 193.3L554.3 191.6L557.5 189.9L560.7 188.4L563.8 187.0L567.0 185.7L570.2 184.6L573.3 183.7L576.5 183.0L579.7 182.4L582.8 182.1L586.0 182.0L589.2 182.1L592.3 182.4L595.5 183.0L598.7 183.7L601.8 184.6L605.0 185.7L608.2 187.0L611.3 188.4L614.5 189.9L617.7 191.6L620.8 193.3L624.0 195.1L627.2 196.9L630.3 198.7L633.5 200.5L636.7 202.4L639.8 204.1L643.0 205.9L646.2 207.5L649.3 209.1L652.5 210.6L655.7 212.0L658.8 213.3L662.0 214.6L665.2 215.7L668.3 216.7L671.5 217.6L674.7 218.5L677.8 219.2L681.0 219.9"/><path class="b arr" d="M569 108H603"/><path class="b arr" d="M603 108H569"/><path class="r arr" d="M542 236H630"/><path class="r arr" d="M630 236H542"/><path class="i" d="M712 40Q732 40 732 80V112Q732 132 750 132Q732 132 732 152V204Q732 236 712 236"/></g>
+<text class="c" x="66" y="126">copie tutte</text><text class="c" x="66" y="146">uguali</text><text class="c" x="361" y="72">misuro <tspan class="mi">A</tspan></text><text class="c" x="361" y="200">misuro <tspan class="mi">B</tspan></text><text class="t c" x="224" y="52">metà</text><text class="t c" x="224" y="212">metà</text><text class="m fb" x="640" y="116">Δ<tspan class="mi">A</tspan></text><text class="m fr" x="662" y="244">Δ<tspan class="mi">B</tspan></text><text class="m" x="762" y="118">Δ<tspan class="mi">A</tspan> Δ<tspan class="mi">B</tspan> ≥ …</text><text class="t" x="762" y="146">parla di questi due</text><text class="t" x="762" y="166">sparpagliamenti</text></svg>
+<figcaption>L’esperimento di cui parla la disuguaglianza. Ogni copia è misurata una volta sola, con apparati perfetti. Lo sparpagliamento era già nella preparazione.</figcaption></figure>
+<p>Il principio è quindi un limite su ciò che si può <em>preparare</em>. Un punto al polo nord è equidistante da est e da ovest: non è che non sappiamo leggere bene la risposta, è che lo stato non ne contiene una. L’equivoco ha radici illustri, perché Heisenberg nel 1927 illustrò l’idea con un microscopio che urta l’elettrone mentre lo osserva. La disuguaglianza dimostrata qui, che Robertson pubblicò nel 1929, parla d’altro.</p>
+<p>Che una misura di B rovini la successiva misura di A è vero anch’esso, e l’hai visto con le domande alternate. Ma è un fatto distinto, descritto dal collasso. Esistono anche disuguaglianze che legano errore e disturbo (Ozawa, 2003), e hanno un’altra forma.</p>
+<div class="quiz"><p class="q">Un laboratorio ha apparati di misura perfetti e prepara sempre lo stesso stato puro. Può ottenere $\Delta\sigma_x=\Delta\sigma_z=0$?</p>
+<ul>
+<li>Sì, se misura $\op\sigma_x$ e $\op\sigma_z$ su copie diverse, così non si disturbano<span class="why">È proprio così che si misurano i due $\Delta$, e la disuguaglianza vale lo stesso. La somma dei quadrati è almeno 1.</span></li>
+<li>Sì, scegliendo uno stato a metà strada tra $|0\rangle$ e $|+\rangle$<span class="why">Lì le due risposte sono abbastanza prevedibili, 85% ciascuna, ma $(\Delta\sigma_x)^2+(\Delta\sigma_z)^2=1$: non si guadagna niente.</span></li>
+<li data-ok>No, nessuna preparazione lo permette<span class="why">Servirebbe un punto con $r_x=\pm1$ e $r_z=\pm1$, cioè a distanza $\sqrt2$ dal centro: fuori dalla sfera.</span></li>
+</ul></div>
+</section>
+
+<section id="lamine">
+<h2>Girare la sfera con un pezzo di cristallo</h2>
+<p>Dove si trova una rotazione della sfera, in laboratorio? Per la polarizzazione è una <strong><span class="gl" data-g="hwp">lamina a mezz’onda</span></strong> (<i>half-wave plate</i>, HWP): un dischetto di cristallo che ritarda di mezzo ciclo la componente perpendicolare al proprio asse. Se l’asse forma un angolo $\theta$ con l’orizzontale, la sua matrice è</p>
+$$\op U_{\lambda/2}(\theta)=\begin{pmatrix}\cos2\theta&\sin2\theta\\\sin2\theta&-\cos2\theta\end{pmatrix}=\sin2\theta\;\op\sigma_x+\cos2\theta\;\op\sigma_z.$$
+<p>Cioè $\hat n_\theta\cdot\vec\sigma$ con $\hat n_\theta=(\sin2\theta,0,\cos2\theta)$. È una Pauli lungo un asse inclinato, quindi un mezzo giro. L’asse sta nel piano x, z a un angolo $2\theta$ dal polo nord, che è $|H\rangle$. A $\theta=0°$ la lamina è la porta $Z$, a $45°$ è la porta $X$, a $22{,}5°$ è Hadamard.</p>
+<figure class="fig"><svg viewBox="0 0 680 264" role="img" aria-label="Una lamina a mezz’onda riflette la polarizzazione rispetto al proprio asse; sulla sfera di Bloch è un mezzo giro attorno a un asse inclinato del doppio">
+<g class="sk"><path class="i2 arr" d="M70 196H306"/><path class="i2 arr" d="M140 210V28"/><path class="b dash" d="M108.9 217.0L279.3 102.1"/><path class="i arr" d="M140.0 196.0L286.7 164.8"/><path class="r arr" d="M140.0 196.0L223.9 71.6"/><path class="g" d="M231.0 176.7L230.6 174.8L230.1 173.0L229.6 171.2L229.1 169.4L228.6 167.6L228.0 165.8L227.3 164.0L226.7 162.3L226.0 160.5L225.2 158.8L224.5 157.1L223.7 155.4L222.8 153.7L222.0 152.0L221.0 150.4L220.1 148.8L219.1 147.2L218.1 145.6L217.1 144.0"/><path class="g" d="M227.0 137.3L225.8 135.5L224.6 133.8L223.3 132.1L222.0 130.4L220.7 128.8L219.3 127.2L217.9 125.6L216.5 124.0L215.0 122.5L213.5 121.0L212.0 119.5L210.4 118.1L208.8 116.7L207.2 115.3L205.6 114.0L203.9 112.7L202.2 111.4L200.5 110.2L198.7 109.0"/><circle class="i" cx="540" cy="124" r="88"/><path class="b dash" d="M443.7 162.9L639.5 83.8"/><path class="i arr" d="M540.0 124.0L575.8 43.6"/><path class="r arr" d="M540.0 124.0L621.6 157.0"/><circle cx="540.0" cy="36.0" r="3.5" class="fi"/><circle cx="628.0" cy="124.0" r="3.5" class="fi"/><circle cx="540.0" cy="212.0" r="3.5" class="fi"/><circle cx="452.0" cy="124.0" r="3.5" class="fi"/><path class="g" d="M560.8 77.4L562.0 77.9L563.2 78.5L564.4 79.2L565.6 79.8L566.7 80.5L567.9 81.2L569.0 82.0L570.1 82.8L571.2 83.6L572.2 84.4L573.3 85.3L574.3 86.2L575.3 87.1L576.2 88.1L577.2 89.0L578.1 90.0L579.0 91.1L579.8 92.1L580.7 93.2L581.5 94.2L582.2 95.4L583.0 96.5L583.7 97.6L584.4 98.8L585.0 100.0L585.7 101.2L586.2 102.4L586.8 103.6L587.3 104.9"/><path class="g" d="M595.5 101.6L596.1 103.1L596.6 104.6L597.1 106.1L597.5 107.6L598.0 109.1L598.3 110.6L598.7 112.2L599.0 113.8L599.2 115.3L599.4 116.9L599.6 118.5L599.7 120.0L599.8 121.6L599.8 123.2L599.8 124.8L599.8 126.4L599.7 128.0L599.6 129.5L599.4 131.1L599.2 132.7L599.0 134.2L598.7 135.8L598.3 137.4L598.0 138.9L597.5 140.4L597.1 141.9L596.6 143.4L596.1 144.9L595.5 146.4"/></g>
+<text class="m c" x="312" y="216"><tspan class="mi">H</tspan></text><text class="m c" x="124" y="38"><tspan class="mi">V</tspan></text><text class="" x="296" y="165">entra</text><text class="fr c" x="225" y="58">esce</text><text class="fb" x="288" y="103">asse della lamina</text><text class="t c" x="170" y="254">in laboratorio: riflessione rispetto all’asse</text><text class="m c" x="540" y="26"><tspan class="mi">H</tspan></text><text class="m c" x="540" y="236"><tspan class="mi">V</tspan></text><text class="m" x="642" y="138"><tspan class="mi">D</tspan></text><text class="m e" x="440" y="130"><tspan class="mi">A</tspan></text><text class="fb e" x="436" y="172">asse</text><text class="t c" x="540" y="254">sulla sfera (piano x, z): mezzo giro</text></svg>
+<figcaption>La stessa lamina vista due volte. In laboratorio riflette la polarizzazione: se entra a $\chi$, esce a $2\theta-\chi$. Sulla sfera, dove gli angoli raddoppiano, è un mezzo giro attorno all’asse della lamina.</figcaption></figure>
+<p>La lamina a quarto d’onda (QWP) ha lo stesso asse, ma gira di un quarto: è quella che porta gli stati fuori dal piano x, z e crea la luce circolare. Con una λ/2 in mezzo a due λ/4 si realizza qualunque rotazione.</p>
+<div class="bench" data-w="c05-lamine" id="p-lamine">
+<h3>Una lamina e un separatore di polarizzazione</h3>
+<p>Il fotone attraversa la lamina, poi un separatore che manda H dritto e V in alto. Accanto, la stessa cosa sulla sfera.</p>
+<ol class="try">
+<li>Entra $|H\rangle$, lamina λ/2 a 22,5°: esce $|D\rangle$, e i rivelatori scattano a metà. È Hadamard.</li>
+<li>Entra $|D\rangle$, stessa lamina: solo D₁. Riporta la lamina a 0°: metà e metà. Girandola hai cambiato la domanda.</li>
+<li>Passa alla λ/4 a 45° con $|H\rangle$ in ingresso: lo stato arriva sull’equatore, in un punto a polarizzazione circolare.</li>
+</ol></div>
+<h3>Girare lo stato o girare la domanda</h3>
+<p>La seconda prova contiene un’idea che userai in ogni laboratorio. Il separatore sa fare una domanda sola: H o V, cioè $\op\sigma_z$. Mettendogli davanti un’unitaria gliene fai fare qualunque altra. Il valor medio dopo la lamina è</p>
+$$\langle\psi_{\text{out}}|\op\sigma_z|\psi_{\text{out}}\rangle=\langle\psi_{\text{in}}|\,\underbrace{\op U^\dagger\op\sigma_z\op U}_{\text{nuova osservabile}}\,|\psi_{\text{in}}\rangle .$$
+<p>Ruotare lo stato e poi misurare $\op\sigma_z$ equivale a lasciare fermo lo stato e misurare $\op U^\dagger\op\sigma_z\op U$. Con la lamina a $22{,}5°$ si ha $H\op\sigma_zH=\op\sigma_x$: l’apparato misura diagonale contro antidiagonale. È così che nel <a href="22-lab-bell.html">laboratorio di Bell</a> e in quello di <a href="23-lab-tomografia.html">tomografia</a> si cambia base girando una ghiera.</p>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li>Ciò che succede a uno stato isolato quando nessuno lo guarda è un’<strong>unitaria</strong>: $\op U^\dagger\op U=\id$. Conserva lunghezze e angoli, e si può disfare.</li>
+<li>Ogni unitaria è $e^{i\op A}$ con $\op A$ hermitiano. Per un qubit è una fase globale per una <strong>rotazione</strong> di $\phi$ attorno a $\hat n$.</li>
+<li>Su uno stato misto agisce da due lati, $\op U\op\rho\,\op U^\dagger$, e non cambia né autovalori né purezza.</li>
+<li>Uno stato è un punto, un’osservabile è un asse, un’unitaria è un giro. $\op A|\psi\rangle$ <strong>non</strong> è lo stato dopo la misura di $\op A$.</li>
+<li>Due osservabili sono compatibili se e solo se commutano. Per i qubit $[\op\sigma_x,\op\sigma_z]=-2i\,\op\sigma_y$.</li>
+<li>$\Delta A\,\Delta B\ge\frac12|\langle[\op A,\op B]\rangle|$ è un limite su ciò che si può <strong>preparare</strong>, non sulla delicatezza degli strumenti.</li>
+</ul>
+<div class="quiz"><p class="q">Hai un qubit nello stato $\op\rho=\frac12\id$ e vorresti portarlo in $|0\rangle\langle0|$. Quale porta usi?</p>
+<ul>
+<li>Hadamard, che trasforma il caso in certezza<span class="why">Lo fa con $|+\rangle$, che è uno stato puro sull’equatore. Il puro rumore è al centro, e i giri non spostano il centro.</span></li>
+<li>Una sequenza abbastanza lunga di rotazioni<span class="why">Un prodotto di unitarie è un’unitaria: conserva gli autovalori, che qui sono $\frac12$ e $\frac12$. Quelli di arrivo sarebbero 1 e 0.</span></li>
+<li data-ok>Nessuna porta ci riesce<span class="why">Le unitarie non purificano. Bisogna misurare il qubit, o metterlo in contatto con un altro sistema: ne parla il <a href="10-canali.html">capitolo 10</a>.</span></li>
+</ul></div>
+<p>Finora il qubit era sempre uno. Nel <a href="06-entanglement.html">prossimo capitolo</a> diventano due, e la domanda “in che stato è il primo?” smette di avere una risposta semplice.</p>
+<p class="sources">Fonti: lezione 5 del 12 marzo 2026 (le torte quantistiche sono nel <a href="07-bell.html">capitolo 7</a>, il prodotto tensore nel <a href="06-entanglement.html">capitolo 6</a>); quaderno di Matteo, foto 18–21; appunti di Mattia, pagine 4 e 6; homework 0.2, esercizio 1. Per approfondire: Nielsen e Chuang, <i>Quantum Computation and Quantum Information</i>, §2.1.9, §2.2.2, riquadro 2.4 e §4.2; H. P. Robertson, <i>Phys. Rev.</i> 34, 163 (1929); H. Maassen e J. Uffink, <i>Phys. Rev. Lett.</i> 60, 1103 (1988), per la versione in bit; M. Ozawa, <i>Phys. Rev. A</i> 67, 042105 (2003); per la rotazione di 360° dei neutroni, H. Rauch e altri, <i>Phys. Lett. A</i> 54, 425 (1975), e S. A. Werner e altri, <i>Phys. Rev. Lett.</i> 35, 1053 (1975).</p>
+</section>
+</main>
+</body>
+</html>

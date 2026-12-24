@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sistemi composti ed entanglement | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/data/gloss-06.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/circuit.js"></script>
+<script src="../js/w/06.js"></script>
+</head>
+<body data-ch="06">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 6, lezioni 5 e 6</p>
+  <h1>Sistemi composti ed entanglement</h1>
+  <p class="lead">Finora un qubit alla volta. Ora ne mettiamo insieme due, e troviamo stati in cui sai tutto quello che c’è da sapere sulla coppia e niente su ciascuno dei due.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>scrivere lo stato e gli operatori di due o più sistemi con il prodotto tensore;</li>
+    <li>calcolare che cosa vede chi ha in mano una parte sola, con la traccia parziale;</li>
+    <li>riconoscere uno stato entangled di due qubit con un conto di una riga;</li>
+    <li>spiegare perché le correlazioni del singoletto non sono quelle di due guanti;</li>
+    <li>dimostrare che l’entanglement non trasmette messaggi.</li>
+  </ul>
+</section>
+
+<section id="possibilita">
+<h2>Due sistemi: le possibilità si moltiplicano</h2>
+<p>Alice ha un qubit nel suo laboratorio, Bob ne ha un altro nel suo. (Alice e Bob sono i nomi tradizionali per i due capi di un esperimento.) Come si descrive la coppia?</p>
+<p>L’homework 0.2 parte da un caso senza niente di quantistico. Una pallina può essere rossa o blu: due possibilità. Con due palline i casi sono quattro: rossa e rossa, rossa e blu, blu e rossa, blu e blu. Con tre palline sono otto. Ogni oggetto in più <em>moltiplica</em> il numero dei casi.</p>
+<figure class="fig"><svg viewBox="0 0 680 274" role="img" aria-label="Albero di tre qubit: ogni livello raddoppia i rami e alla fine le combinazioni sono otto">
+<g class="sk"><path class="b" d="M46 125.5L190 67.5"/><path class="b" d="M46 125.5L190 183.5"/><path class="g" d="M190 67.5L334 38.5"/><path class="g" d="M190 67.5L334 96.5"/><path class="g" d="M190 183.5L334 154.5"/><path class="g" d="M190 183.5L334 212.5"/><path class="i" d="M334 38.5L478 24"/><path class="i" d="M334 38.5L478 53"/><path class="i" d="M334 96.5L478 82"/><path class="i" d="M334 96.5L478 111"/><path class="i" d="M334 154.5L478 140"/><path class="i" d="M334 154.5L478 169"/><path class="i" d="M334 212.5L478 198"/><path class="i" d="M334 212.5L478 227"/><circle class="fb" cx="46" cy="125.5" r="4"/><circle class="fg" cx="190" cy="67.5" r="4"/><circle class="fg" cx="190" cy="183.5" r="4"/><circle class="fi" cx="334" cy="38.5" r="4"/><circle class="fi" cx="334" cy="96.5" r="4"/><circle class="fi" cx="334" cy="154.5" r="4"/><circle class="fi" cx="334" cy="212.5" r="4"/></g>
+<text class="c fb" x="129.51999999999998" y="84.86">0</text><text class="c fb" x="129.51999999999998" y="176.14">1</text><text class="c fg" x="273.52" y="43.67999999999999">0</text><text class="c fg" x="273.52" y="101.32">1</text><text class="c fg" x="273.52" y="159.68">0</text><text class="c fg" x="273.52" y="217.32">1</text><text class="c" x="417.52" y="23.089999999999996">0</text><text class="c" x="417.52" y="63.91">1</text><text class="c" x="417.52" y="81.09">0</text><text class="c" x="417.52" y="121.91">1</text><text class="c" x="417.52" y="139.08999999999997">0</text><text class="c" x="417.52" y="179.91">1</text><text class="c" x="417.52" y="197.08999999999997">0</text><text class="c" x="417.52" y="237.91">1</text><text class="m" x="490" y="30">|000⟩</text><text class="m" x="490" y="59">|001⟩</text><text class="m" x="490" y="88">|010⟩</text><text class="m" x="490" y="117">|011⟩</text><text class="m" x="490" y="146">|100⟩</text><text class="m" x="490" y="175">|101⟩</text><text class="m" x="490" y="204">|110⟩</text><text class="m" x="490" y="233">|111⟩</text><text class="c fb" x="118" y="262">qubit A</text><text class="c fg" x="262" y="262">qubit B</text><text class="c " x="406" y="262">qubit C</text><text class="h c" x="614" y="118">8 rami</text><text class="t c" x="614" y="142">2 · 2 · 2</text>
+</svg><figcaption>Ogni qubit in più raddoppia i rami. Con tre qubit gli stati di base sono 2 · 2 · 2 = 8, mentre 2 + 2 + 2 farebbe 6.</figcaption></figure>
+<p>In meccanica quantistica ogni caso distinguibile diventa una freccia di base, e ogni combinazione di frecce è uno stato possibile (è il principio di sovrapposizione del <a href="02-qubit.html#sovrapposizione">capitolo 2</a>). Una coppia di qubit ha quindi quattro frecce di base e quattro ampiezze. Classicamente i quattro casi sono le <em>uniche</em> possibilità. Per una coppia quantistica sono solo il punto di partenza.</p>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Un qubit ha dimensione 2, quindi due qubit hanno dimensione 2 + 2.</span> Il numero 4 è giusto per caso, perché $2+2=2\times2$. Con tre qubit il caso finisce: $2+2+2=6$, ma le combinazioni sono 8.</p></div>
+</section>
+
+<section id="tensore">
+<h2>Il prodotto tensore</h2>
+<p>Serve un simbolo per dire “questo stato ad Alice e, insieme, quest’altro a Bob”. Il simbolo è $\otimes$, si legge “tensore”, e l’operazione si chiama <strong><span class="gl" data-g="tensore">prodotto tensore</span></strong> (<i>tensor product</i>). Se Alice ha $|0\rangle_A$ e Bob ha $|1\rangle_B$, la coppia è nello stato $|0\rangle_A\otimes|1\rangle_B$. I pedici dicono a chi appartiene il ket. $|0\rangle_A$ e $|0\rangle_B$ sono due stati diversi: descrivono due oggetti diversi, magari in due città diverse.</p>
+<p>Scrivere $\otimes$ ogni volta stanca, perciò si abbrevia. Queste quattro scritture sono la stessa cosa:</p>
+$$|0\rangle_A\otimes|1\rangle_B\;=\;|0\rangle_A|1\rangle_B\;=\;|0,1\rangle_{AB}\;=\;|01\rangle .$$
+<p>Nell’ultima il primo simbolo è sempre di Alice, il secondo di Bob. Per due qubit la base della coppia è $|00\rangle,|01\rangle,|10\rangle,|11\rangle$, in quest’ordine: è l’ordine dei numeri binari da 0 a 3.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 276" role="img" aria-label="Due spazi separati per Alice e Bob e la tabella due per due delle quattro ampiezze della coppia, poi scritta come colonna">
+<rect x="430" y="74" width="140" height="140" style="fill:var(--blue);opacity:0.07"/><g class="sk"><circle class="b" cx="98" cy="142" r="66"/><circle class="g" cx="276" cy="142" r="66"/><rect class="i" x="430" y="74" width="140" height="140"/><path class="i" d="M500 74L500 214"/><path class="i" d="M430 144L570 144"/><path class="i2 arr" d="M592 144H664"/><path class="i" d="M708 52q-16 92 0 184M764 52q16 92 0 184"/></g>
+<text class="m c" x="187" y="150" style="font-size:26px">⊗</text><text class="h c fb" x="98" y="52">Alice</text><text class="h c fg" x="276" y="52">Bob</text><text class="m c" x="98" y="128">|0⟩<tspan dy="5" style="font-size:13px">A</tspan></text><text class="m c" x="276" y="128">|0⟩<tspan dy="5" style="font-size:13px">B</tspan></text><text class="m c" x="98" y="170">|1⟩<tspan dy="5" style="font-size:13px">A</tspan></text><text class="m c" x="276" y="170">|1⟩<tspan dy="5" style="font-size:13px">B</tspan></text><text class="m c fb" x="404" y="116">|0⟩<tspan dy="5" style="font-size:13px">A</tspan></text><text class="m c fg" x="465" y="62">|0⟩<tspan dy="5" style="font-size:13px">B</tspan></text><text class="m c" x="465" y="116"><tspan class="mi">ψ</tspan><tspan dy="5" style="font-size:14px">00</tspan></text><text class="m c" x="535" y="116"><tspan class="mi">ψ</tspan><tspan dy="5" style="font-size:14px">01</tspan></text><text class="m c fb" x="404" y="186">|1⟩<tspan dy="5" style="font-size:13px">A</tspan></text><text class="m c fg" x="535" y="62">|1⟩<tspan dy="5" style="font-size:13px">B</tspan></text><text class="m c" x="465" y="186"><tspan class="mi">ψ</tspan><tspan dy="5" style="font-size:14px">10</tspan></text><text class="m c" x="535" y="186"><tspan class="mi">ψ</tspan><tspan dy="5" style="font-size:14px">11</tspan></text><text class="m c" x="734" y="82"><tspan class="mi">ψ</tspan><tspan dy="5" style="font-size:14px">00</tspan></text><text class="m" x="794" y="82">|00⟩</text><text class="m c" x="734" y="126"><tspan class="mi">ψ</tspan><tspan dy="5" style="font-size:14px">01</tspan></text><text class="m" x="794" y="126">|01⟩</text><text class="m c" x="734" y="170"><tspan class="mi">ψ</tspan><tspan dy="5" style="font-size:14px">10</tspan></text><text class="m" x="794" y="170">|10⟩</text><text class="m c" x="734" y="214"><tspan class="mi">ψ</tspan><tspan dy="5" style="font-size:14px">11</tspan></text><text class="m" x="794" y="214">|11⟩</text><text class="t c" x="187" y="250">due spazi, due basi</text><text class="t c" x="500" y="250">una casella per ogni coppia</text><text class="t c" x="750" y="264">la tabella in colonna</text>
+</svg><figcaption>Dai due spazi separati allo spazio della coppia. Alle righe corrisponde lo stato di Alice, alle colonne quello di Bob. Leggendo la tabella riga per riga si ottiene un vettore di quattro numeri.</figcaption></figure>
+
+<figure class="fx" data-name="Stato generico di due sistemi">
+<div class="fx-tex">\sy{psi}{|\psi\rangle_{AB}}=\sy{sa}{\sum_{a=0}^{d_A-1}}\ \sy{sb}{\sum_{b=0}^{d_B-1}}\ \sy{c}{\psi_{ab}}\ \sy{ka}{|a\rangle_A}\sy{t}{\otimes}\sy{kb}{|b\rangle_B}</div>
+<figcaption>“Per ogni coppia di risposte possibili c’è un’ampiezza, e le ampiezze sono libere.”</figcaption>
+<dl>
+<dt data-k="psi">$|\psi\rangle_{AB}$</dt><dd>lo stato della coppia. Il pedice $AB$ ricorda che descrive i due sistemi insieme</dd>
+<dt data-k="sa">$\sum_a$</dt><dd>somma sulle risposte di Alice. $d_A$ è il loro numero, cioè la dimensione del suo sistema: 2 per un qubit</dd>
+<dt data-k="sb">$\sum_b$</dt><dd>somma sulle risposte di Bob, che sono $d_B$</dd>
+<dt data-k="c">$\psi_{ab}$</dt><dd>ampiezza di “Alice risponde $a$ e Bob risponde $b$”. $|\psi_{ab}|^2$ è la probabilità di quella coppia di risposte, e tutte insieme sommano a 1</dd>
+<dt data-k="ka">$|a\rangle_A$</dt><dd>stato di base numero $a$ di Alice</dd>
+<dt data-k="t">$\otimes$</dt><dd>“e insieme”: tiene uniti i due ket senza mescolarli</dd>
+<dt data-k="kb">$|b\rangle_B$</dt><dd>stato di base numero $b$ di Bob</dd>
+</dl></figure>
+
+<p>I termini della somma sono uno per ogni coppia $(a,b)$, quindi</p>
+<div class="key">$$\dim(\mathcal H_A\otimes\mathcal H_B)=d_A\cdot d_B$$</div>
+<p>dove $\mathcal H_A$ e $\mathcal H_B$ sono gli spazi di Hilbert dei due sistemi e “dim” è la dimensione, cioè il numero di frecce di base. I sistemi non devono essere uguali. Un qubit insieme a un sistema a tre risposte (un qutrit) dà $2\cdot3=6$ stati di base, da $|0,0\rangle$ a $|1,2\rangle$.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nei quaderni si legge $\mathcal H_A\otimes\mathcal H_B=\{|j\rangle_A\otimes|k\rangle_B\}$. Le graffe elencano la <em>base</em>. Lo spazio è fatto di tutte le combinazioni lineari di quei vettori. La distinzione pesa: gli stati entangled sono combinazioni che nell’elenco non compaiono.</p></div>
+
+<h3>Due regole per fare i conti</h3>
+<p>Il prodotto tensore si comporta come il prodotto tra parentesi, con l’avvertenza di non scambiare mai l’ordine dei fattori.</p>
+<ol>
+<li><strong>Si distribuisce</strong> sulle somme: $(|u\rangle+|v\rangle)\otimes|w\rangle=|u\rangle\otimes|w\rangle+|v\rangle\otimes|w\rangle$, e lo stesso a destra.</li>
+<li><strong>I numeri scorrono</strong>: $(c\,|u\rangle)\otimes|w\rangle=|u\rangle\otimes(c\,|w\rangle)=c\,(|u\rangle\otimes|w\rangle)$.</li>
+</ol>
+<p>Applichiamole a due qubit qualsiasi, $\alpha|0\rangle+\beta|1\rangle$ per Alice e $\gamma|0\rangle+\delta|1\rangle$ per Bob. Si aprono le parentesi e i quattro prodotti finiscono in colonna.</p>
+
+<figure class="fx" data-name="Prodotto tensore di due qubit">
+<div class="fx-tex">\sy{A}{\begin{pmatrix}\alpha\\\beta\end{pmatrix}}\sy{t}{\otimes}\sy{B}{\begin{pmatrix}\gamma\\\delta\end{pmatrix}}=\begin{pmatrix}\sy{x0}{\alpha\gamma}\\\sy{x1}{\alpha\delta}\\\sy{x2}{\beta\gamma}\\\sy{x3}{\beta\delta}\end{pmatrix}</div>
+<figcaption>“Ogni ampiezza di Alice moltiplica ogni ampiezza di Bob.”</figcaption>
+<dl>
+<dt data-k="A">$\binom\alpha\beta$</dt><dd>il qubit di Alice: $\alpha$ è l’ampiezza di 0, $\beta$ quella di 1</dd>
+<dt data-k="t">$\otimes$</dt><dd>combina ogni riga di sinistra con ogni riga di destra</dd>
+<dt data-k="B">$\binom\gamma\delta$</dt><dd>il qubit di Bob</dd>
+<dt data-k="x0">$\alpha\gamma$</dt><dd>ampiezza di $|00\rangle$: Alice 0 e Bob 0</dd>
+<dt data-k="x1">$\alpha\delta$</dt><dd>ampiezza di $|01\rangle$: Alice 0 e Bob 1</dd>
+<dt data-k="x2">$\beta\gamma$</dt><dd>ampiezza di $|10\rangle$: Alice 1 e Bob 0</dd>
+<dt data-k="x3">$\beta\delta$</dt><dd>ampiezza di $|11\rangle$: Alice 1 e Bob 1</dd>
+</dl></figure>
+
+<div class="example"><span class="lab">Esempio</span>
+<p>Alice prepara $|0\rangle$, Bob prepara $|+\rangle=\frac{1}{\sqrt2}(|0\rangle+|1\rangle)$. La coppia è $|0\rangle\otimes|+\rangle=\frac{1}{\sqrt2}(|00\rangle+|01\rangle)$, cioè la colonna $\frac{1}{\sqrt2}(1,1,0,0)$. Alice risponde sempre 0, Bob risponde 0 o 1 metà delle volte.</p></div>
+
+<div class="bench" data-w="c06-tensore" id="p-tensore">
+<h3>La tabellina delle lancette</h3>
+<p>A sinistra le due ampiezze di Alice, in alto quelle di Bob, dentro i quattro prodotti. Trascina le lancette sui bordi o usa i cursori. Clicca una casella per vedere il suo conto.</p>
+<ol class="try">
+<li>Muovi solo la fase di $\beta$: girano le due caselle della riga in basso, insieme e dello stesso angolo. I moduli si moltiplicano, le fasi si sommano.</li>
+<li>Porta $\theta_A$ a 0°. La riga di sotto si svuota e resta solo $|0\rangle_A$ accanto allo stato di Bob.</li>
+<li>Prova ad accendere soltanto le caselle $|00\rangle$ e $|11\rangle$, tenendo spente le altre due. Non ci riuscirai. Tra due sezioni sarà chiaro perché.</li>
+</ol></div>
+
+<h3>Prodotto scalare: ognuno col suo</h3>
+<p>Per confrontare due stati della coppia, il bra di Alice incontra il ket di Alice e il bra di Bob incontra il ket di Bob. I due numeri si moltiplicano:</p>
+$$\bigl({}_A\langle a|\otimes{}_B\langle b|\bigr)\bigl(|a'\rangle_A\otimes|b'\rangle_B\bigr)=\langle a|a'\rangle\,\langle b|b'\rangle=\delta_{aa'}\,\delta_{bb'} .$$
+<p>Il simbolo $\delta_{aa'}$ (delta di Kronecker) vale 1 se $a=a'$ e 0 altrimenti. Su due stati generici, per linearità, $\langle\phi|\psi\rangle=\sum_{ab}\phi_{ab}^*\,\psi_{ab}$: la stessa ricetta del capitolo 2, con quattro termini invece di due.</p>
+<figure class="fig"><svg viewBox="0 0 680 160" role="img" aria-label="Il bra di Alice scavalca il ket di Bob e si chiude con il ket di Alice">
+<g class="sk"><rect class="b" x="34" y="66" width="110" height="56"/><rect class="g" x="176" y="66" width="110" height="56"/><rect class="b" x="318" y="66" width="110" height="56"/><path class="b arr" d="M90 62C120 10 300 10 366 58"/><path class="i2" d="M452 88L472 88"/><path class="i2" d="M452 98L472 98"/><rect class="g" x="500" y="66" width="56" height="56"/><rect class="b" x="570" y="66" width="86" height="56"/></g>
+<text class="m c" x="89" y="100"><tspan dy="5" style="font-size:13px">A</tspan><tspan dy="-5">⟨</tspan><tspan class="mi">ψ</tspan>|</text><text class="m c" x="231" y="100">|<tspan class="mi">φ</tspan><tspan dy="4" style="font-size:13px">1</tspan><tspan dy="-4">⟩</tspan><tspan dy="5" style="font-size:13px">B</tspan></text><text class="m c" x="373" y="100">|<tspan class="mi">φ</tspan><tspan dy="4" style="font-size:13px">2</tspan><tspan dy="-4">⟩</tspan><tspan dy="5" style="font-size:13px">A</tspan></text><text class="m c" x="528" y="100">|<tspan class="mi">φ</tspan><tspan dy="4" style="font-size:13px">1</tspan><tspan dy="-4">⟩</tspan><tspan dy="5" style="font-size:13px">B</tspan></text><text class="m c" x="613" y="100">⟨<tspan class="mi">ψ</tspan>|<tspan class="mi">φ</tspan><tspan dy="4" style="font-size:13px">2</tspan><tspan dy="-4">⟩</tspan></text><text class="c fb" x="89" y="146">di Alice</text><text class="c fg" x="231" y="146">di Bob</text><text class="c fb" x="373" y="146">di Alice</text><text class="t c" x="578" y="146">un ket di Bob per un numero</text>
+</svg><figcaption>Il bra di Alice cerca un ket di Alice. Quello di Bob, in mezzo, per lui è trasparente.</figcaption></figure>
+<div class="aula"><span class="lab">In aula</span>
+<p>La regola pratica data a lezione: non scambiare mai l’ordine di un bra e di un ket, a meno che appartengano a spazi diversi. Oggetti di spazi diversi sono “trasparenti” l’uno per l’altro.</p></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel quaderno di Matteo l’esempio finisce con $|\varphi_1\rangle_B\;{}_A\langle\psi|\varphi_2\rangle_B$. L’ultimo pedice deve essere $A$: un bra di Alice può chiudersi solo con un ket di Alice. Negli appunti di Mattia è giusto.</p></div>
+
+<details class="proof"><summary>Dimostrazione: i prodotti dei vettori di base sono una base, e sono $d_A\cdot d_B$</summary>
+<p><strong>L’idea.</strong> Un insieme di frecce è una base ortonormale se sono lunghe 1, perpendicolari tra loro e bastano a costruire ogni stato. Controlliamo le tre cose, poi contiamo.</p>
+<ol class="steps">
+<li>$$\langle a,b|a',b'\rangle=\langle a|a'\rangle\langle b|b'\rangle=\delta_{aa'}\delta_{bb'}$$ per la definizione di prodotto scalare. Se le due coppie coincidono viene $1\cdot1=1$. Se differiscono in anche un solo simbolo, uno dei due fattori è 0</li>
+<li>$$|u\rangle_A\otimes|v\rangle_B=\Bigl(\sum_a u_a|a\rangle\Bigr)\otimes\Bigl(\sum_b v_b|b\rangle\Bigr)=\sum_{a,b}u_a v_b\,|a,b\rangle$$ per la regola distributiva. Ogni prodotto si scrive con i vettori $|a,b\rangle$, e quindi anche ogni somma di prodotti</li>
+<li>$$\underbrace{(0,0),\dots,(0,d_B-1)}_{d_B\ \text{coppie}},\ \dots,\ \underbrace{(d_A-1,0),\dots,(d_A-1,d_B-1)}_{d_B\ \text{coppie}}$$ per ogni valore di $a$ ci sono $d_B$ valori di $b$: in tutto $d_A$ gruppi da $d_B$, cioè $d_A\cdot d_B$</li>
+</ol>
+<p><strong>Con i numeri.</strong> Qubit e qutrit: $|0,0\rangle,|0,1\rangle,|0,2\rangle,|1,0\rangle,|1,1\rangle,|1,2\rangle$. Due gruppi da tre, sei vettori. $\langle0,1|1,1\rangle=\langle0|1\rangle\langle1|1\rangle=0\cdot1=0$.</p>
+</details>
+<div class="quiz"><p class="q">Un qutrit (tre risposte) e due qubit formano un unico sistema. Quante ampiezze servono per descriverlo?</p>
+<ul>
+<li>7<span class="why">$3+2+2=7$ somma le dimensioni. Le combinazioni di risposte si moltiplicano.</span></li>
+<li>9<span class="why">Nove sarebbero le ampiezze di due qutrit, $3\cdot3$.</span></li>
+<li data-ok>12<span class="why">$3\cdot2\cdot2=12$: ogni risposta del qutrit si combina con le quattro risposte dei due qubit.</span></li>
+</ul></div>
+</section>
+
+<section id="operatori">
+<h2>Operatori su due sistemi</h2>
+<p>Alice applica un operatore $\op A$ al suo qubit, Bob applica $\op B$ al proprio. (Un operatore, per ripasso, è una matrice che trasforma uno stato in un altro vettore: osservabili nel <a href="03-osservabili.html">capitolo 3</a>, trasformazioni unitarie nel <a href="05-unitarie.html">capitolo 5</a>.) L’operatore della coppia si scrive $\op A\otimes\op B$ e fa la cosa più naturale: ciascuno agisce sul suo.</p>
+
+<figure class="fx" data-name="Operatori prodotto">
+<div class="fx-tex">\bigl(\sy{A}{\op A}\sy{t}{\otimes}\sy{B}{\op B}\bigr)\ \sy{k}{|a\rangle_A|b\rangle_B}=\sy{ra}{\bigl(\op A|a\rangle_A\bigr)}\otimes\sy{rb}{\bigl(\op B|b\rangle_B\bigr)}</div>
+<figcaption>“Alice agisce sulla sua metà, Bob sulla propria, e nessuno dei due tocca quella dell’altro.”</figcaption>
+<dl>
+<dt data-k="A">$\op A$</dt><dd>operatore di Alice, una matrice $d_A\times d_A$</dd>
+<dt data-k="t">$\otimes$</dt><dd>unisce i due operatori in uno solo, che agisce sulla coppia</dd>
+<dt data-k="B">$\op B$</dt><dd>operatore di Bob, una matrice $d_B\times d_B$</dd>
+<dt data-k="k">$|a\rangle_A|b\rangle_B$</dt><dd>uno stato di base della coppia</dd>
+<dt data-k="ra">$\op A|a\rangle_A$</dt><dd>quello che diventa il qubit di Alice</dd>
+<dt data-k="rb">$\op B|b\rangle_B$</dt><dd>quello che diventa il qubit di Bob</dd>
+</dl></figure>
+
+<p>Sapere come agisce sulla base basta. Su uno stato qualunque si procede per linearità, un termine alla volta: $(\op A\otimes\op B)|\psi\rangle_{AB}=\sum_{ab}\psi_{ab}\,\op A|a\rangle_A\otimes\op B|b\rangle_B$. Se Bob non fa nulla, al suo posto va l’identità $\id$, la matrice che lascia tutto com’è: un’azione della sola Alice è $\op A\otimes\id$.</p>
+<p>Come matrice, $\op A\otimes\op B$ è a blocchi. Si chiama <strong><span class="gl" data-g="kronecker">prodotto di Kronecker</span></strong>.</p>
+
+<figure class="fx" data-name="Prodotto di Kronecker">
+<div class="fx-tex">\op A\otimes\op B=\begin{pmatrix}\sy{a00}{A_{00}}\,\sy{b}{\op B}&amp;\sy{a01}{A_{01}}\,\op B\\[2pt]\sy{a10}{A_{10}}\,\op B&amp;\sy{a11}{A_{11}}\,\op B\end{pmatrix}</div>
+<figcaption>“Prendi la matrice di Alice e sostituisci ogni numero con quel numero per una copia intera della matrice di Bob.”</figcaption>
+<dl>
+<dt data-k="a00">$A_{00}$</dt><dd>elemento di $\op A$ in riga 0 e colonna 0: Alice entra in 0 ed esce in 0</dd>
+<dt data-k="b">$\op B$</dt><dd>tutta la matrice di Bob, non un suo elemento. Per due qubit ogni blocco è $2\times2$ e il totale è $4\times4$</dd>
+<dt data-k="a01">$A_{01}$</dt><dd>riga 0, colonna 1: Alice entra in 1 ed esce in 0. L’indice di colonna è l’ingresso, quello di riga l’uscita</dd>
+<dt data-k="a10">$A_{10}$</dt><dd>riga 1, colonna 0: Alice entra in 0 ed esce in 1</dd>
+<dt data-k="a11">$A_{11}$</dt><dd>riga 1, colonna 1: Alice entra in 1 ed esce in 1</dd>
+</dl></figure>
+
+<div class="example"><span class="lab">Esempio svolto a lezione</span>
+<p>$\op\sigma_x$ scambia $|0\rangle$ e $|1\rangle$. $\op\sigma_z$ lascia stare $|0\rangle$ e cambia segno a $|1\rangle$. Che cosa fa $\op\sigma_x\otimes\op\sigma_z$? Ribalta il qubit di Alice e mette un segno meno se quello di Bob vale 1: $|00\rangle$ diventa $|10\rangle$, $|01\rangle$ diventa $-|11\rangle$, $|10\rangle$ diventa $|00\rangle$, $|11\rangle$ diventa $-|01\rangle$. La matrice dice la stessa cosa: la colonna di uno stato di base contiene la sua immagine.</p></div>
+<figure class="fig"><svg viewBox="0 0 680 270" role="img" aria-label="Prodotto di Kronecker di sigma x e sigma z: due blocchi con sigma z e due blocchi nulli">
+<rect x="82" y="104" width="42" height="42" style="fill:var(--blue);opacity:0.2"/><rect x="440" y="62" width="84" height="84" style="fill:var(--blue);opacity:0.16"/><rect x="40" y="146" width="42" height="42" style="fill:var(--blue);opacity:0.2"/><rect x="356" y="146" width="84" height="84" style="fill:var(--blue);opacity:0.16"/><g class="sk"><rect class="b" x="40" y="104" width="84" height="84"/><rect class="g" x="178" y="104" width="84" height="84"/><rect class="i" x="356" y="62" width="168" height="168"/><path class="i" d="M440 62L440 230"/><path class="i" d="M356 146L524 146"/></g>
+<text class="m c" x="61" y="132">0</text><text class="m c" x="199" y="132">1</text><text class="m c" opacity=".45" x="377" y="90">0</text><text class="m c" opacity=".45" x="419" y="90">0</text><text class="m c" opacity=".45" x="377" y="132">0</text><text class="m c" opacity=".45" x="419" y="132">0</text><text class="m c" x="103" y="132">1</text><text class="m c" x="241" y="132">0</text><text class="m c" x="461" y="90">1</text><text class="m c" x="503" y="90">0</text><text class="m c" x="461" y="132">0</text><text class="m c" x="503" y="132">−1</text><text class="m c" x="61" y="174">1</text><text class="m c" x="199" y="174">0</text><text class="m c" x="377" y="174">1</text><text class="m c" x="419" y="174">0</text><text class="m c" x="377" y="216">0</text><text class="m c" x="419" y="216">−1</text><text class="m c" x="103" y="174">0</text><text class="m c" x="241" y="174">−1</text><text class="m c" opacity=".45" x="461" y="174">0</text><text class="m c" opacity=".45" x="503" y="174">0</text><text class="m c" opacity=".45" x="461" y="216">0</text><text class="m c" opacity=".45" x="503" y="216">0</text><text class="m c fb" x="82" y="92"><tspan class="mi">σ</tspan><tspan class="mi" dy="5" style="font-size:14px">x</tspan></text><text class="m c fg" x="220" y="92"><tspan class="mi">σ</tspan><tspan class="mi" dy="5" style="font-size:14px">z</tspan></text><text class="m c" x="151" y="153">⊗</text><text class="m c" x="302" y="153">=</text><text class="m" x="536" y="90">|00⟩</text><text class="m c" x="377" y="52" style="font-size:16px">|00⟩</text><text class="m" x="536" y="132">|01⟩</text><text class="m c" x="419" y="52" style="font-size:16px">|01⟩</text><text class="m" x="536" y="174">|10⟩</text><text class="m c" x="461" y="52" style="font-size:16px">|10⟩</text><text class="m" x="536" y="216">|11⟩</text><text class="m c" x="503" y="52" style="font-size:16px">|11⟩</text><text class="m c" x="398" y="26">0·<tspan class="mi">σ</tspan><tspan class="mi" dy="5" style="font-size:14px">z</tspan></text><text class="m c" x="482" y="26">1·<tspan class="mi">σ</tspan><tspan class="mi" dy="5" style="font-size:14px">z</tspan></text><text class="m c" x="398" y="256">1·<tspan class="mi">σ</tspan><tspan class="mi" dy="5" style="font-size:14px">z</tspan></text><text class="m c" x="482" y="256">0·<tspan class="mi">σ</tspan><tspan class="mi" dy="5" style="font-size:14px">z</tspan></text>
+</svg><figcaption>Ogni numero della prima matrice moltiplica una copia intera della seconda. Dove la prima ha 1 (in azzurro) compare una copia di $\op\sigma_z$, dove ha 0 il blocco è vuoto.</figcaption></figure>
+
+<div class="bench" data-w="c06-kron" id="p-kron">
+<h3>Matrici a blocchi</h3>
+<p>Scegli i due operatori. Clicca un elemento della matrice di Alice per vedere il blocco che genera, oppure una colonna della matrice grande per leggere dove va a finire quello stato.</p>
+<ol class="try">
+<li>Con $\op\sigma_x$ e $\op\sigma_z$ scorri le quattro colonne e ritrova l’esempio qui sopra.</li>
+<li>Scambia Alice e Bob. La matrice cambia: $\op A\otimes\op B$ e $\op B\otimes\op A$ sono operatori diversi, perché diverso è chi fa che cosa.</li>
+<li>Metti $\id$ ad Alice e $\op H$ a Bob: due copie di $\op H$ in diagonale e zeri altrove. Con $\op H$ ad Alice e $\id$ a Bob, invece, i blocchi sono tutti pieni a metà.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: da dove vengono i blocchi</summary>
+<p><strong>L’idea.</strong> L’elemento di matrice in riga $a'b'$ e colonna $ab$ risponde alla domanda “quanto della coppia $a'b'$ c’è nell’immagine di $ab$?”. Siccome ciascuno agisce sul suo, la risposta è un prodotto.</p>
+<ol class="steps">
+<li>$$\langle a'b'|\,\op A\otimes\op B\,|ab\rangle=\bigl({}_A\langle a'|\,{}_B\langle b'|\bigr)\bigl(\op A|a\rangle_A\otimes\op B|b\rangle_B\bigr)$$ definizione di operatore prodotto</li>
+<li>$$=\langle a'|\op A|a\rangle\,\langle b'|\op B|b\rangle=A_{a'a}\,B_{b'b}$$ prodotto scalare: ognuno col suo</li>
+<li>$$\text{riga}=2a'+b',\qquad\text{colonna}=2a+b$$ posizione nella matrice, con la base ordinata $00,01,10,11$. A parità di $a'$ e $a$ ci si muove dentro lo stesso blocco $2\times2$: lì $A_{a'a}$ è fisso e i numeri che cambiano sono quelli di $\op B$</li>
+</ol>
+<p><strong>Con i numeri.</strong> In $\op\sigma_x\otimes\op\sigma_z$, riga $01$ e colonna $11$: $(\sigma_x)_{01}\,(\sigma_z)_{11}=1\cdot(-1)=-1$. È il $-1$ in alto a destra. In generale, se $\op A$ è $m\times m$ e $\op B$ è $n\times n$, il risultato è $mn\times mn$, con blocchi da $A_{00}\,\op B$ a $A_{m-1,m-1}\,\op B$. (La soluzione ufficiale dell’homework conta da 1, e i suoi indici dei blocchi arrivano a $n$ invece che a $m$: è una svista, coincide solo se $m=n$.)</p>
+</details>
+
+<details class="proof"><summary>Dimostrazione: quello che fa Alice e quello che fa Bob commutano sempre</summary>
+<p><strong>L’idea.</strong> Due operatori in fila sulla coppia si riducono a due operatori in fila su Alice e due su Bob. Se ciascuno tocca un solo laboratorio, l’ordine tra i laboratori non conta.</p>
+<ol class="steps">
+<li>$$(\op A\otimes\op B)(\op C\otimes\op D)|a\rangle|b\rangle=(\op A\otimes\op B)\bigl(\op C|a\rangle\otimes\op D|b\rangle\bigr)=\op A\op C|a\rangle\otimes\op B\op D|b\rangle$$ si applica la definizione due volte. Vale su ogni vettore di base, quindi $(\op A\otimes\op B)(\op C\otimes\op D)=\op A\op C\otimes\op B\op D$</li>
+<li>$$(\op A\otimes\id)(\id\otimes\op B)=\op A\otimes\op B$$ caso particolare: prima agisce Bob, poi Alice</li>
+<li>$$(\id\otimes\op B)(\op A\otimes\id)=\op A\otimes\op B$$ prima Alice, poi Bob: stesso risultato</li>
+<li>$$\bigl[\op A\otimes\id,\ \id\otimes\op B\bigr]=0$$ la differenza è zero. Nel linguaggio del capitolo 5, un’osservabile di Alice e una di Bob sono sempre compatibili</li>
+</ol>
+<p><strong>Con i numeri.</strong> Su $|01\rangle$: Alice applica $\op\sigma_x$ e ottiene $|11\rangle$, poi Bob applica $\op\sigma_z$ e ottiene $-|11\rangle$. Nell’ordine inverso si passa da $-|01\rangle$ e si arriva ancora a $-|11\rangle$.</p>
+</details>
+
+<p>Non tutti gli operatori della coppia sono prodotti. Il più generale ha un elemento di matrice libero per ogni ingresso e ogni uscita, $\langle a'b'|\op O_{AB}|ab\rangle$, senza che si spezzi in un pezzo di Alice e uno di Bob. Un esempio famoso, che ci servirà tra poco, è il <strong><span class="gl" data-g="cnot">CNOT</span></strong>: ribalta il qubit di Bob <em>solo se</em> quello di Alice vale 1.</p>
+$$\text{CNOT}=\begin{pmatrix}\id&amp;0\\0&amp;\op\sigma_x\end{pmatrix}=\begin{pmatrix}1&amp;0&amp;0&amp;0\\0&amp;1&amp;0&amp;0\\0&amp;0&amp;0&amp;1\\0&amp;0&amp;1&amp;0\end{pmatrix}$$
+<p>In un prodotto $\op A\otimes\op B$ tutti i blocchi sono multipli della stessa matrice. Qui uno è $\id$ e l’altro $\op\sigma_x$, quindi il CNOT non è un prodotto: per realizzarlo i due qubit devono interagire.</p>
+</section>
+
+<section id="fattorizza">
+<h2>Stati che si spezzano e stati che no</h2>
+<p>Se Alice prepara il suo qubit e Bob il proprio, la coppia è in uno <strong>stato prodotto</strong> e la tabella delle ampiezze è una tabellina: ogni casella è numero di riga per numero di colonna. Ma nella formula dello stato generico le quattro ampiezze erano libere. Tutte le tabelle normalizzate sono tabelline?</p>
+<p>Contiamo le manopole. Un qubit ne ha due, i due angoli sulla sfera di Bloch. Due qubit separati ne hanno quattro. Uno stato generico della coppia ha quattro numeri complessi, cioè otto reali. Tolte la normalizzazione e la fase globale ne restano sei. Con quattro manopole non si copre uno spazio che ne ha sei: devono esserci stati che non si spezzano. Eccone uno,</p>
+$$|\Phi^+\rangle=\tfrac{1}{\sqrt2}\bigl(|00\rangle+|11\rangle\bigr),$$
+<p>che si legge “fi più”. Le due risposte sono sempre uguali: 0 e 0, oppure 1 e 1.</p>
+
+<details class="proof"><summary>Dimostrazione: $|\Phi^+\rangle$ non è il prodotto di due qubit</summary>
+<p><strong>L’idea.</strong> Supponiamo che lo sia e guardiamo che cosa devono valere le quattro ampiezze. Le due caselle vuote obbligano a spegnere qualcosa, e spegnendo qualcosa si spengono anche le caselle piene.</p>
+<ol class="steps">
+<li>$$(\alpha|0\rangle+\beta|1\rangle)\otimes(\gamma|0\rangle+\delta|1\rangle)=\tfrac{1}{\sqrt2}|00\rangle+0\,|01\rangle+0\,|10\rangle+\tfrac{1}{\sqrt2}|11\rangle$$ è l’ipotesi da smentire</li>
+<li>$$\alpha\gamma=\tfrac{1}{\sqrt2},\quad\alpha\delta=0,\quad\beta\gamma=0,\quad\beta\delta=\tfrac{1}{\sqrt2}$$ due stati sono uguali se hanno le stesse ampiezze sulla base</li>
+<li>$$\alpha\delta=0\ \Rightarrow\ \alpha=0\ \text{ oppure }\ \delta=0$$ un prodotto è nullo solo se è nullo uno dei fattori</li>
+<li>$$\alpha=0\ \Rightarrow\ \alpha\gamma=0\neq\tfrac{1}{\sqrt2}\qquad\qquad\delta=0\ \Rightarrow\ \beta\delta=0\neq\tfrac{1}{\sqrt2}$$ in entrambi i casi si contraddice una delle altre uguaglianze. Nessuna scelta di $\alpha,\beta,\gamma,\delta$ funziona</li>
+</ol>
+<p><strong>Con i numeri.</strong> Prova $|+\rangle\otimes|+\rangle$: le caselle $00$ e $11$ valgono $\frac12$, ma si accendono anche $01$ e $10$, a $\frac12$. Le caselle indesiderate arrivano sempre insieme a quelle volute.</p>
+</details>
+
+<figure class="fig"><svg viewBox="0 0 680 300" role="img" aria-label="A sinistra una tabella che è una vera tabellina, a destra la tabella di Phi più che nessuna riga e colonna può generare">
+<g class="sk"><rect class="i" x="82" y="98" width="156" height="156"/><path class="i" d="M160 98L160 254"/><path class="i" d="M82 176L238 176"/><path class="g" d="M138 154L182 198"/><path class="g dash" d="M182 154L138 198"/><rect class="i" x="428" y="98" width="156" height="156"/><path class="i" d="M506 98L506 254"/><path class="i" d="M428 176L584 176"/><path class="r" d="M484 154L528 198"/><path class="r dash" d="M528 154L484 198"/></g>
+<text class="m c fb" x="56" y="144">0,6</text><text class="m c fg" x="121" y="86">0,8</text><text class="m c" x="121" y="144">0,48</text><text class="m c" x="199" y="144">0,36</text><text class="m c fb" x="56" y="222">0,8</text><text class="m c fg" x="199" y="86">0,6</text><text class="m c" x="121" y="222">0,64</text><text class="m c" x="199" y="222">0,48</text><text class="m c fb" x="402" y="144">?</text><text class="m c fg" x="467" y="86">?</text><text class="m c" x="467" y="144">1/√2</text><text class="m c" x="545" y="144">0</text><text class="m c fb" x="402" y="222">?</text><text class="m c fg" x="545" y="86">?</text><text class="m c" x="467" y="222">0</text><text class="m c" x="545" y="222">1/√2</text><text class="h c" x="160" y="28">Una tabellina</text><text class="h c" x="506" y="28">La tabella di <tspan class="m" style="font-weight:400;font-family:KaTeX_Main">|Φ</tspan><tspan dy="-7" style="font-size:13px">+</tspan><tspan dy="7" class="m" style="font-weight:400;font-family:KaTeX_Main">⟩</tspan></text><text class="c fg" x="160" y="284">0,48 · 0,48 = 0,36 · 0,64</text><text class="c fr" x="506" y="284">½ da una parte, 0 dall’altra</text>
+</svg><figcaption>A sinistra ogni casella è riga per colonna, e i due prodotti in croce coincidono. A destra i prodotti in croce sono diversi: nessun numero può stare al posto dei punti interrogativi.</figcaption></figure>
+<p>Il disegno suggerisce un controllo rapido che vale per qualsiasi stato di due qubit: confrontare i due prodotti in croce.</p>
+
+<figure class="fx" data-name="Test della croce (due qubit, stato puro)">
+<div class="fx-tex">\sy{p}{|\psi\rangle_{AB}\text{ è un prodotto}}\ \sy{sse}{\Longleftrightarrow}\ \sy{d1}{\psi_{00}\,\psi_{11}}=\sy{d2}{\psi_{01}\,\psi_{10}}</div>
+<figcaption>“Moltiplica le ampiezze lungo le due diagonali della tabella: se coincidono lo stato si spezza, altrimenti no.”</figcaption>
+<dl>
+<dt data-k="p">$|\psi\rangle_{AB}$ è un prodotto</dt><dd>esistono un qubit di Alice e uno di Bob il cui prodotto tensore è $|\psi\rangle_{AB}$</dd>
+<dt data-k="sse">$\Longleftrightarrow$</dt><dd>“se e solo se”: vale in entrambe le direzioni</dd>
+<dt data-k="d1">$\psi_{00}\psi_{11}$</dt><dd>prodotto delle ampiezze di $|00\rangle$ e $|11\rangle$</dd>
+<dt data-k="d2">$\psi_{01}\psi_{10}$</dt><dd>prodotto delle ampiezze di $|01\rangle$ e $|10\rangle$</dd>
+</dl></figure>
+
+<details class="proof"><summary>Dimostrazione: il test della croce</summary>
+<p><strong>L’idea.</strong> In una tabellina le due righe sono proporzionali: la seconda è la prima moltiplicata per $\beta/\alpha$. Due righe di due numeri sono proporzionali proprio quando i prodotti in croce coincidono, come nelle proporzioni delle medie.</p>
+<ol class="steps">
+<li>$$\psi_{00}\psi_{11}=(\alpha\gamma)(\beta\delta)=(\alpha\delta)(\beta\gamma)=\psi_{01}\psi_{10}$$ prima direzione: se è un prodotto, i quattro fattori sono gli stessi e cambia solo l’ordine</li>
+<li>$$\text{Sia }\psi_{00}\psi_{11}=\psi_{01}\psi_{10}\text{ e sia }\psi_{00}\neq0$$ seconda direzione: si parte dall’uguaglianza e si costruiscono i due qubit. Un’ampiezza diversa da zero c’è di sicuro. Se è un’altra, si ripete il ragionamento scambiando il nome degli stati di base</li>
+<li>$$\psi_{11}=\frac{\psi_{10}}{\psi_{00}}\,\psi_{01}\qquad\text{e}\qquad\psi_{10}=\frac{\psi_{10}}{\psi_{00}}\,\psi_{00}$$ si divide l’uguaglianza per $\psi_{00}$: la seconda riga è la prima per $r=\psi_{10}/\psi_{00}$</li>
+<li>$$|\psi\rangle=\bigl(|0\rangle+r\,|1\rangle\bigr)\otimes\bigl(\psi_{00}|0\rangle+\psi_{01}|1\rangle\bigr)$$ aprendo le parentesi si ritrovano le quattro ampiezze. È un prodotto, e basta dividere ciascun fattore per la sua lunghezza per avere due stati normalizzati</li>
+</ol>
+<p><strong>Con i numeri.</strong> $(0{,}48;\ 0{,}36;\ 0{,}64;\ 0{,}48)$: i prodotti in croce sono $0{,}2304$ e $0{,}2304$. Il rapporto tra le righe è $r=0{,}64/0{,}48=\frac43$, e i due qubit sono $0{,}6|0\rangle+0{,}8|1\rangle$ e $0{,}8|0\rangle+0{,}6|1\rangle$.</p>
+</details>
+
+<div class="example"><span class="lab">Esempio: i due stati dell’homework 0.2</span>
+<p>$|\psi_1\rangle=\frac12(|00\rangle-|01\rangle+|10\rangle-|11\rangle)$. In croce: $\frac12\cdot(-\frac12)=-\frac14$ e $(-\frac12)\cdot\frac12=-\frac14$. Uguali: si spezza, e infatti è $|+\rangle\otimes|-\rangle$.</p>
+<p>$|\psi_2\rangle=\frac12(|00\rangle+|01\rangle+|10\rangle-|11\rangle)$. In croce: $-\frac14$ e $+\frac14$. Diversi: non si spezza. Un solo segno separa i due comportamenti, e le probabilità delle quattro caselle sono le stesse, tutte $\frac14$.</p></div>
+
+<div class="bench" data-w="c06-fattorizza" id="p-fattorizza">
+<h3>Prova a fattorizzare</h3>
+<p>Hai a disposizione solo un qubit per Alice e uno per Bob, con ampiezze reali. Cerca di riprodurre lo stato di sinistra. La barra misura quanto ci sei vicino.</p>
+<ol class="try">
+<li>$|\psi_1\rangle$ si lascia copiare: con 90° e −90° arrivi al 100%.</li>
+<li>Con $|\Phi^+\rangle$ non superi il 50%, qualunque cosa tu faccia. Lo raggiungi, per esempio, con due qubit identici.</li>
+<li>“Torte” è lo stato che ritroverai in fondo al capitolo: è entangled, ma meno di $|\Phi^+\rangle$, e il massimo sale all’83,1%.</li>
+</ol>
+</div>
+<p>Le ampiezze complesse non migliorerebbero nessuno di questi massimi, perché le tabelle da imitare hanno numeri reali.</p>
+<div class="quiz"><p class="q">Quale di questi stati <em>non</em> è un prodotto?</p>
+<ul>
+<li>$\frac12(|00\rangle+|01\rangle+|10\rangle+|11\rangle)$<span class="why">I prodotti in croce sono entrambi $\frac14$. È $|+\rangle\otimes|+\rangle$. Avere molti termini non basta.</span></li>
+<li>$\frac{1}{\sqrt2}(|01\rangle+|11\rangle)$<span class="why">In croce $0$ e $0$. Bob ha sempre $|1\rangle$, Alice ha $|+\rangle$.</span></li>
+<li data-ok>$\frac{1}{\sqrt2}(|01\rangle+|10\rangle)$<span class="why">In croce $0$ e $\frac12$: diversi. È uno dei quattro stati di Bell che incontrerai tra poco.</span></li>
+</ul></div>
+</section>
+
+<section id="traccia-parziale">
+<h2>Dimenticare una parte: la traccia parziale</h2>
+<p>Alice ha solo il suo qubit. Quello di Bob è lontano, e lei non sa niente di quello che gli succede. Che stato deve usare per prevedere i <em>propri</em> risultati? Se lo stato della coppia è un prodotto, basta il suo ket. Ma con $|\Phi^+\rangle$ non c’è nessun ket di Alice da estrarre.</p>
+<p>Il problema ha un gemello classico. Un sondaggio registra età e città di ogni persona, e a te interessa solo l’età. Non butti via il sondaggio: per ogni fascia d’età <em>sommi</em> su tutte le città. Il risultato si chiama <span class="gl" data-g="marginale">probabilità marginale</span>.</p>
+<figure class="fig"><svg viewBox="0 0 680 186" role="img" aria-label="Tabella di probabilità congiunte di età e città, e somma per righe che lascia solo l’età">
+<g class="sk"><rect class="i" x="150" y="54" width="288" height="92"/><path class="i2" d="M246 54L246 146"/><path class="i2" d="M342 54L342 146"/><path class="i2" d="M150 100L438 100"/><path class="b arr" d="M452 77H510"/><path class="b arr" d="M452 123H510"/><rect class="b" x="516" y="54" width="64" height="92"/></g>
+<text class="c fg" x="198" y="42">Padova</text><text class="c fg" x="294" y="42">Verona</text><text class="c fg" x="390" y="42">Rovigo</text><text class="e fb" x="138" y="83">sotto i 30</text><text class="m c fb" x="548" y="84">0,40</text><text class="m c" x="198" y="84">0,20</text><text class="m c" x="294" y="84">0,10</text><text class="m c" x="390" y="84">0,10</text><text class="e fb" x="138" y="129">sopra i 30</text><text class="m c fb" x="548" y="130">0,60</text><text class="m c" x="198" y="130">0,15</text><text class="m c" x="294" y="130">0,25</text><text class="m c" x="390" y="130">0,20</text><text class="c fb" x="548" y="42">età</text><text class="t c" x="294.0" y="174">città ed età insieme</text><text class="t c" x="538" y="174">la città è dimenticata</text>
+</svg><figcaption>Per dimenticare la città si somma lungo le righe. Quello che resta è una distribuzione sull’età, completa e normalizzata: 0,40 + 0,60 = 1.</figcaption></figure>
+<p>La versione quantistica dell’operazione si chiama <strong><span class="gl" data-g="traccia-parziale">traccia parziale</span></strong> (<i>partial trace</i>) e lavora sulla <span class="gl" data-g="matrice-densita">matrice densità</span>, lo strumento del <a href="04-stati-misti.html">capitolo 4</a>. Per una coppia in uno stato puro la matrice densità è $\op\rho_{AB}=|\psi\rangle_{AB}\langle\psi|$. La <span class="gl" data-g="traccia">traccia</span>, lo ricordi, è la somma degli elementi sulla diagonale. Qui si somma solo su Bob.</p>
+
+<figure class="fx" data-name="Traccia parziale">
+<div class="fx-tex">\sy{ra}{\op\rho_A}=\sy{tr}{\Tr_B}\bigl[\sy{rab}{\op\rho_{AB}}\bigr]=\sy{s}{\sum_{b=0}^{d_B-1}}\ \sy{bra}{{}_B\langle b|}\ \op\rho_{AB}\ \sy{ket}{|b\rangle_B}</div>
+<figcaption>“Per ogni risposta che Bob potrebbe dare, tieni la parte di Alice. Poi somma, perché non sai quale risposta sia uscita.”</figcaption>
+<dl>
+<dt data-k="ra">$\op\rho_A$</dt><dd>quello che resta: una matrice $d_A\times d_A$ che riguarda solo Alice</dd>
+<dt data-k="tr">$\Tr_B$</dt><dd>traccia su Bob. Il pedice dice chi si <em>dimentica</em>, non chi resta</dd>
+<dt data-k="rab">$\op\rho_{AB}$</dt><dd>matrice densità della coppia, $d_Ad_B\times d_Ad_B$</dd>
+<dt data-k="s">$\sum_b$</dt><dd>somma su una base qualsiasi di Bob. Il risultato è lo stesso per tutte le basi</dd>
+<dt data-k="bra">${}_B\langle b|$</dt><dd>bra del solo Bob: chiude gli indici di Bob e lascia aperti quelli di Alice. Per questo non resta un numero, resta una matrice</dd>
+<dt data-k="ket">$|b\rangle_B$</dt><dd>lo stesso stato di Bob, dall’altro lato</dd>
+</dl></figure>
+
+<h3>La regola dei blocchi</h3>
+<p>Con due qubit non serve maneggiare sommatorie. Dividi la matrice $4\times4$ in quattro blocchi $2\times2$:</p>
+<ul>
+<li>per dimenticare <strong>Bob</strong> sostituisci ogni blocco con la sua traccia;</li>
+<li>per dimenticare <strong>Alice</strong> somma i due blocchi in diagonale.</li>
+</ul>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 250" role="img" aria-label="Regola dei blocchi per le due tracce parziali su una matrice quattro per quattro con i numeri da 1 a 16">
+<rect x="64" y="68" width="38" height="38" style="fill:var(--green);opacity:0.24"/><rect x="148" y="68" width="38" height="38" style="fill:var(--green);opacity:0.24"/><rect x="106" y="110" width="38" height="38" style="fill:var(--blue);opacity:0.24"/><rect x="190" y="110" width="38" height="38" style="fill:var(--blue);opacity:0.24"/><rect x="64" y="152" width="38" height="38" style="fill:var(--green);opacity:0.24"/><rect x="148" y="152" width="38" height="38" style="fill:var(--green);opacity:0.24"/><rect x="106" y="194" width="38" height="38" style="fill:var(--blue);opacity:0.24"/><rect x="190" y="194" width="38" height="38" style="fill:var(--blue);opacity:0.24"/><rect x="538" y="68" width="38" height="38" style="fill:var(--green);opacity:0.24"/><rect x="580" y="68" width="38" height="38" style="fill:var(--green);opacity:0.24"/><rect x="538" y="110" width="38" height="38" style="fill:var(--green);opacity:0.24"/><rect x="580" y="110" width="38" height="38" style="fill:var(--green);opacity:0.24"/><rect x="622" y="152" width="38" height="38" style="fill:var(--blue);opacity:0.24"/><rect x="664" y="152" width="38" height="38" style="fill:var(--blue);opacity:0.24"/><rect x="622" y="194" width="38" height="38" style="fill:var(--blue);opacity:0.24"/><rect x="664" y="194" width="38" height="38" style="fill:var(--blue);opacity:0.24"/><g class="sk"><rect class="i" x="62" y="66" width="168" height="168"/><path class="i" d="M146 66L146 234"/><path class="i" d="M62 150L230 150"/><path class="i2 arr" d="M244 150H294"/><rect class="b" x="316" y="104" width="92" height="92"/><path class="i2" d="M362 104L362 196"/><path class="i2" d="M316 150L408 150"/><rect class="i" x="536" y="66" width="168" height="168"/><path class="i" d="M620 66L620 234"/><path class="i" d="M536 150L704 150"/><path class="i2 arr" d="M718 150H768"/><rect class="g" x="790" y="104" width="92" height="92"/><path class="i2" d="M836 104L836 196"/><path class="i2" d="M790 150L882 150"/></g>
+<text class="m e" x="54" y="93" style="font-size:16px">|00⟩</text><text class="c" x="83" y="93">1</text><text class="c" opacity=".45" x="125" y="93">2</text><text class="c" x="167" y="93">3</text><text class="c" opacity=".45" x="209" y="93">4</text><text class="m e" x="54" y="135" style="font-size:16px">|01⟩</text><text class="c" opacity=".45" x="83" y="135">5</text><text class="c" x="125" y="135">6</text><text class="c" opacity=".45" x="167" y="135">7</text><text class="c" x="209" y="135">8</text><text class="m e" x="54" y="177" style="font-size:16px">|10⟩</text><text class="c" x="83" y="177">9</text><text class="c" opacity=".45" x="125" y="177">10</text><text class="c" x="167" y="177">11</text><text class="c" opacity=".45" x="209" y="177">12</text><text class="m e" x="54" y="219" style="font-size:16px">|11⟩</text><text class="c" opacity=".45" x="83" y="219">13</text><text class="c" x="125" y="219">14</text><text class="c" opacity=".45" x="167" y="219">15</text><text class="c" x="209" y="219">16</text><text class="t c" x="339" y="121" style="font-size:13px">1+6</text><text class="h c" x="339" y="142">7</text><text class="t c" x="385" y="121" style="font-size:13px">3+8</text><text class="h c" x="385" y="142">11</text><text class="t c" x="339" y="167" style="font-size:13px">9+14</text><text class="h c" x="339" y="188">23</text><text class="t c" x="385" y="167" style="font-size:13px">11+16</text><text class="h c" x="385" y="188">27</text><text class="h c" x="234" y="28">Dimenticare Bob: la traccia di ogni blocco</text><text class="m e" x="528" y="93" style="font-size:16px">|00⟩</text><text class="c" x="557" y="93">1</text><text class="c" x="599" y="93">2</text><text class="c" opacity=".45" x="641" y="93">3</text><text class="c" opacity=".45" x="683" y="93">4</text><text class="m e" x="528" y="135" style="font-size:16px">|01⟩</text><text class="c" x="557" y="135">5</text><text class="c" x="599" y="135">6</text><text class="c" opacity=".45" x="641" y="135">7</text><text class="c" opacity=".45" x="683" y="135">8</text><text class="m e" x="528" y="177" style="font-size:16px">|10⟩</text><text class="c" opacity=".45" x="557" y="177">9</text><text class="c" opacity=".45" x="599" y="177">10</text><text class="c" x="641" y="177">11</text><text class="c" x="683" y="177">12</text><text class="m e" x="528" y="219" style="font-size:16px">|11⟩</text><text class="c" opacity=".45" x="557" y="219">13</text><text class="c" opacity=".45" x="599" y="219">14</text><text class="c" x="641" y="219">15</text><text class="c" x="683" y="219">16</text><text class="t c" x="813" y="121" style="font-size:13px">1+11</text><text class="h c" x="813" y="142">12</text><text class="t c" x="859" y="121" style="font-size:13px">2+12</text><text class="h c" x="859" y="142">14</text><text class="t c" x="813" y="167" style="font-size:13px">5+15</text><text class="h c" x="813" y="188">20</text><text class="t c" x="859" y="167" style="font-size:13px">6+16</text><text class="h c" x="859" y="188">22</text><text class="h c" x="708" y="28">Dimenticare Alice: la somma dei blocchi in diagonale</text>
+</svg><figcaption>La stessa matrice, due modi di dimenticare. Le caselle colorate si sommano, quelle in grigio si buttano via. Verde e azzurro distinguono il primo addendo dal secondo.</figcaption></figure>
+<p>Entrambi i risultati hanno la stessa traccia della matrice di partenza: $7+27=12+22=34$. Dimenticare non crea né distrugge probabilità.</p>
+
+<div class="bench" data-w="c06-traccia" id="p-traccia">
+<h3>La traccia parziale al rallentatore</h3>
+<p>Scegli una matrice e decidi chi dimenticare. Le caselle in cui la parte dimenticata entra ed esce nello stesso stato si accendono, scivolano e si sommano. Le altre si spengono.</p>
+<ol class="try">
+<li>Con i numeri da 1 a 16 ritrova le due matrici del disegno.</li>
+<li>Con $|\Phi^+\rangle$ dimentica Bob. Resta $\frac12\id$: due numeri uguali in diagonale e nient’altro. La purezza scende da 1 a 0,5.</li>
+<li>Con $|\psi_1\rangle=|+\rangle|-\rangle$ dimentica prima l’uno e poi l’altra: la purezza resta 1. In uno stato prodotto dimenticare una parte non rovina l’altra.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: dalla definizione alla regola dei blocchi</summary>
+<p><strong>L’idea.</strong> I bra e i ket di Bob nella definizione “pescano” solo le caselle in cui il simbolo di Bob è lo stesso in riga e in colonna.</p>
+<ol class="steps">
+<li>$$\op O_{AB}=\sum_{a,a'}\sum_{b,b'}O_{aa',bb'}\ |a\rangle_A\langle a'|\otimes|b\rangle_B\langle b'|$$ un operatore qualsiasi scritto sulla base. $O_{aa',bb'}$ sta in riga $ab$ e colonna $a'b'$</li>
+<li>$$\Tr_B[\op O_{AB}]=\sum_{b''}\sum_{a,a'}\sum_{b,b'}O_{aa',bb'}\ |a\rangle_A\langle a'|\ \underbrace{\langle b''|b\rangle}_{\delta_{bb''}}\ \underbrace{\langle b'|b''\rangle}_{\delta_{b'b''}}$$ si applica la definizione. I vettori di Bob attraversano quelli di Alice e si chiudono tra loro. L’indice $b''$ è quello della somma nella traccia</li>
+<li>$$=\sum_{a,a'}\Bigl(\sum_{b''}O_{aa',b''b''}\Bigr)|a\rangle_A\langle a'|$$ le due delta impongono $b=b'=b''$: delle somme su Bob ne sopravvive una</li>
+<li>$$(\Tr_B\op O)_{aa'}=O_{aa',00}+O_{aa',11}$$ per due qubit: nel blocco di riga $a$ e colonna $a'$, è la somma dei due elementi in diagonale, cioè la traccia del blocco</li>
+</ol>
+<p>Per $\Tr_A$ si scambiano i ruoli: si impone $a=a'$, cioè si prendono i blocchi in diagonale, e si sommano casella per casella.</p>
+<p><strong>Con i numeri.</strong> Nella matrice da 1 a 16 il blocco in alto a destra è $\begin{pmatrix}3&amp;4\\7&amp;8\end{pmatrix}$, con traccia $3+8=11$: è l’elemento in alto a destra di $\Tr_B$.</p>
+</details>
+
+<details class="proof"><summary>Dimostrazione: la traccia di un prodotto tensore è il prodotto delle tracce</summary>
+<p><strong>L’idea.</strong> La somma doppia su $a$ e $b$ di “qualcosa di $a$ per qualcosa di $b$” si raccoglie nel prodotto di due somme.</p>
+<ol class="steps">
+<li>$$\Tr_{AB}[\op A\otimes\op B]=\sum_{a,b}\langle a|\op A|a\rangle\,\langle b|\op B|b\rangle$$ definizione di traccia sulla base della coppia; ognuno col suo</li>
+<li>$$=\Bigl(\sum_a\langle a|\op A|a\rangle\Bigr)\Bigl(\sum_b\langle b|\op B|b\rangle\Bigr)=\Tr[\op A]\ \Tr[\op B]$$ si raccoglie</li>
+<li>$$\Tr_B[\op A\otimes\op B]=\op A\ \sum_b\langle b|\op B|b\rangle=\op A\ \Tr[\op B]$$ se si somma solo su $b$, l’operatore di Alice resta intatto</li>
+</ol>
+<p><strong>Conseguenza.</strong> Se la coppia è in uno stato prodotto $\op\rho_A\otimes\op\rho_B$, dimenticare Bob dà $\op\rho_A\cdot1$: proprio lo stato di Alice.</p>
+<p><strong>Con i numeri.</strong> $\Tr[\op\sigma_x\otimes\op\sigma_z]=0\cdot0=0$, e infatti la diagonale della matrice a blocchi è tutta nulla. $\Tr_B[\op\sigma_x\otimes\id]=2\,\op\sigma_x$.</p>
+</details>
+</section>
+
+<section id="ridotta">
+<h2>La matrice ridotta: tutto ciò che Alice può sapere</h2>
+<p>$\op\rho_A$ si chiama <strong><span class="gl" data-g="matrice-ridotta">matrice densità ridotta</span></strong> (<i>reduced density matrix</i>). Il nome è meritato solo se fa il suo mestiere, cioè se predice correttamente i risultati di Alice. Lo fa, per qualunque misura lei scelga.</p>
+
+<figure class="fx" data-name="Probabilità per una parte sola">
+<div class="fx-tex">\sy{p}{P(a)}=\sy{s}{\sum_b}\ \sy{pab}{P(a,b)}=\sy{sand}{\langle a|\,\sy{r}{\op\rho_A}\,|a\rangle},\qquad\sy{m}{\avg{\op A}}=\Tr\bigl[\op\rho_A\,\op A\bigr]</div>
+<figcaption>“Per i risultati di Alice basta la matrice di Alice: è la regola di Born per chi vede solo una parte.”</figcaption>
+<dl>
+<dt data-k="p">$P(a)$</dt><dd>probabilità che Alice ottenga $a$, qualunque cosa accada a Bob</dd>
+<dt data-k="s">$\sum_b$</dt><dd>somma sui risultati di Bob, che Alice non conosce</dd>
+<dt data-k="pab">$P(a,b)$</dt><dd>probabilità congiunta: Alice trova $a$ <em>e</em> Bob trova $b$. Vale $|\langle a|\langle b|\psi\rangle|^2$</dd>
+<dt data-k="sand">$\langle a|\cdot|a\rangle$</dt><dd>elemento diagonale della matrice nella base in cui Alice misura</dd>
+<dt data-k="r">$\op\rho_A$</dt><dd>matrice ridotta, $\Tr_B[\op\rho_{AB}]$</dd>
+<dt data-k="m">$\avg{\op A}$</dt><dd>valor medio di un’osservabile $\op A$ del solo sistema di Alice</dd>
+</dl></figure>
+
+<details class="proof"><summary>Dimostrazione: la matrice ridotta dà le probabilità di Alice</summary>
+<p><strong>L’idea.</strong> Si parte dalla regola classica delle marginali, somma su ciò che non guardi. Portando fuori $\langle a|$ e $|a\rangle$, dentro la somma compare da sola la traccia parziale.</p>
+<ol class="steps">
+<li>$$P(a)=\sum_bP(a,b)=\sum_b\bigl|\langle a|\langle b|\psi\rangle\bigr|^2$$ marginale, poi regola di Born per la coppia</li>
+<li>$$=\sum_b\langle a|\langle b|\psi\rangle\ \langle\psi|a\rangle|b\rangle$$ il modulo quadro di un numero è il numero per il suo coniugato</li>
+<li>$$=\langle a|\Bigl(\sum_b\langle b|\psi\rangle\langle\psi|b\rangle\Bigr)|a\rangle=\langle a|\ \Tr_B\bigl[|\psi\rangle\langle\psi|\bigr]\ |a\rangle=\langle a|\op\rho_A|a\rangle$$ i vettori di Alice non dipendono da $b$ e attraversano quelli di Bob, quindi escono dalla somma</li>
+<li>$$\avg{\op A}=\sum_a\lambda_a\,P(a)=\sum_a\lambda_a\langle a|\op\rho_A|a\rangle=\Tr\bigl[\op\rho_A\,\op A\bigr]$$ media dei risultati $\lambda_a$ pesati con le loro probabilità, dove $|a\rangle$ sono gli autovettori di $\op A=\sum_a\lambda_a|a\rangle\langle a|$</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per $|\Phi^+\rangle$ si ha $P(0,0)=\frac12$ e $P(0,1)=0$, quindi $P(0)=\frac12$. Dalla matrice: $\langle0|\frac12\id|0\rangle=\frac12$.</p>
+<p>Misurare la sola Alice equivale a misurare $\op A\otimes\id$ sulla coppia. La traccia parziale è l’<em>unica</em> regola che dia $\Tr[\op\rho_A\op A]=\Tr[\op\rho_{AB}(\op A\otimes\id)]$ per ogni $\op A$ (Nielsen e Chuang, riquadro 2.6).</p>
+</details>
+
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel programma ufficiale della lezione 6 il terzo passaggio è scritto $\sum_b|\langle a|\langle b|\psi\rangle\langle\psi|a\rangle|b\rangle$. La prima stanghetta è di troppo, un resto del modulo del passaggio precedente.</p></div>
+
+<div class="example"><span class="lab">Esempio: Alice con metà di $|\Phi^+\rangle$</span>
+<p>$|\Phi^+\rangle\langle\Phi^+|=\frac12\bigl(|00\rangle\langle00|+|00\rangle\langle11|+|11\rangle\langle00|+|11\rangle\langle11|\bigr)$. Dimentichiamo Bob un termine alla volta. Nel primo e nell’ultimo Bob entra ed esce uguale: restano $|0\rangle\langle0|$ e $|1\rangle\langle1|$. Nei due in mezzo entra in un modo ed esce nell’altro, e $\langle1|0\rangle=0$ li cancella. Totale:</p>
+$$\op\rho_A=\tfrac12\bigl(|0\rangle\langle0|+|1\rangle\langle1|\bigr)=\tfrac12\,\id .$$
+<p>È lo stato <span class="gl" data-g="massimamente-misto">massimamente misto</span>, il centro della palla di Bloch: 50 e 50 lungo ogni asse.</p></div>
+
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Rileggi il risultato. La coppia è in uno stato puro: non c’è altro da sapere, la descrizione è completa. Alice, da sola, non sa prevedere nulla. Con gli oggetti di tutti i giorni è impossibile: se conosci perfettamente un mazzo di carte diviso in due, conosci anche ciascuna metà. Qui tutta l’informazione sta nel legame tra le parti, e chi vede una parte sola non ne vede neanche un po’.</p></div>
+
+<div class="aula"><span class="lab">In aula</span>
+<p>Dal quaderno di Matteo: la traccia parziale si usa quando interessa solo una parte del sistema e il resto lo si <em>trascura</em>. $A$ e $B$ insieme servono solo quando si misurano entrambi.</p></div>
+
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Fare la traccia su Bob vuol dire che Bob ha misurato.</span> Vuol dire che Alice lo ignora. Che Bob misuri, non misuri o butti via il qubit, per Alice la matrice è la stessa. Lo dimostreremo nell’ultima parte del capitolo.</p></div>
+
+<details class="proof"><summary>Homework 0.2: $\op\rho_A$ è una matrice densità a tutti gli effetti</summary>
+<p><strong>L’idea.</strong> Una matrice densità deve avere traccia 1, essere hermitiana e non dare mai probabilità negative. La traccia parziale eredita le tre proprietà da $\op\rho_{AB}$.</p>
+<ol class="steps">
+<li>$$\Tr_A[\op\rho_A]=\sum_a\sum_b\langle a|\langle b|\op\rho_{AB}|a\rangle|b\rangle=\Tr_{AB}[\op\rho_{AB}]=1$$ sommare prima su $b$ e poi su $a$ è sommare su tutta la diagonale</li>
+<li>$$\op\rho_A^\dagger=\sum_b\bigl(\langle b|\op\rho_{AB}|b\rangle\bigr)^\dagger=\sum_b\langle b|\op\rho_{AB}^\dagger|b\rangle=\op\rho_A$$ perché $\op\rho_{AB}$ è hermitiana</li>
+<li>$$\langle\phi|\op\rho_A|\phi\rangle=\sum_b\bigl(\langle\phi|\langle b|\bigr)\op\rho_{AB}\bigl(|\phi\rangle|b\rangle\bigr)\ge0$$ ogni addendo è la probabilità di trovare la coppia nello stato $|\phi\rangle|b\rangle$, quindi non è negativo. Vale per ogni $|\phi\rangle$ di Alice</li>
+</ol>
+<p><strong>Con i numeri.</strong> Una scorciatoia per gli stati puri: se $\Psi$ è la tabella $2\times2$ delle ampiezze, $\op\rho_A=\Psi\Psi^\dagger$. Per $|\psi_2\rangle$: $\frac14\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix}\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix}=\frac12\id$. Traccia 1, hermitiana, autovalori $\frac12$ e $\frac12$.</p>
+</details>
+
+<h3>Quale sorgente? Un gioco dall’homework</h3>
+<p>Una sorgente nascosta produce coppie nello stato $|\psi_1\rangle=|+\rangle|-\rangle$ oppure nello stato $|\psi_2\rangle$, quello che non si spezza. Tu ricevi solo il primo qubit di ogni coppia. Puoi capire quale sorgente è accesa? Tutto quello che ti serve è nelle matrici ridotte:</p>
+$$\op\rho_A^{(1)}=|+\rangle\langle+|=\tfrac12\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix},\qquad\op\rho_A^{(2)}=\tfrac12\begin{pmatrix}1&amp;0\\0&amp;1\end{pmatrix}.$$
+<p>Le diagonali sono uguali, quindi chiedere “0 o 1?” è inutile. La differenza è fuori dalla diagonale, e per vederla devi chiedere “$+$ o $-$?”.</p>
+
+<div class="bench" data-w="c06-sorgente" id="p-sorgente">
+<h3>Quale sorgente è accesa?</h3>
+<p>Ricevi un qubit alla volta e scegli che cosa chiedergli. La barra dice quanto è probabile ciascuna sorgente alla luce degli esiti raccolti, partendo da 50 e 50.</p>
+<ol class="try">
+<li>Chiedi “0 o 1?” e ricevi 50 qubit: la barra resta al centro.</li>
+<li>Passa a “$+$ o $-$?”. Se esce un solo $-$ è la sorgente 2, senza dubbio. Se escono dieci $+$ di fila, la sorgente 1 è al 99,9%.</li>
+<li>Accendi l’interruttore: per ogni coppia ti danno a caso il primo o il secondo qubit. Ora le due sorgenti hanno la stessa matrice densità, $\frac12\id$, e nessuna domanda le distingue.</li>
+</ol></div>
+<p>La terza prova contiene una morale che va oltre il gioco. La sorgente 1 rimescolata e la sorgente 2 sono preparate in modi del tutto diversi, eppure per chi riceve un solo qubit sono la stessa cosa. (Conta che il rimescolamento avvenga <em>per ogni coppia</em>. Se la scelta si facesse una volta sola per tutta la sequenza, la sorgente 1 darebbe tutti $+$ o tutti $-$ e si tradirebbe.)</p>
+<div class="quiz"><p class="q">Alice misura il suo qubit moltissime volte, in tutte le basi, e trova sempre 50 e 50. Può concludere che è entangled con qualcosa?</p>
+<ul>
+<li>Sì, solo l’entanglement produce $\op\rho_A=\frac12\id$<span class="why">Anche una sorgente che sceglie a caso tra $|0\rangle$ e $|1\rangle$ produce $\frac12\id$, senza nessun secondo sistema.</span></li>
+<li data-ok>No, da una parte sola non si può sapere<span class="why">La matrice ridotta contiene tutto ciò che Alice può scoprire, e la stessa matrice nasce da storie diverse. Per vedere l’entanglement bisogna confrontare i risultati delle due parti.</span></li>
+<li>Sì, se le misure sono abbastanza numerose<span class="why">Altre misure rendono più precisa la stima di $\op\rho_A$, ma l’informazione che manca non è lì dentro.</span></li>
+</ul></div>
+</section>
+
+<section id="entanglement">
+<h2>Entanglement: il tutto è definito, le parti no</h2>
+<p>Ora abbiamo tutto per dare un nome agli stati che non si spezzano. Uno stato puro della coppia si dice</p>
+<ul>
+<li><strong><span class="gl" data-g="separabile">separabile</span></strong> (<i>separable</i>) se esistono $|\varphi_1\rangle_A$ e $|\varphi_2\rangle_B$ tali che $|\psi\rangle_{AB}=|\varphi_1\rangle_A\otimes|\varphi_2\rangle_B$;</li>
+<li><strong><span class="gl" data-g="entanglement">entangled</span></strong> se non esistono. La parola inglese vuol dire “intrecciato, aggrovigliato”.</li>
+</ul>
+<p>Le matrici ridotte danno un modo di riconoscerlo guardando una parte sola. Se lo stato è un prodotto, la parte di Alice è un ket, quindi è pura. Se è entangled, la parte di Alice è mista. <mark>Una coppia in uno stato puro è entangled esattamente quando le sue parti sono miste.</mark> Per due qubit c’è anche una misura di quanto lo è, la <span class="gl" data-g="concurrence">concurrence</span>: è lo scarto del test della croce, moltiplicato per 2.</p>
+
+<figure class="fx" data-name="Quanto entanglement (due qubit, stato puro)">
+<div class="fx-tex">\sy{c}{C}=\sy{due}{2}\,\bigl|\sy{d}{\psi_{00}\psi_{11}-\psi_{01}\psi_{10}}\bigr|,\qquad\sy{p}{\Tr\op\rho_A^2}=1-\frac{C^2}{2},\qquad\sy{r}{|\vec r_A|}=\sqrt{1-C^2}</div>
+<figcaption>“Più la coppia è entangled, più la freccia di Bloch di ciascuna parte si accorcia.”</figcaption>
+<dl>
+<dt data-k="c">$C$</dt><dd>concurrence: 0 per uno stato prodotto, 1 per il massimo entanglement possibile</dd>
+<dt data-k="due">$2$</dt><dd>fattore che porta il massimo a 1</dd>
+<dt data-k="d">$\psi_{00}\psi_{11}-\psi_{01}\psi_{10}$</dt><dd>differenza dei prodotti in croce, cioè il determinante della tabella delle ampiezze</dd>
+<dt data-k="p">$\Tr\op\rho_A^2$</dt><dd>purezza della parte di Alice: 1 se è pura, $\frac12$ se è del tutto casuale. Quella di Bob è identica</dd>
+<dt data-k="r">$|\vec r_A|$</dt><dd>lunghezza del vettore di Bloch di Alice: 1 sulla superficie, 0 al centro. Anche questa è uguale per Bob</dd>
+</dl></figure>
+
+<details class="proof"><summary>Dimostrazione: entangled se e solo se le parti sono miste</summary>
+<p><strong>L’idea.</strong> Purezza e lunghezza della freccia di Alice dipendono da un solo numero, il determinante di $\op\rho_A$. E quel determinante è il quadrato dello scarto del test della croce.</p>
+<ol class="steps">
+<li>$$\op\rho_A=\Psi\Psi^\dagger,\qquad\Psi=\begin{pmatrix}\psi_{00}&amp;\psi_{01}\\\psi_{10}&amp;\psi_{11}\end{pmatrix}$$ l’elemento $aa'$ di $\Psi\Psi^\dagger$ è $\sum_b\psi_{ab}\psi^*_{a'b}$, proprio quello che dà la traccia parziale di $|\psi\rangle\langle\psi|$</li>
+<li>$$\det\op\rho_A=\det\Psi\ (\det\Psi)^*=|\psi_{00}\psi_{11}-\psi_{01}\psi_{10}|^2=\frac{C^2}{4}$$ il determinante di un prodotto è il prodotto dei determinanti</li>
+<li>$$p_1+p_2=1,\qquad p_1p_2=\frac{C^2}{4}$$ $p_1$ e $p_2$ sono gli autovalori di $\op\rho_A$: la somma è la traccia, il prodotto è il determinante</li>
+<li>$$\Tr\op\rho_A^2=p_1^2+p_2^2=(p_1+p_2)^2-2p_1p_2=1-\frac{C^2}{2}$$ la purezza vale 1 se e solo se $C=0$, cioè se e solo se vale il test della croce, cioè se e solo se lo stato è un prodotto</li>
+<li>$$\Tr\op\rho_A^2=\frac{1+|\vec r_A|^2}{2}\ \Rightarrow\ |\vec r_A|^2=1-C^2$$ legame tra purezza e lunghezza del vettore di Bloch, dal capitolo 4. Per Bob si parte da $\op\rho_B=\Psi^T\Psi^*$, che ha lo stesso determinante, quindi viene lo stesso risultato</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\cos30°|00\rangle+\sin30°|11\rangle$: $C=2\cdot0{,}866\cdot0{,}5=0{,}866$, purezza $1-0{,}375=0{,}625$, freccia lunga $\sqrt{1-0{,}75}=0{,}5$.</p>
+</details>
+
+<div class="bench" data-w="c06-cursore" id="p-cursore">
+<h3>Da prodotto a massimamente entangled</h3>
+<p>Lo stato è $\cos t\,|00\rangle+\sin t\,|11\rangle$. Le due palle mostrano ciò che Alice e Bob vedono ciascuno per conto proprio. Trascinale per girarle.</p>
+<ol class="try">
+<li>Porta $t$ da 0° a 45°. Le due frecce si accorciano insieme fino a sparire: a 45° lo stato è $|\Phi^+\rangle$. Oltre i 45° ricompaiono, rivolte in giù.</li>
+<li>A 30° leggi 0,866 per la concurrence, 0,5 per le frecce, 0,625 per la purezza.</li>
+<li>Con $t=30°$ ruota i qubit di Alice e di Bob. Le frecce girano, ma la loro lunghezza non cambia. Agendo ciascuno sul proprio qubit con una trasformazione unitaria, l’entanglement non si crea e non si distrugge.</li>
+</ol></div>
+
+<h3>I quattro stati di Bell</h3>
+<p>All’estremo opposto dei prodotti ci sono gli stati in cui ogni parte, da sola, è puro caso: $\op\rho_A=\op\rho_B=\frac12\id$. Si dicono <strong>massimamente entangled</strong> (<i>maximally entangled</i>). I quattro più usati sono gli <strong><span class="gl" data-g="stati-di-bell">stati di Bell</span></strong>.</p>
+
+<figure class="fx" data-name="Stati di Bell">
+<div class="fx-tex">\sy{f}{|\Phi^{\sy{pm}{\pm}}\rangle}=\sy{n}{\frac{1}{\sqrt2}}\bigl(\sy{u}{|00\rangle\pm|11\rangle}\bigr),\qquad\sy{p}{|\Psi^\pm\rangle}=\frac{1}{\sqrt2}\bigl(\sy{o}{|01\rangle\pm|10\rangle}\bigr)</div>
+<figcaption>“Con la $\Phi$ i due bit sono uguali, con la $\Psi$ sono opposti. Il segno è la fase relativa tra le due possibilità.”</figcaption>
+<dl>
+<dt data-k="f">$|\Phi^\pm\rangle$</dt><dd>“fi più” e “fi meno”: due stati, uno per ciascun segno</dd>
+<dt data-k="pm">$\pm$</dt><dd>si legge tutto con il segno di sopra, oppure tutto con quello di sotto</dd>
+<dt data-k="n">$\frac{1}{\sqrt2}$</dt><dd>normalizzazione: due termini con probabilità $\frac12$ ciascuno</dd>
+<dt data-k="u">$|00\rangle\pm|11\rangle$</dt><dd>risposte uguali nella base 0/1</dd>
+<dt data-k="p">$|\Psi^\pm\rangle$</dt><dd>“psi più” e “psi meno”. $|\Psi^-\rangle$ ha anche un nome proprio, singoletto</dd>
+<dt data-k="o">$|01\rangle\pm|10\rangle$</dt><dd>risposte opposte nella base 0/1</dd>
+</dl></figure>
+
+<details class="proof"><summary>Dimostrazione: i quattro stati di Bell sono una base della coppia</summary>
+<p><strong>L’idea.</strong> Lo spazio ha dimensione 4. Quattro frecce lunghe 1 e perpendicolari a due a due sono per forza una base.</p>
+<ol class="steps">
+<li>$$\langle\Phi^\pm|\Phi^\pm\rangle=\tfrac12\bigl(\langle00|00\rangle+\langle11|11\rangle\bigr)=1$$ i termini misti $\langle00|11\rangle$ sono nulli. Lo stesso vale per $|\Psi^\pm\rangle$</li>
+<li>$$\langle\Phi^+|\Phi^-\rangle=\tfrac12\bigl(\langle00|00\rangle-\langle11|11\rangle\bigr)=\tfrac12(1-1)=0$$ stessi ket, segno opposto: si cancellano. Idem per $\langle\Psi^+|\Psi^-\rangle$</li>
+<li>$$\langle\Phi^\pm|\Psi^\pm\rangle=0$$ $|\Phi^\pm\rangle$ usa solo $|00\rangle$ e $|11\rangle$, $|\Psi^\pm\rangle$ solo $|01\rangle$ e $|10\rangle$: nessun ket in comune, qualunque siano i segni</li>
+</ol>
+<p><strong>Con un esempio.</strong> Anche $|00\rangle$, che è un prodotto, si scrive in questa base: $|00\rangle=\frac{1}{\sqrt2}(|\Phi^+\rangle+|\Phi^-\rangle)$. La somma di due stati entangled può non esserlo.</p>
+</details>
+
+<p>Come si costruiscono? Da due qubit in $|00\rangle$ bastano due porte. La <span class="gl" data-g="hadamard">Hadamard</span> porta $|0\rangle$ in $|+\rangle$. Il CNOT ribalta il qubit di Bob se quello di Alice vale 1:</p>
+$$|00\rangle\ \xrightarrow{\ \op H\otimes\id\ }\ \tfrac{1}{\sqrt2}\bigl(|00\rangle+|10\rangle\bigr)\ \xrightarrow{\ \text{CNOT}\ }\ \tfrac{1}{\sqrt2}\bigl(|00\rangle+|11\rangle\bigr)=|\Phi^+\rangle .$$
+<figure class="fig"><svg viewBox="0 0 680 204" role="img" aria-label="Circuito con una porta di Hadamard sul primo qubit e un CNOT: trasforma 00 nello stato Phi più">
+<g class="sk"><path class="i" d="M96 62L600 62"/><path class="i" d="M96 128L600 128"/><rect class="i" x="196" y="40" width="44" height="44" style="fill:var(--paper)"/><path class="i" d="M392 62L392 142"/><circle class="fi" cx="392" cy="62" r="6"/><circle class="i" cx="392" cy="128" r="14"/><path class="i" d="M378 128L406 128"/><path class="i2 dash" d="M150 24L150 166"/><path class="i2 dash" d="M316 24L316 166"/><path class="i2 dash" d="M500 24L500 166"/></g>
+<text class="m c" x="72" y="68">|0⟩</text><text class="m c" x="72" y="134">|0⟩</text><text class="h c" x="218" y="69">H</text><text class="m c" x="122" y="192">|00⟩</text><text class="m c" x="288" y="192">|+⟩|0⟩</text><text class="m c" x="550" y="192">|Φ<tspan dy="-7" style="font-size:14px">+</tspan><tspan dy="7">⟩</tspan></text><text class="t" x="404" y="48">controllo</text><text class="t" x="416" y="154">bersaglio</text><text class="fb" x="618" y="68">Alice</text><text class="fg" x="618" y="134">Bob</text>
+</svg><figcaption>La ricetta più breve per l’entanglement. Il tempo scorre da sinistra a destra: Hadamard sul qubit di Alice, poi CNOT con Alice al controllo e Bob al bersaglio.</figcaption></figure>
+
+<div class="bench" data-w="c06-fabbrica" id="p-fabbrica">
+<h3>Fabbrica di stati di Bell</h3>
+<p>Scegli i due bit in ingresso e fai scorrere il circuito un passo alla volta. Alla fine Alice può applicare un’altra porta, solo sul proprio qubit. Il qubit 0, in alto, è di Alice; il qubit 1 è di Bob.</p>
+<ol class="try">
+<li>Da $|00\rangle$ avanza di un passo: due frecce lunghe 1, è ancora un prodotto. Al secondo passo le frecce spariscono.</li>
+<li>Prova i quattro ingressi: i quattro stati della base diventano i quattro stati di Bell.</li>
+<li>Con l’ingresso fisso a $|00\rangle$, fai agire Alice con $\op\sigma_x$, $\op\sigma_y$, $\op\sigma_z$. Da sola, toccando un solo qubit, passa da uno stato di Bell a tutti gli altri. È il trucco che nel <a href="15-teletrasporto.html">capitolo 15</a> diventa il teletrasporto.</li>
+</ol></div>
+
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Correlato vuol dire entangled.</span> Se una sorgente lancia una moneta e prepara $|01\rangle$ quando esce testa e $|10\rangle$ quando esce croce, i risultati di Alice e Bob sono sempre opposti. Lo stato però è $\op\rho=\frac12|01\rangle\langle01|+\frac12|10\rangle\langle10|$, una miscela di prodotti. Per gli stati misti “separabile” vuol dire proprio questo: una miscela $\sum_ip_i\,\op\rho_A^{(i)}\otimes\op\rho_B^{(i)}$ che due persone possono preparare a distanza accordandosi al telefono. Come riconoscere gli altri è il tema del <a href="08-riconoscere.html">capitolo 8</a>.</p></div>
+</section>
+
+<section id="singoletto">
+<h2>Il singoletto: opposti su ogni asse</h2>
+<p>Prendiamo il quarto stato di Bell, il <strong><span class="gl" data-g="singoletto">singoletto</span></strong> (<i>singlet</i>), e pensiamolo fatto di due spin, con $|0\rangle=|{\uparrow}\rangle$ e $|1\rangle=|{\downarrow}\rangle$:</p>
+$$|\Psi^-\rangle=\tfrac{1}{\sqrt2}\bigl(|{\uparrow}\rangle_A|{\downarrow}\rangle_B-|{\downarrow}\rangle_A|{\uparrow}\rangle_B\bigr).$$
+<p>Alice e Bob misurano entrambi lungo la verticale, cioè $\op\sigma_z$. Ciascuno ottiene $+1$ (su) o $-1$ (giù). Per riassumere l’accordo si moltiplicano i due risultati: il prodotto è $+1$ se sono uguali, $-1$ se sono opposti. La media di questo prodotto su molte coppie si chiama <span class="gl" data-g="correlazione">correlazione</span>.</p>
+<div class="table"><table>
+<thead><tr><th>Alice</th><th>Bob</th><th>Prodotto</th><th>Probabilità con $|\Psi^-\rangle$</th></tr></thead>
+<tbody>
+<tr><td>$+1$, su</td><td>$+1$, su</td><td>$+1$</td><td>$|\langle{\uparrow\uparrow}|\Psi^-\rangle|^2=0$</td></tr>
+<tr><td>$+1$, su</td><td>$-1$, giù</td><td>$-1$</td><td>$|\langle{\uparrow\downarrow}|\Psi^-\rangle|^2=\frac12$</td></tr>
+<tr><td>$-1$, giù</td><td>$+1$, su</td><td>$-1$</td><td>$|\langle{\downarrow\uparrow}|\Psi^-\rangle|^2=\frac12$</td></tr>
+<tr><td>$-1$, giù</td><td>$-1$, giù</td><td>$+1$</td><td>$|\langle{\downarrow\downarrow}|\Psi^-\rangle|^2=0$</td></tr>
+</tbody></table></div>
+<p>La media è $\avg{\op\sigma_z\otimes\op\sigma_z}=(+1)\cdot0+(-1)\cdot\frac12+(-1)\cdot\frac12+(+1)\cdot0=-1$. Ogni risultato, preso da solo, è una moneta. I due insieme sono sempre opposti: <em>anticorrelazione perfetta</em>.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 236" role="img" aria-label="A sinistra due scatole con un guanto ciascuna, a destra due analizzatori con lo stesso asse inclinato e risultati opposti">
+<g class="sk"><rect class="i" x="70" y="72" width="116" height="96"/><rect class="i" x="290" y="72" width="116" height="96"/><path class="b" transform="translate(102 90)" d="M0 60V24Q0 0 18 0Q36 0 36 22V30Q46 16 54 22Q60 30 50 40L36 54V60Z"/><path class="g" transform="translate(374 90) scale(-1 1)" d="M0 60V24Q0 0 18 0Q36 0 36 22V30Q46 16 54 22Q60 30 50 40L36 54V60Z"/><path class="i2" d="M60 72L74 54H182L196 72M280 72L294 54H402L416 72"/><circle class="i" cx="622" cy="122" r="48"/><path class="i2 dash" d="M622 74V170M574 122H670"/><path class="b arr" d="M594.2 155.1L651.3 87.1"/><circle class="i" cx="858" cy="122" r="48"/><path class="i2 dash" d="M858 74V170M810 122H906"/><path class="g arr" d="M830.2 155.1L887.3 87.1"/><path class="i2 dash" d="M684 122H796"/><path class="i2 dash" d="M480 30L480 226"/></g>
+<text class="h c" x="238" y="28">Guanti</text><text class="h c" x="740" y="28">Singoletto</text><text class="t c" x="238" y="126">uno a testa</text><text class="c fb" x="128" y="194">Alice</text><text class="c fg" x="348" y="194">Bob</text><text class="c fb" x="622" y="194">Alice</text><text class="c fg" x="858" y="194">Bob</text><text class="t c" x="238" y="222">sinistro o destro: era deciso alla partenza</text><text class="t c" x="740" y="222">l’asse si sceglie all’arrivo, e l’esito è opposto su ogni asse</text><text class="h c" x="663" y="79" style="font-size:24px">+</text><text class="h c" x="817" y="177" style="font-size:24px">−</text>
+</svg><figcaption>Aprire la scatola rivela qualcosa che c’era già, e la domanda è una sola. Con il singoletto la domanda si sceglie dopo, tra infinite, e l’accordo resta perfetto.</figcaption></figure>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Fin qui, niente di strano. Metti due guanti in due scatole, mescola e spedisci. Alice apre la sua, trova il sinistro e sa all’istante che Bob ha il destro. Nessun mistero, era deciso alla partenza. Il confronto si rompe quando Alice e Bob cambiano domanda. È come se ai guanti si potesse chiedere “sinistro o destro?” oppure “rosso o verde?”, e le risposte fossero opposte in entrambi i casi, pur sapendo che un guanto con un lato definito non ha un colore definito.</p></div>
+
+<h3>La stessa coppia, misurata lungo x</h3>
+<p>Alice e Bob coricano entrambi il magnete e misurano $\op\sigma_x$, con risposte $|+\rangle$ e $|-\rangle$. Con che probabilità trovano entrambi $+$? Il bra è $\langle+|\langle+|=\frac12(\langle00|+\langle01|+\langle10|+\langle11|)$, quindi</p>
+$$P(+,+)=\Bigl|\tfrac12\cdot\tfrac{1}{\sqrt2}\bigl(\langle00|+\langle01|+\langle10|+\langle11|\bigr)\bigl(|01\rangle-|10\rangle\bigr)\Bigr|^2=\tfrac18\,|1-1|^2=0,$$
+$$P(+,-)=\Bigl|\tfrac12\cdot\tfrac{1}{\sqrt2}\bigl(\langle00|-\langle01|+\langle10|-\langle11|\bigr)\bigl(|01\rangle-|10\rangle\bigr)\Bigr|^2=\tfrac18\,|-1-1|^2=\tfrac12 .$$
+<p>Allo stesso modo $P(-,-)=0$ e $P(-,+)=\frac12$. La correlazione è di nuovo $-1$. Eppure $\op\sigma_x$ e $\op\sigma_z$ sono incompatibili: nessuno stato di un qubit dà una risposta certa a entrambe.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel quaderno di Matteo e negli appunti di Mattia davanti al modulo quadro c’è $\frac14$: si è perso l’$\frac{1}{\sqrt2}$ del singoletto, e il fattore giusto è $\frac14\cdot\frac12=\frac18$. Per $P(+,+)$ non si nota, perché il risultato è 0. Ma con $\frac14$ verrebbe $P(+,-)=1$, e la somma delle probabilità farebbe 2. Inoltre nella seconda parentesi il pedice deve essere $B$ in entrambi i bra: ${}_B\langle0|+{}_B\langle1|$.</p></div>
+
+<h3>Assi qualsiasi, anche diversi</h3>
+<p>Alice sceglie una direzione $\vec n$, Bob una direzione $\vec m$ (frecce lunghe 1 nello spazio). L’osservabile “spin lungo $\vec n$” è $\vec n\cdot\op{\vec\sigma}=n_x\op\sigma_x+n_y\op\sigma_y+n_z\op\sigma_z$, con risultati $\pm1$. Tutto quello che il singoletto ha da dire sta in una riga.</p>
+
+<figure class="fx" data-name="Correlazione del singoletto">
+<div class="fx-tex">\sy{E}{E(\vec n,\vec m)}=\bigl\langle\,\sy{a}{\vec n\cdot\op{\vec\sigma}}\,\sy{t}{\otimes}\,\sy{b}{\vec m\cdot\op{\vec\sigma}}\,\bigr\rangle_{\sy{s}{\Psi^-}}=\sy{r}{-\vec n\cdot\vec m}=-\cos\sy{th}{\theta}</div>
+<figcaption>“La correlazione dipende solo dall’angolo tra i due assi, non da come sono orientati insieme nello spazio.”</figcaption>
+<dl>
+<dt data-k="E">$E(\vec n,\vec m)$</dt><dd>correlazione: media del prodotto dei due risultati $\pm1$, da $-1$ a $+1$</dd>
+<dt data-k="a">$\vec n\cdot\op{\vec\sigma}$</dt><dd>la misura di Alice: spin lungo il suo asse $\vec n$</dd>
+<dt data-k="t">$\otimes$</dt><dd>ciascuno misura il proprio qubit</dd>
+<dt data-k="b">$\vec m\cdot\op{\vec\sigma}$</dt><dd>la misura di Bob: spin lungo il suo asse $\vec m$</dd>
+<dt data-k="s">$\Psi^-$</dt><dd>la media è calcolata sul singoletto</dd>
+<dt data-k="r">$-\vec n\cdot\vec m$</dt><dd>prodotto scalare delle due direzioni, cambiato di segno. Assi uguali danno $-1$, assi perpendicolari $0$, assi opposti $+1$</dd>
+<dt data-k="th">$\theta$</dt><dd>angolo tra i due assi nello spazio</dd>
+</dl></figure>
+
+<p>Dalla correlazione si ricavano le probabilità dei singoli casi (il conto è l’ultimo passaggio della prossima dimostrazione). Se $a$ e $b$ valgono $\pm1$, $P(a,b)=\frac14(1-ab\cos\theta)$, e la probabilità di trovare risultati uguali è $\sin^2\frac\theta2$. A 60°, per esempio, $E=-\frac12$ e i risultati coincidono una volta su quattro.</p>
+
+<div class="bench" data-w="c06-singoletto" id="p-singoletto">
+<h3>Alice, Bob e una sorgente di coppie</h3>
+<p>Trascina gli assi dei due analizzatori e misura. In ogni quadrante la freccia indica il lato del $+$, il disco bianco l’ultimo risultato. In basso, il tratteggio è la previsione e le colonne sono i tuoi conteggi.</p>
+<ol class="try">
+<li>Con il singoletto e l’asse in comune, misura 1000 coppie a tre angoli diversi. I punti cadono tutti su $-1$.</li>
+<li>Passa ai guanti e ripeti. Lungo z la correlazione è ancora $-1$, a 90° è 0: metà delle coppie concorda, metà no. I guanti sapevano rispondere a una domanda sola.</li>
+<li>Torna al singoletto, spegni “stesso asse” e sposta solo Bob. I punti disegnano $-\cos\theta$. A 45° leggi $-0{,}707$, a 60° $-0{,}5$, a 90° zero.</li>
+<li>Prova $|\Psi^+\rangle$, che differisce per un segno: lungo z si comporta come il singoletto, lungo x dà $+1$.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: $E(\vec n,\vec m)=-\vec n\cdot\vec m$</summary>
+<p><strong>L’idea.</strong> Nel singoletto, agire su Alice con una matrice di Pauli è come agire su Bob con la stessa matrice e un segno meno. Allora si porta tutto dalla parte di Bob, che da solo vede solo caso puro, e il conto si riduce a una traccia.</p>
+<ol class="steps">
+<li>$$(\op\sigma_i\otimes\id)|\Psi^-\rangle=-(\id\otimes\op\sigma_i)|\Psi^-\rangle,\qquad i=x,y,z$$ si verifica per i tre casi. Per $z$: a sinistra $\frac{1}{\sqrt2}(|01\rangle+|10\rangle)$, a destra $-\frac{1}{\sqrt2}(-|01\rangle-|10\rangle)$, uguali. Per $x$: $\frac{1}{\sqrt2}(|11\rangle-|00\rangle)$ da entrambe le parti. Per $y$, ricordando che $\op\sigma_y|0\rangle=i|1\rangle$ e $\op\sigma_y|1\rangle=-i|0\rangle$: $\frac{i}{\sqrt2}(|00\rangle+|11\rangle)$ da entrambe le parti</li>
+<li>$$E(\vec n,\vec m)=\sum_{i,j}n_i\,m_j\ \langle\Psi^-|\op\sigma_i\otimes\op\sigma_j|\Psi^-\rangle$$ si aprono le somme $\vec n\cdot\op{\vec\sigma}$ e $\vec m\cdot\op{\vec\sigma}$, per linearità</li>
+<li>$$\langle\Psi^-|(\id\otimes\op\sigma_j)(\op\sigma_i\otimes\id)|\Psi^-\rangle=-\langle\Psi^-|\id\otimes\op\sigma_j\op\sigma_i|\Psi^-\rangle$$ gli operatori di Alice e di Bob commutano, poi si usa il passo 1</li>
+<li>$$-\langle\Psi^-|\id\otimes\op\sigma_j\op\sigma_i|\Psi^-\rangle=-\Tr\bigl[\op\rho_B\,\op\sigma_j\op\sigma_i\bigr]=-\tfrac12\Tr\bigl[\op\sigma_j\op\sigma_i\bigr]=-\delta_{ij}$$ è una media sulla sola parte di Bob, dove $\op\rho_B=\frac12\id$. Le matrici di Pauli hanno $\Tr[\op\sigma_j\op\sigma_i]=2$ se $i=j$ e 0 altrimenti</li>
+<li>$$E(\vec n,\vec m)=-\sum_{i}n_i\,m_i=-\vec n\cdot\vec m$$ delle nove combinazioni restano le tre con $i=j$</li>
+<li>$$P(a,b)=\Bigl\langle\tfrac{\id+a\,\vec n\cdot\op{\vec\sigma}}2\otimes\tfrac{\id+b\,\vec m\cdot\op{\vec\sigma}}2\Bigr\rangle=\tfrac14\bigl(1+a\cdot0+b\cdot0+ab\,E\bigr)$$ il proiettore sul risultato $a$ è $\frac12(\id+a\,\vec n\cdot\op{\vec\sigma})$: vale 1 sull’autovettore giusto e 0 sull’altro. Gli zeri sono le medie di Alice e di Bob da soli, che con $\frac12\id$ si annullano. Con $E=-\cos\theta$ si ottiene la formula del testo</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\vec n=(0,0,1)$ e $\vec m=(\sin60°,0,\cos60°)=(0{,}866;\ 0;\ 0{,}5)$: $E=-0{,}5$. $P(+,+)=\frac14(1-0{,}5)=0{,}125$ e altrettanto $P(-,-)$, in totale 25% di risultati uguali.</p>
+</details>
+
+<details class="proof"><summary>Dimostrazione: il singoletto ha la stessa forma in ogni base</summary>
+<p><strong>L’idea.</strong> Se Alice e Bob girano i loro qubit <em>nello stesso modo</em>, il singoletto resta com’era. Il segno meno fa cancellare tutti i pezzi nuovi che la rotazione vorrebbe introdurre.</p>
+<ol class="steps">
+<li>$$\op U|0\rangle=a|0\rangle+b|1\rangle,\qquad\op U|1\rangle=c|0\rangle+d|1\rangle$$ una trasformazione unitaria qualunque, uguale per i due</li>
+<li>$$(\op U\otimes\op U)\bigl(|01\rangle-|10\rangle\bigr)=(a|0\rangle+b|1\rangle)(c|0\rangle+d|1\rangle)-(c|0\rangle+d|1\rangle)(a|0\rangle+b|1\rangle)$$ ciascuno agisce sul suo</li>
+<li>$$=(ac-ca)|00\rangle+(ad-cb)|01\rangle+(bc-da)|10\rangle+(bd-db)|11\rangle$$ si aprono le parentesi. $|00\rangle$ e $|11\rangle$ spariscono</li>
+<li>$$=(ad-bc)\bigl(|01\rangle-|10\rangle\bigr)=\det(\op U)\,\bigl(|01\rangle-|10\rangle\bigr)$$ il determinante di una matrice unitaria ha modulo 1: è una fase globale, senza effetti</li>
+</ol>
+<p><strong>Con un esempio.</strong> $\op U=\op H$, con determinante $-1$: $|+\rangle|-\rangle-|-\rangle|+\rangle=-(|01\rangle-|10\rangle)$. Scritto nella base x il singoletto è ancora “uno e l’altro opposto, meno il contrario”. Per questo l’anticorrelazione è perfetta lungo ogni asse comune: non c’è un asse speciale.</p>
+</details>
+
+<h3>Che cosa distingue i guanti dal singoletto</h3>
+<p>I guanti sono la miscela $\op\rho_\text{guanti}=\frac12|01\rangle\langle01|+\frac12|10\rangle\langle10|$. Mettiamo le due matrici densità una accanto all’altra:</p>
+$$|\Psi^-\rangle\langle\Psi^-|=\frac12\begin{pmatrix}0&amp;0&amp;0&amp;0\\0&amp;1&amp;-1&amp;0\\0&amp;-1&amp;1&amp;0\\0&amp;0&amp;0&amp;0\end{pmatrix},\qquad\op\rho_\text{guanti}=\frac12\begin{pmatrix}0&amp;0&amp;0&amp;0\\0&amp;1&amp;0&amp;0\\0&amp;0&amp;1&amp;0\\0&amp;0&amp;0&amp;0\end{pmatrix}.$$
+<p>Le diagonali sono identiche, quindi una misura lungo z non le distingue. Cambiano solo due numeri fuori dalla diagonale, le <span class="gl" data-g="coerenza">coerenze</span>.</p>
+<div class="table"><table>
+<thead><tr><th>Correlazione</th><th>Singoletto</th><th>Guanti</th></tr></thead>
+<tbody>
+<tr><td>entrambi lungo z</td><td>$-1$</td><td>$-1$</td></tr>
+<tr><td>entrambi lungo x</td><td>$-1$</td><td>$0$</td></tr>
+<tr><td>entrambi lungo $\vec n$</td><td>$-1$ sempre</td><td>$-n_z^2$</td></tr>
+</tbody></table></div>
+
+<div class="bench" data-w="c06-coerenza" id="p-coerenza">
+<h3>Spegnere due numeri</h3>
+<p>La matrice è quella della coppia: l’area dei dischi è il modulo, il colore è la fase. Il cursore riduce poco a poco i due elementi incorniciati, portando il singoletto a diventare una coppia di guanti.</p>
+<ol class="try">
+<li>Abbassa $\lambda$ e tieni d’occhio la colonna “z, z”: resta a −1.</li>
+<li>Le colonne “x, x” e “y, y” calano insieme alla concurrence. A $\lambda=0$ l’entanglement è sparito, la correlazione lungo z no.</li>
+</ol></div>
+<p><mark>Risultati opposti lungo un asse li ottengono anche due guanti: la firma dell’entanglement è che la correlazione resiste quando si cambia base.</mark> Quanto debba resistere perché nessuna spiegazione “era già deciso” possa reggere è la domanda di Bell, al centro del <a href="07-bell.html">capitolo 7</a>.</p>
+<div class="aula"><span class="lab">In aula</span>
+<p>Nel quaderno di Matteo la conclusione è in inglese: <i>the correlation holds also in different basis in quantum mech.</i> Negli appunti di Mattia: <i>entanglement gives correlation in different basis</i>. La correlazione vale anche in altre basi, ed è questo che i guanti non sanno fare.</p></div>
+<p>Gli altri stati di Bell hanno anche loro correlazioni perfette lungo x, y e z, ma con segni diversi da asse ad asse. Solo il singoletto ha lo stesso valore ovunque.</p>
+<div class="table"><table>
+<thead><tr><th>Stato</th><th>$\avg{\op\sigma_x\otimes\op\sigma_x}$</th><th>$\avg{\op\sigma_y\otimes\op\sigma_y}$</th><th>$\avg{\op\sigma_z\otimes\op\sigma_z}$</th></tr></thead>
+<tbody>
+<tr><td>$|\Phi^+\rangle$</td><td>$+1$</td><td>$-1$</td><td>$+1$</td></tr>
+<tr><td>$|\Phi^-\rangle$</td><td>$-1$</td><td>$+1$</td><td>$+1$</td></tr>
+<tr><td>$|\Psi^+\rangle$</td><td>$+1$</td><td>$+1$</td><td>$-1$</td></tr>
+<tr><td>$|\Psi^-\rangle$</td><td>$-1$</td><td>$-1$</td><td>$-1$</td></tr>
+</tbody></table></div>
+<div class="quiz"><p class="q">Una sorgente promette singoletti, ma sospetti che spedisca guanti. Quale controllo ti basta?</p>
+<ul>
+<li>Misurare entrambi lungo z e verificare che siano sempre opposti<span class="why">Lo sono anche i guanti. Questo controllo non li distingue.</span></li>
+<li>Misurare solo Alice, lungo assi diversi<span class="why">In entrambi i casi $\op\rho_A=\frac12\id$: da una parte sola si vede sempre 50 e 50.</span></li>
+<li data-ok>Misurare entrambi lungo x e confrontare i risultati<span class="why">Il singoletto dà risultati sempre opposti, i guanti danno risultati uguali metà delle volte.</span></li>
+</ul></div>
+</section>
+
+<section id="segnale">
+<h2>Alice misura: che cosa cambia per Bob</h2>
+<p>Quando si misura una parte sola, il collasso del capitolo 2 agisce sulla coppia intera. Se Alice trova $a$, si tiene la parte dello stato compatibile con $a$ e la si rinormalizza:</p>
+$$|\psi\rangle_{AB}\ \xrightarrow{\ \text{Alice trova }a\ }\ \frac{\bigl(|a\rangle\langle a|\otimes\id\bigr)|\psi\rangle_{AB}}{\sqrt{P(a)}} .$$
+<p>Con il singoletto, se Alice misura lungo z e trova $|0\rangle$, resta $|0\rangle_A|1\rangle_B$. Il qubit di Bob, che un attimo prima era il centro della palla, ora per Alice è $|1\rangle$. Se invece Alice misura lungo x e trova $|+\rangle$, il qubit di Bob è $|-\rangle$. La scelta di Alice decide <em>su quale asse</em> si dispone lo stato di Bob. Nelle formule questo accade subito, a qualunque distanza.</p>
+<p>Viene spontaneo un piano: Alice misura lungo z per dire “sì”, lungo x per dire “no”, e Bob legge il messaggio più in fretta della luce. Non funziona. Alice sceglie la domanda ma non la risposta, e Bob non sa quale risposta sia uscita. Per lui conta la media sulle risposte possibili.</p>
+
+<figure class="fx" data-name="Impossibilità di segnalare">
+<div class="fx-tex">\sy{s}{\sum_a}\ \sy{p}{P(a)}\ \sy{c}{\op\rho_B^{(a)}}=\sy{t}{\Tr_A\bigl[\op\rho_{AB}\bigr]}=\sy{r}{\op\rho_B}</div>
+<figcaption>“Mediando su risultati che non conosce, Bob ritrova la matrice che aveva prima, qualunque asse Alice abbia scelto.”</figcaption>
+<dl>
+<dt data-k="s">$\sum_a$</dt><dd>somma sui possibili risultati di Alice</dd>
+<dt data-k="p">$P(a)$</dt><dd>probabilità che Alice trovi $a$</dd>
+<dt data-k="c">$\op\rho_B^{(a)}$</dt><dd>stato di Bob <em>quando</em> Alice ha trovato $a$. Dipende dall’asse scelto da Alice</dd>
+<dt data-k="t">$\Tr_A[\op\rho_{AB}]$</dt><dd>traccia parziale su Alice: non dipende da nessun asse</dd>
+<dt data-k="r">$\op\rho_B$</dt><dd>matrice ridotta di Bob: contiene tutto ciò che Bob può scoprire da solo</dd>
+</dl></figure>
+
+<details class="proof"><summary>Dimostrazione: Bob non può accorgersi di che cosa fa Alice</summary>
+<p><strong>L’idea.</strong> La traccia parziale si può calcolare in qualunque base di Alice. Se Alice misura in una certa base, basta usare proprio quella: ogni termine della traccia è uno dei suoi possibili esiti.</p>
+<ol class="steps">
+<li>$$|\tilde b_a\rangle={}_A\langle a|\psi\rangle_{AB},\qquad P(a)=\langle\tilde b_a|\tilde b_a\rangle$$ il pezzo di Bob che accompagna l’esito $a$. La sua lunghezza al quadrato è la probabilità di quell’esito</li>
+<li>$$\op\rho_B^{(a)}=\frac{|\tilde b_a\rangle\langle\tilde b_a|}{P(a)}$$ lo stato di Bob dopo l’esito $a$, normalizzato</li>
+<li>$$\sum_aP(a)\,\op\rho_B^{(a)}=\sum_a|\tilde b_a\rangle\langle\tilde b_a|=\sum_a{}_A\langle a|\psi\rangle\langle\psi|a\rangle_A=\Tr_A\bigl[|\psi\rangle\langle\psi|\bigr]$$ le probabilità si semplificano e resta la definizione di traccia parziale, scritta nella base $\{|a\rangle\}$</li>
+<li>$$\sum_a\langle a|\op O|a\rangle=\sum_{a,c}\langle a|c\rangle\langle c|\op O|a\rangle=\sum_c\langle c|\op O\Bigl(\sum_a|a\rangle\langle a|\Bigr)|c\rangle=\sum_c\langle c|\op O|c\rangle$$ il risultato è lo stesso in un’altra base $\{|c\rangle\}$: si inserisce $\sum_c|c\rangle\langle c|=\id$, si riordinano i numeri e si usa $\sum_a|a\rangle\langle a|=\id$. Quindi la scelta di Alice scompare</li>
+</ol>
+<p><strong>Con i numeri.</strong> Singoletto. Alice misura lungo z: Bob ha $\frac12|1\rangle\langle1|+\frac12|0\rangle\langle0|=\frac12\id$. Lungo x: $\frac12|-\rangle\langle-|+\frac12|+\rangle\langle+|=\frac12\id$. Se Alice non misura affatto: $\Tr_A|\Psi^-\rangle\langle\Psi^-|=\frac12\id$. Tre storie, una sola matrice.</p>
+</details>
+
+<div class="bench" data-w="c06-segnale" id="p-segnale">
+<h3>Alice prova a mandare un segnale</h3>
+<p>A sinistra l’asse scelto da Alice. A destra la palla di Bloch di Bob vista di fronte (x a destra, z in alto), con i due stati in cui può trovarsi il suo qubit e la loro media in giallo. Trascina entrambi gli assi.</p>
+<ol class="try">
+<li>Gira l’asse di Alice: i due stati corrono lungo il cerchio, il punto giallo non si muove.</li>
+<li>Con lo stato parzialmente entangled il punto giallo è a metà strada verso l’alto. Metti l’asse di Alice a 0° e poi a 90°: cambiano le posizioni e i pesi dei due stati, ma Bob lungo z trova $+$ sempre nel 75% dei casi.</li>
+<li>Accendi il telefono. Ora Bob sa quale esito è uscito e può dividere i suoi risultati: le correlazioni compaiono. Ma la telefonata non supera la velocità della luce.</li>
+</ol></div>
+<figure class="fig"><svg viewBox="0 0 680 220" role="img" aria-label="I due laboratori ricevono le metà delle coppie; per confrontare i risultati serve un canale ordinario">
+<g class="sk"><rect class="b" x="24" y="44" width="196" height="112"/><rect class="g" x="460" y="44" width="196" height="112"/><circle class="i" cx="340" cy="100" r="20"/><path class="i2 dash arr" d="M316 100H230"/><path class="i2 dash arr" d="M364 100H450"/><path class="i arr" d="M122 160V206H558V164"/></g>
+<text class="h c fb" x="122" y="34">Laboratorio di Alice</text><text class="h c fg" x="558" y="34">Laboratorio di Bob</text><text class="h c" x="340" y="106">S</text><text class="t c" x="340" y="70">coppie</text><text class="c" x="122" y="94">sceglie l’asse,</text><text class="c" x="122" y="116">non il risultato</text><text class="c" x="558" y="94">vede 50 e 50,</text><text class="c" x="558" y="116">sempre</text><text class="t c" x="340" y="196">telefono: al massimo alla velocità della luce</text>
+</svg><figcaption>La sorgente manda singoletti. Le correlazioni compaiono solo quando i due elenchi di risultati si incontrano, e per farli incontrare serve un canale ordinario.</figcaption></figure>
+<div class="aula"><span class="lab">In aula</span>
+<p>Il punto è tornato nella lezione 7, con questa sintesi: per verificare l’entanglement serve la correlazione, e per avere la correlazione serve comunicare. La media dei risultati di una parte sola non dipende da quello che succede dall’altra.</p></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Alice, misurando, decide che cosa troverà Bob.</span> Alice decide l’asse. L’esito è casuale per lei quanto per Bob, e questa casualità è ciò che impedisce di usare il collasso come telegrafo. Il principio si chiama <span class="gl" data-g="no-signalling">impossibilità di segnalare</span> (<i>no-signalling</i>).</p></div>
+</section>
+
+<section id="n-sistemi">
+<h2>Da due sistemi a N</h2>
+<p>Con più di due sistemi non c’è niente di nuovo da imparare, solo indici da aggiungere. Per $N$ sistemi lo spazio è $\mathcal H_1\otimes\cdots\otimes\mathcal H_N$ e la dimensione è il prodotto delle dimensioni. Per $N$ qubit:</p>
+$$|\psi\rangle=\sum_{k_1,\dots,k_N}\psi_{k_1\dots k_N}\ |k_1k_2\dots k_N\rangle,\qquad\dim=2^N .$$
+<p>Gli stati di base sono le stringhe di $N$ bit, ordinate come numeri binari: $|101\rangle$ è il numero 5. Prodotto scalare e operatori lavorano un fattore alla volta. Un’azione sul solo qubit $j$ ha $\op O$ al posto $j$ e $\id$ in tutti gli altri. Per la matrice ridotta di un gruppo di qubit si fa la traccia su tutti quelli fuori dal gruppo.</p>
+<p>La differenza tra prodotti e stati qualsiasi, che con due qubit era 4 manopole contro 6, diventa enorme.</p>
+
+<div class="bench" data-w="c06-dimensioni" id="p-dimensioni">
+<h3>Quante ampiezze servono</h3>
+<p>Una casella per ogni ampiezza. Aggiungi qubit e guarda la tavola riempirsi.</p>
+<ol class="try">
+<li>Da 5 a 6 a 7 qubit: ogni volta le caselle raddoppiano.</li>
+<li>Con 30 qubit la lista delle ampiezze occupa 16 GiB, la memoria di un portatile. Con 50 ne servirebbero 16 PiB, un milione di volte tanto.</li>
+<li>Confronta le due righe di manopole: a 50 qubit uno stato prodotto ne ha 100, uno qualsiasi più di due milioni di miliardi. Quasi tutto lo spazio è entangled, ed è uno dei motivi per cui simulare un computer quantistico è difficile.</li>
+</ol></div>
+
+<div class="example"><span class="lab">Esempio: perdere un qubit su tre</span>
+<p>Lo stato <span class="gl" data-g="ghz">GHZ</span> è $\frac{1}{\sqrt2}(|000\rangle+|111\rangle)$. Se il terzo qubit va perso, la traccia su di lui cancella i termini misti, perché $\langle0|1\rangle=0$, e ai primi due resta $\frac12|00\rangle\langle00|+\frac12|11\rangle\langle11|$. È come una coppia di guanti, ma con risultati uguali invece che opposti: correlata, non entangled.</p>
+<p>Lo stato W, $\frac{1}{\sqrt3}(|001\rangle+|010\rangle+|100\rangle)$, è più robusto. Dimenticando il terzo qubit resta $\frac13|00\rangle\langle00|+\frac23|\Psi^+\rangle\langle\Psi^+|$. È una miscela che per due terzi è uno stato di Bell, ed è ancora entangled. Con tre qubit esistono modi diversi di essere entangled.</p></div>
+</section>
+
+<section id="torte">
+<h2>Un assaggio: le torte entangled</h2>
+<p>A lezione l’entanglement è entrato in scena con una storia, presa da un articolo di Kwiat e Hardy. Una pasticceria spedisce torte a coppie, una ad Alice e una a Bob, in forni chiusi su due nastri. Per la propria torta ciascuno sceglie una sola verifica: aprire il forno a metà cottura e vedere se è lievitata ($R$, <i>risen</i>) o no ($N$), oppure aspettare la fine e assaggiarla, buona ($G$, <i>good</i>) o cattiva ($B$, <i>bad</i>).</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 240" role="img" aria-label="Una pasticceria con due nastri: a metà si può aprire il forno, alla fine si può assaggiare la torta">
+<g class="sk"><path class="i" d="M430 168V96H530V168M418 98L480 52L542 98M504 70V46H518V80"/><path class="i2" d="M511 40q-8 -8 0 -15q8 -7 0 -14"/><rect class="i" x="468" y="130" width="24" height="38"/><path class="i" d="M430 168L48 168"/><path class="i" d="M530 168L912 168"/><circle class="i2" cx="64" cy="176" r="7"/><circle class="i2" cx="140" cy="176" r="7"/><circle class="i2" cx="216" cy="176" r="7"/><circle class="i2" cx="292" cy="176" r="7"/><circle class="i2" cx="368" cy="176" r="7"/><circle class="i2" cx="592" cy="176" r="7"/><circle class="i2" cx="668" cy="176" r="7"/><circle class="i2" cx="744" cy="176" r="7"/><circle class="i2" cx="820" cy="176" r="7"/><circle class="i2" cx="896" cy="176" r="7"/><rect class="i" x="76" y="122" width="48" height="42"/><rect class="i2" x="85" y="130" width="30" height="20"/><circle class="fi" cx="116" cy="158" r="2.4"/><rect class="i" x="286" y="122" width="48" height="42"/><rect class="i2" x="295" y="130" width="30" height="20"/><circle class="fi" cx="326" cy="158" r="2.4"/><rect class="i" x="626" y="122" width="48" height="42"/><rect class="i2" x="635" y="130" width="30" height="20"/><circle class="fi" cx="666" cy="158" r="2.4"/><rect class="i" x="836" y="122" width="48" height="42"/><rect class="i2" x="845" y="130" width="30" height="20"/><circle class="fi" cx="876" cy="158" r="2.4"/></g>
+<text class="h c fb" x="100" y="104">Alice</text><text class="h c fg" x="860" y="104">Bob</text><text class="c" x="310" y="88">a metà: apri il forno</text><text class="t c" x="310" y="108">lievitata (R) o no (N)?</text><text class="c" x="650" y="88">a metà: apri il forno</text><text class="t c" x="650" y="108">lievitata (R) o no (N)?</text><text class="c" x="100" y="208">alla fine: assaggia</text><text class="t c" x="100" y="228">buona (G) o cattiva (B)?</text><text class="c" x="860" y="208">alla fine: assaggia</text><text class="t c" x="860" y="228">buona (G) o cattiva (B)?</text><text class="t c" x="480" y="208">una coppia di torte alla volta</text>
+</svg><figcaption>Per ogni torta si può fare una sola delle due verifiche: aprire il forno a metà rovina la cottura.</figcaption></figure>
+<p>Dopo moltissime coppie i dati dicono questo.</p>
+<div class="table"><table>
+<thead><tr><th>Alice</th><th>Bob</th><th>Che cosa si osserva</th></tr></thead>
+<tbody>
+<tr><td>apre il forno</td><td>apre il forno</td><td>nel 9% dei casi sono lievitate entrambe</td></tr>
+<tr><td>apre il forno</td><td>assaggia</td><td>ogni volta che la torta di Alice è lievitata, quella di Bob è buona</td></tr>
+<tr><td>assaggia</td><td>apre il forno</td><td>ogni volta che la torta di Bob è lievitata, quella di Alice è buona</td></tr>
+<tr><td>assaggia</td><td>assaggia</td><td>quante volte sono buone entrambe?</td></tr>
+</tbody></table></div>
+<p>Il buon senso risponde: almeno il 9%. In quelle coppie sono lievitate tutte e due, dunque ciascuna garantisce che l’altra è buona. I dati dicono: <em>mai</em>. Con gli strumenti di questo capitolo puoi già controllare i numeri. Poniamo $|G\rangle=|0\rangle$ e $|B\rangle=|1\rangle$. La coppia è</p>
+$$|\psi\rangle=\tfrac12|11\rangle-\sqrt{\tfrac38}\,\bigl(|01\rangle+|10\rangle\bigr),$$
+<p>e gli stati “lievitata” e “non lievitata”, perpendicolari tra loro, sono</p>
+$$|R\rangle=\sqrt{\tfrac25}\,|0\rangle+\sqrt{\tfrac35}\,|1\rangle,\qquad|N\rangle=\sqrt{\tfrac35}\,|0\rangle-\sqrt{\tfrac25}\,|1\rangle .$$
+<p>Manca il termine $|00\rangle$, quindi $P(G,G)=0$. Il test della croce confronta $0\cdot\frac12=0$ con $\frac38$: lo stato è entangled, con concurrence $C=0{,}75$. Le matrici ridotte sono miste, con purezza $0{,}719$.</p>
+
+<details class="proof"><summary>I conti: da dove escono il 9% e le due certezze</summary>
+<p><strong>L’idea.</strong> Le ampiezze di strade diverse si sommano prima di fare il quadrato, e qui hanno segni opposti. In un caso si cancellano in parte, nell’altro del tutto.</p>
+<ol class="steps">
+<li>$$\langle R|\langle R|=\tfrac25\langle00|+\tfrac{\sqrt6}{5}\bigl(\langle01|+\langle10|\bigr)+\tfrac35\langle11|$$ si aprono le parentesi. $\sqrt{\frac25}\sqrt{\frac35}=\frac{\sqrt6}{5}$</li>
+<li>$$\langle R|\langle R|\psi\rangle=\tfrac35\cdot\tfrac12-2\cdot\tfrac{\sqrt6}{5}\sqrt{\tfrac38}=0{,}3-0{,}6=-0{,}3$$ perché $\sqrt6\cdot\sqrt{\frac38}=\sqrt{\frac{18}{8}}=\frac32$</li>
+<li>$$P(R,R)=(-0{,}3)^2=0{,}09$$ il 9% della prima riga</li>
+<li>$$\langle B|\langle R|\psi\rangle=\sqrt{\tfrac35}\cdot\tfrac12-\sqrt{\tfrac25}\sqrt{\tfrac38}=\sqrt{\tfrac{3}{20}}-\sqrt{\tfrac{3}{20}}=0$$ se la torta di Bob è lievitata, quella di Alice non è mai cattiva, quindi è buona. Per simmetria vale anche a ruoli scambiati</li>
+</ol>
+<p>Con probabilità ordinarie, che sono tutte positive, nessuna cancellazione sarebbe possibile.</p>
+</details>
+<p>Dov’è l’errore nel ragionamento di buon senso? Nell’attribuire un sapore a una torta che nessuno ha assaggiato. Il <a href="07-bell.html">capitolo 7</a> riparte da qui, con le torte sul banco e la domanda che Einstein, Podolsky e Rosen fecero nel 1935.</p>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li>Lo stato di due sistemi vive in $\mathcal H_A\otimes\mathcal H_B$, di dimensione $d_A\cdot d_B$: una tabella di ampiezze $\psi_{ab}$. Gli operatori prodotto si scrivono a <strong>blocchi</strong>, un elemento di $\op A$ per una copia di $\op B$.</li>
+<li>Uno stato puro è un prodotto se la tabella è una tabellina. Per due qubit basta controllare $\psi_{00}\psi_{11}=\psi_{01}\psi_{10}$. Altrimenti è <strong>entangled</strong>.</li>
+<li>La <strong>traccia parziale</strong> dimentica una parte: per $\Tr_B$ ogni blocco diventa la sua traccia, per $\Tr_A$ si sommano i blocchi in diagonale. Quello che resta, $\op\rho_A$, contiene tutto ciò che Alice può scoprire da sola.</li>
+<li>Gli stati di Bell sono puri come coppia e $\frac12\id$ in ciascuna parte.</li>
+<li>Il singoletto dà $E=-\vec n\cdot\vec m$: opposti lungo <strong>ogni</strong> asse comune, mentre i guanti lo sono lungo uno solo.</li>
+<li>La misura di Alice cambia lo stato di Bob <em>dato il risultato</em>, ma non cambia $\op\rho_B$: nessun messaggio.</li>
+</ul>
+<div class="quiz"><p class="q">La matrice densità di due qubit è $\op\rho_{AB}=\begin{pmatrix}0{,}5&amp;0&amp;0{,}2&amp;0\\0&amp;0{,}1&amp;0&amp;0{,}1\\0{,}2&amp;0&amp;0{,}3&amp;0\\0&amp;0{,}1&amp;0&amp;0{,}1\end{pmatrix}$. Quanto vale $\op\rho_A$?</p>
+<ul>
+<li>$\begin{pmatrix}0{,}8&amp;0\\0&amp;0{,}2\end{pmatrix}$<span class="why">Questa è la somma dei blocchi in diagonale, cioè $\Tr_A$: è la matrice di Bob.</span></li>
+<li data-ok>$\begin{pmatrix}0{,}6&amp;0{,}3\\0{,}3&amp;0{,}4\end{pmatrix}$<span class="why">La traccia di ogni blocco: $0{,}5+0{,}1$, $0{,}2+0{,}1$, $0{,}2+0{,}1$, $0{,}3+0{,}1$. La traccia totale è 1, come deve.</span></li>
+<li>$\begin{pmatrix}0{,}5&amp;0\\0&amp;0{,}1\end{pmatrix}$<span class="why">Questo è solo il primo blocco. La sua traccia è 0,6, quindi non è una matrice densità.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Alice e Bob condividono un singoletto. Alice misura lungo x e trova $+$. Che cosa può dire?</p>
+<ul>
+<li>Bob ora sa che ho misurato lungo x<span class="why">Bob vede $\frac12\id$ prima e dopo. Senza una telefonata non può sapere né se né come Alice ha misurato.</span></li>
+<li data-ok>Se Bob misura lungo x troverà $-$, lungo z troverà 50 e 50<span class="why">Dato il risultato di Alice, il qubit di Bob è $|-\rangle$: certo lungo x, del tutto casuale lungo z.</span></li>
+<li>Se Bob misura lungo z troverà il risultato opposto al mio<span class="why">L’opposizione è garantita solo sullo stesso asse. Con assi perpendicolari la correlazione è 0.</span></li>
+</ul></div>
+<p class="sources">Fonti: lezione 6 del 17 marzo 2026 e parte finale della lezione 5 del 12 marzo 2026; per il collasso su due parti anche la lezione 7; quaderno di Matteo, foto 22–28 e 30; appunti di Mattia, pagina 4; homework 0.2, esercizi 2 e 3; slide “The quantum cakes”. Per approfondire: Nielsen e Chuang, <i>Quantum Computation and Quantum Information</i>, §2.1.7 (prodotto tensore), §2.2.8 (sistemi composti), §2.4.3 (traccia parziale), §1.3.6 (circuito degli stati di Bell), §2.6 (singoletto); P. G. Kwiat e L. Hardy, <i>The mystery of the quantum cakes</i>, Am. J. Phys. 68, 33 (2000); R. F. Werner, Phys. Rev. A 40, 4277 (1989), per la definizione di separabilità degli stati misti.</p>
+</section>
+</main>
+</body>
+</html>

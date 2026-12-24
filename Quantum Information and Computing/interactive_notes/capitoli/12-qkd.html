@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>No-cloning e chiavi quantistiche | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/data/gloss-12.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/w/12.js"></script>
+</head>
+<body data-ch="12">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 12, lezione 12</p>
+  <h1>No-cloning e chiavi quantistiche</h1>
+  <p class="lead">Un file si copia con un clic. Un qubit sconosciuto non si copia affatto. È una cattiva notizia per chi vorrebbe un backup, ed è la notizia migliore per chi deve nascondere un segreto.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>dimostrare in due modi che una fotocopiatrice di qubit non può esistere, e dire che cosa invece si può copiare;</li>
+    <li>cifrare un messaggio con un metodo perfetto, e spiegare perché il problema è la chiave;</li>
+    <li>eseguire il protocollo BB84 a mano, un fotone alla volta;</li>
+    <li>calcolare quanti errori lascia una spia, e che cosa si fa con quegli errori;</li>
+    <li>dire che cosa garantisce la crittografia quantistica, e a quali condizioni.</li>
+  </ul>
+</section>
+
+<section id="copiare">
+<h2>Una fotocopiatrice per qubit</h2>
+<p>Per copiare un bit lo leggi e lo riscrivi. Con un qubit questa strada è chiusa: nel <a href="02-qubit.html#collasso">capitolo 2</a> hai visto che leggerlo una volta lo cambia, e che da una sola copia non si ricavano le ampiezze. Resta un’altra possibilità. Forse si può costruire una macchina che copia <em>senza guardare</em>, come fa una fotocopiatrice con un foglio scritto in una lingua che nessuno conosce.</p>
+<p>Che cosa entra in una fotocopiatrice? L’originale, un foglio bianco, e la macchina stessa con il suo toner. Che cosa esce? L’originale intatto, la copia, e una macchina che può essere rimasta in uno stato qualunque.</p>
+<figure class="fig"><svg viewBox="0 0 680 264" role="img" aria-label="La macchina clonatrice: tre ingressi, cioè originale, foglio bianco e ambiente, e tre uscite, cioè originale, copia e un resto qualunque">
+<g class="sk"><rect class="i" x="258" y="28" width="150" height="190"/><path class="i arr" d="M206 70H254"/><path class="i arr" d="M206 124H254"/><path class="i arr" d="M206 178H254"/><path class="i arr" d="M410 70H458"/><path class="i arr" d="M410 124H458"/><path class="i arr" d="M410 178H458"/><path class="b" d="M292 88h82M292 100h82M292 112h54"/><path class="i2" d="M282 74h102v70H282z"/></g>
+<text class="t" x="6" y="75">l’originale</text><text class="t" x="6" y="129">un foglio bianco</text><text class="t" x="6" y="183">macchina e toner</text>
+<text class="m" x="150" y="76">|<tspan class="mi">ψ</tspan>⟩<tspan dy="6" style="font-size:13px">A</tspan></text><text class="m" x="150" y="130">|0⟩<tspan dy="6" style="font-size:13px">B</tspan></text><text class="m" x="150" y="184">|0⟩<tspan dy="6" style="font-size:13px">E</tspan></text>
+<text class="m c" x="333" y="188" style="font-size:26px"><tspan class="mi" style="font-size:26px">Û</tspan><tspan dy="7" style="font-size:15px">C</tspan></text>
+<text class="m" x="468" y="76">|<tspan class="mi">ψ</tspan>⟩<tspan dy="6" style="font-size:13px">A</tspan></text><text class="m" x="468" y="130">|<tspan class="mi">ψ</tspan>⟩<tspan dy="6" style="font-size:13px">B</tspan></text><text class="m" x="468" y="184">|<tspan class="mi">χ</tspan><tspan dy="6" class="mi" style="font-size:14px">ψ</tspan><tspan dy="-6">⟩</tspan><tspan dy="6" style="font-size:13px">E</tspan></text>
+<text class="t" x="534" y="75">l’originale, intatto</text><text class="t" x="534" y="129">la copia</text><text class="t" x="534" y="183">un resto qualunque</text>
+<text class="c fr" x="333" y="250">per ogni |<tspan class="mi">ψ</tspan>⟩: non può esistere</text></svg>
+<figcaption>La fotocopiatrice della lezione. Il terzo filo è la macchina stessa: può finire in uno stato qualsiasi, anche diverso a seconda dell’originale. Concederlo rende il teorema più forte.</figcaption></figure>
+
+<p>Una macchina che non guarda è una trasformazione <span class="gl" data-g="unitario">unitaria</span> (<a href="05-unitarie.html#lunghezze">capitolo 5</a>). E se guarda? Allora lo strumento di misura fa parte del terzo filo, e tutto insieme evolve comunque con un’unitaria (<a href="10-canali.html#non-isolati">capitolo 10</a>). Il conto che segue vale quindi per ogni macchina. Ecco che cosa le chiediamo.</p>
+<figure class="fx" data-name="La richiesta impossibile: clonare">
+<div class="fx-tex">\sy{U}{\op U_C}\,\sy{psi}{|\psi\rangle_A}\sy{b}{|0\rangle_B}\sy{e}{|0\rangle_E}=\sy{o}{|\psi\rangle_A}\sy{c}{|\psi\rangle_B}\sy{chi}{|\chi_\psi\rangle_E}\qquad\sy{all}{\forall\,|\psi\rangle}</div>
+<figcaption>“Metti dentro un originale e un foglio bianco: escono due originali. E deve funzionare con qualunque originale.”</figcaption>
+<dl>
+<dt data-k="U">$\op U_C$</dt><dd>l’operatore unitario della macchina (<i>C</i> come <i>cloning</i>). È sempre lo stesso: la macchina non sa che cosa le stai dando</dd>
+<dt data-k="psi">$|\psi\rangle_A$</dt><dd>lo stato da copiare, sul sistema A</dd>
+<dt data-k="b">$|0\rangle_B$</dt><dd>il foglio bianco: un secondo sistema in uno stato di partenza noto</dd>
+<dt data-k="e">$|0\rangle_E$</dt><dd>la macchina e tutto ciò che la circonda, l’ambiente (<i>environment</i>)</dd>
+<dt data-k="o">$|\psi\rangle_A$</dt><dd>l’originale, che deve uscire intatto</dd>
+<dt data-k="c">$|\psi\rangle_B$</dt><dd>la copia</dd>
+<dt data-k="chi">$|\chi_\psi\rangle_E$</dt><dd>lo stato finale dell’ambiente. Il pedice $\psi$ dice che può dipendere dall’originale</dd>
+<dt data-k="all">$\forall$</dt><dd>“per ogni”: è la parola che rende impossibile la richiesta</dd>
+</dl></figure>
+
+<p>Con due soli stati la macchina esiste, ed è un pezzo di hardware comune: la porta <span class="gl" data-g="cnot">CNOT</span>, che inverte il secondo bit quando il primo vale 1. Se il foglio bianco è $|0\rangle$, allora $|0\rangle|0\rangle$ resta $|0\rangle|0\rangle$ e $|1\rangle|0\rangle$ diventa $|1\rangle|1\rangle$. Due copie perfette. Ora metti nella stessa macchina $|+\rangle=\frac1{\sqrt2}(|0\rangle+|1\rangle)$. Un operatore è lineare, quindi agisce su ogni pezzo della somma per conto suo:</p>
+$$\text{CNOT}\,|+\rangle|0\rangle=\tfrac1{\sqrt2}\bigl(|0\rangle|0\rangle+|1\rangle|1\rangle\bigr)=|\Phi^+\rangle .$$
+<p>Volevamo $|+\rangle|+\rangle$, due qubit indipendenti e uguali. Abbiamo ottenuto uno stato <a href="06-entanglement.html">entangled</a>: due qubit legati, ciascuno dei quali, preso da solo, risponde a caso a qualunque domanda. Anche l’originale si è rovinato.</p>
+
+<div class="bench" data-w="c12-clona" id="p-clona">
+<h3>Prova a clonare</h3>
+<p>A sinistra lo stato da copiare sulla sfera di Bloch, a destra lo stato di ciascun foglio in uscita (la freccia tratteggiata è quella che vorresti). Hai tre macchine, tutte calcolate per esteso.</p>
+<ol class="try">
+<li>Prima macchina: metti $|0\rangle$, poi $|1\rangle$. Copie perfette. Ora $|+\rangle$: la freccia sparisce, la fedeltà scende a 0,5 e l’entanglement sale a 1.</li>
+<li>Passa alla macchina tarata su $|+\rangle,|-\rangle$. Ora è $|+\rangle$ a uscire perfetto e $|0\rangle$ a rovinarsi. Ogni base ha la sua macchina, nessuna macchina va bene per due basi.</li>
+<li>Con la macchina universale trascina lo stato ovunque: la fedeltà resta ferma a 0,833. Mai perfetta, mai pessima.</li>
+</ol></div>
+
+<div class="key">Il <span class="gl" data-g="no-cloning">teorema di no-cloning</span>: nessuna trasformazione fisica copia perfettamente uno stato quantistico sconosciuto.</div>
+
+<details class="proof"><summary>Dimostrazione: la linearità non lo permette</summary>
+<p><strong>L’idea.</strong> Se sai che cosa fa la macchina a $|0\rangle$ e a $|1\rangle$, sai già che cosa fa a ogni loro somma: non hai più libertà di scelta. E ciò che fa alla somma non è una copia.</p>
+<ol class="steps">
+<li>$$\op U_C|0\rangle_A|0\rangle_B|0\rangle_E=|0\rangle_A|0\rangle_B|\chi_0\rangle_E$$ supponiamo che la macchina esista e diamole $|0\rangle$</li>
+<li>$$\op U_C|1\rangle_A|0\rangle_B|0\rangle_E=|1\rangle_A|1\rangle_B|\chi_1\rangle_E$$ e poi $|1\rangle$. L’ambiente può finire in uno stato diverso</li>
+<li>$$\op U_C|+\rangle_A|0\rangle_B|0\rangle_E=\tfrac1{\sqrt2}|0\rangle_A|0\rangle_B|\chi_0\rangle_E+\tfrac1{\sqrt2}|1\rangle_A|1\rangle_B|\chi_1\rangle_E$$ si scrive $|+\rangle$ come somma e si usa la linearità. Questo è il risultato <em>obbligato</em></li>
+<li>$$|+\rangle_A|+\rangle_B|\chi_+\rangle_E=\tfrac12\bigl(|00\rangle+|01\rangle+|10\rangle+|11\rangle\bigr)_{AB}|\chi_+\rangle_E$$ questo è il risultato <em>richiesto</em>, aperto nella base di A e B</li>
+<li>$$\underbrace{\text{ampiezza di }|01\rangle}_{\text{obbligato}}=0\ \neq\ \underbrace{\text{ampiezza di }|01\rangle}_{\text{richiesto}}=\tfrac12$$ il primo stato non contiene mai $|01\rangle$ e $|10\rangle$, qualunque cosa siano $|\chi_0\rangle$ e $|\chi_1\rangle$. I due non possono coincidere: contraddizione</li>
+</ol>
+<p><strong>Con i numeri.</strong> Senza ambiente, il risultato obbligato è $|\Phi^+\rangle$. Misurando le due uscite trovi “diversi” 0 volte su 100. Con due vere copie di $|+\rangle$ li troveresti diversi 50 volte su 100.</p>
+</details>
+<details class="proof"><summary>Dimostrazione: l’unitarietà dice esattamente che cosa si può copiare</summary>
+<p><strong>L’idea.</strong> Un’unitaria conserva gli angoli tra le frecce. Copiare, invece, li allargherebbe: due stati un po’ simili, ripetuti due volte, diventano meno simili. Gli unici angoli che restano fermi sono 0° e 90°.</p>
+<ol class="steps">
+<li>$$\op U_C|\psi\rangle|0\rangle|0\rangle=|\psi\rangle|\psi\rangle|\chi_\psi\rangle,\qquad\op U_C|\varphi\rangle|0\rangle|0\rangle=|\varphi\rangle|\varphi\rangle|\chi_\varphi\rangle$$ la macchina copia almeno due stati, $|\psi\rangle$ e $|\varphi\rangle$</li>
+<li>$$\langle\varphi|\psi\rangle\,\langle0|0\rangle\,\langle0|0\rangle=\langle\varphi|\psi\rangle^2\,\langle\chi_\varphi|\chi_\psi\rangle$$ prodotto scalare tra i due stati prima (a sinistra) e dopo (a destra). Sono uguali perché $\op U_C^\dagger\op U_C=\id$, e il prodotto scalare di prodotti è il prodotto dei prodotti scalari</li>
+<li>$$s=s^2\,c,\qquad s=|\langle\varphi|\psi\rangle|,\quad c=|\langle\chi_\varphi|\chi_\psi\rangle|$$ si prendono i moduli. Entrambi stanno tra 0 e 1</li>
+<li>$$s=0\quad\text{oppure}\quad1=s\,c$$ se $s$ non è zero si divide per $s$. Il prodotto di due numeri non maggiori di 1 fa 1 solo se entrambi valgono 1</li>
+</ol>
+<p>Una stessa macchina copia dunque soltanto stati <strong>ortogonali</strong>, con $s=0$, o <strong>uguali</strong>, con $s=1$. <strong>Con i numeri</strong>, per $|0\rangle$ e $|+\rangle$: $s=0{,}707$ e $s^2=0{,}5$. Servirebbe $c=1{,}41$, e nessun prodotto scalare tra stati supera 1.</p>
+</details>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nei quaderni i pedici dell’ambiente si scambiano: nel passaggio con $|+\rangle$ Matteo scrive $|\chi_\psi\rangle$ al posto di $|\chi_0\rangle$, e Mattia scrive $|\chi_0\rangle$ nella riga di $|1\rangle$, dove va $|\chi_1\rangle$. La conclusione non cambia, ma con il pedice giusto si vede che la dimostrazione regge anche se la macchina “si ricorda” che cosa ha copiato.</p></div>
+
+<h3>Che cosa vieta e che cosa no</h3>
+<div class="table"><table>
+<thead><tr><th>Operazione</th><th>Si può?</th><th>Perché</th></tr></thead>
+<tbody>
+<tr><td>Copiare uno stato sconosciuto</td><td>No</td><td>È il teorema</td></tr>
+<tr><td>Copiare gli stati di <em>una</em> base che conosci</td><td>Sì</td><td>Sono ortogonali: è informazione classica, basta un CNOT</td></tr>
+<tr><td>Preparare mille fotoni nello stato $|+\rangle$</td><td>Sì</td><td>Conosci la ricetta. Non stai copiando, stai ripetendo</td></tr>
+<tr><td>Fare una copia sfocata</td><td>Sì</td><td>Fedeltà al massimo $\frac56$, uguale per tutti gli stati</td></tr>
+<tr><td>Spostare lo stato altrove</td><td>Sì</td><td>È il <a href="15-teletrasporto.html#teletrasporto">teletrasporto</a>: l’originale viene distrutto</td></tr>
+<tr><td>Amplificare il segnale lungo la fibra</td><td>No</td><td>Un amplificatore è una fotocopiatrice</td></tr>
+</tbody></table></div>
+<p>La <strong>copia sfocata</strong> (<i>blurred copy</i>, a lezione) è una macchina le cui uscite sono <a href="04-stati-misti.html">stati misti</a>: matrici densità con del rumore dentro. La <span class="gl" data-g="fedelta">fedeltà</span> $F=\langle\psi|\op\rho|\psi\rangle$ è la probabilità che la copia superi l’esame “sei $\psi$?”. Vale 1 per una copia perfetta e $\frac12$ per una moneta. La migliore macchina universale, trovata da Bužek e Hillery nel 1996, arriva a $\frac56\approx0{,}833$.</p>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Nessuno stato quantistico si può copiare.</span> Il teorema parla di una macchina che deve funzionare per <em>ogni</em> stato, senza sapere quale. Se ti dico “è $|0\rangle$ oppure $|1\rangle$”, lo copi benissimo. Il guaio nasce quando gli stati possibili non sono tutti ortogonali tra loro. Tieni a mente questa frase: tra poco servirà a difendere una chiave.</p></div>
+<details class="proof"><summary>Approfondimento: con una fotocopiatrice si telefonerebbe più veloci della luce</summary>
+<p><strong>L’idea.</strong> Alice e Bob condividono un singoletto. Nel <a href="06-entanglement.html#segnale">capitolo 6</a> hai visto che Bob non può capire su quale asse Alice ha misurato, perché ha una sola copia del suo qubit. Se potesse farne venti, il divieto cadrebbe.</p>
+<ol class="steps">
+<li>Alice misura lungo z. Il qubit di Bob è $|0\rangle$ oppure $|1\rangle$. Bob lo clona in 20 copie e le misura tutte lungo z: ottiene 20 risultati uguali, sempre</li>
+<li>Alice misura lungo x. Il qubit di Bob è $|+\rangle$ oppure $|-\rangle$. Le 20 copie, misurate lungo z, danno risultati a caso: sono tutti uguali con probabilità $2\cdot2^{-20}\approx0{,}000002$</li>
+<li>Guardando se i risultati sono uguali, Bob legge la scelta di Alice all’istante, a qualunque distanza</li>
+</ol>
+<p>La relatività lo vieta, e il no-cloning impedisce il primo passo. Le due teorie, su questo punto, vanno d’accordo.</p>
+</details>
+<div class="quiz"><p class="q">Quale coppia di stati nessuna macchina può copiare perfettamente?</p>
+<ul>
+<li>$|+\rangle$ e $|-\rangle$<span class="why">Sono ortogonali. La seconda macchina del pannello li copia entrambi.</span></li>
+<li>$|{+i}\rangle$ e $|{-i}\rangle$<span class="why">Anche questi sono ortogonali. Serve una macchina tarata su quella base, ma esiste.</span></li>
+<li data-ok>$|0\rangle$ e $|+\rangle$<span class="why">$|\langle0|+\rangle|=0{,}707$: né 0 né 1. Una macchina perfetta per entrambi non conserverebbe i prodotti scalari.</span></li>
+</ul></div>
+</section>
+
+<section id="cifrare">
+<h2>Il cifrario perfetto esiste, manca la chiave</h2>
+<p>Lasciamo un momento i qubit e guardiamo come si protegge oggi un messaggio. Gran parte della crittografia in uso si appoggia su problemi matematici che <em>per ora</em> nessuno sa risolvere in fretta. Il sistema RSA, per esempio, è sicuro finché è difficile scomporre in fattori un numero di centinaia di cifre. Ci sono due modi di perdere questa scommessa. Qualcuno potrebbe trovare domani un algoritmo classico migliore. Oppure qualcuno costruisce un computer quantistico abbastanza grande, e lì l’algoritmo c’è già: è quello di Shor (<a href="18-shor.html">capitolo 18</a>).</p>
+<p>Le contromisure sono due, molto diverse. La <span class="gl" data-g="pqc">crittografia post-quantistica</span> (<i>post-quantum cryptography</i>, PQC) cambia la matematica: usa problemi per i quali non si conosce un attacco quantistico efficiente, e gira sui computer di oggi. I primi tre standard sono stati pubblicati dal NIST nell’agosto 2024. La <span class="gl" data-g="qkd">distribuzione quantistica di chiavi</span> (<i>quantum key distribution</i>, QKD) cambia le basi del discorso: la sicurezza poggia sulla fisica e non sulla difficoltà di un calcolo.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Mattia indica come via d’uscita la “quantum cryptography” e subito dopo scrive “not know protocol to break”, cioè nessun protocollo noto per romperla. La frase descrive la crittografia <em>post-quantistica</em>, che è fatta di algoritmi classici e la cui sicurezza è una congettura ben collaudata. La crittografia <em>quantistica</em> richiede apparecchi ottici e ha una dimostrazione, valida sotto ipotesi precise che vedremo in fondo.</p></div>
+
+<h3>Sommare il caso: il one-time pad</h3>
+<p>I personaggi sono tre. <strong>Alice</strong> trasmette, <strong>Bob</strong> riceve, <strong>Eve</strong> spia (da <i>eavesdropper</i>, chi origlia) e può leggere tutto ciò che passa in pubblico.</p>
+<p>Un cifrario che nessun computer potrà mai rompere esiste da un secolo. Si chiama <strong><span class="gl" data-g="otp">one-time pad</span></strong> (OTP, “blocco usa e getta”). Prendi il messaggio in bit, prendi una <strong>chiave</strong>, cioè una fila di bit tirati a sorte, lunga quanto il messaggio, e sommale colonna per colonna.</p>
+<figure class="fx" data-name="One-time pad">
+<div class="fx-tex">\sy{y}{y}=\sy{x}{x}\sy{p}{\oplus}\sy{k}{k},\qquad \sy{d}{y\oplus k}=x\oplus\sy{z}{k\oplus k}=x</div>
+<figcaption>“Per cifrare sommi la chiave. Per decifrare la sommi un’altra volta, e se ne va.”</figcaption>
+<dl>
+<dt data-k="y">$y$</dt><dd>il messaggio cifrato: può passare in pubblico</dd>
+<dt data-k="x">$x$</dt><dd>il messaggio in chiaro, scritto in bit</dd>
+<dt data-k="p">$\oplus$</dt><dd>somma modulo 2, o XOR: fa 0 se i due bit sono uguali, 1 se sono diversi</dd>
+<dt data-k="k">$k$</dt><dd>la chiave: tanti bit casuali quanti sono i bit del messaggio, noti solo ad Alice e Bob</dd>
+<dt data-k="d">$y\oplus k$</dt><dd>quello che fa Bob: risomma la stessa chiave</dd>
+<dt data-k="z">$k\oplus k$</dt><dd>vale 0 in ogni posizione, perché ogni bit è uguale a se stesso</dd>
+</dl></figure>
+<figure class="fig"><svg viewBox="0 0 680 232" role="img" aria-label="Quattordici bit di messaggio sommati colonna per colonna a quattordici bit di chiave casuale: risultato 00110011011111"><g class="sk"><rect class="fm" x="209" y="10" width="43" height="188" rx="4"/><rect class="i" x="140" y="18" width="33" height="38"/><rect class="i" x="177" y="18" width="33" height="38"/><rect class="i" x="214" y="18" width="33" height="38"/><rect class="i" x="251" y="18" width="33" height="38"/><rect class="i" x="288" y="18" width="33" height="38"/><rect class="i" x="325" y="18" width="33" height="38"/><rect class="i" x="362" y="18" width="33" height="38"/><rect class="i" x="399" y="18" width="33" height="38"/><rect class="i" x="436" y="18" width="33" height="38"/><rect class="i" x="473" y="18" width="33" height="38"/><rect class="i" x="510" y="18" width="33" height="38"/><rect class="i" x="547" y="18" width="33" height="38"/><rect class="i" x="584" y="18" width="33" height="38"/><rect class="i" x="621" y="18" width="33" height="38"/><rect class="b" x="140" y="84" width="33" height="38"/><rect class="b" x="177" y="84" width="33" height="38"/><rect class="b" x="214" y="84" width="33" height="38"/><rect class="b" x="251" y="84" width="33" height="38"/><rect class="b" x="288" y="84" width="33" height="38"/><rect class="b" x="325" y="84" width="33" height="38"/><rect class="b" x="362" y="84" width="33" height="38"/><rect class="b" x="399" y="84" width="33" height="38"/><rect class="b" x="436" y="84" width="33" height="38"/><rect class="b" x="473" y="84" width="33" height="38"/><rect class="b" x="510" y="84" width="33" height="38"/><rect class="b" x="547" y="84" width="33" height="38"/><rect class="b" x="584" y="84" width="33" height="38"/><rect class="b" x="621" y="84" width="33" height="38"/><rect class="g" x="140" y="150" width="33" height="38"/><rect class="g" x="177" y="150" width="33" height="38"/><rect class="g" x="214" y="150" width="33" height="38"/><rect class="g" x="251" y="150" width="33" height="38"/><rect class="g" x="288" y="150" width="33" height="38"/><rect class="g" x="325" y="150" width="33" height="38"/><rect class="g" x="362" y="150" width="33" height="38"/><rect class="g" x="399" y="150" width="33" height="38"/><rect class="g" x="436" y="150" width="33" height="38"/><rect class="g" x="473" y="150" width="33" height="38"/><rect class="g" x="510" y="150" width="33" height="38"/><rect class="g" x="547" y="150" width="33" height="38"/><rect class="g" x="584" y="150" width="33" height="38"/><rect class="g" x="621" y="150" width="33" height="38"/><path class="i2" d="M230.5 200V214H253"/></g><text class="m c" x="156.5" y="44">1</text><text class="m c" x="193.5" y="44">0</text><text class="m c" x="230.5" y="44">1</text><text class="m c" x="267.5" y="44">1</text><text class="m c" x="304.5" y="44">1</text><text class="m c" x="341.5" y="44">0</text><text class="m c" x="378.5" y="44">0</text><text class="m c" x="415.5" y="44">1</text><text class="m c" x="452.5" y="44">1</text><text class="m c" x="489.5" y="44">0</text><text class="m c" x="526.5" y="44">1</text><text class="m c" x="563.5" y="44">0</text><text class="m c" x="600.5" y="44">1</text><text class="m c" x="637.5" y="44">0</text><text class="m c" x="156.5" y="110">1</text><text class="m c" x="193.5" y="110">0</text><text class="m c" x="230.5" y="110">0</text><text class="m c" x="267.5" y="110">0</text><text class="m c" x="304.5" y="110">1</text><text class="m c" x="341.5" y="110">0</text><text class="m c" x="378.5" y="110">1</text><text class="m c" x="415.5" y="110">0</text><text class="m c" x="452.5" y="110">1</text><text class="m c" x="489.5" y="110">1</text><text class="m c" x="526.5" y="110">0</text><text class="m c" x="563.5" y="110">1</text><text class="m c" x="600.5" y="110">0</text><text class="m c" x="637.5" y="110">1</text><text class="m c" x="156.5" y="176">0</text><text class="m c" x="193.5" y="176">0</text><text class="m c" x="230.5" y="176">1</text><text class="m c" x="267.5" y="176">1</text><text class="m c" x="304.5" y="176">0</text><text class="m c" x="341.5" y="176">0</text><text class="m c" x="378.5" y="176">1</text><text class="m c" x="415.5" y="176">1</text><text class="m c" x="452.5" y="176">0</text><text class="m c" x="489.5" y="176">1</text><text class="m c" x="526.5" y="176">1</text><text class="m c" x="563.5" y="176">1</text><text class="m c" x="600.5" y="176">1</text><text class="m c" x="637.5" y="176">1</text><text class="h" x="6" y="43">messaggio <tspan class="mi">x</tspan></text><text class="h fb" x="6" y="109">chiave <tspan class="mi">k</tspan></text><text class="h fg" x="6" y="175">cifrato <tspan class="mi">y</tspan></text><text class="m c" x="118" y="77">⊕</text><text class="m c" x="118" y="143">=</text><text class="t" x="259" y="220">1 ⊕ 0 = 1: bit diversi danno 1, bit uguali danno 0</text></svg>
+<figcaption>L’esempio della lezione. Se guardi solo la riga di sotto, a ogni posto c’è un bit che vale 0 o 1 con probabilità metà e metà, qualunque fosse il messaggio.</figcaption></figure>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Mattia annota $k\oplus k=I$. Il risultato è 0, la stringa di soli zeri. È lo zero di questa somma, cioè l’elemento che non cambia niente: probabilmente la $I$ voleva dire proprio questo.</p></div>
+
+<div class="bench" data-w="c12-otp" id="p-otp">
+<h3>Cifra un messaggio tuo</h3>
+<p>Ogni carattere diventa 5 bit (26 lettere, spazio e cinque segni: in tutto 32 simboli). Scrivi un messaggio, poi clicca sui bit della chiave $k$ per vederne l’effetto. Sotto, mettiti nei panni di Eve.</p>
+<ol class="try">
+<li>Inverti un bit della chiave: cambia un solo bit del cifrato, eppure la lettera diventa un’altra.</li>
+<li>Genera una chiave nuova più volte: lo stesso messaggio diventa ogni volta un testo diverso.</li>
+<li>Nel riquadro di Eve scrivi qualunque cosa. Esiste sempre una chiave che trasforma il cifrato proprio in quel testo. Avere $y$ non aiuta a scegliere tra tutti i messaggi possibili.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: il one-time pad è perfetto (Shannon, 1949)</summary>
+<p><strong>L’idea.</strong> Per ogni messaggio immaginabile c’è esattamente una chiave che lo collega al cifrato che Eve ha in mano, e tutte le chiavi sono ugualmente probabili. Il cifrato quindi non favorisce nessuno.</p>
+<ol class="steps">
+<li>$$P(k)=2^{-n}$$ la chiave ha $n$ bit indipendenti ed equiprobabili</li>
+<li>$$P(y|x)=P(k=x\oplus y)=2^{-n}$$ se il messaggio è $x$, il cifrato è $y$ solo quando la chiave è $x\oplus y$. Il valore è lo stesso per ogni $x$</li>
+<li>$$P(y)=\sum_xP(x)\,P(y|x)=2^{-n}\sum_xP(x)=2^{-n}$$ si media sui messaggi possibili, le cui probabilità sommano a 1</li>
+<li>$$P(x|y)=\frac{P(y|x)\,P(x)}{P(y)}=\frac{2^{-n}\,P(x)}{2^{-n}}=P(x)$$ regola di Bayes. Dopo aver visto $y$, Eve sa quanto sapeva prima</li>
+</ol>
+<p><strong>Con i numeri.</strong> Eve si aspetta un “sì” (bit 1) al 90%. Vede passare $y=0$. La probabilità che il messaggio sia 1 è $\frac{0{,}5\cdot0{,}9}{0{,}5}=0{,}9$, come prima. Nessun calcolo, per quanto potente, può cambiare questo numero.</p>
+</details>
+
+<h3>Perché si chiama “una volta sola”</h3>
+<p>Le tre condizioni sono severe: chiave casuale, lunga quanto il messaggio, mai riusata. Guarda che cosa succede se si trascura la terza. Con la stessa chiave per due messaggi, $y_1=x_1\oplus k$ e $y_2=x_2\oplus k$. Eve somma i due cifrati:</p>
+$$y_1\oplus y_2=x_1\oplus x_2\oplus\underbrace{k\oplus k}_{0}=x_1\oplus x_2 .$$
+<p>La chiave è sparita, e resta un miscuglio dei due messaggi che non ha più niente di casuale. È successo davvero: nel 1942 decine di migliaia di pagine dei blocchi sovietici furono stampate in doppia copia, e i crittografi americani del progetto Venona riuscirono così a leggere una parte dei messaggi.</p>
+<div class="bench" data-w="c12-riuso" id="p-riuso">
+<h3>La stessa chiave, due volte</h3>
+<p>Due disegni di 24 × 24 pixel, cifrati pixel per pixel. Preso da solo ogni cifrato è rumore. In rosso, che cosa ottiene Eve sommandoli. Puoi disegnare con il dito o con il mouse sui due riquadri di sinistra.</p>
+<ol class="try">
+<li>Con la stessa chiave le due sagome riappaiono sovrapposte, senza che Eve abbia indovinato nemmeno un bit di chiave.</li>
+<li>Scegli “una nuova” per il secondo disegno: la somma torna a essere rumore.</li>
+<li>Rimetti la stessa chiave e scrivi una lettera su uno dei due disegni. Eve la legge in diretta.</li>
+</ol></div>
+<p>Il cifrario perfetto dunque c’è. Il problema si è spostato: come fanno Alice e Bob, lontani tra loro, ad avere la stessa lunga fila di bit casuali senza che nessun altro la conosca? Se avessero un modo sicuro per spedirsela, lo userebbero direttamente per il messaggio. Questo è il <strong>problema della distribuzione delle chiavi</strong>, ed è qui che servono i fotoni.</p>
+</section>
+
+<section id="sistema">
+<h2>La chiave sui fotoni, il messaggio sul canale di sempre</h2>
+<p>L’idea è dividere il lavoro. Alice e Bob si scambiano fotoni singoli per creare la chiave, poi la usano in un cifrario ordinario, per esempio il one-time pad.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 330" role="img" aria-label="Schema di un sistema con QKD: in alto il messaggio cifrato su un canale pubblico, in basso trasmettitore e ricevitore quantistico che producono la chiave">
+<g class="sk"><path class="i arr" d="M56 142H164"/><rect class="i" x="170" y="106" width="170" height="72"/><path class="i arr" d="M342 142H612"/><rect class="i" x="618" y="106" width="170" height="72"/><path class="i arr" d="M790 142H898"/>
+<rect class="r" x="410" y="20" width="136" height="48"/><path class="r arr" d="M478 136V74"/>
+<rect class="g" x="170" y="246" width="170" height="62"/><rect class="g" x="618" y="246" width="170" height="62"/><path class="g dash arr" d="M342 277H612"/><path class="g arr" d="M255 244V184"/><path class="g arr" d="M703 244V184"/></g>
+<text class="m c" x="38" y="148"><tspan class="mi">x</tspan></text><text class="c h" x="255" y="138">Alice cifra</text><text class="m c" x="255" y="164"><tspan class="mi">y</tspan> = <tspan class="mi">x</tspan> ⊕ <tspan class="mi">k</tspan></text>
+<text class="t c" x="398" y="130"><tspan class="mi">y</tspan></text><text class="t c" x="478" y="166">canale pubblico</text><text class="c h" x="703" y="138">Bob decifra</text><text class="m c" x="703" y="164"><tspan class="mi">x</tspan> = <tspan class="mi">y</tspan> ⊕ <tspan class="mi">k</tspan></text><text class="m c" x="920" y="148"><tspan class="mi">x</tspan></text>
+<text class="c h fr" x="478" y="50">Eve legge y</text>
+<text class="c" x="255" y="272">trasmettitore</text><text class="c" x="255" y="294">quantistico</text><text class="c" x="703" y="272">ricevitore</text><text class="c" x="703" y="294">quantistico</text><text class="t c" x="478" y="266">fotoni singoli</text><text class="m fg" x="266" y="222"><tspan class="mi">k</tspan></text><text class="m fg" x="714" y="222"><tspan class="mi">k</tspan></text></svg>
+<figcaption>La parte quantistica (in verde) produce la chiave $k$ alle due estremità. Il messaggio cifrato viaggia in alto, su una linea qualunque.</figcaption></figure>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">La QKD trasmette il messaggio con i fotoni, e nessuno può leggerlo.</span> Sui fotoni non viaggia mai il messaggio. E nemmeno una chiave già decisa: la chiave <em>nasce</em> durante lo scambio. Se qualcosa va storto si butta tutto e si ricomincia, e non si è perso alcun segreto, perché quei bit non proteggevano ancora niente. La QKD rende <em>visibile</em> lo spiare, non lo impedisce.</p></div>
+</section>
+
+<section id="bb84">
+<h2>BB84: una domanda giusta e una sbagliata</h2>
+<p>Il protocollo più famoso è di Charles Bennett e Gilles Brassard, 1984: <strong><span class="gl" data-g="bb84">BB84</span></strong>. Alice codifica ogni bit nella polarizzazione di un fotone, ma lo fa in due modi diversi, scelti a caso.</p>
+<figure class="fig"><svg viewBox="0 0 680 236" role="img" aria-label="Le due basi di BB84: nella base più il bit 0 è polarizzazione orizzontale e il bit 1 verticale; nella base per il bit 0 è a più 45 gradi e il bit 1 a meno 45 gradi">
+<g class="sk"><rect class="i2" x="14" y="44" width="312" height="180"/><rect class="i2" x="354" y="44" width="312" height="180"/><circle class="i2" cx="92" cy="112" r="44"/><circle class="i2" cx="246" cy="112" r="44"/><circle class="i2" cx="432" cy="112" r="44"/><circle class="i2" cx="586" cy="112" r="44"/>
+<path class="b arr" style="marker-start:url(#mk-b)" d="M60 112H124"/><path class="r arr" style="marker-start:url(#mk-r)" d="M246 144V80"/><path class="b arr" style="marker-start:url(#mk-b)" d="M409 135L455 89"/><path class="r arr" style="marker-start:url(#mk-r)" d="M563 89L609 135"/></g>
+<text class="h c" x="170" y="30">base +, detta anche Z</text><text class="h c" x="510" y="30">base ×, detta anche X</text>
+<text class="c h fb" x="92" y="182">bit 0</text><text class="c h fr" x="246" y="182">bit 1</text><text class="c h fb" x="432" y="182">bit 0</text><text class="c h fr" x="586" y="182">bit 1</text>
+<text class="m c" x="92" y="209">|0⟩ = |<tspan class="mi">H</tspan>⟩</text><text class="m c" x="246" y="209">|1⟩ = |<tspan class="mi">V</tspan>⟩</text><text class="m c" x="432" y="209">|+⟩</text><text class="m c" x="586" y="209">|−⟩</text></svg>
+<figcaption>Quattro stati, due per base. Dentro la stessa base i due stati sono ortogonali, tra basi diverse no: $|\langle0|+\rangle|^2=\frac12$.</figcaption></figure>
+<p>Le due basi sono scelte in modo da essere le più lontane possibile. Uno stato di una base, misurato nell’altra, dà 0 o 1 con probabilità $\frac12$ ciascuno. Due basi così si dicono <strong><span class="gl" data-g="mub">mutuamente imparziali</span></strong> (<i>mutually unbiased bases</i>, MUB). Sono domande <a href="05-unitarie.html#incompatibili">incompatibili</a>: conoscere la risposta a una cancella la risposta all’altra.</p>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Ogni fotone risponde bene a una sola di due domande: “sei orizzontale o verticale?” oppure “sei inclinato di qua o di là?”. Alla domanda sbagliata tira a sorte, <em>e dimentica</em> la risposta che aveva per quella giusta. Bob non sa quale domanda fare. Il punto è che non lo sa nemmeno Eve.</p></div>
+
+<h3>I quattro passi</h3>
+<ol>
+<li><strong>Alice prepara.</strong> Per ogni fotone tira a sorte un bit e una base, prepara lo stato corrispondente e lo spedisce.</li>
+<li><strong>Bob misura.</strong> Per ogni fotone tira a sorte una base. Se è quella di Alice trova il suo bit con certezza, se è l’altra trova un bit a caso. Per ora non sa in quale dei due casi si trova.</li>
+<li><strong>Si dicono le basi.</strong> A fotoni già misurati, su un canale pubblico, Alice e Bob annunciano le basi usate. <em>Non</em> i bit.</li>
+<li><strong>Setacciano</strong> (<i><span class="gl" data-g="sifting">sifting</span></i>). Tengono i fotoni in cui le basi coincidono, circa la metà, e buttano gli altri. Ciò che resta è la <strong>chiave setacciata</strong> (<i>sifted key</i>).</li>
+</ol>
+
+<h3>Bob, in laboratorio</h3>
+<p>Per scegliere la domanda a Bob bastano una <a href="05-unitarie.html#lamine">lamina a mezz’onda</a>, che gira la polarizzazione, e un <span class="gl" data-g="pbs">PBS</span>, che lascia passare $H$ e riflette $V$. Con la lamina a 0° misura nella base $+$. Con la lamina a 22,5° porta $|+\rangle$ in $H$ e $|-\rangle$ in $V$, quindi misura nella base $\times$.</p>
+<figure class="fig"><svg viewBox="0 0 680 350" role="img" aria-label="Un fotone nello stato più: con la lamina a 22 gradi e mezzo diventa orizzontale e attraversa sempre il PBS; con la lamina a zero gradi resta obliquo e finisce a metà nei due rivelatori">
+<g class="sk"><path class="i2" d="M24 108H560"/><path class="b arr" style="marker-start:url(#mk-b)" d="M74 122L102 94"/><path class="i" d="M236 74q14 34 0 68q-14 -34 0 -68z"/><path class="b arr" style="marker-start:url(#mk-b)" d="M318 108H358"/><rect class="i" x="436" y="84" width="48" height="48"/><path class="i" d="M436 132L484 84"/><path class="i2 dash" d="M460 84V42"/><path class="b" d="M560 90a18 18 0 0 1 0 36z"/><path class="i" d="M442 40a18 18 0 0 1 36 0z"/>
+<g transform="translate(0 22)"><path class="i2" d="M24 268H560"/><path class="b arr" style="marker-start:url(#mk-b)" d="M74 282L102 254"/><path class="i" d="M236 234q14 34 0 68q-14 -34 0 -68z"/><path class="r arr" style="marker-start:url(#mk-r)" d="M324 254L352 282"/><rect class="i" x="436" y="244" width="48" height="48"/><path class="i" d="M436 292L484 244"/><path class="i2" d="M460 244V202"/><path class="b" d="M560 250a18 18 0 0 1 0 36z"/><path class="r" d="M442 200a18 18 0 0 1 36 0z"/></g></g>
+<text class="h" x="4" y="20">base ×, quella giusta</text><text class="h" x="4" y="204">base +, quella sbagliata</text>
+<text class="m c" x="88" y="152">|+⟩</text><text class="t c" x="236" y="60">λ/2 a 22,5°</text><text class="t c" x="338" y="138">orizzontale</text><text class="t c" x="460" y="154">PBS</text><text x="592" y="113" class="fb">0, sempre</text><text x="490" y="36" class="t">1, mai</text>
+<text class="m c" x="88" y="334">|+⟩</text><text class="t c" x="236" y="242">λ/2 a 0°</text><text class="t c" x="338" y="330">resta obliqua</text><text class="t c" x="460" y="336">PBS</text><text x="592" y="295" class="fb">0, metà</text><text x="490" y="218" class="fr">1, metà</text></svg>
+<figcaption>Lo stesso fotone, due domande. A 0° la lamina specchia la polarizzazione rispetto all’orizzontale: $H$ e $V$ restano come sono, un fotone obliquo resta obliquo.</figcaption></figure>
+
+<h3>La tabella della lezione, riga per riga</h3>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 356" role="img" aria-label="Tabella di dodici fotoni del protocollo BB84: si tengono quelli in posizione 1, 3, 4, 5, 8 e 12, e la chiave è 100100"><g class="sk"><rect class="fp" x="141.5" y="8" width="61" height="342" rx="5"/><path class="i" d="M163 76H181M172 67V85"/><path class="i" d="M163 184H181M172 175V193"/><path class="r arr" style="marker-start:url(#mk-r)" d="M172 147V105"/><path class="g" d="M164 280l6 7L182 271"/><path class="i" d="M229 76H247M238 67V85"/><path class="i" d="M231 177L245 191M231 191L245 177"/><path class="b arr" style="marker-start:url(#mk-b)" d="M217 126H259"/><path class="i2" d="M231 280H245"/><rect class="fp" x="275.5" y="8" width="61" height="342" rx="5"/><path class="i" d="M299 69L313 83M299 83L313 69"/><path class="i" d="M299 177L313 191M299 191L313 177"/><path class="b arr" style="marker-start:url(#mk-b)" d="M291 141L321 111"/><path class="g" d="M298 280l6 7L316 271"/><rect class="fp" x="341.5" y="8" width="61" height="342" rx="5"/><path class="i" d="M363 76H381M372 67V85"/><path class="i" d="M363 184H381M372 175V193"/><path class="b arr" style="marker-start:url(#mk-b)" d="M351 126H393"/><path class="g" d="M364 280l6 7L382 271"/><rect class="fp" x="409.5" y="8" width="61" height="342" rx="5"/><path class="i" d="M431 76H449M440 67V85"/><path class="i" d="M431 184H449M440 175V193"/><path class="r arr" style="marker-start:url(#mk-r)" d="M440 147V105"/><path class="g" d="M432 280l6 7L450 271"/><path class="i" d="M497 76H515M506 67V85"/><path class="i" d="M499 177L513 191M499 191L513 177"/><path class="r arr" style="marker-start:url(#mk-r)" d="M506 147V105"/><path class="i2" d="M499 280H513"/><path class="i" d="M567 69L581 83M567 83L581 69"/><path class="i" d="M565 184H583M574 175V193"/><path class="r arr" style="marker-start:url(#mk-r)" d="M559 111L589 141"/><path class="i2" d="M567 280H581"/><rect class="fp" x="609.5" y="8" width="61" height="342" rx="5"/><path class="i" d="M633 69L647 83M633 83L647 69"/><path class="i" d="M633 177L647 191M633 191L647 177"/><path class="b arr" style="marker-start:url(#mk-b)" d="M625 141L655 111"/><path class="g" d="M632 280l6 7L650 271"/><path class="i" d="M699 76H717M708 67V85"/><path class="i" d="M701 177L715 191M701 191L715 177"/><path class="b arr" style="marker-start:url(#mk-b)" d="M687 126H729"/><path class="i2" d="M701 280H715"/><path class="i" d="M767 69L781 83M767 83L781 69"/><path class="i" d="M765 184H783M774 175V193"/><path class="r arr" style="marker-start:url(#mk-r)" d="M759 111L789 141"/><path class="i2" d="M767 280H781"/><path class="i" d="M833 76H851M842 67V85"/><path class="i" d="M835 177L849 191M835 191L849 177"/><path class="r arr" style="marker-start:url(#mk-r)" d="M842 147V105"/><path class="i2" d="M835 280H849"/><rect class="fp" x="877.5" y="8" width="61" height="342" rx="5"/><path class="i" d="M899 76H917M908 67V85"/><path class="i" d="M899 184H917M908 175V193"/><path class="b arr" style="marker-start:url(#mk-b)" d="M887 126H929"/><path class="g" d="M900 280l6 7L918 271"/><path class="i2" d="M130 154H944M130 206H944M130 306H944" style="opacity:.5"/></g><text class="h" x="4" y="36">bit di Alice</text><text class="h" x="4" y="82">base di Alice</text><text class="h" x="4" y="132">fotone</text><text class="h" x="4" y="190">base di Bob</text><text class="h" x="4" y="238">bit di Bob</text><text class="h" x="4" y="286">basi uguali?</text><text class="h" x="4" y="336">chiave</text><text class="m c" x="172" y="37">1</text><text class="m c" x="172" y="239">1</text><text class="m c" x="172" y="337" style="font-weight:700">1</text><text class="m c" x="238" y="37">0</text><text class="m c" x="238" y="239">1</text><text class="m c" x="306" y="37">0</text><text class="m c" x="306" y="239">0</text><text class="m c" x="306" y="337" style="font-weight:700">0</text><text class="m c" x="372" y="37">0</text><text class="m c" x="372" y="239">0</text><text class="m c" x="372" y="337" style="font-weight:700">0</text><text class="m c" x="440" y="37">1</text><text class="m c" x="440" y="239">1</text><text class="m c" x="440" y="337" style="font-weight:700">1</text><text class="m c" x="506" y="37">1</text><text class="m c" x="506" y="239">0</text><text class="m c" x="574" y="37">1</text><text class="m c" x="574" y="239">1</text><text class="m c" x="640" y="37">0</text><text class="m c" x="640" y="239">0</text><text class="m c" x="640" y="337" style="font-weight:700">0</text><text class="m c" x="708" y="37">0</text><text class="m c" x="708" y="239">0</text><text class="m c" x="774" y="37">1</text><text class="m c" x="774" y="239">1</text><text class="m c" x="842" y="37">1</text><text class="m c" x="842" y="239">0</text><text class="m c" x="908" y="37">0</text><text class="m c" x="908" y="239">0</text><text class="m c" x="908" y="337" style="font-weight:700">0</text></svg>
+<figcaption>Dodici fotoni. Le colonne evidenziate sono quelle in cui Bob ha usato la base di Alice: posti 1, 3, 4, 5, 8 e 12. La chiave è 100100.</figcaption></figure>
+<p>Guarda i posti 7, 9 e 10. Il bit di Bob è uguale a quello di Alice, eppure si butta. L’accordo era fortuna: la base era sbagliata, e Bob avrebbe trovato l’altro valore con la stessa probabilità. Né Bob né Alice possono distinguere un accordo fortunato da uno vero, a meno di dirsi i bit in pubblico, e a quel punto non sarebbero più segreti.</p>
+<div class="fix"><span class="lab">Due convenzioni in circolazione</span>
+<p>Nella figura delle slide il bit 0 è la polarizzazione verticale, alla lavagna è quella orizzontale. Nessuna delle due è sbagliata, ma non vanno mescolate. Qui la tabella è ridisegnata con la convenzione della lavagna, la stessa di tutto il corso: $|0\rangle=|H\rangle$, $|1\rangle=|V\rangle$. I bit e le basi sono quelli della slide.</p></div>
+
+<div class="bench" data-w="c12-bb84" id="p-bb84">
+<h3>BB84, un fotone alla volta</h3>
+<p>Scegli tu il fotone di Alice e la base di Bob, oppure lascia fare al caso. Il fotone attraversa la lamina di Bob e il PBS, e accende un rivelatore. Il colore indica il bit: azzurro 0, arancio 1.</p>
+<ol class="try">
+<li>Fissa $|+\rangle$ e la base $\times$: Bob trova sempre 0. Passa alla base $+$ e manda qualche fotone: 0 e 1 a caso.</li>
+<li>Rimetti tutto a caso, mandane 100, annunciate le basi. Resta circa la metà. Poi confrontate i bit rimasti: nemmeno un errore.</li>
+<li>Accendi Eve e ripeti. Dopo il confronto circa un bit su quattro è sbagliato. Cerca nella tabella un errore e segui la colonna: Eve aveva usato la base sbagliata.</li>
+</ol></div>
+<div class="quiz"><p class="q">Durante il sifting, che cosa dicono in pubblico Alice e Bob?</p>
+<ul>
+<li>I bit ottenuti, per vedere quali coincidono<span class="why">Così la chiave la avrebbero anche Eve e chiunque ascolti.</span></li>
+<li data-ok>Le basi usate, dopo che i fotoni sono arrivati<span class="why">La base da sola non dice nulla sul bit. E detta <em>dopo</em>, arriva quando il fotone è già da Bob: Eve non può più usarla per misurarlo e rispedirlo senza errori.</span></li>
+<li>Le basi che useranno, prima di cominciare<span class="why">Eve misurerebbe ogni fotone nella base annunciata, senza lasciare tracce.</span></li>
+</ul></div>
+</section>
+
+<section id="spia">
+<h2>Che cosa succede se Eve intercetta</h2>
+<p>Eve vorrebbe copiare ogni fotone, tenersi la copia e aspettare l’annuncio delle basi. Il no-cloning glielo impedisce: i quattro stati di BB84 non sono tutti ortogonali tra loro. L’attacco più semplice che le resta si chiama <strong><span class="gl" data-g="intercept-resend">intercetta e rispedisci</span></strong> (<i>intercept and resend</i>). Misura il fotone in una base scelta a caso, legge un bit, e manda a Bob un fotone nuovo nello stato che ha trovato.</p>
+<figure class="fig"><svg viewBox="0 0 680 330" role="img" aria-label="Albero delle possibilità: Eve sceglie la base giusta con probabilità un mezzo e non lascia errori; con probabilità un mezzo sceglie quella sbagliata e Bob sbaglia una volta su due, in totale un quarto">
+<g class="sk"><rect class="i" x="8" y="136" width="124" height="60"/><path class="g arr" d="M134 154L212 84"/><path class="r arr" d="M134 178L212 238"/><rect class="g" x="218" y="46" width="176" height="66"/><rect class="r" x="218" y="208" width="176" height="66"/><path class="g arr" d="M396 79H508"/><path class="g arr" d="M396 230L508 196"/><path class="r arr" d="M396 252L508 290"/><path class="i2" d="M514 122H672"/></g>
+<text class="c h" x="70" y="126">Alice</text><text class="m c" x="70" y="164">manda |0⟩</text><text class="t c" x="70" y="185">Bob userà +</text>
+<text class="m e" x="164" y="106">½</text><text class="m e" x="164" y="234">½</text>
+<text class="c h fg" x="306" y="36">Eve usa la base giusta</text><text class="c" x="306" y="74">legge 0</text><text class="c" x="306" y="98">rispedisce |0⟩</text>
+<text class="c h fr" x="306" y="198">Eve usa la base sbagliata</text><text class="c" x="306" y="236">legge + oppure −</text><text class="c" x="306" y="260">rispedisce |+⟩ o |−⟩</text>
+<text class="m c" x="452" y="70">1</text><text class="m c" x="446" y="204">½</text><text class="m c" x="446" y="292">½</text>
+<text x="518" y="84">Bob legge 0</text><text class="fg" x="518" y="106">in tutto ½</text>
+<text x="518" y="188">Bob legge 0, per caso</text><text class="fg" x="518" y="210">in tutto ¼</text><text x="518" y="288">Bob legge 1: errore</text><text class="fr h" x="518" y="311">in tutto ¼</text></svg>
+<figcaption>Le tre storie possibili di un fotone che Alice e Bob hanno trattato nella stessa base. Senza Eve ce ne sarebbe una sola, e Bob leggerebbe 0 sempre.</figcaption></figure>
+<p>La frazione di bit sbagliati tra quelli setacciati si chiama <strong><span class="gl" data-g="qber">QBER</span></strong> (<i>quantum bit error rate</i>) e si indica con $Q$. Se Eve intercetta soltanto una frazione $\omega$ dei fotoni, il conto si riduce in proporzione.</p>
+<figure class="fx" data-name="Errore dell’attacco intercetta e rispedisci">
+<div class="fx-tex">\sy{Q}{Q}=\sy{w}{\omega}\Bigl(\sy{g}{\tfrac12\cdot0}+\sy{s}{\tfrac12\cdot\tfrac12}\Bigr)=\frac{\omega}{4}</div>
+<figcaption>“Metà delle volte Eve indovina la base e non lascia tracce. L’altra metà rende casuale il bit di Bob, che sbaglia una volta su due.”</figcaption>
+<dl>
+<dt data-k="Q">$Q$</dt><dd>il QBER: frazione di bit diversi tra Alice e Bob, contata solo dove le basi coincidono</dd>
+<dt data-k="w">$\omega$</dt><dd>frazione di fotoni che Eve intercetta, da 0 a 1</dd>
+<dt data-k="g">$\frac12\cdot0$</dt><dd>base di Eve giusta (probabilità $\frac12$): errore zero</dd>
+<dt data-k="s">$\frac12\cdot\frac12$</dt><dd>base di Eve sbagliata (probabilità $\frac12$): Bob sbaglia con probabilità $\frac12$</dd>
+</dl></figure>
+<div class="key">Se Eve intercetta tutti i fotoni, un bit setacciato su quattro è sbagliato: $Q=25\%$.</div>
+<details class="proof"><summary>Dimostrazione: il 25%, passaggio per passaggio</summary>
+<p><strong>L’idea.</strong> Seguiamo un fotone solo. Ogni misura di Eve sostituisce lo stato con il risultato trovato, poi si applica la regola di Born a Bob.</p>
+<ol class="steps">
+<li>$$|\psi_\text{Alice}\rangle=|0\rangle,\qquad\text{Bob misura in }\{|0\rangle,|1\rangle\}$$ consideriamo un bit che supererà il sifting. Senza Eve, $P(\text{errore})=|\langle1|0\rangle|^2=0$</li>
+<li>$$\text{Eve in }+:\quad|\langle0|0\rangle|^2=1$$ trova 0 di sicuro e rispedisce $|0\rangle$. Bob legge 0. Errore: 0</li>
+<li>$$\text{Eve in }\times:\quad|\langle+|0\rangle|^2=|\langle-|0\rangle|^2=\tfrac12$$ trova $+$ o $-$ a caso, e rispedisce $|+\rangle$ o $|-\rangle$. Il fotone che portava la risposta giusta non esiste più</li>
+<li>$$|\langle1|+\rangle|^2=|\langle1|-\rangle|^2=\tfrac12$$ qualunque dei due abbia rispedito, Bob trova 1, sbagliato, metà delle volte</li>
+<li>$$P(\text{errore})=\tfrac12\cdot0+\tfrac12\Bigl(\tfrac12\cdot\tfrac12+\tfrac12\cdot\tfrac12\Bigr)=\tfrac14$$ si sommano le storie, ciascuna pesata con la sua probabilità</li>
+<li>Per $|1\rangle$, $|+\rangle$ e $|-\rangle$ il conto è identico: basta scambiare i nomi. La media sui quattro stati è ancora $\frac14$</li>
+</ol>
+<p><strong>E che cosa ci guadagna Eve?</strong> Nella metà dei casi ha usato la base giusta, e dopo l’annuncio lo <em>sa</em>: conosce quei bit con certezza. Negli altri ha un bit a caso. Il suo bit è giusto nel $\frac12+\frac12\cdot\frac12=75\%$ dei casi. <strong>Con i numeri</strong>: su 1000 bit setacciati e $\omega=0{,}4$, Eve ne intercetta 400, ne conosce per certo 200, e lascia circa 100 errori.</p>
+</details>
+
+<h3>Esiste una domanda più furba?</h3>
+<p>Eve potrebbe non limitarsi alle due basi del protocollo. Per esempio potrebbe misurare a metà strada, a 22,5°, dove ogni stato di Alice le dà una risposta giusta l’85% delle volte. Provaci.</p>
+<div class="bench" data-w="c12-angolo" id="p-angolo">
+<h3>Eve cerca l’angolo migliore</h3>
+<p>Le quattro direzioni di Alice sono fisse: continue per la base $+$, tratteggiate per la base $\times$. Trascina gli assi rossi di Eve. Le barre mostrano gli errori che lascia in ciascuna base.</p>
+<ol class="try">
+<li>Metti Eve sulla base $+$: lì nessun errore, nell’altra il 50%.</li>
+<li>Gira lentamente fino a 45° e tieni d’occhio la media. Non si muove dal 25%.</li>
+<li>A 22,5° Eve indovina il bit nell’85,4% dei casi invece del 75%. Il disturbo però è lo stesso.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: nessun asse di misura scende sotto il 25%</summary>
+<p><strong>L’idea.</strong> Sulla <a href="02-qubit.html#bloch">sfera di Bloch</a> le due basi sono due assi perpendicolari, z e x. Misurare lungo un asse schiaccia lo stato su quell’asse. Un asse solo non può essere vicino a due direzioni perpendicolari insieme.</p>
+<ol class="steps">
+<li>$$\vec r\ \longrightarrow\ (\hat n\cdot\vec r)\,\hat n$$ se Eve misura lungo il versore $\hat n$ e rispedisce il risultato, in media Bob riceve la proiezione di $\vec r$ su $\hat n$</li>
+<li>$$\vec r=\hat z:\quad P(\text{giusto})=\frac{1+n_z^2}{2}\ \Rightarrow\ Q_+=\frac{1-n_z^2}2$$ Alice manda $|0\rangle$. Bob misura lungo z e la proiezione ha componente z pari a $n_z\cdot n_z$. Per $|1\rangle$ è lo stesso</li>
+<li>$$Q_\times=\frac{1-n_x^2}2$$ stesso conto per $|+\rangle$ e $|-\rangle$, che stanno sull’asse x</li>
+<li>$$\frac{Q_++Q_\times}2=\frac{2-(n_z^2+n_x^2)}4=\frac{1+n_y^2}4\ \ge\ \frac14$$ si usa $n_x^2+n_y^2+n_z^2=1$. L’uguale vale per $n_y=0$, cioè per ogni polarizzazione lineare</li>
+</ol>
+<p><strong>Con i numeri.</strong> A 22,5° in laboratorio, cioè a 45° sulla sfera, $n_z^2=n_x^2=\frac12$: $Q_+=Q_\times=25\%$. Con una base circolare, $n_y=1$, l’errore sale al 50%. Il limite del 25% vale anche per misure più elaborate, purché Eve misuri il fotone e ne rispedisca uno nuovo; qui è dimostrato solo per la misura lungo un asse. Esistono attacchi più raffinati, in cui Eve non misura subito e, a parità di ciò che impara, disturba di meno: sono nel <a href="13-protocolli.html#attacchi">capitolo 13</a>.</p>
+</details>
+
+<h3>Accorgersene: confrontare un campione</h3>
+<p>Alice e Bob non vedono gli errori: i bit dell’altro non li conoscono. Allora ne sacrificano una parte. Scelgono a caso $n$ bit setacciati, li leggono ad alta voce, contano le differenze e li buttano. Quanto è probabile che Eve la passi liscia?</p>
+<figure class="fx" data-name="Probabilità di non essere scoperta">
+<div class="fx-tex">\sy{P}{P_\text{zero errori}}=\Bigl(\sy{u}{1-\frac{\omega}{4}}\Bigr)^{\sy{n}{n}}</div>
+<figcaption>“Eve deve essere fortunata su ogni singolo bit confrontato.”</figcaption>
+<dl>
+<dt data-k="P">$P_\text{zero errori}$</dt><dd>probabilità che nel campione non compaia alcun errore, nonostante Eve</dd>
+<dt data-k="u">$1-\frac\omega4$</dt><dd>probabilità che un singolo bit confrontato sia giusto</dd>
+<dt data-k="n">$n$</dt><dd>quanti bit si confrontano. Sta all’esponente: ogni bit in più moltiplica per lo stesso fattore</dd>
+</dl></figure>
+<div class="example"><span class="lab">Esempio</span>
+<p>Con Eve su tutti i fotoni il fattore è $\frac34$. Dopo 10 confronti passa inosservata nel 5,6% dei casi, dopo 20 nello 0,32%, dopo 72 una volta su un miliardo. Se invece intercetta solo il 40% dei fotoni, con 50 confronti il rischio che non si veda niente è lo 0,5%.</p></div>
+<div class="bench" data-w="c12-qber" id="p-qber">
+<h3>Quanto si vede Eve</h3>
+<p>La retta rossa è l’errore atteso, $\omega/4$. La fascia tratteggiata contiene il 95% dei risultati possibili quando si confrontano $n$ bit. Ogni punto giallo è un esperimento simulato per intero.</p>
+<ol class="try">
+<li>Con $\omega=40\%$ e 50 bit fai 40 esperimenti: l’errore atteso è 10%, ma i punti vanno da circa 2% a circa 18%.</li>
+<li>Passa a 1000 bit: la fascia si stringe. L’incertezza scende come $1/\sqrt n$, quindi per dimezzarla servono quattro volte più bit.</li>
+<li>Porta $\omega$ al 10% con 20 bit. Eve passa inosservata 60 volte su 100: un campione piccolo non prova niente.</li>
+</ol></div>
+<div class="aula"><span class="lab">In aula</span>
+<p>La regola su cui si regge tutto: ogni errore si assume dovuto a un’intercettazione.</p></div>
+<p>Vale anche quando la colpa è probabilmente di una fibra o di un rivelatore. È la scelta prudente: Alice e Bob non sanno distinguere il rumore onesto da una spia, quindi si comportano come se fosse sempre la spia.</p>
+<p>Qui c’è un cambio di prospettiva importante. In un esperimento vero gli errori ci sono sempre, qualche per cento anche senza Eve. Se la regola fosse “un errore, si butta tutto” non si otterrebbe mai una chiave. La domanda giusta è un’altra: <mark>dato l’errore che vedo, quanto può saperne Eve al massimo?</mark> Se è poco, quel poco si può togliere.</p>
+<div class="quiz"><p class="q">Eve intercetta tutti i fotoni e Alice e Bob trovano il 25% di errori. Quanti bit della chiave setacciata conosce con certezza, dopo l’annuncio delle basi?</p>
+<ul>
+<li>Il 25%<span class="why">Quello è l’errore di Bob. Quanto sa Eve è un’altra domanda.</span></li>
+<li data-ok>Il 50%<span class="why">Quelli in cui la sua base era giusta. Per gli altri ha un bit a caso, giusto metà delle volte: per questo indovina in tutto il 75%.</span></li>
+<li>Il 75%<span class="why">È la frazione di bit che ha giusti, compresi quelli azzeccati per caso. Di questi ultimi non può fidarsi.</span></li>
+</ul></div>
+</section>
+
+<section id="canali">
+<h2>Due canali, con regole diverse</h2>
+<p>Finora Alice e Bob hanno usato due collegamenti senza dirlo. Conviene separarli, perché a Eve si concedono cose diverse su ciascuno.</p>
+<figure class="fig"><svg viewBox="0 0 680 292" role="img" aria-label="Alice e Bob sono collegati da un canale classico autenticato, che tutti ascoltano, e da un canale quantistico su cui Eve può agire liberamente">
+<g class="sk"><rect class="b" x="24" y="96" width="124" height="76"/><rect class="b" x="532" y="96" width="124" height="76"/><path class="i arr" style="marker-start:url(#mk-i)" d="M86 88V48H594V88"/><path class="g" d="M154 120H480V104L522 134L480 164V148H154z"/>
+<circle class="r" cx="318" cy="146" r="25"/><path class="r" d="M301 165L268 208" style="stroke-width:4"/><rect class="r" x="196" y="212" width="152" height="50"/>
+<circle class="i2" cx="296" cy="72" r="7"/><path class="i2" d="M284 92q12 -16 24 0"/><circle class="i2" cx="340" cy="72" r="7"/><path class="i2" d="M328 92q12 -16 24 0"/><circle class="i2" cx="384" cy="72" r="7"/><path class="i2" d="M372 92q12 -16 24 0"/></g>
+<text class="h c" x="86" y="140">Alice</text><text class="h c" x="594" y="140">Bob</text><text class="h c" x="340" y="34">canale classico, pubblico e autenticato</text><text class="c fg" x="414" y="140">canale quantistico</text><text class="h c fr" x="272" y="243">Eve</text><text class="t" x="362" y="232">sui fotoni può fare tutto ciò</text><text class="t" x="362" y="252">che la fisica permette</text></svg>
+<figcaption>In alto tutti ascoltano e nessuno può alterare i messaggi. In basso Eve può misurare, trattenere, sostituire.</figcaption></figure>
+<div class="table"><table>
+<thead><tr><th></th><th>Canale quantistico</th><th>Canale classico</th></tr></thead>
+<tbody>
+<tr><td>Che cosa ci passa</td><td>fotoni, da Alice a Bob</td><td>basi, campioni, correzioni, nei due versi</td></tr>
+<tr><td>Eve può ascoltare</td><td>sì, ma disturba</td><td>sì, tutto, senza conseguenze</td></tr>
+<tr><td>Eve può modificare</td><td>sì, come vuole</td><td>no: i messaggi sono <strong>autenticati</strong></td></tr>
+</tbody></table></div>
+<p><strong><span class="gl" data-g="autenticazione">Autenticato</span></strong> vuol dire che chi riceve può verificare chi ha scritto e che niente è stato cambiato. “Identity verified”, annota Mattia. Senza questa condizione tutto crolla, e senza rompere nessuna legge fisica.</p>
+<figure class="fig"><svg viewBox="0 0 680 168" role="img" aria-label="Attacco dell’intermediario: Eve fa BB84 con Alice fingendosi Bob e con Bob fingendosi Alice, e ottiene due chiavi">
+<g class="sk"><rect class="b" x="14" y="50" width="112" height="60"/><rect class="r" x="264" y="50" width="152" height="60"/><rect class="b" x="554" y="50" width="112" height="60"/><path class="g arr" style="marker-start:url(#mk-g)" d="M134 80H256"/><path class="g arr" style="marker-start:url(#mk-g)" d="M424 80H546"/></g>
+<text class="h c" x="70" y="86">Alice</text><text class="h c fr" x="340" y="78">Eve</text><text class="t c" x="340" y="99">due apparati</text><text class="h c" x="610" y="86">Bob</text><text class="m c" x="195" y="66">chiave <tspan class="mi">k</tspan>₁</text><text class="m c" x="485" y="66">chiave <tspan class="mi">k</tspan>₂</text><text class="t c" x="195" y="136">“sono Bob”</text><text class="t c" x="485" y="136">“sono Alice”</text></svg>
+<figcaption>L’intermediario (<i>man in the middle</i>). Eve esegue due protocolli perfetti, senza alcun errore, e decifra e ricifra ogni messaggio.</figcaption></figure>
+<p>Autenticare si può, ma richiede che Alice e Bob abbiano già una breve chiave in comune, con cui firmano i primi messaggi. Per questo si dice anche che la QKD fa <em>crescere</em> una chiave: ne serve poca per cominciare, e ogni sessione ne produce molta di nuova, una parte della quale autentica la sessione successiva.</p>
+</section>
+
+<section id="due-modi">
+<h2>Preparare un fotone, o condividerne due</h2>
+<p>BB84 è un caso particolare di uno schema che vale per quasi tutti i protocolli. Conviene scriverlo una volta in generale, perché il prossimo capitolo ne riempirà le caselle in molti modi. Lo schema ha due versioni, che sembrano molto diverse e danno gli stessi numeri.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 236" role="img" aria-label="A sinistra lo schema prepara e misura, a destra lo schema con coppie entangled: Alice tiene metà della coppia e la misura">
+<g class="sk"><rect class="i" x="14" y="82" width="116" height="62"/><path class="i arr" d="M132 113H318"/><circle class="r" cx="224" cy="48" r="24"/><path class="r arr" d="M224 74V106"/><rect class="i" x="324" y="82" width="104" height="62" rx="26"/>
+<rect class="i dash" x="496" y="70" width="222" height="86"/><rect class="i" x="508" y="86" width="96" height="54" rx="22"/><circle class="b" cx="676" cy="113" r="29"/><path class="i arr" d="M645 113H610"/><path class="i arr" d="M707 113H844"/><circle class="r" cx="772" cy="48" r="24"/><path class="r arr" d="M772 74V106"/><rect class="i" x="850" y="82" width="100" height="62" rx="26"/></g>
+<text class="h c" x="220" y="222">prepara e misura</text><text class="h c" x="724" y="222">basato sull’entanglement</text>
+<text class="t c" x="72" y="70">Alice</text><text class="t c" x="376" y="70">Bob</text><text class="t c" x="607" y="58">Alice</text><text class="t c" x="900" y="70">Bob</text><text class="c fr" x="224" y="54">Eve</text><text class="c fr" x="772" y="54">Eve</text>
+<text class="m c" x="72" y="120">|Ψ(<tspan class="mi">S</tspan><tspan class="mi" dy="5" style="font-size:13px">n</tspan><tspan dy="-5">)⟩</tspan></text><text class="c" x="376" y="118">misura</text><text class="c" x="556" y="118">misura</text><text class="m c" x="676" y="120">|Φ⟩</text><text class="c" x="900" y="118">misura</text>
+<text class="t c" x="72" y="172">codifica</text><text class="t c" x="224" y="172">canale</text><text class="t c" x="376" y="172">decodifica</text><text class="t c" x="607" y="180">codifica</text><text class="t c" x="784" y="172">canale</text><text class="t c" x="900" y="172">decodifica</text></svg>
+<figcaption>A sinistra Alice sceglie che cosa spedire. A destra parte da una coppia entangled, ne misura metà, e il risultato decide per lei. Fuori dal riquadro tratteggiato nessuno può notare la differenza.</figcaption></figure>
+
+<h3>Prepara e misura</h3>
+<p>Nello schema <strong><span class="gl" data-g="prepara-misura">prepara e misura</span></strong> (<i>prepare and measure</i>) succedono tre cose.</p>
+<ol>
+<li><strong>Codifica</strong> (<i>encoding</i>). Alice ha una sequenza di $n$ simboli $\mathcal S_n=\{s_1,\dots,s_n\}$ e la trasforma in uno stato $|\Psi(\mathcal S_n)\rangle_A$. Quasi sempre è un prodotto, un fotone per simbolo: $|\psi(s_1)\rangle\otimes\cdots\otimes|\psi(s_n)\rangle$. In BB84 ogni simbolo è una delle quattro scelte “bit e base”.</li>
+<li><strong>Canale</strong>. La fibra, il rumore ed Eve, tutti insieme, trasformano ciò che Alice ha spedito.</li>
+<li><strong>Decodifica</strong> (<i>decoding</i>). Bob misura per risalire ai simboli. In generale la sua misura è una <span class="gl" data-g="povm">POVM</span> (<a href="11-shannon.html#povm">capitolo 11</a>). In BB84 “tiro a sorte la base, poi misuro” è una POVM a quattro esiti: $\frac12\ketbra00$, $\frac12\ketbra11$, $\frac12\ketbra++$, $\frac12\ketbra--$, che insieme sommano a $\id$.</li>
+</ol>
+<figure class="fx" data-name="Il canale, Eve compresa">
+<div class="fx-tex">\sy{r}{\op\rho_B'}=\sy{E}{\mathcal E}\Bigl(\sy{p}{\ketbra{\Psi(\mathcal S_n)}{\Psi(\mathcal S_n)}}\Bigr)</div>
+<figcaption>“Bob riceve quello che Alice ha spedito, dopo che ci sono passati la fibra ed Eve.”</figcaption>
+<dl>
+<dt data-k="r">$\op\rho_B'$</dt><dd>lo stato che arriva a Bob: una <a href="04-stati-misti.html">matrice densità</a>, perché in generale è misto</dd>
+<dt data-k="E">$\mathcal E$</dt><dd>il canale: una trasformazione di matrici densità. Contiene tutto ciò che Alice e Bob non controllano</dd>
+<dt data-k="p">$\ketbra{\Psi}{\Psi}$</dt><dd>lo stato preparato da Alice per la sequenza di simboli $\mathcal S_n$, scritto come proiettore</dd>
+</dl></figure>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>La slide scrive $|\Psi'\rangle_B=\mathcal E(|\Psi\rangle_A)$, come se da uno stato puro uscisse uno stato puro. Con rumore non succede, e con Eve ancora meno: se si è correlata al fotone, a Bob arriva una metà di qualcosa di più grande, cioè uno stato misto.</p></div>
+<p>La condizione che rende sicuro tutto lo schema è una sola: <mark>gli stati che Alice può spedire non devono essere tutti ortogonali tra loro</mark>. Se lo fossero, Eve userebbe la fotocopiatrice tarata su quella base e terrebbe una copia di ogni simbolo senza lasciare un segno. È il teorema di no-cloning, letto dalla parte di chi si difende.</p>
+
+<h3>Basato sull’entanglement</h3>
+<p>Nella seconda versione (<i>entanglement-based</i>) Alice non sceglie niente. Costruisce una coppia entangled in cui a ogni simbolo è legato lo stato da spedire. Tiene la prima metà, manda la seconda, e misura la sua.</p>
+<figure class="fx" data-name="Schema basato sull’entanglement">
+<div class="fx-tex">\sy{Phi}{|\Phi\rangle}=\sy{n}{\frac1{\sqrt{D}}}\,\sy{s}{\sum_{\mathcal S_n}}\ \sy{a}{|\mathcal S_n\rangle_A}\sy{t}{\otimes}\sy{b}{|\Psi(\mathcal S_n)\rangle}</div>
+<figcaption>“Tutti i simboli possibili in sovrapposizione, ognuno legato al suo stato. Quando Alice guarda il simbolo, l’altra metà diventa lo stato corrispondente.”</figcaption>
+<dl>
+<dt data-k="Phi">$|\Phi\rangle$</dt><dd>lo stato entangled che Alice prepara nel suo laboratorio</dd>
+<dt data-k="n">$\frac1{\sqrt D}$</dt><dd>normalizzazione. $D$ è il numero di sequenze possibili: per un solo fotone BB84 sono 4</dd>
+<dt data-k="s">$\sum_{\mathcal S_n}$</dt><dd>somma su tutte le sequenze di $n$ simboli</dd>
+<dt data-k="a">$|\mathcal S_n\rangle_A$</dt><dd>il registro di Alice: stati ortogonali, uno per sequenza, quindi leggibili senza ambiguità</dd>
+<dt data-k="t">$\otimes$</dt><dd>prodotto tensore: a sinistra ciò che resta ad Alice, a destra ciò che parte</dd>
+<dt data-k="b">$|\Psi(\mathcal S_n)\rangle$</dt><dd>lo stato che Alice avrebbe spedito per quella sequenza nello schema precedente</dd>
+</dl></figure>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nella slide il fattore è $\frac1d$. Una somma di $D$ termini ortogonali di lunghezza 1 è lunga $\sqrt D$, quindi va divisa per $\sqrt D$. Per un fotone BB84: $D=4$, fattore $\frac12$.</p></div>
+<p>Per BB84 c’è una versione più economica, quella degli appunti di Mattia: basta $|\Phi^+\rangle=\frac1{\sqrt2}(|00\rangle+|11\rangle)$. Alice sceglie a caso se misurare $\op\sigma_z$ o $\op\sigma_x$, cioè la base, e il risultato è il bit.</p>
+<div class="table"><table>
+<thead><tr><th>Base di Alice</th><th>Alice trova</th><th>Resta a Bob</th><th>Probabilità</th></tr></thead>
+<tbody>
+<tr><td>$+$</td><td>$|0\rangle$</td><td>${}_A\langle0|\Phi^+\rangle=\frac1{\sqrt2}|0\rangle_B$</td><td>$\frac12$</td></tr>
+<tr><td>$+$</td><td>$|1\rangle$</td><td>${}_A\langle1|\Phi^+\rangle=\frac1{\sqrt2}|1\rangle_B$</td><td>$\frac12$</td></tr>
+<tr><td>$\times$</td><td>$|+\rangle$</td><td>${}_A\langle+|\Phi^+\rangle=\frac1{\sqrt2}|+\rangle_B$</td><td>$\frac12$</td></tr>
+<tr><td>$\times$</td><td>$|-\rangle$</td><td>${}_A\langle-|\Phi^+\rangle=\frac1{\sqrt2}|-\rangle_B$</td><td>$\frac12$</td></tr>
+</tbody></table></div>
+<p>Il fattore $\frac1{\sqrt2}$ è l’ampiezza dell’esito, e il suo quadrato è la probabilità. Il bit casuale non lo deve generare Alice: lo genera la misura.</p>
+<details class="proof"><summary>Dimostrazione: i due schemi sono indistinguibili per Bob e per Eve</summary>
+<p><strong>L’idea.</strong> Alice può misurare la sua metà prima o dopo che l’altra è partita: non cambia niente, perché lavora su un sistema diverso. Se misura prima, sta esattamente “scegliendo a caso e preparando”.</p>
+<ol class="steps">
+<li>$${}_A\langle\mathcal S_n|\Phi\rangle=\tfrac1{\sqrt D}\sum_{\mathcal S'_n}\langle\mathcal S_n|\mathcal S'_n\rangle\,|\Psi(\mathcal S'_n)\rangle=\tfrac1{\sqrt D}|\Psi(\mathcal S_n)\rangle$$ Alice trova $\mathcal S_n$. Per ortogonalità sopravvive un solo termine della somma</li>
+<li>$$P(\mathcal S_n)=\Bigl(\tfrac1{\sqrt D}\Bigr)^2=\tfrac1D$$ la lunghezza al quadrato è la probabilità: tutte le sequenze sono equiprobabili, come se Alice le avesse tirate a sorte</li>
+<li>Dopo la misura, sulla linea viaggia $|\Psi(\mathcal S_n)\rangle$: lo stesso stato, con la stessa probabilità, dello schema prepara e misura</li>
+<li>$${}_A\langle+|\Phi^+\rangle=\tfrac1{\sqrt2}\bigl(\langle0|+\langle1|\bigr)\tfrac1{\sqrt2}\bigl(|00\rangle+|11\rangle\bigr)=\tfrac12\bigl(|0\rangle+|1\rangle\bigr)=\tfrac1{\sqrt2}|+\rangle$$ il caso della tabella, scritto per esteso. Il segno meno di $\langle-|$ dà $\frac1{\sqrt2}|-\rangle$ allo stesso modo</li>
+</ol>
+<p><strong>Con i numeri.</strong> Nella base $+$ Alice prepara $|0\rangle$ e $|1\rangle$ metà delle volte ciascuno: chi guarda la linea vede $\frac12\ketbra00+\frac12\ketbra11=\frac12\id$. Chi guarda metà di $|\Phi^+\rangle$ vede la traccia parziale, che è ancora $\frac12\id$.</p>
+</details>
+<div class="bench" data-w="c12-gemelli" id="p-gemelli">
+<h3>Due apparati, stessi numeri</h3>
+<p>A sinistra Alice prepara un fotone, a destra misura metà di una coppia $|\Phi^+\rangle$. Le due tabelle sono calcolate con due conti separati: righe per il risultato di Alice, colonne per quello di Bob. In verde gli accordi, in rosso gli errori.</p>
+<ol class="try">
+<li>Cambia le basi come vuoi e fai 1000 prove. Le percentuali teoriche delle due tabelle sono sempre identiche, i conteggi oscillano ciascuno per conto suo.</li>
+<li>Con basi uguali alza $\omega$. L’errore cresce fino al 25% da entrambe le parti, e l’entanglement rimasto (misurato dalla <span class="gl" data-g="concurrence">concurrence</span>) scende come $1-\omega$.</li>
+<li>Con $\omega=100\%$ l’entanglement è zero. Eve si è messa in mezzo e ha tagliato il filo.</li>
+</ol></div>
+<p>L’ultima prova illustra una frase della lezione: <strong>nessuna chiave può essere estratta da un canale che rompe l’entanglement</strong> (<i><span class="gl" data-g="entanglement-breaking">entanglement-breaking channel</span></i>). Un <a href="10-canali.html">canale</a> di questo tipo equivale sempre a “misura e riprepara”, cioè a intercetta e rispedisci. Se i dati che Alice e Bob osservano sono compatibili con una linea così, allora Eve potrebbe aver misurato ogni fotone e avere in tasca la lista dei risultati. L’entanglement serve quindi anche nei protocolli in cui nessuno lo usa: non è necessario crearlo, ma il canale deve essere abbastanza buono da poterlo trasportare. Con BB84 e lo stesso errore nelle due basi, il confine è proprio $Q=25\%$. Starci sotto però non basta a garantire una chiave: il metodo della prossima sezione si ferma all’11%.</p>
+</section>
+
+<section id="post">
+<h2>Da bit imperfetti a una chiave buona</h2>
+<p>A fotoni finiti il lavoro è a metà. Bob ha in mano la <strong><span class="gl" data-g="chiave-grezza">chiave grezza</span></strong> (<i>raw key</i>): una lista di simboli correlati con quelli di Alice. Quello che resta da fare si chiama <strong>post-processing</strong>, è tutto classico, e avviene parlando in pubblico.</p>
+<ol>
+<li><strong>Sifting</strong>. Si concordano i simboli da scartare. Restano le chiavi setacciate, di lunghezza $N$: “solo parzialmente correlate e solo parzialmente segrete”.</li>
+<li><strong>Stima dei parametri</strong> (<i>parameter estimation</i>). Si sacrifica un campione per misurare l’errore $Q$. Se è troppo alto, ci si ferma qui.</li>
+<li><strong><span class="gl" data-g="error-correction-qkd">Correzione degli errori</span></strong> (<i>error correction</i>). Bob rende la sua stringa identica a quella di Alice.</li>
+<li><strong><span class="gl" data-g="privacy-amplification">Amplificazione della segretezza</span></strong> (<i>privacy amplification</i>). Si accorcia la chiave fino a cancellare quello che Eve ne sa. Resta una chiave di lunghezza $\ell$.</li>
+</ol>
+<p>La slide elenca la stima prima del sifting. In BB84 si legge più facilmente nell’ordine scritto qui, perché l’errore si conta solo dove le basi coincidono.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 290" role="img" aria-label="Da 2400 fotoni rivelati a 601 bit di chiave segreta: 1200 dopo il sifting, 1000 dopo la stima, 1000 corretti, 601 dopo l’amplificazione">
+<g class="sk"><rect class="i2" x="226" y="14" width="720" height="34"/><rect class="b" x="226" y="70" width="360" height="34"/><rect class="b" x="226" y="126" width="300" height="34"/><rect class="r" x="526" y="126" width="60" height="34"/><rect class="b" x="226" y="182" width="300" height="34"/><rect class="g" x="226" y="238" width="180" height="34"/><rect class="r dash" x="406" y="238" width="120" height="34"/>
+<path class="i2 dash" d="M586 50V68M586 106V124M526 162V180M526 218V236"/></g>
+<text class="h" x="4" y="37">fotoni rivelati</text><text class="h" x="4" y="93">basi uguali</text><text class="h" x="4" y="149">stima dell’errore</text><text class="h" x="4" y="205">correzione</text><text class="h" x="4" y="261">amplificazione</text>
+<text x="240" y="37">2400</text><text x="240" y="93">1200</text><text x="240" y="149">1000 restano</text><text class="fr" x="600" y="149">200 letti in pubblico: 6 sbagliati, Q = 3%</text><text x="240" y="205">1000, ora identici</text><text class="t" x="600" y="205">204 bit di correzioni ascoltati da Eve</text><text class="fg h" x="240" y="261">601 bit segreti</text><text class="fr" x="600" y="261">399 sacrificati</text></svg>
+<figcaption>Un esempio con i numeri. Le larghezze sono in scala. I 399 bit persi sono i 204 usati per correggere più i 194 che Eve potrebbe aver saputo dai fotoni, arrotondati per prudenza.</figcaption></figure>
+
+<h3>Correggere senza leggere i bit ad alta voce</h3>
+<p>Bob ha qualche bit sbagliato e non sa quale. Se Alice gli leggesse la chiave, la leggerebbe anche a Eve. L’idea è confrontare informazioni più grosse e meno rivelatrici: la <strong><span class="gl" data-g="parita">parità</span></strong> di un blocco, che vale 0 se il numero di 1 è pari e 1 se è dispari. Se le parità di Alice e Bob sono diverse, in quel blocco c’è un numero dispari di errori. Allora si divide a metà, e di nuovo, finché l’errore resta solo. È il principio di un protocollo vero, Cascade.</p>
+<div class="bench" data-w="c12-parita" id="p-parita">
+<h3>Caccia all’errore</h3>
+<p>I 64 bit di Bob, in una griglia. Accanto alle righe compaiono la parità di Alice e la sua. Procedi un passo alla volta con il pulsante giallo, che dice sempre qual è la prossima mossa.</p>
+<ol class="try">
+<li>Con 3 errori vai passo per passo. Ogni errore costa 3 confronti dopo aver trovato il blocco, perché $8\to4\to2\to1$.</li>
+<li>Mostra gli errori e genera nuove stringhe finché due cadono nella stessa riga. La parità della riga torna e l’errore si nasconde: lo smaschera il giro sulle colonne.</li>
+<li>Confronta i bit detti in pubblico con il minimo teorico. Questo metodo è semplice e ne spende parecchi di più.</li>
+</ol></div>
+<p>Quanto si deve dire, come minimo? Bob deve sapere <em>dove</em> sono gli errori. È una stringa di “giusto” e “sbagliato” in cui “sbagliato” esce con probabilità $Q$, e per il teorema di Shannon (<a href="11-shannon.html#comprimere">capitolo 11</a>) descriverla richiede almeno $h_2(Q)$ bit per simbolo, dove $h_2$ è l’<span class="gl" data-g="entropia-binaria">entropia binaria</span> $h_2(Q)=-Q\log_2Q-(1-Q)\log_2(1-Q)$. I codici veri spendono un po’ di più: $f\,h_2(Q)$, con $f\ge1$. A lezione si usa $f=1{,}05$.</p>
+
+<h3>Cancellare quello che sa Eve</h3>
+<p>Ora Alice e Bob hanno stringhe identiche, ma Eve ne conosce una parte: qualche bit preso dai fotoni, e tutto ciò che è stato detto ad alta voce. Non sanno <em>quali</em> bit conosce, solo <em>quanti</em> al massimo. Basta. L’esempio più piccolo ha due bit.</p>
+<figure class="fig"><svg viewBox="0 0 680 150" role="img" aria-label="Eve conosce il bit a ma non il bit b: la somma dei due le è del tutto ignota">
+<g class="sk"><rect class="r" x="70" y="34" width="60" height="60"/><rect class="i" x="200" y="34" width="60" height="60"/><path class="i arr" d="M286 64H392"/><rect class="g" x="414" y="34" width="60" height="60"/></g>
+<text class="m c" x="100" y="72" style="font-size:26px">1</text><text class="m c" x="230" y="72" style="font-size:26px">?</text><text class="m c" x="165" y="72" style="font-size:24px">⊕</text><text class="m c" x="444" y="72" style="font-size:26px">?</text>
+<text class="t c" x="100" y="24"><tspan class="mi">a</tspan></text><text class="t c" x="230" y="24"><tspan class="mi">b</tspan></text><text class="t c" x="444" y="24"><tspan class="mi">a</tspan> ⊕ <tspan class="mi">b</tspan></text><text class="t c fr" x="100" y="120">Eve lo sa</text><text class="t c" x="230" y="120">Eve non lo sa</text><text class="t" x="494" y="60">0 se b = 1, 1 se b = 0:</text><text class="t" x="494" y="82">per Eve, una moneta</text></svg>
+<figcaption>Da due bit se ne ricava uno solo, ma quello è segreto. Funziona anche se Alice e Bob non sanno quale dei due conosca Eve.</figcaption></figure>
+<p>In grande si fa la stessa cosa: ogni bit della chiave finale è la somma, modulo 2, di un sottoinsieme casuale dei bit corretti. La ricetta delle somme si estrae a sorte <em>dopo</em> che i fotoni sono arrivati, quando Eve non può più adattare l’attacco, e si annuncia pure in pubblico. È una <strong><span class="gl" data-g="hash">funzione hash</span></strong> casuale.</p>
+<div class="bench" data-w="c12-hash" id="p-hash">
+<h3>Accorciare per dimenticare Eve</h3>
+<p>In alto 16 bit corretti; i rossi li conosce anche Eve. In basso la chiave finale. Clicca un bit finale per vedere quali bit somma. Il grafico dà la probabilità esatta che una ricetta casuale lasci a Eve almeno un bit di informazione.</p>
+<ol class="try">
+<li>Con 8 bit noti e chiave lunga 5, cambia ricetta più volte. Quasi sempre Eve ricostruisce zero bit: la probabilità di un guaio è 11,6%.</li>
+<li>Scendi a lunghezza 2: il rischio è 1,2%. Ogni bit in meno lo dimezza, circa. Con migliaia di bit, rinunciare a qualche decina lo rende invisibile.</li>
+<li>Porta la chiave finale oltre 8, cioè oltre i bit ignoti a Eve. Ora sa sempre qualcosa. La segretezza si concentra, non si crea.</li>
+</ol></div>
+
+<h3>Il bilancio</h3>
+<p>Tutto si riassume in un confronto. Per ogni bit setacciato Bob conosce la stringa di Alice a meno degli errori, cioè $1-h_2(Q)$. Eve, per BB84, può averne al massimo $h_2(Q)$: la dimostrazione è nel <a href="13-protocolli.html#rate-bb84">prossimo capitolo</a>. Il vantaggio di Bob su Eve si chiama $\delta$.</p>
+<div class="bench" data-w="c12-barre" id="p-barre">
+<h3>Il vantaggio si conserva</h3>
+<p>È la figura della slide, resa mobile. In magenta quanto sa Bob, in rosso quanto sa Eve nel caso peggiore. In giallo il vantaggio $\delta$. In basso, una chiave setacciata di 1000 bit e ciò che ne resta.</p>
+<ol class="try">
+<li>Con $Q=3\%$ e $f=1$ passa da una fase all’altra. Bob sale a 1, Eve sale della stessa quantità, e $\delta$ non cambia. Poi l’amplificazione porta Eve a zero.</li>
+<li>Metti $f=1{,}05$, il valore usato a lezione: restano 601 bit.</li>
+<li>Alza l’errore. Con $f=1$ il vantaggio si annulla all’11%: da lì in poi, con questo metodo, nessuna chiave.</li>
+</ol></div>
+<figure class="fx" data-name="Bit che restano (BB84)">
+<div class="fx-tex">\sy{l}{\ell}\simeq\sy{N}{N}\bigl[\,1-\sy{ec}{f\,h_2(Q)}-\sy{pa}{h_2(Q)}\,\bigr]</div>
+<figcaption>“Da ogni bit setacciato togli il prezzo della correzione e il prezzo di Eve.”</figcaption>
+<dl>
+<dt data-k="l">$\ell$</dt><dd>lunghezza della chiave segreta finale</dd>
+<dt data-k="N">$N$</dt><dd>lunghezza della chiave setacciata, dopo aver tolto il campione usato per la stima</dd>
+<dt data-k="ec">$f\,h_2(Q)$</dt><dd>bit annunciati in pubblico per correggere gli errori, per ogni bit di chiave. $f\ge1$ è l’efficienza del codice</dd>
+<dt data-k="pa">$h_2(Q)$</dt><dd>quanto Eve può sapere, al massimo, dati gli errori osservati</dd>
+</dl></figure>
+<div class="example"><span class="lab">Esempio</span>
+<p>$N=1000$, $Q=3\%$, $f=1{,}05$. L’entropia binaria vale $h_2(0{,}03)=0{,}194$. La correzione costa $1{,}05\cdot0{,}1944\cdot1000=204{,}1$ bit, Eve ne vale altri $194{,}4$. Restano $1000-204{,}1-194{,}4=601{,}5$, cioè 601 bit interi.</p></div>
+<p>Il rapporto tra la chiave finale e quella setacciata misura quanto è buono un protocollo.</p>
+<figure class="fx" data-name="Frazione segreta">
+<div class="fx-tex">\sy{r}{r}=\sy{lim}{\lim_{N\to+\infty}}\frac{\sy{l}{\ell}}{\sy{N}{N}}</div>
+<figcaption>“Quanti bit segreti ottieni, in media, da ogni bit setacciato, se la sessione è molto lunga.”</figcaption>
+<dl>
+<dt data-k="r">$r$</dt><dd>la frazione segreta (<i>secret fraction</i>): 1 nel caso ideale, 0 quando non si ricava nessuna chiave</dd>
+<dt data-k="lim">$\lim_{N\to+\infty}$</dt><dd>per $N$ grandissimo le fluttuazioni statistiche spariscono. Con sessioni brevi si perde qualcosa in più</dd>
+<dt data-k="l">$\ell$</dt><dd>lunghezza della chiave segreta (<i>secret key</i>)</dd>
+<dt data-k="N">$N$</dt><dd>lunghezza della chiave setacciata (<i>sifted key</i>)</dd>
+</dl></figure>
+</section>
+
+<section id="sicurezza">
+<h2>Che cosa garantisce, e a quali condizioni</h2>
+<p>A lezione la conclusione è forte: la QKD può raggiungere la <strong>sicurezza incondizionata</strong> (<i>unconditional security</i>). Gli ingredienti li hai già visti tutti: basi che non commutano, no-cloning, e il fatto che una misura in generale perturba ciò che misura. Insieme dicono che Eve non può informarsi senza lasciare tracce.</p>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Incondizionata vuol dire senza condizioni.</span> Vuol dire senza limiti alla potenza di Eve: può avere un computer quantistico perfetto, memorie perfette e tutto il tempo che vuole. Deve solo obbedire alla meccanica quantistica. Le ipotesi su Alice e Bob invece ci sono, e sono quattro.</p></div>
+<div class="table"><table>
+<thead><tr><th>Condizione</th><th>Che cosa succede se manca</th></tr></thead>
+<tbody>
+<tr><td>Eve non può entrare nei dispositivi di Alice e Bob</td><td>Legge la chiave dal disco, senza toccare i fotoni</td></tr>
+<tr><td>I generatori di numeri casuali sono affidabili</td><td>Se Eve prevede le basi, misura sempre in quella giusta</td></tr>
+<tr><td>Il canale classico è autenticato</td><td>Fa l’intermediario, con due chiavi perfette</td></tr>
+<tr><td>I dispositivi sono fidati e caratterizzati</td><td>Una sorgente che ogni tanto emette due fotoni gliene regala uno (<a href="14-implementazioni.html#pns">capitolo 14</a>)</td></tr>
+</tbody></table></div>
+<p>Negli appunti di Mattia ne compaiono due; la slide le elenca tutte e quattro, e sono quelle da sapere.</p>
+
+<h3>Quanto è buona una chiave: $\epsilon$</h3>
+<p>Una chiave perfetta è uniforme, cioè ogni sequenza è ugualmente probabile, ed è scorrelata da tutto ciò che Eve possiede. Nessun protocollo reale la produce esattamente: Eve può essere stata fortunatissima sul campione, la ricetta di somme può essere uscita male. Si può però misurare la <em>distanza</em> dalla chiave perfetta.</p>
+<figure class="fig"><svg viewBox="0 0 680 262" role="img" aria-label="Mondo reale e mondo ideale: nel primo la chiave esce dal protocollo, nel secondo da un generatore perfetto scollegato da Eve; nessuna prova li distingue meglio di epsilon">
+<g class="sk"><rect class="i2" x="14" y="38" width="306" height="126"/><rect class="i2" x="360" y="38" width="306" height="126"/><rect class="b" x="34" y="66" width="112" height="70"/><rect class="r" x="210" y="66" width="92" height="70"/><path class="i dash" d="M150 101H206"/><rect class="b" x="380" y="66" width="112" height="70"/><rect class="r" x="556" y="66" width="92" height="70"/><path class="i2 arr" d="M166 170L236 202"/><path class="i2 arr" d="M514 170L444 202"/></g>
+<text class="h c" x="167" y="26">mondo reale</text><text class="h c" x="513" y="26">mondo ideale</text>
+<text class="c" x="90" y="96">chiave dal</text><text class="c" x="90" y="118">protocollo</text><text class="c fr" x="256" y="96">ciò che</text><text class="c fr" x="256" y="118">ha Eve</text><text class="t c" x="178" y="90">?</text>
+<text class="c" x="436" y="96">chiave a</text><text class="c" x="436" y="118">sorte</text><text class="c fr" x="602" y="96">ciò che</text><text class="c fr" x="602" y="118">ha Eve</text><text class="t c" x="524" y="96">nessun</text><text class="t c" x="524" y="114">legame</text>
+<text class="c" x="340" y="228">chi riceve uno dei due e deve dire quale</text><text class="c" x="340" y="252">indovina al massimo con probabilità ½(1 + ε)</text></svg>
+<figcaption>La definizione di sicurezza, a parole: nessun esperimento, nemmeno in mano a Eve, distingue la chiave vera da una perfetta, se non con un vantaggio $\epsilon$.</figcaption></figure>
+<figure class="fx" data-name="Sicurezza componibile">
+<div class="fx-tex">\sy{h}{\frac12}\Bigl\|\,\sy{r}{\op\rho_{\mathcal KE}}-\sy{t}{\op\tau_{\mathcal K}}\sy{x}{\otimes}\sy{e}{\op\rho_E}\Bigr\|_{\sy{u}{1}}\le\sy{eps}{\epsilon}</div>
+<figcaption>“La distanza tra il mondo reale e quello ideale è al massimo $\epsilon$.”</figcaption>
+<dl>
+<dt data-k="h">$\frac12$</dt><dd>fattore che porta la distanza tra 0 (identici) e 1 (perfettamente distinguibili)</dd>
+<dt data-k="r">$\op\rho_{\mathcal KE}$</dt><dd>lo stato reale di chiave ed Eve insieme. $\mathcal K$ è la chiave</dd>
+<dt data-k="t">$\op\tau_{\mathcal K}$</dt><dd>la chiave perfetta: tutte le sequenze con la stessa probabilità, $\op\tau_{\mathcal K}=\frac1{|\mathcal K|}\sum_k\ketbra kk$, dove $|\mathcal K|$ è il numero di chiavi possibili</dd>
+<dt data-k="x">$\otimes$</dt><dd>prodotto tensore: chiave ed Eve senza alcuna correlazione</dd>
+<dt data-k="e">$\op\rho_E$</dt><dd>lo stato di ciò che possiede Eve</dd>
+<dt data-k="u">$\|\cdot\|_1$</dt><dd>norma di traccia: la somma dei valori assoluti degli autovalori, $\|\op A\|_1=\Tr\sqrt{\op A^\dagger\op A}$</dd>
+<dt data-k="eps">$\epsilon$</dt><dd>il margine tollerato. La chiave si dice $\epsilon$-sicura (<i>$\epsilon$-secure</i>)</dd>
+</dl></figure>
+<p>Un buon modo di leggerla: a parte un evento di probabilità al più $\epsilon$, è come se la chiave fosse perfetta. Con un valore tipico, $\epsilon=10^{-10}$, e una chiave nuova ogni secondo, bisogna aspettare circa 300 anni perché ci si debba attendere, in media, un solo fallimento.</p>
+<p>Questa definizione ha un pregio in più, la <strong><span class="gl" data-g="componibilita">componibilità</span></strong> (<i>composability</i>). La garanzia vale qualunque uso si faccia della chiave. Se una chiave $\epsilon$-sicura entra in un compito che, con una chiave perfetta, sarebbe $\epsilon'$-sicuro, l’intera procedura è almeno $(\epsilon+\epsilon')$-sicura. I margini si sommano, e basta tenerli piccoli tutti.</p>
+<details class="proof"><summary>Esempio svolto: la distanza quando Eve ha la chiave una volta su mille</summary>
+<p><strong>L’idea.</strong> Prendiamo il guasto più semplice. Con probabilità $p$ qualcosa va storto ed Eve conosce tutta la chiave, altrimenti non sa nulla. Quanto dista questo mondo da quello ideale? Tutto è classico, quindi le matrici sono diagonali e la norma è una somma di differenze tra probabilità.</p>
+<ol class="steps">
+<li>Chiave di un bit. Eve ha in mano 0, 1 oppure “non so”. Nel mondo reale la probabilità della coppia (chiave, foglietto di Eve) è $$P(0,0)=P(1,1)=\tfrac p2,\quad P(0,1)=P(1,0)=0$$ $$P(0,?)=P(1,?)=\tfrac{1-p}2$$ quando Eve ha un valore, è quello giusto</li>
+<li>$$P(0,0)=P(1,1)=P(0,1)=P(1,0)=\tfrac12\cdot\tfrac p2=\tfrac p4$$ $$P(0,?)=P(1,?)=\tfrac{1-p}2$$ nel mondo ideale la chiave è uniforme e indipendente da ciò che Eve ha in mano</li>
+<li>$$\tfrac12\Bigl(4\cdot\tfrac p4+2\cdot0\Bigr)=\tfrac p2$$ quattro differenze di valore $\frac p4$, le altre nulle</li>
+<li>$$\epsilon=p\,\bigl(1-2^{-\ell}\bigr)\approx p$$ con una chiave di $\ell$ bit lo stesso conto dà questo. Per $\ell=1$ è $\frac p2$, e già con $\ell=10$ la parentesi vale 0,999</li>
+</ol>
+<p><strong>Con i numeri.</strong> Se $p=10^{-3}$ e la chiave ha 128 bit, $\epsilon=10^{-3}$. In questo esempio $\epsilon$ è davvero “la probabilità che qualcosa sia andato storto”.</p>
+</details>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li><strong>No-cloning</strong>: una macchina può copiare solo stati uguali o ortogonali tra loro. Segue dalla linearità, o dal fatto che un’unitaria conserva i prodotti scalari.</li>
+<li><strong>One-time pad</strong>: $y=x\oplus k$ è un cifrario perfetto se la chiave è casuale, lunga quanto il messaggio e usata una volta sola. Il problema è distribuirla.</li>
+<li><strong>BB84</strong>: bit e base a caso, Bob misura in una base a caso, si annunciano le basi e si tiene metà dei fotoni.</li>
+<li><strong>Intercetta e rispedisci</strong>: Eve lascia un errore $Q=\omega/4$. Con tutti i fotoni è il 25%, e nessun asse di misura fa meglio.</li>
+<li><strong>Due canali</strong>: su quello quantistico Eve può tutto; quello classico è pubblico ma autenticato.</li>
+<li><strong>Post-processing</strong>: sifting, stima, correzione, amplificazione. Il vantaggio di Bob su Eve diventa una chiave più corta e segreta.</li>
+<li>La sicurezza non pone limiti ai mezzi di Eve, ma richiede quattro condizioni, e si misura con $\epsilon$.</li>
+</ul>
+<div class="quiz"><p class="q">Alice e Bob confrontano 10 bit e li trovano tutti uguali. Possono concludere che Eve non c’era?</p>
+<ul>
+<li>Sì, ogni intercettazione lascia errori<span class="why">Li lascia in media. Con 10 bit Eve la passa liscia nel 5,6% dei casi anche intercettando tutto, e molto più spesso se intercetta poco.</span></li>
+<li data-ok>No: possono solo dire quanto è improbabile<span class="why">Il risultato è una stima con un margine. Per questo servono campioni grandi, e per questo la sicurezza si esprime con un $\epsilon$ e non con un sì o un no.</span></li>
+<li>No, perché Eve può copiare i fotoni senza lasciare errori<span class="why">È ciò che il no-cloning vieta, dato che gli stati di BB84 non sono tutti ortogonali.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">In una sessione BB84 si osserva $Q=10\%$. Se Eve usasse solo intercetta e rispedisci, quale frazione di fotoni starebbe intercettando?</p>
+<ul>
+<li>Il 10%<span class="why">Non ogni fotone intercettato produce un errore: solo uno su quattro.</span></li>
+<li data-ok>Il 40%<span class="why">$\omega=4Q=0{,}4$. Conosce con certezza metà di quei bit, cioè il 20% della chiave setacciata.</span></li>
+<li>Il 2,5%<span class="why">Hai diviso per 4 invece di moltiplicare.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Qualcuno realizza una QKD in cui Alice usa solo $|0\rangle$ e $|1\rangle$. Che cosa non va?</p>
+<ul>
+<li>Niente, sono comunque fotoni singoli<span class="why">Un fotone solo non basta. Conta quali stati può avere.</span></li>
+<li data-ok>Eve può copiare ogni fotone con un CNOT senza farsi notare<span class="why">I due stati sono ortogonali, quindi copiabili. L’errore osservato sarebbe zero, con Eve che sa tutto.</span></li>
+<li>Bob non riesce più a leggere i bit<span class="why">Al contrario: misurando sempre in quella base li leggerebbe tutti giusti. E così Eve.</span></li>
+</ul></div>
+<p class="sources">Fonti: lezione 12 del 14 aprile 2026; slide “Introduction to QKD”; quaderno di Matteo, foto 52 e 53; appunti di Mattia, pagina 11. Articoli: W. K. Wootters e W. H. Zurek, <i>A single quantum cannot be cloned</i>, Nature 299, 802 (1982); C. H. Bennett e G. Brassard, <i>Quantum cryptography: public key distribution and coin tossing</i> (1984), ristampato in Theoretical Computer Science 560, 7 (2014); V. Bužek e M. Hillery, <i>Quantum copying: beyond the no-cloning theorem</i>, arXiv:quant-ph/9607018; C. E. Shannon, <i>Communication theory of secrecy systems</i>, Bell System Technical Journal 28, 656 (1949); M. Curty, M. Lewenstein e N. Lütkenhaus, Physical Review Letters 92, 217903 (2004), per il legame tra chiave ed entanglement. Consigliati a lezione: N. Gisin e altri, <i>Quantum cryptography</i>, Rev. Mod. Phys. 74, 145 (2002); V. Scarani e altri, <i>The security of practical quantum key distribution</i>, Rev. Mod. Phys. 81, 1301 (2009). Libro: Nielsen e Chuang, <i>Quantum Computation and Quantum Information</i>, §12.1 (no-cloning) e §12.6 (crittografia quantistica).</p>
+</section>
+</main>
+</body>
+</html>

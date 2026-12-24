@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="it" data-base="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banco ottico libero | Quantum Information and Computing</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/style.css">
+
+<script src="js/data/course.js"></script>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="js/qm.js"></script>
+<script src="js/core.js"></script>
+<script src="js/data/glossary.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/viz.js"></script>
+<script src="js/optics.js"></script>
+<script src="js/w/sfide.js"></script>
+<script src="js/w/banco.js"></script>
+</head>
+<body data-ch="banco">
+<main>
+<header class="ch-head"><p class="where">Strumenti</p><h1>Banco ottico libero</h1>
+<p class="lead">Un tavolo forato, qualche specchio e un fotone alla volta. Le ampiezze sono calcolate esattamente, i clic sono estratti a caso secondo la regola di Born.</p></header>
+<section id="libero"><h2>Monta il tuo esperimento</h2>
+<p>Trascina i pezzi sulla griglia, clicca per selezionarne uno e cambiarne l’angolo, usa il tasto <strong>Ruota</strong> per girare specchi e separatori. Il fotone parte dalla <strong>sorgente</strong> e avanza di una casella per volta. Dove le due strade si ricongiungono nello stesso istante, le ampiezze si sommano.</p>
+<div class="bench" data-w="banco-libero"><h3>Banco di montaggio</h3><p>Parti da un montaggio pronto oppure dal banco vuoto.</p></div>
+</section>
+<section id="sfide"><h2>Sfide</h2>
+<p>Ogni sfida ha un obiettivo misurabile. Il controllo guarda le probabilità esatte, non i clic, quindi non puoi vincere per fortuna. I pezzi già sul banco devono restare come li trovi: puoi solo aggiungerne.</p>
+<div class="bench" data-w="banco-sfide"><h3>Fai arrivare il fotone</h3></div>
+</section>
+<section id="pezzi"><h2>Che cosa fa ogni pezzo</h2>
+<div class="table"><table><thead><tr><th>Pezzo</th><th>Effetto sul fotone</th><th>In formula</th></tr></thead><tbody>
+<tr><td><span class="gl" data-g="bs">Beam splitter</span> 50/50</td><td>due strade: attraversa o viene riflesso. La riflessione aggiunge un quarto di ciclo di fase</td><td>trasmessa $\frac{1}{\sqrt2}$, riflessa $\frac{i}{\sqrt2}$</td></tr>
+<tr><td><span class="gl" data-g="pbs">Beam splitter polarizzatore</span></td><td>H passa, V viene riflesso</td><td>$|H\rangle$ dritto, $|V\rangle$ di lato</td></tr>
+<tr><td><span class="gl" data-g="hwp">Lamina a mezz’onda</span></td><td>specchia la polarizzazione rispetto al suo asse: una polarizzazione H esce ruotata di $2\theta$</td><td>$\begin{pmatrix}\cos2\theta&\sin2\theta\\\sin2\theta&-\cos2\theta\end{pmatrix}$</td></tr>
+<tr><td><span class="gl" data-g="qwp">Lamina a quarto d’onda</span></td><td>ritarda di un quarto di ciclo la componente perpendicolare all’asse: una polarizzazione lineare a 45° dall’asse esce circolare, una lungo l’asse non cambia</td><td>a $\theta=0$: $\begin{pmatrix}1&0\\0&i\end{pmatrix}$</td></tr>
+<tr><td>Polarizzatore</td><td>lascia passare solo la componente lungo il suo asse, il resto è assorbito</td><td>$|\theta\rangle\langle\theta|$</td></tr>
+<tr><td>Sfasatore</td><td>allunga di poco il cammino: ruota la lancetta dell’ampiezza</td><td>$e^{i\varphi}$</td></tr>
+<tr><td>Spia del percorso</td><td>registra il passaggio senza assorbire il fotone. Basta che l’informazione esista per distruggere l’interferenza</td><td>etichetta l’ambiente</td></tr>
+<tr><td>Rivelatore</td><td>assorbe il fotone e fa clic</td><td>$P=\sum|\text{ampiezza}|^2$</td></tr>
+</tbody></table></div>
+<p>Per capire perché tutto questo funziona: <a href="capitoli/01-crepe.html">capitolo 1</a> per l’interferenza, <a href="capitoli/21-sorgente.html">capitolo 21</a> per lamine e polarizzatori.</p>
+</section>
+</main></body></html>

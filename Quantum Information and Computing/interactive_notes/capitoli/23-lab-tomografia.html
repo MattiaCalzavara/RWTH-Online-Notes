@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio 2: tomografia | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/data/gloss-23.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/w/23.js"></script>
+</head>
+<body data-ch="23">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 23, lezione 23</p>
+  <h1>Laboratorio 2: tomografia</h1>
+  <p class="lead">Il primo laboratorio poneva una domanda da sì o no: queste coppie violano Bell? Il secondo è più esigente. Vuole sapere, numero per numero, quale stato esce dalla sorgente.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>dire perché per due qubit servono sedici misure, e che cosa insegna ciascuna;</li>
+    <li>ricavare a mano una matrice densità dai conteggi veri del laboratorio;</li>
+    <li>spiegare come può uscire una probabilità negativa, e che cosa fa la massima verosimiglianza;</li>
+    <li>leggere fedeltà, purezza, entropia, concurrence ed entanglement of formation di uno stato misurato;</li>
+    <li>assegnare un’incertezza a ogni risultato e riconoscere un risultato sbagliato.</li>
+  </ul>
+</section>
+
+<section id="domanda">
+<h2>Dal sì o no al ritratto completo</h2>
+<p>Il <a href="22-lab-bell.html">laboratorio 1</a> si è chiuso con un numero, $S\approx2{,}54$, e una risposta: le coppie violano la disuguaglianza di Bell, quindi sono entangled. Restano però molte domande. Tra $|HH\rangle$ e $|VV\rangle$ c’è un più o un meno? Quanto è puro lo stato? Quanto somiglia a quello che volevamo?</p>
+<p>A tutte risponde un solo oggetto, la <a href="04-stati-misti.html">matrice densità</a> della coppia, che per due qubit è una tabella 4×4. Ricostruirla a partire dalle misure si chiama <span class="gl" data-g="tomografia">tomografia quantistica</span> (<i>quantum state tomography</i>).</p>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>È l’idea della TAC. Una radiografia schiaccia il corpo su una lastra e perde la profondità. Da una lastra sola non ricostruisci niente, da molte lastre prese in direzioni diverse sì. Qui ogni base di misura è una direzione, e la lastra sono le frequenze degli esiti. In un punto il paragone si rompe: il corpo resta lì mentre lo fotografi, la coppia di fotoni sparisce al primo clic. Serve quindi una sorgente che ne prepari migliaia, tutte nello stesso stato.</p></div>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 290" role="img" aria-label="A sinistra un corpo attraversato da raggi in due direzioni, con due ombre diverse. A destra la palla di Bloch: uno stato e le sue tre ombre sugli assi">
+<ellipse cx="190" cy="118" rx="84" ry="56" class="fp"/><circle cx="222" cy="104" r="19" style="fill:var(--blue);opacity:.3"/><circle cx="156" cy="132" r="12" style="fill:var(--blue);opacity:.3"/>
+<g class="sk"><ellipse class="i" cx="190" cy="118" rx="84" ry="56"/><circle class="i2" cx="222" cy="104" r="19"/><circle class="i2" cx="156" cy="132" r="12"/>
+<path class="b arr" d="M34 88H92"/><path class="b arr" d="M34 118H88"/><path class="b arr" d="M34 148H92"/><path class="g arr" d="M150 6V50"/><path class="g arr" d="M190 6V46"/><path class="g arr" d="M230 6V50"/>
+<path class="i" d="M312 48V188"/><path class="b" d="M312 62Q326 66 332 84Q346 92 344 106Q340 118 334 122Q338 132 332 140Q326 168 312 174"/><path class="i" d="M96 208H284"/><path class="g" d="M106 208Q112 222 138 226Q150 238 166 228Q184 228 200 230Q220 246 240 230Q266 224 274 208"/>
+<circle class="i" cx="620" cy="132" r="105"/><path class="i2" d="M620 27V237M515 132H725M664 96L576 168"/><path class="i2 dash" d="M667.6 71.1L620 58.5M667.6 71.1L683 132M667.6 71.1L604.6 144.6"/><path class="i arr" d="M620 132L664 75.7"/></g>
+<circle cx="667.6" cy="71.1" r="6" class="fi"/><circle cx="620" cy="58.5" r="6" class="fr"/><circle cx="683" cy="132" r="6" class="fr"/><circle cx="604.6" cy="144.6" r="6" class="fr"/>
+<text class="m c" x="620" y="18">|<tspan class="mi">H</tspan>⟩</text><text class="m c" x="620" y="262">|<tspan class="mi">V</tspan>⟩</text><text class="m" x="678" y="70"><tspan class="mi">ρ</tspan></text><text class="t c" x="190" y="276">due direzioni, due ombre diverse</text>
+<text class="t" x="790" y="126">tre ombre sugli assi</text><text class="t" x="790" y="148">sono tre numeri:</text><text class="t" x="790" y="170">fissano il punto</text></svg>
+<figcaption>La stessa strategia in medicina e in laboratorio. Per un qubit lo stato è un punto della palla di Bloch, e ogni base di misura ne dà l’ombra su un asse.</figcaption></figure>
+<div class="miscon"><span class="lab">Errore comune</span><p><span class="no">La tomografia legge la matrice densità di una coppia di fotoni.</span> Una coppia dà un solo esito e poi non c’è più, e il <a href="12-qkd.html">no-cloning</a> vieta di farne copie. La matrice densità descrive la sorgente: che cosa aspettarsi dalla prossima coppia.</p></div>
+<p>Quante misure servono? Contiamo i numeri ignoti. Una matrice 4×4 hermitiana ha 4 numeri reali sulla diagonale e 6 complessi sopra, cioè altri 12 reali. Quelli sotto sono i loro coniugati. In tutto 16, e la condizione $\Tr\op\rho=1$ ne toglie uno: 15. Però in laboratorio contiamo coppie, e non sappiamo quante ne arrivano in cinque secondi. Quel totale, $N$, è un’incognita in più. Quindici più uno fa <strong>sedici misure</strong>.</p>
+</section>
+
+<section id="banco">
+<h2>Che cosa cambia sul banco</h2>
+<p>La sorgente è quella del <a href="21-sorgente.html">capitolo 21</a>: due cristalli incollati, uno fa coppie $|HH\rangle$ e l’altro coppie $|VV\rangle$, e se niente rivela quale dei due ha lavorato esce $|\Phi^+\rangle$. La novità sta negli analizzatori. Ogni braccio riceve una <span class="gl" data-g="qwp">lamina a quarto d’onda</span> (<i>quarter-wave plate</i>, QWP), davanti alla <span class="gl" data-g="hwp">lamina a mezz’onda</span> (HWP) che c’era già.</p>
+<figure class="fig"><img src="../img/lab2-banco.jpg" alt="Il banco ottico del laboratorio 2 visto dall’alto, con il laser, le montature rotanti, il cubo polarizzatore e gli accoppiatori in fibra" loading="lazy"><figcaption>Il banco il 28 maggio 2026. In alto a sinistra il laser violetto a 405 nm. In primo piano a destra un braccio completo: uno specchio, due montature rotanti con l’etichetta (le lamine), il cubo polarizzatore su una torretta, il raccoglitore in fibra. L’altro braccio, simile, è dietro.</figcaption></figure>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 306" role="img" aria-label="Schema dei due analizzatori: dalla sorgente partono due bracci, ciascuno con QWP, HWP, cubo polarizzatore, filtro e rivelatore, collegati a un unico contatore di coincidenze">
+<g class="sk"><rect class="i" x="16" y="122" width="96" height="62" rx="4"/><path class="i" d="M112 138L186 74H730"/><path class="i" d="M112 168L186 234H730"/>
+<ellipse class="b" cx="284" cy="74" rx="10" ry="36"/><ellipse class="b" cx="284" cy="234" rx="10" ry="36"/><ellipse class="i" cx="394" cy="74" rx="10" ry="36"/><ellipse class="i" cx="394" cy="234" rx="10" ry="36"/>
+<path class="i" d="M494 50h48v48h-48zM494 98l48 -48M494 210h48v48h-48zM494 210l48 48"/><path class="i2 arr" d="M518 74V20"/><path class="i2 arr" d="M518 234V290"/><path class="r" d="M620 48h12v52h-12zM620 208h12v52h-12z"/>
+<path class="i" d="M730 54a20 20 0 0 1 0 40zM730 214a20 20 0 0 1 0 40z"/><path class="i2" d="M750 74Q800 74 816 124M750 234Q800 234 816 184"/><rect class="g" x="776" y="124" width="166" height="60" rx="4"/></g>
+<text class="t c" x="64" y="158">sorgente</text><text class="h" x="196" y="60">Alice</text><text class="h" x="196" y="222">Bob</text>
+<text class="h c fb" x="284" y="28">QWP</text><text class="h c" x="394" y="28">HWP</text><text class="h c" x="518" y="122">PBS</text><text class="h c" x="518" y="200">PBS</text><text class="t c" x="626" y="38">810 nm</text><text class="t c" x="728" y="40">rivelatore</text>
+<text class="t c" x="284" y="130">zero a 84°</text><text class="t c" x="394" y="130">zero a 36°</text><text class="h c fb" x="284" y="188">QWP</text><text class="h c" x="394" y="188">HWP</text><text class="t c" x="284" y="290">zero a 38°</text><text class="t c" x="394" y="290">zero a 22°</text>
+<text class="m" x="526" y="24" style="font-size:17px">|<tspan class="mi" style="font-size:17px">V</tspan>⟩ perso</text><text class="m" x="526" y="290" style="font-size:17px">|<tspan class="mi" style="font-size:17px">V</tspan>⟩ perso</text><text class="t c" x="859" y="150">contatore di</text><text class="t c" x="859" y="170">coincidenze</text></svg>
+<figcaption>I due analizzatori (schema). In blu ciò che è stato aggiunto per la tomografia. Dopo il cubo si raccoglie solo l’uscita trasmessa, $|H\rangle$: ogni posizione delle lamine interroga un solo stato per braccio.</figcaption></figure>
+<p>Perché la HWP non basta? Trasforma polarizzazioni lineari in altre lineari. Con lei e il <span class="gl" data-g="pbs">cubo polarizzatore</span> (PBS) puoi chiedere “sei polarizzato a 0°, a 45°, a 70°?”, ma la <span class="gl" data-g="fase-relativa">fase relativa</span> che distingue le polarizzazioni circolari resta invisibile. La QWP aggiunge a $|V\rangle$ un ritardo di un quarto d’onda, cioè un fattore $i$: trasforma le circolari in diagonali, che la HWP sa trattare.</p>
+<p>Con l’asse orizzontale, per esempio, $\frac{1}{\sqrt2}(|H\rangle+i|V\rangle)$ diventa $\frac{1}{\sqrt2}(|H\rangle+i\cdot i|V\rangle)=\frac{1}{\sqrt2}(|H\rangle-|V\rangle)=|A\rangle$.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span><p>In entrambi i quaderni la QWP manda $|H\rangle\pm i|V\rangle$ in $|H\rangle\pm|V\rangle$. Con $|V\rangle\to i|V\rangle$ il segno si ribalta, perché $i\cdot i=-1$: si ottiene $|H\rangle\mp|V\rangle$.</p></div>
+<figure class="fx" data-name="Analizzatore con due lamine"><div class="fx-tex">\sy{P}{P}=\bigl|\sy{H}{\langle H|}\,\sy{h}{\op U_{\text{HWP}}(\theta_h)}\,\sy{q}{\op U_{\text{QWP}}(\theta_q)}\,\sy{s}{|\psi\rangle}\bigr|^2</div>
+<figcaption>“Il fotone attraversa prima la QWP, poi la HWP, poi il cubo chiede: sei orizzontale?”</figcaption>
+<dl><dt data-k="P">$P$</dt><dd>probabilità che il rivelatore dopo il cubo scatti</dd>
+<dt data-k="H">$\langle H|$</dt><dd>la domanda del cubo, che trasmette $|H\rangle$ e riflette $|V\rangle$</dd>
+<dt data-k="h">$\op U_{\text{HWP}}(\theta_h)$</dt><dd>lamina a mezz’onda con l’asse all’angolo $\theta_h$: rispecchia la polarizzazione rispetto all’asse</dd>
+<dt data-k="q">$\op U_{\text{QWP}}(\theta_q)$</dt><dd>lamina a quarto d’onda con l’asse all’angolo $\theta_q$: sfasa di 90° le due componenti. Si scrive a destra perché agisce per prima</dd>
+<dt data-k="s">$|\psi\rangle$</dt><dd>polarizzazione del fotone in arrivo</dd></dl></figure>
+<p>Girata al contrario, la formula dice quale stato stai cercando: le lamine portano su $|H\rangle$ lo stato che vuoi interrogare. Sei posizioni bastano per tutto il laboratorio.</p>
+<div class="table"><table><thead><tr><th>Stato cercato</th><th>Formula</th><th>HWP</th><th>QWP</th></tr></thead><tbody>
+<tr><td>$|H\rangle$</td><td>$|0\rangle$</td><td>0°</td><td>0°</td></tr><tr><td>$|V\rangle$</td><td>$|1\rangle$</td><td>45°</td><td>0°</td></tr>
+<tr><td>$|D\rangle$</td><td>$(|H\rangle+|V\rangle)/\sqrt2$</td><td>22,5°</td><td>45° oppure −45°</td></tr><tr><td>$|A\rangle$</td><td>$(|H\rangle-|V\rangle)/\sqrt2$</td><td>67,5°</td><td>45° oppure −45°</td></tr>
+<tr><td>$|R\rangle$ del laboratorio</td><td>$(|H\rangle-i|V\rangle)/\sqrt2$</td><td>45°, oppure 0°</td><td>45°, oppure −45°</td></tr><tr><td>$|L\rangle$ del laboratorio</td><td>$(|H\rangle+i|V\rangle)/\sqrt2$</td><td>0°, oppure 45°</td><td>45°, oppure −45°</td></tr></tbody></table></div>
+<div class="example"><span class="lab">Attenzione ai nomi R e L</span><p>In laboratorio, come nell’articolo di James e colleghi, $|R\rangle=\frac{1}{\sqrt2}(|H\rangle-i|V\rangle)$ e $|L\rangle=\frac{1}{\sqrt2}(|H\rangle+i|V\rangle)$. Nelle slide della lezione 2, e negli altri capitoli, è il contrario. In questo capitolo valgono i nomi del laboratorio, perché con gli angoli usati davvero le etichette del foglio tornano solo così.</p></div>
+<details class="proof"><summary>Dimostrazione: scambiare R e L non cambia i risultati</summary>
+<p><strong>L’idea.</strong> Chi scambia i due nomi ricostruisce la matrice con ogni $i$ sostituito da $-i$. Le grandezze che ci interessano sono numeri reali, e non se ne accorgono.</p>
+<ol class="steps"><li>$$|R\rangle^*=|L\rangle,\quad|H\rangle^*=|H\rangle,\quad|D\rangle^*=|D\rangle$$ il coniugato cambia solo i segni davanti a $i$: scambia le circolari e lascia ferme le altre</li>
+<li>$$\langle\psi^*|\op\rho\,|\psi^*\rangle=\langle\psi|\op\rho^*|\psi\rangle$$ una probabilità è reale, quindi è uguale al proprio coniugato</li>
+<li>Gli stessi conteggi, con R e L scambiati, danno quindi $\op\rho^*$ al posto di $\op\rho$.</li>
+<li>$$\langle\Phi^+|\op\rho^*|\Phi^+\rangle=\langle\Phi^+|\op\rho|\Phi^+\rangle$$ perché $|\Phi^+\rangle$ ha componenti reali. Anche autovalori, purezza, entropia e concurrence di $\op\rho$ e $\op\rho^*$ coincidono.</li></ol>
+<p>Nei nostri dati l’elemento tra $HH$ e $VV$ è $0{,}402+0{,}027i$ con una convenzione e $0{,}402-0{,}027i$ con l’altra. La fedeltà è 0,887 in entrambi i casi.</p></details>
+<div class="bench" data-w="c23-lamine" id="p-lamine">
+<h3>Due lamine e un cubo</h3>
+<p>Gira le lamine trascinando le lancette. La freccia gialla è lo stato che fa scattare il rivelatore con certezza.</p>
+<ol class="try">
+<li>Lascia fuori la QWP e gira la HWP da 0° a 90°: la freccia fa un giro intero, ma resta sul cerchio delle polarizzazioni lineari.</li>
+<li>Metti la QWP a 45° e rigira la HWP. Il cerchio ora passa per $|L\rangle$, $|D\rangle$, $|R\rangle$, $|A\rangle$: a 0°, 22,5°, 45° e 67,5°.</li>
+<li>Gira la QWP: è il cerchio a ruotare. Con le due lamine insieme ogni punto della sfera è raggiungibile.</li>
+<li>Porta la HWP a 0° e la QWP a −45°: di nuovo $|R\rangle$, con altri angoli. È la posizione usata sul braccio di Bob.</li>
+</ol></div>
+<figure class="fig"><img src="../img/lab2-angoli.jpg" alt="Biglietto fissato al banco con gli zeri delle lamine: HWPA 36 gradi, QWPA 84, HWPB 22, QWPB 38" loading="lazy"><figcaption>Il biglietto degli zeri. Quando l’asse ottico è orizzontale la ghiera segna 36° e 84° per HWP e QWP di Alice, 22° e 38° per quelle di Bob. L’angolo da impostare è lo zero più l’angolo della tabella: per $|D\rangle$ con QWP a −45°, Bob mette 22 + 22,5 = 44,5° e 38 − 45 = −7°.</figcaption></figure>
+</section>
+
+<section id="un-qubit">
+<h2>Un qubit: tre tagli nella palla</h2>
+<p>Prima di affrontare la coppia, un fotone solo. Dal <a href="04-stati-misti.html#palla">capitolo 4</a> sai che il suo stato, puro o misto, è un punto della palla di Bloch, con coordinate $(r_x,r_y,r_z)$. Ogni coordinata è un <span class="gl" data-g="valor-medio">valor medio</span>, quindi si ottiene contando.</p>
+<figure class="fx" data-name="Tomografia di un qubit"><div class="fx-tex">\sy{rho}{\op\rho}=\tfrac12\bigl(\sy{id}{\id}+\sy{r}{r_x\op\sigma_x+r_y\op\sigma_y+r_z\op\sigma_z}\bigr),\qquad \sy{rk}{r_k}=\sy{m}{\avg{\op\sigma_k}}=\frac{\sy{np}{n_{+}}-\sy{nm}{n_{-}}}{n_{+}+n_{-}}</div>
+<figcaption>“Ogni coordinata è la differenza fra i due conteggi, divisa per il totale.”</figcaption>
+<dl><dt data-k="rho">$\op\rho$</dt><dd>matrice densità del fotone, 2×2</dd><dt data-k="id">$\id$</dt><dd>matrice identità. Da sola, divisa per 2, è il rumore puro: il centro della palla</dd>
+<dt data-k="r">$r_x\op\sigma_x+\dots$</dt><dd>lo spostamento dal centro, con le tre matrici di Pauli</dd><dt data-k="rk">$r_k$</dt><dd>coordinata lungo l’asse $k$, che può essere $x$, $y$ o $z$. Sta tra −1 e 1</dd>
+<dt data-k="m">$\avg{\op\sigma_k}$</dt><dd>valor medio dei risultati ±1 nella base di $\op\sigma_k$</dd>
+<dt data-k="np">$n_+$</dt><dd>conteggi dell’esito +1: $H$ per $z$, $D$ per $x$, $L$ per $y$ (nomi del laboratorio)</dd><dt data-k="nm">$n_-$</dt><dd>conteggi dell’esito −1: $V$, $A$, $R$</dd></dl></figure>
+<details class="proof"><summary>Dimostrazione: la coordinata è un valor medio</summary>
+<p><strong>L’idea.</strong> Le matrici di Pauli si comportano come assi perpendicolari: ognuna “vede” solo il proprio termine.</p>
+<ol class="steps"><li>$$\avg{\op\sigma_k}=\Tr[\op\rho\,\op\sigma_k]=\tfrac12\Tr[\op\sigma_k]+\tfrac12\sum_j r_j\Tr[\op\sigma_j\op\sigma_k]$$ si sostituisce $\op\rho$ e si usa la linearità della traccia</li>
+<li>$$\Tr[\op\sigma_k]=0,\qquad \Tr[\op\sigma_j\op\sigma_k]=\begin{cases}2&j=k\\0&j\ne k\end{cases}$$ ogni matrice di Pauli ha diagonale a somma nulla. Il suo quadrato è l’identità, con traccia 2. Il prodotto di due diverse è, a meno di un fattore $\pm i$, la terza</li>
+<li>$$\avg{\op\sigma_k}=\tfrac12\cdot2\,r_k=r_k$$ resta solo il termine $j=k$</li>
+<li>$$\avg{\op\sigma_k}=(+1)P_++(-1)P_-\approx\frac{n_+-n_-}{n_++n_-}$$ definizione di valor medio, con le probabilità stimate dalle frequenze</li></ol>
+<p><strong>Con i numeri.</strong> Se 88 fotoni su 100 sono $H$ e 12 sono $V$, $r_z\approx(88-12)/100=0{,}76$.</p></details>
+<p>Una base, una coordinata: sapere $r_z$ vuol dire che il punto sta su una fetta orizzontale della palla, a quell’altezza. Una seconda base dà un’altra fetta, e le due si incontrano lungo un segmento. La terza lo taglia in un punto.</p>
+<div class="bench" data-w="c23-qubit" id="p-qubit">
+<h3>Il qubit misterioso</h3>
+<p>Una sorgente produce copie di uno stato che non conosci. Scegli la base, misura, guarda le fette stringersi. Trascina la palla per girarla.</p>
+<ol class="try">
+<li>Misurane 100 nella prima base: il punto sta su un disco. Altre 100 nella seconda: sta su una corda.</li>
+<li>Completa la terza base con altre 100. I segmenti gialli sono l’incertezza lungo i tre assi. Svela lo stato e guarda quanto sei lontano.</li>
+<li>Premi più volte “1000 per base”: la stima si appoggia alla freccia verde. Per dimezzare l’errore servono quattro volte le copie.</li>
+<li>Ricomincia con altri qubit usando solo 10 copie per base. Spesso il punto diventa rosso: è fuori dalla palla. A volte non si toccano nemmeno le prime due fette.</li>
+</ol></div>
+<div class="example"><span class="lab">Con i numeri: un punto fuori dalla palla</span>
+<p>Cento copie per base danno $H$ 88 e $V$ 12, $D$ 80 e $A$ 20, $L$ 65 e $R$ 35. Allora $\vec r=(0{,}60;\,0{,}30;\,0{,}76)$ e $|\vec r|^2=0{,}36+0{,}09+0{,}578=1{,}028$. La freccia è lunga 1,014, più del raggio. Gli autovalori $\frac12(1\pm|\vec r|)$ sono 1,007 e −0,007. Nessun conto è sbagliato, eppure una probabilità è negativa. Con due qubit ci succederà la stessa cosa.</p></div>
+<p>Ultima osservazione prima di raddoppiare. Se il totale $N$ è noto, non serve contare entrambi gli esiti: $n_D$ da solo dà $r_x=2n_D/N-1$. Per un qubit bastano allora quattro posizioni delle lamine, per esempio $H$, $V$, $D$, $L$: le prime due danno $N$ e $r_z$, le altre $r_x$ e $r_y$.</p>
+</section>
+
+<section id="due-qubit">
+<h2>Due qubit: sedici domande</h2>
+<p>Con quattro domande per Alice e quattro per Bob si ottengono $4\times4=16$ combinazioni. Il punto delicato è questo: si misura ogni fotone per conto suo, senza mai toccare la coppia insieme. L’entanglement si vede lo stesso, perché si contano le <span class="gl" data-g="coincidenze">coincidenze</span>, cioè le coppie in cui entrambi i rivelatori dicono sì.</p>
+<figure class="fig"><svg viewBox="0 0 680 366" role="img" aria-label="Tabella 6 per 6 delle proiezioni possibili di Alice e Bob: 16 caselle colorate, numerate nell’ordine del laboratorio"><rect x="120" y="76" width="40" height="40" style="fill:var(--blue);opacity:.2"/><rect x="164" y="76" width="40" height="40" style="fill:var(--blue);opacity:.2"/><rect x="208" y="76" width="40" height="40" style="fill:var(--blue);opacity:.2"/><rect x="340" y="76" width="40" height="40" style="fill:var(--blue);opacity:.2"/><rect x="120" y="120" width="40" height="40" style="fill:var(--blue);opacity:.2"/><rect x="164" y="120" width="40" height="40" style="fill:var(--blue);opacity:.2"/><rect x="208" y="120" width="40" height="40" style="fill:var(--blue);opacity:.2"/><rect x="340" y="120" width="40" height="40" style="fill:var(--blue);opacity:.2"/><rect x="120" y="164" width="40" height="40" style="fill:var(--blue);opacity:.2"/><rect x="164" y="164" width="40" height="40" style="fill:var(--blue);opacity:.2"/><rect x="208" y="164" width="40" height="40" style="fill:var(--blue);opacity:.2"/><rect x="296" y="164" width="40" height="40" style="fill:var(--blue);opacity:.2"/><rect x="120" y="252" width="40" height="40" style="fill:var(--blue);opacity:.2"/><rect x="164" y="252" width="40" height="40" style="fill:var(--blue);opacity:.2"/><rect x="208" y="252" width="40" height="40" style="fill:var(--blue);opacity:.2"/><rect x="340" y="252" width="40" height="40" style="fill:var(--blue);opacity:.2"/><g class="sk"><path class="i" d="M118 74V338M118 74H382"/><path class="i2" d="M162 74V338M118 118H382"/><path class="i" d="M206 74V338M118 162H382"/><path class="i2" d="M250 74V338M118 206H382"/><path class="i" d="M294 74V338M118 250H382"/><path class="i2" d="M338 74V338M118 294H382"/><path class="i" d="M382 74V338M118 338H382"/><path class="g" d="M205 161H295V251H205z"/></g><text class="m e" x="104" y="103"><tspan class="mi">H</tspan></text><text class="m c" x="140" y="62"><tspan class="mi">H</tspan></text><text class="c" x="140" y="102">1</text><text class="c" x="184" y="102">2</text><text class="c" x="228" y="102">12</text><text class="c" x="360" y="102">15</text><text class="m e" x="104" y="147"><tspan class="mi">V</tspan></text><text class="m c" x="184" y="62"><tspan class="mi">V</tspan></text><text class="c" x="140" y="146">4</text><text class="c" x="184" y="146">3</text><text class="c" x="228" y="146">13</text><text class="c" x="360" y="146">14</text><text class="m e" x="104" y="191"><tspan class="mi">D</tspan></text><text class="m c" x="228" y="62"><tspan class="mi">D</tspan></text><text class="c" x="140" y="190">8</text><text class="c" x="184" y="190">7</text><text class="c" x="228" y="190">10</text><text class="c" x="316" y="190">9</text><text class="m e" x="104" y="235"><tspan class="mi">A</tspan></text><text class="m c" x="272" y="62"><tspan class="mi">A</tspan></text><text class="m e" x="104" y="279"><tspan class="mi">R</tspan></text><text class="m c" x="316" y="62"><tspan class="mi">R</tspan></text><text class="c" x="140" y="278">5</text><text class="c" x="184" y="278">6</text><text class="c" x="228" y="278">11</text><text class="c" x="360" y="278">16</text><text class="m e" x="104" y="323"><tspan class="mi">L</tspan></text><text class="m c" x="360" y="62"><tspan class="mi">L</tspan></text><text class="h c" x="250" y="30">Bob</text><text class="h e" x="68" y="212">Alice</text>
+<text class="h" x="412" y="96">16 caselle colorate</text><text class="t" x="412" y="118">un rivelatore per braccio,</text><text class="t" x="412" y="138">numerate nell’ordine di misura</text><text class="h" x="412" y="190">36 caselle</text><text class="t" x="412" y="212">due rivelatori per braccio,</text><text class="t" x="412" y="232">che vedono anche l’altro esito</text><text class="h fg" x="412" y="284">9 riquadri</text><text class="t" x="412" y="306">coppie di basi, 4 esiti ciascuna:</text><text class="t" x="412" y="326">il riquadro verde è D/A per tutti e due</text></svg>
+<figcaption>Tutte le proiezioni possibili con le tre basi. L’ordine è quello di James e colleghi: da una casella alla successiva si muove quasi sempre una lamina sola.</figcaption></figure>
+<p>Che cosa dice ogni casella? Scriviamo $X$, $Y$, $Z$ per $\op\sigma_x$, $\op\sigma_y$, $\op\sigma_z$, e mettiamo prima la lettera di Alice. $\avg{X1}$ è la media di Alice quando Bob viene ignorato, $\avg{XZ}$ la media del prodotto dei due risultati quando Alice misura $X$ e Bob $Z$.</p>
+<figure class="fx" data-name="Una coincidenza, quattro numeri"><div class="fx-tex">\sy{P}{P(a,b)}=\sy{q}{\tfrac14}\Bigl(1+\sy{sa}{s_a}\sy{A}{\avg{\op\sigma_a1}}+\sy{sb}{s_b}\sy{B}{\avg{1\op\sigma_b}}+\sy{sab}{s_as_b}\sy{C}{\avg{\op\sigma_a\op\sigma_b}}\Bigr)</div>
+<figcaption>“La probabilità di una coincidenza dipende da quattro numeri: uno fisso, uno di Alice, uno di Bob, e la loro correlazione.”</figcaption>
+<dl><dt data-k="P">$P(a,b)$</dt><dd>probabilità che Alice trovi lo stato $a$ e Bob lo stato $b$, nella stessa coppia</dd><dt data-k="q">$\frac14$</dt><dd>il valore di partenza, uguale per ogni combinazione se la coppia è rumore puro</dd>
+<dt data-k="sa">$s_a$</dt><dd>+1 se $a$ è $H$, $D$ o $L$; −1 se è $V$, $A$ o $R$</dd><dt data-k="A">$\avg{\op\sigma_a1}$</dt><dd>media di Alice da sola, sull’asse di $a$</dd>
+<dt data-k="sb">$s_b$</dt><dd>lo stesso segno, per lo stato di Bob</dd><dt data-k="B">$\avg{1\op\sigma_b}$</dt><dd>media di Bob da solo</dd>
+<dt data-k="sab">$s_as_b$</dt><dd>prodotto dei due segni</dd><dt data-k="C">$\avg{\op\sigma_a\op\sigma_b}$</dt><dd><span class="gl" data-g="correlazione">correlazione</span>: qui si nasconde l’entanglement</dd></dl></figure>
+<details class="proof"><summary>Dimostrazione: da dove vengono i quattro numeri</summary>
+<p><strong>L’idea.</strong> Un proiettore su uno stato è metà identità e metà matrice di Pauli. Moltiplicandone due si aprono quattro termini.</p>
+<ol class="steps"><li>$$|a\rangle\langle a|=\tfrac12(\id+s_a\op\sigma_a)$$ è la formula della palla di Bloch per uno stato puro sull’asse: $|D\rangle\langle D|=\frac12(\id+\op\sigma_x)$, $|R\rangle\langle R|=\frac12(\id-\op\sigma_y)$</li>
+<li>$$|a\rangle\langle a|\otimes|b\rangle\langle b|=\tfrac14\bigl(\id\otimes\id+s_a\op\sigma_a\otimes\id+s_b\id\otimes\op\sigma_b+s_as_b\op\sigma_a\otimes\op\sigma_b\bigr)$$ si sviluppa il prodotto, tenendo Alice a sinistra</li>
+<li>$$P(a,b)=\Tr\bigl[\op\rho\;|a\rangle\langle a|\otimes|b\rangle\langle b|\bigr]$$ <a href="04-stati-misti.html#born">regola di Born</a>. La traccia distribuita sui quattro termini dà 1 e i tre valori medi</li></ol>
+<p><strong>Con i numeri.</strong> $|\Phi^+\rangle$ ha medie locali nulle, $\avg{XX}=1$ e $\avg{YY}=-1$. Quindi $P(D,D)=\frac14(1+1)=\frac12$, e $P(R,L)=\frac14(1-\avg{YY})=\frac12$.</p></details>
+<figure class="fx" data-name="Matrice densità di due qubit"><div class="fx-tex">\sy{rho}{\op\rho}=\sy{q}{\tfrac14}\sum_{\sy{ij}{i,j=0}}^{3}\sy{T}{T_{ij}}\;\sy{s}{\op\sigma_i\otimes\op\sigma_j},\qquad \sy{T2}{T_{ij}=\Tr[\op\rho\;\op\sigma_i\otimes\op\sigma_j]}</div>
+<figcaption>“La matrice densità è la somma di sedici mattoncini, ciascuno pesato con il proprio valor medio.”</figcaption>
+<dl><dt data-k="rho">$\op\rho$</dt><dd>matrice densità della coppia, 4×4, nell’ordine $HH$, $HV$, $VH$, $VV$</dd><dt data-k="q">$\frac14$</dt><dd>uno diviso la dimensione: garantisce traccia 1</dd>
+<dt data-k="ij">$i,j$</dt><dd>0 indica l’identità; 1, 2, 3 indicano $x$, $y$, $z$. $i$ è di Alice, $j$ di Bob</dd><dt data-k="T">$T_{ij}$</dt><dd>i sedici numeri. $T_{00}$ vale sempre 1</dd>
+<dt data-k="s">$\op\sigma_i\otimes\op\sigma_j$</dt><dd>i mattoncini, prodotti tensori di matrici di Pauli</dd><dt data-k="T2">$T_{ij}=\dots$</dt><dd>ogni numero è un valor medio misurabile, per lo stesso motivo del qubit singolo</dd></dl></figure>
+<p>Fare la tomografia significa riempire la tabella $T$. Resta da controllare che sedici conteggi bastino a trovarne tutte le caselle.</p>
+<details class="proof"><summary>Dimostrazione: sedici conteggi fissano sedici numeri</summary>
+<p><strong>L’idea.</strong> È un sistema di 16 equazioni lineari in 16 incognite. Si risolve a gruppi, senza invertire matrici grandi.</p>
+<ol class="steps"><li>$$n_\nu=N\,P_\nu=\sum_{\mu}B_{\nu\mu}\,x_\mu,\qquad x_\mu=N\,T_{ij}$$ $\nu$ numera le misure, $\mu$ le coppie $(i,j)$. I coefficienti $B_{\nu\mu}$ valgono $0$ o $\pm\frac14$, per la formula precedente. L’incognita $x_{00}$ è $N$</li>
+<li>$HH$, $HV$, $VH$, $VV$ danno $N$, $\avg{Z1}$, $\avg{1Z}$, $\avg{ZZ}$: per esempio $N$ è la loro somma</li>
+<li>$RH$ e $RV$ danno $\avg{Y1}$ (somma) e $\avg{YZ}$ (differenza). $DV$ e $DH$ danno $\avg{X1}$ e $\avg{XZ}$</li>
+<li>$HD$ e $VD$ danno $\avg{1X}$ e $\avg{ZX}$. Ora $DD$ e $RD$ hanno una sola incognita ciascuna: $\avg{XX}$ e $\avg{YX}$</li>
+<li>$HL$ e $VL$ danno $\avg{1Y}$ e $\avg{ZY}$, e allora $DR$ dà $\avg{XY}$ e $RL$ dà $\avg{YY}$. Totale $4+4+4+4=16$</li></ol>
+<p><strong>Alla lavagna</strong> lo stesso conto era scritto con $\op\Gamma_\mu=\frac12\op\sigma_i\otimes\op\sigma_j$ e $r_\mu=\frac12T_{ij}$: $p_\nu=\sum_\mu B_{\nu\mu}r_\mu$ con $B_{\nu\mu}=\langle\psi_\nu|\op\Gamma_\mu|\psi_\nu\rangle$, quindi $r_\mu=\sum_\nu(B^{-1})_{\mu\nu}p_\nu$. La matrice $B$ è invertibile proprio perché i sedici proiettori sono linearmente indipendenti. Sostituendo, $\op\rho=\sum_\nu p_\nu\op M_\nu$ con $\op M_\nu=\sum_\mu(B^{-1})_{\mu\nu}\op\Gamma_\mu$: le matrici $\op M_\nu$ dipendono solo dalle misure scelte, e si calcolano una volta per tutte.</p></details>
+<div class="quiz"><p class="q">Se togli le due QWP e lasci HWP e cubo, quali caselle della tabella $T$ non potrai mai conoscere?</p><ul>
+<li>Nessuna, bastano più angoli della HWP<span class="why">Con le sole lineari $s\,\op\sigma$ sta sempre nel piano $x$, $z$. Aggiungere angoli dà combinazioni nuove degli stessi numeri.</span></li>
+<li data-ok>Tutte quelle che contengono $Y$<span class="why">Sono sette: $1Y$, $XY$, $ZY$, $Y1$, $YX$, $YZ$, $YY$. Restano visibili solo $1$, $X$ e $Z$, cioè 9 caselle su 16.</span></li>
+<li>Solo $\avg{YY}$<span class="why">Mancano anche le caselle in cui $Y$ compare una volta sola. Le parti immaginarie di $\op\rho$ vengono proprio da lì.</span></li></ul></div>
+</section>
+
+<section id="conteggi">
+<h2>I conteggi del 28 maggio</h2>
+<p>Luci spente, cinque secondi per misura, due mani sulle lamine. Un contatore registra il tempo di ogni clic e conta come coppia due clic abbastanza vicini. Prima di cominciare, un controllo rapido: $HH$ e $VV$ alti, $HV$ e $VH$ quasi nulli, $DD$ alto.</p>
+<figure class="fig"><img src="../img/lab2-buio.jpg" alt="Il laboratorio al buio, con lo schermo dei conteggi acceso sulla parete" loading="lazy"><figcaption>Durante le misure la stanza è al buio: ogni fotone di luce ambiente che entra nelle fibre è un clic di troppo. Sullo schermo, in giallo, le coincidenze.</figcaption></figure>
+<figure class="fig"><img src="../img/lab2-schermo.jpg" alt="Schermo del programma di conteggio: canale 1 con 220638 conteggi, canale 2 con 110243, 1278 coincidenze, e istogramma dei ritardi" loading="lazy"><figcaption>Lo schermo alle 17:16. In 5 secondi 220 638 clic sul canale 1 (azzurro), 110 243 sul canale 2 (magenta), 1278 coincidenze (giallo). In basso a destra l’istogramma dei ritardi: il picco sta vicino a −1 ns e non a zero, perché cavi e fibre dei due bracci hanno lunghezze diverse.</figcaption></figure>
+<p>La traccia gialla racconta l’esperimento in diretta. Gli altopiani hanno, nello stesso ordine, le altezze delle misure dalla 8 alla 14 del foglio.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 316" role="img" aria-label="Traccia delle coincidenze nel tempo con sette altopiani riconosciuti: DH 1218, DR 1092, DD 1788, RD 960, HD 764, VD 1169, VL 892"><g class="sk"><path class="i arr" d="M58 262H944"/><path class="i arr" d="M58 262V22"/><path class="i2" d="M52 208H58"/><path class="i2" d="M52 154H58"/><path class="i2" d="M52 100H58"/><path class="i2" d="M52 46H58"/><path class="i2" d="M180 262V268"/><path class="i2" d="M350 262V268"/><path class="i2" d="M520 262V268"/><path class="i2" d="M690 262V268"/><path class="i2" d="M860 262V268"/><path class="b" style="stroke-width:1.8" d="M70 198 L82 136 L99 125 L109 133 L130 131 L150 127 L169 119 L182 190 L194 193 L199 142 L223 145 L248 143 L296 146 L310 89 L330 71 L350 78 L371 76 L393 78 L415 74 L420 78 L436 156 L461 159 L495 161 L520 158 L544 163 L556 170 L561 118 L572 162 L588 165 L614 150 L629 227 L640 255 L648 255 L658 182 L674 179 L684 185 L708 179 L724 177 L730 132 L745 139 L767 133 L792 139 L798 131 L815 146 L826 169 L860 167 L881 175 L903 167 L915 169 L920 124"/><path class="r" d="M82 130H174"/><path class="r" d="M199 144H298"/><path class="r" d="M313 69H422"/><path class="r" d="M436 158H606"/><path class="r" d="M658 179H724"/><path class="r" d="M730 136H810"/><path class="r" d="M826 166H912"/></g><text class="h c" x="128" y="96">DH</text><text class="c fr" x="128" y="115">1218</text><text class="h c" x="248" y="110">DR</text><text class="c fr" x="248" y="129">1092</text><text class="h c" x="368" y="35">DD</text><text class="c fr" x="368" y="54">1788</text><text class="h c" x="520" y="124">RD</text><text class="c fr" x="520" y="143">960</text><text class="h c" x="691" y="145">HD</text><text class="c fr" x="691" y="164">764</text><text class="h c" x="770" y="102">VD</text><text class="c fr" x="770" y="121">1169</text><text class="h c" x="869" y="132">VL</text><text class="c fr" x="869" y="151">892</text><text class="t e" x="46" y="213">500</text><text class="t e" x="46" y="159">1000</text><text class="t e" x="46" y="105">1500</text><text class="t e" x="46" y="51">2000</text><text class="t c" x="180" y="286">800</text><text class="t c" x="350" y="286">900</text><text class="t c" x="520" y="286">1000</text><text class="t c" x="690" y="286">1100</text><text class="t c" x="860" y="286">1200</text><text class="t e" x="940" y="306">secondi dall’inizio</text><text class="t" x="68" y="24">coincidenze in 5 s</text></svg>
+<figcaption>La traccia dello schermo, ricopiata a occhio dalla foto (blu), e i conteggi scritti sul foglio (rosso). L’abbinamento è una deduzione da ordine e altezze. Il buco vicino a 1070 s cade mentre Alice sposta due lamine: per strada si passa da proiezioni intermedie, e alcune, come $AD$, su $|\Phi^+\rangle$ non danno quasi coincidenze.</figcaption></figure>
+<h3>Che cosa ci aspettiamo</h3>
+<p>Oltre a $|\Phi^+\rangle$ sono stati preparati $|\Phi^-\rangle$ e, togliendo due cristalli, uno stato rovinato apposta. Il confronto utile è con la miscela $\op\rho_0$: metà coppie $HH$, metà $VV$, e nient’altro.</p>
+<div class="table"><table><thead><tr><th>Stato</th><th>$HH$, $VV$</th><th>$HV$, $VH$</th><th>$DD$</th><th>$RL$</th><th>le altre 10</th></tr></thead><tbody>
+<tr><td>$|\Phi^+\rangle$</td><td>50%</td><td>0</td><td><strong>50%</strong></td><td><strong>50%</strong></td><td>25%</td></tr><tr><td>$|\Phi^-\rangle$</td><td>50%</td><td>0</td><td><strong>0</strong></td><td><strong>0</strong></td><td>25%</td></tr><tr><td>Miscela $\op\rho_0$</td><td>50%</td><td>0</td><td><strong>25%</strong></td><td><strong>25%</strong></td><td>25%</td></tr></tbody></table></div>
+<p>Solo due colonne distinguono i tre stati. Il motivo è l’<span class="gl" data-g="interferenza">interferenza</span>. Una coppia può superare il test $DD$ arrivando da $HH$ o da $VV$, e nello stato puro le due strade si sommano come ampiezze.</p>
+<figure class="fig"><svg viewBox="0 0 680 212" role="img" aria-label="Test DD: per Phi più due frecce uguali si sommano, per Phi meno si cancellano, per la miscela si sommano i quadrati">
+<g class="sk"><path class="b arr" d="M34 92H102"/><path class="g arr" d="M104 92H172"/><path class="i2" d="M34 112V124H172V112"/><path class="b arr" d="M280 86H348"/><path class="g arr" d="M348 102H280"/><path class="b arr" d="M486 92H550"/><path class="g arr" d="M592 92H656"/><path class="i2" d="M226 30V190M452 30V190"/></g>
+<text class="m c" x="104" y="36">|Φ⁺⟩</text><text class="m c" x="328" y="36">|Φ⁻⟩</text><text class="h c" x="570" y="36">miscela</text>
+<text class="t c fb" x="66" y="76">da HH</text><text class="t c fg" x="140" y="76">da VV</text><text class="t c fb" x="314" y="70">da HH</text><text class="t c fg" x="314" y="130">da VV</text><text class="t c fb" x="516" y="76">da HH</text><text class="t c fg" x="624" y="76">da VV</text>
+<text class="t c" x="104" y="150">le ampiezze si sommano</text><text class="h c" x="104" y="182">50%</text><text class="t c" x="328" y="154">si cancellano</text><text class="h c" x="328" y="182">0%</text><text class="t c" x="570" y="150">si sommano le probabilità</text><text class="h c" x="570" y="182">25%</text></svg>
+<figcaption>Il test $DD$. Negli stati puri ogni strada ha ampiezza $\pm\frac{1}{2\sqrt2}$. Nella miscela ogni coppia arriva da una strada sola e passa con probabilità $\frac14$.</figcaption></figure>
+<div class="aula"><span class="lab">In aula</span><p>Negli appunti di Mattia, accanto a $DD$ e alla coppia di circolari, c’è scritto “only 2 different”, e poco sotto “very important”, perché dipendono dall’interferenza fra $HH$ e $VV$. Con dati ideali, le altre quattordici caselle non distinguono una coppia entangled da una miscela.</p></div>
+<div class="bench" data-w="c23-sedici" id="p-sedici">
+<h3>Sedici interruttori</h3>
+<p>A sinistra i conteggi veri. Accendi una misura e guarda quali valori medi diventano determinati, con il sistema lineare risolto esattamente. Un clic su una misura già scelta la spegne.</p>
+<ol class="try">
+<li>Premi “Prossima misura”. Le misure 9, 10, 11 e 12 non sbloccano niente. La 13, $VD$, ne accende quattro in un colpo: le equazioni precedenti aspettavano lei.</li>
+<li>Arriva alla sedicesima e leggi $\avg{XX}=0{,}85$, $\avg{YY}=-0{,}78$, $\avg{ZZ}=0{,}94$. Per $|\Phi^+\rangle$ ideale sarebbero 1, −1, 1 e tutti gli altri zero.</li>
+<li>Spegni solo $HH$ (un clic la sceglie, il secondo la spegne): torna tutto ignoto, compreso $N$.</li>
+<li>Passa a $|\Phi^-\rangle$ e accendi tutto: con sei misure si sa quanto valgono solo $Z1$, $1Z$ e $ZZ$. Il segno dell’interferenza si intuisce da $DD$, ma non si può dimostrare senza un’ipotesi.</li>
+</ol></div>
+<details class="proof"><summary>Approfondimento: il foglio completo, con gli angoli delle ghiere</summary>
+<div class="table"><table><thead><tr><th>N.</th><th>Alice, Bob</th><th>HWP A</th><th>QWP A</th><th>HWP B</th><th>QWP B</th><th>$|\Phi^+\rangle$</th><th>$|\Phi^-\rangle$</th><th>senza compensatori</th></tr></thead><tbody><tr><td>1</td><td>H, H</td><td>36°</td><td>84°</td><td>22°</td><td>38°</td><td>1960</td><td>2007</td><td>2014</td></tr><tr><td>2</td><td>H, V</td><td>36°</td><td>84°</td><td>67°</td><td>38°</td><td>55</td><td>17</td><td>69</td></tr><tr><td>3</td><td>V, V</td><td>81°</td><td>84°</td><td>67°</td><td>38°</td><td>1823</td><td>1956</td><td>2034</td></tr><tr><td>4</td><td>V, H</td><td>81°</td><td>84°</td><td>22°</td><td>38°</td><td>56</td><td>37</td><td>83</td></tr><tr><td>5</td><td>R, H</td><td>81°</td><td>129°</td><td>22°</td><td>38°</td><td>1183</td><td></td><td></td></tr><tr><td>6</td><td>R, V</td><td>81°</td><td>129°</td><td>67°</td><td>38°</td><td>785</td><td></td><td></td></tr><tr><td>7</td><td>D, V</td><td>58,5°</td><td>129°</td><td>67°</td><td>38°</td><td>718</td><td></td><td></td></tr><tr><td>8</td><td>D, H</td><td>58,5°</td><td>129°</td><td>22°</td><td>38°</td><td>1218</td><td></td><td></td></tr><tr><td>9</td><td>D, R</td><td>58,5°</td><td>129°</td><td>22°</td><td>−7°</td><td>1092</td><td></td><td></td></tr><tr><td>10</td><td>D, D</td><td>58,5°</td><td>129°</td><td>44,5°</td><td>−7°</td><td>1788</td><td>209</td><td>721</td></tr><tr><td>11</td><td>R, D</td><td>81°</td><td>129°</td><td>44,5°</td><td>−7°</td><td>960</td><td></td><td></td></tr><tr><td>12</td><td>H, D</td><td>36°</td><td>84°</td><td>44,5°</td><td>−7°</td><td>764</td><td></td><td></td></tr><tr><td>13</td><td>V, D</td><td>81°</td><td>84°</td><td>44,5°</td><td>−7°</td><td>1169</td><td></td><td></td></tr><tr><td>14</td><td>V, L</td><td>81°</td><td>84°</td><td>67°</td><td>−7°</td><td>892</td><td></td><td></td></tr><tr><td>15</td><td>H, L</td><td>36°</td><td>84°</td><td>67°</td><td>−7°</td><td>1093</td><td></td><td></td></tr><tr><td>16</td><td>R, L</td><td>81°</td><td>129°</td><td>67°</td><td>−7°</td><td>1758</td><td>231</td><td>591</td></tr></tbody></table></div>
+<p>I primi quattro conteggi danno il totale: 3894, 4017 e 4200 coppie. Il foglio ha anche una riga 17, $LL$, rimasta vuota.</p></details>
+</section>
+
+<section id="inversione">
+<h2>La matrice con carta e penna</h2>
+<p>Ricavare $\op\rho$ risolvendo il sistema si chiama <strong><span class="gl" data-g="inversione-lineare">inversione lineare</span></strong> (<i>linear inversion</i>). Seguiamo i numeri che contano per $|\Phi^+\rangle$. Il resto è lo stesso lavoro ripetuto.</p>
+<ol class="steps"><li>$$N=1960+55+56+1823=3894$$ i quattro esiti di una base completa: ogni coppia finisce in uno di loro</li>
+<li>$$\avg{ZZ}=\frac{1960+1823-55-56}{3894}=0{,}943$$ risultati uguali meno risultati diversi</li>
+<li>$$\avg{X1}=\frac{2(1218+718)}{3894}-1=-0{,}006,\qquad\avg{1X}=\frac{2(764+1169)}{3894}-1=-0{,}007$$ $DH$ e $DV$ insieme sono “Alice trova $D$, Bob qualunque”; lo stesso per Bob con $HD$ e $VD$</li>
+<li>$$\avg{XX}=4\cdot\frac{1788}{3894}-1-\avg{X1}-\avg{1X}=0{,}850$$ la formula a quattro numeri per $DD$, risolta rispetto alla correlazione</li>
+<li>$$\avg{Y1}=1-\frac{2(1183+785)}{3894}=-0{,}011,\qquad\avg{1Y}=\frac{2(1093+892)}{3894}-1=0{,}020$$ stessa cosa con $R$ (segno −1) per Alice e $L$ (segno +1) per Bob</li>
+<li>$$\avg{YY}=1-\avg{Y1}+\avg{1Y}-4\cdot\frac{1758}{3894}=-0{,}776$$ la formula per $RL$, dove $s_as_b=-1$</li></ol>
+<p>Tre correlazioni bastano già per la domanda più naturale: quanto somiglia a $|\Phi^+\rangle$?</p>
+<figure class="fx" data-name="Fedeltà con Φ⁺ dalle correlazioni"><div class="fx-tex">\sy{F}{F}=\sy{b}{\langle\Phi^+|\op\rho|\Phi^+\rangle}=\tfrac14\bigl(1+\sy{x}{\avg{XX}}-\sy{y}{\avg{YY}}+\sy{z}{\avg{ZZ}}\bigr)=\sy{n}{0{,}892}</div>
+<figcaption>“La fedeltà con $|\Phi^+\rangle$ si legge da tre correlazioni.”</figcaption>
+<dl><dt data-k="F">$F$</dt><dd>fedeltà: la probabilità che la coppia superi il test “sei $|\Phi^+\rangle$?”</dd><dt data-k="b">$\langle\Phi^+|\op\rho|\Phi^+\rangle$</dt><dd>quella probabilità, scritta con la regola di Born</dd>
+<dt data-k="x">$\avg{XX}$</dt><dd>correlazione nella base diagonale, qui 0,850</dd><dt data-k="y">$\avg{YY}$</dt><dd>correlazione nella base circolare, qui −0,776. Entra col meno, perché per $|\Phi^+\rangle$ è negativa</dd>
+<dt data-k="z">$\avg{ZZ}$</dt><dd>correlazione nella base $H$, $V$, qui 0,943</dd><dt data-k="n">$0{,}892$</dt><dd>$\frac14(1+0{,}850+0{,}776+0{,}943)$</dd></dl></figure>
+<details class="proof"><summary>Dimostrazione: la fedeltà e la coerenza dalle correlazioni</summary>
+<p><strong>L’idea.</strong> Il proiettore su $|\Phi^+\rangle$ è a sua volta una somma di mattoncini di Pauli, e gli unici presenti sono quattro.</p>
+<ol class="steps"><li>$$|\Phi^+\rangle\langle\Phi^+|=\tfrac12\bigl(\ketbra{HH}{HH}+\ketbra{VV}{VV}+\ketbra{HH}{VV}+\ketbra{VV}{HH}\bigr)$$ prodotto ket per bra</li>
+<li>$$\ketbra{HH}{HH}+\ketbra{VV}{VV}=\tfrac12(\id\otimes\id+\op\sigma_z\otimes\op\sigma_z)$$ da $\ketbra HH=\frac12(\id+\op\sigma_z)$ e $\ketbra VV=\frac12(\id-\op\sigma_z)$: i termini incrociati si cancellano</li>
+<li>$$\ketbra HV=\tfrac12(\op\sigma_x+i\op\sigma_y),\quad\ketbra VH=\tfrac12(\op\sigma_x-i\op\sigma_y)$$ si verifica scrivendo le matrici</li>
+<li>$$\ketbra{HH}{VV}+\ketbra{VV}{HH}=\tfrac12(\op\sigma_x\otimes\op\sigma_x-\op\sigma_y\otimes\op\sigma_y)$$ si moltiplica il passo 3 per se stesso. Il meno viene da $i\cdot i$</li>
+<li>$$|\Phi^+\rangle\langle\Phi^+|=\tfrac14(\id\otimes\id+\op\sigma_x\otimes\op\sigma_x-\op\sigma_y\otimes\op\sigma_y+\op\sigma_z\otimes\op\sigma_z)$$ somma dei passi 2 e 4. Il valor medio è la formula</li></ol>
+<p><strong>Con i numeri.</strong> Dal passo 4 viene anche l’elemento d’angolo della matrice: la sua parte reale è $\frac14(\avg{XX}-\avg{YY})=\frac14(0{,}850+0{,}776)=0{,}406$. Per $|\Phi^+\rangle$ ideale sarebbe 0,5.</p></details>
+<p>Ripetendo il conto per tutte le caselle si ottiene la matrice (sotto la diagonale ci sono i coniugati):</p>
+$$\op\rho_{\text{lin}}=\begin{pmatrix}0{,}503&-0{,}063-0{,}022i&0{,}054+0{,}045i&0{,}406+0{,}032i\\\cdot&0{,}014&0{,}018-0{,}041i&-0{,}057-0{,}040i\\\cdot&\cdot&0{,}014&0{,}059+0{,}012i\\\cdot&\cdot&\cdot&0{,}468\end{pmatrix}$$
+</section>
+
+<section id="negativo">
+<h2>Una probabilità negativa</h2>
+<p>Resta un controllo, chiesto dalla guida del laboratorio. Una matrice densità è <span class="gl" data-g="positivo">positiva</span>: i suoi autovalori sono le probabilità degli ingredienti che la compongono. Quelli di $\op\rho_{\text{lin}}$ sono</p>
+<div class="key">0,910 &emsp; 0,107 &emsp; 0,039 &emsp; <span style="color:var(--red)">−0,056</span></div>
+<p>La somma fa 1, ma l’ultimo è impossibile: esisterebbe una misura con un esito che capita il −5,6% delle volte. La matrice non è uno stato. L’aritmetica è giusta, e il difetto sta nella richiesta. L’inversione lineare obbliga la matrice a riprodurre esattamente ogni conteggio, comprese le fluttuazioni, senza sapere che cosa sia uno stato.</p>
+<figure class="fig"><svg viewBox="0 0 680 324" role="img" aria-label="Palla di Bloch con uno stato quasi puro sul bordo e una nuvola di stime: circa metà cade fuori dalla palla"><circle cx="190" cy="168" r="132" class="fp"/><circle cx="274" cy="67" r="3.6" class="fb"/><circle cx="305" cy="48" r="3.6" class="fr"/><circle cx="292" cy="48" r="3.6" class="fr"/><circle cx="313" cy="90" r="3.6" class="fr"/><circle cx="317" cy="78" r="3.6" class="fr"/><circle cx="301" cy="82" r="3.6" class="fr"/><circle cx="281" cy="89" r="3.6" class="fb"/><circle cx="273" cy="81" r="3.6" class="fb"/><circle cx="306" cy="88" r="3.6" class="fr"/><circle cx="287" cy="124" r="3.6" class="fb"/><circle cx="295" cy="77" r="3.6" class="fr"/><circle cx="297" cy="78" r="3.6" class="fr"/><circle cx="287" cy="81" r="3.6" class="fb"/><circle cx="328" cy="87" r="3.6" class="fr"/><circle cx="297" cy="98" r="3.6" class="fb"/><circle cx="328" cy="83" r="3.6" class="fr"/><circle cx="283" cy="129" r="3.6" class="fb"/><circle cx="269" cy="80" r="3.6" class="fb"/><circle cx="305" cy="126" r="3.6" class="fb"/><circle cx="278" cy="45" r="3.6" class="fr"/><circle cx="305" cy="78" r="3.6" class="fr"/><circle cx="287" cy="95" r="3.6" class="fb"/><circle cx="298" cy="92" r="3.6" class="fr"/><circle cx="287" cy="109" r="3.6" class="fb"/><circle cx="320" cy="87" r="3.6" class="fr"/><circle cx="286" cy="99" r="3.6" class="fb"/><circle cx="302" cy="69" r="3.6" class="fr"/><circle cx="286" cy="105" r="3.6" class="fb"/><circle cx="292" cy="81" r="3.6" class="fr"/><circle cx="298" cy="86" r="3.6" class="fr"/><circle cx="294" cy="54" r="3.6" class="fr"/><circle cx="324" cy="90" r="3.6" class="fr"/><circle cx="279" cy="103" r="3.6" class="fb"/><circle cx="299" cy="87" r="3.6" class="fr"/><circle cx="312" cy="125" r="3.6" class="fb"/><circle cx="303" cy="114" r="3.6" class="fb"/><circle cx="331" cy="69" r="3.6" class="fr"/><circle cx="285" cy="100" r="3.6" class="fb"/><circle cx="265" cy="82" r="3.6" class="fb"/><circle cx="316" cy="104" r="3.6" class="fr"/><circle cx="304" cy="55" r="3.6" class="fr"/><circle cx="334" cy="96" r="3.6" class="fr"/><circle cx="307" cy="95" r="3.6" class="fr"/><circle cx="265" cy="62" r="3.6" class="fb"/><circle cx="273" cy="119" r="3.6" class="fb"/><circle cx="280" cy="83" r="3.6" class="fb"/><g class="sk"><circle class="i" cx="190" cy="168" r="132"/><path class="i2 dash" d="M58 168H322M190 36V300"/><path class="g arr" d="M190 168L291 89"/></g>
+<text class="h fb" x="392" y="124">stime dentro la palla</text><text class="t" x="392" y="146">sono stati possibili</text><text class="h fr" x="392" y="196">stime fuori</text><text class="t" x="392" y="218">hanno un autovalore negativo</text><text class="t fg" x="392" y="268">freccia verde: lo stato vero</text></svg>
+<figcaption>Un qubit puro sta sulla superficie. Le stime ripetute gli cadono intorno, e circa metà finisce fuori. Uno stato molto misto, lontano dal bordo, non avrebbe questo problema.</figcaption></figure>
+<p>Con due qubit è peggio, perché uno stato quasi puro ha tre autovalori vicini a zero e basta che uno scivoli sotto. Simulando ventimila volte l’esperimento, con un apparato perfetto e il nostro numero di coppie, l’autovalore minimo esce negativo nel 99,8% dei casi, di solito intorno a −0,023. Un valore come −0,056 o peggiore capita però solo una o due volte su cento. Al caso si aggiunge quindi, con buona probabilità, un piccolo errore sistematico. Un indizio è la coppia $RH$ e $RV$: dovrebbero essere uguali, sono 1183 e 785.</p>
+<div class="quiz"><p class="q">Un’inversione lineare dà un autovalore −0,02. Che cosa concludi?</p><ul>
+<li>Il codice ha un errore di segno<span class="why">Possibile, ma non necessario. Con uno stato quasi puro il rumore di conteggio basta e avanza.</span></li>
+<li>Le probabilità quantistiche possono essere negative<span class="why">No. Le frequenze misurate sono tutte positive. Negativa è la previsione di una matrice che non è uno stato, per una misura che nessuno ha fatto.</span></li>
+<li data-ok>Lo stato è vicino al bordo e i conteggi fluttuano<span class="why">È il caso tipico. Più lo stato è puro, più è facile che la stima esca dall’insieme degli stati possibili.</span></li></ul></div>
+</section>
+
+<section id="mle">
+<h2>Cercare solo fra gli stati possibili</h2>
+<p>Rovesciamo la domanda. Invece di “quale matrice riproduce i dati?” chiediamo “fra le matrici che sono stati, quale rende i dati più plausibili?”. È la <span class="gl" data-g="mle">massima verosimiglianza</span> (<i>maximum likelihood estimation</i>, MLE). Servono due ingredienti: un modo di scrivere solo matrici lecite, e un punteggio per confrontarle.</p>
+<h3>Matrici sempre lecite</h3>
+<p>Se vuoi cercare un numero non negativo, puoi scrivere $x=t^2$ e lasciare $t$ libero: qualunque $t$ tu provi, $x$ è lecito. Per le matrici il quadrato si scrive $\op T^\dagger\op T$.</p>
+<figure class="fx" data-name="Parametrizzazione T†T"><div class="fx-tex">\sy{r}{\op\rho(t)}=\frac{\sy{a}{\op T^\dagger}\sy{T}{\op T}}{\sy{n}{\Tr[\op T^\dagger\op T]}},\qquad\op T=\begin{pmatrix}\sy{d}{t_1}&\sy{o}{t_5+it_6}&t_{11}+it_{12}&t_{15}+it_{16}\\\sy{z}{0}&t_2&t_7+it_8&t_{13}+it_{14}\\0&0&t_3&t_9+it_{10}\\0&0&0&t_4\end{pmatrix}</div>
+<figcaption>“Qualunque sia $T$, il suo quadrato diviso per la traccia è una matrice densità.”</figcaption>
+<dl><dt data-k="r">$\op\rho(t)$</dt><dd>matrice densità candidata, funzione dei parametri $t_1,\dots,t_{16}$</dd><dt data-k="a">$\op T^\dagger$</dt><dd>aggiunta di $\op T$: righe scambiate con colonne, e tutto coniugato</dd><dt data-k="T">$\op T$</dt><dd>matrice triangolare qualunque: il parametro libero della ricerca</dd>
+<dt data-k="n">$\Tr[\op T^\dagger\op T]$</dt><dd>dividere per questo numero porta la traccia a 1</dd><dt data-k="d">$t_1$</dt><dd>sulla diagonale quattro numeri reali, da $t_1$ a $t_4$</dd><dt data-k="o">$t_5+it_6$</dt><dd>sopra la diagonale sei numeri complessi, cioè dodici reali. In tutto sedici parametri</dd><dt data-k="z">$0$</dt><dd>sotto la diagonale zeri: altri numeri non aggiungerebbero stati nuovi</dd></dl></figure>
+<details class="proof"><summary>Dimostrazione: $T^\dagger T$ è sempre uno stato, e ogni stato si scrive così</summary>
+<p><strong>L’idea.</strong> Una probabilità calcolata con $\op T^\dagger\op T$ è la lunghezza al quadrato di un vettore, e le lunghezze non sono mai negative.</p>
+<ol class="steps"><li>$$\langle\psi|\op T^\dagger\op T|\psi\rangle=\norm{\op T|\psi\rangle}^2\ge0$$ $\langle\psi|\op T^\dagger$ è il bra di $\op T|\psi\rangle$. Vale per ogni $|\psi\rangle$: la matrice è positiva</li>
+<li>$$(\op T^\dagger\op T)^\dagger=\op T^\dagger\op T$$ l’aggiunta rovescia l’ordine dei fattori: la matrice è hermitiana. Dopo la divisione ha traccia 1</li>
+<li>$$\op\rho=\sum_k\lambda_k\ketbra{k}{k}\ \Rightarrow\ \op\rho=\sqrt{\op\rho}\,\sqrt{\op\rho},\qquad\sqrt{\op\rho}=\sum_k\sqrt{\lambda_k}\,\ketbra{k}{k}$$ viceversa, uno stato ha autovalori non negativi e quindi una radice. $\op T=\sqrt{\op\rho}$ va bene</li>
+<li>$$\sqrt{\op\rho}=\op Q\op T\ \Rightarrow\ \op\rho=\op T^\dagger\op Q^\dagger\op Q\op T=\op T^\dagger\op T$$ ogni matrice è il prodotto di un’unitaria $\op Q$ e di una triangolare $\op T$ (decomposizione QR, con diagonale reale). L’unitaria sparisce: basta la triangolare</li></ol>
+<p><strong>Esempio 2×2.</strong> $\op T=\begin{pmatrix}1&2i\\0&1\end{pmatrix}$ dà $\op T^\dagger\op T=\begin{pmatrix}1&2i\\-2i&5\end{pmatrix}$. Traccia 6, determinante $5-4=1$: i due autovalori sono positivi.</p></details>
+<div class="fix"><span class="lab">Correzione agli appunti</span><p>Nel quaderno di Matteo il primo elemento fuori diagonale è $t_5+it_5$. Gli indici sono diversi, $t_5+it_6$: altrimenti i parametri sarebbero meno di sedici, e quella casella avrebbe parte reale e parte immaginaria sempre uguali.</p></div>
+<h3>Il punteggio</h3>
+<p>Ogni conteggio è un numero di eventi rari e indipendenti, quindi fluttua secondo <span class="gl" data-g="poisson">Poisson</span>: se in media ne aspetti $n$, trovi tipicamente $n\pm\sqrt n$. Uno scarto di 40 è normale su 1800 coincidenze ed enorme su 55. Bisogna misurarlo in unità di $\sqrt n$.</p>
+<figure class="fx" data-name="Funzione da minimizzare nella MLE"><div class="fx-tex">\sy{L}{\mathcal L(t)}=\sum_{\sy{nu}{\nu=1}}^{16}\frac{\bigl(\sy{N}{N}\,\sy{p}{\langle\psi_\nu|\op\rho(t)|\psi_\nu\rangle}-\sy{n}{n_\nu}\bigr)^2}{\sy{v}{n_\nu}}</div>
+<figcaption>“Per ogni misura: atteso meno osservato, al quadrato, diviso la fluttuazione naturale. Poi si somma.”</figcaption>
+<dl><dt data-k="L">$\mathcal L(t)$</dt><dd>scarto totale fra teoria e dati. Si cerca il $t$ che lo rende minimo</dd><dt data-k="nu">$\nu$</dt><dd>numero della misura, da 1 a 16</dd><dt data-k="N">$N$</dt><dd>coppie totali: 3894</dd>
+<dt data-k="p">$\langle\psi_\nu|\op\rho(t)|\psi_\nu\rangle$</dt><dd>probabilità della misura $\nu$ secondo la matrice candidata. Moltiplicata per $N$ è il conteggio atteso</dd><dt data-k="n">$n_\nu$</dt><dd>conteggio osservato</dd><dt data-k="v">$n_\nu$ (sotto)</dt><dd>varianza di Poisson, stimata con il conteggio stesso. James e colleghi usano al suo posto il valore atteso, e un fattore 2 davanti</dd></dl></figure>
+<div class="fix"><span class="lab">Correzione agli appunti</span><p>In entrambi i quaderni il numeratore è $(N_0\op\rho_0(t)-N_\nu)^2$, che sottrae un numero da una matrice. Manca il valor medio $\langle\psi_\nu|\cdot|\psi_\nu\rangle$. E $N_\nu$ è il conteggio osservato, l’altro termine è l’atteso: nel quaderno di Matteo le due etichette sono scambiate.</p></div>
+<details class="proof"><summary>Dimostrazione: perché minimizzare lo scarto massimizza la verosimiglianza</summary>
+<p><strong>L’idea.</strong> La verosimiglianza è la probabilità di ottenere proprio i conteggi che abbiamo visto. Per conteggi grandi la distribuzione di Poisson è una campana, e massimizzare un prodotto di campane equivale a minimizzare la somma degli esponenti.</p>
+<ol class="steps"><li>$$P(\text{dati}\mid\op\rho)=\prod_\nu\e^{-\bar n_\nu}\frac{\bar n_\nu^{\,n_\nu}}{n_\nu!},\qquad\bar n_\nu=N\langle\psi_\nu|\op\rho|\psi_\nu\rangle$$ le sedici acquisizioni sono indipendenti, quindi le probabilità si moltiplicano</li>
+<li>$$\approx\prod_\nu\frac{1}{\sqrt{2\pi\bar n_\nu}}\exp\Bigl[-\frac{(n_\nu-\bar n_\nu)^2}{2\bar n_\nu}\Bigr]$$ per conteggi grandi Poisson diventa una gaussiana con media e varianza $\bar n_\nu$</li>
+<li>$$-2\ln P\approx\sum_\nu\frac{(n_\nu-\bar n_\nu)^2}{\bar n_\nu}+\text{termini che cambiano poco}$$ il logaritmo trasforma il prodotto in somma. È crescente, quindi il massimo di $P$ è il minimo di questa somma</li>
+<li>Con $\bar n_\nu\approx n_\nu$ al denominatore si ottiene la formula della lezione. Il pannello qui sotto ha anche la versione esatta, senza approssimazioni.</li></ol>
+<p><strong>Quanto conta la scelta.</strong> Sui nostri dati la fedeltà viene 0,8880 con la formula della lezione, 0,8872 con quella di James, 0,8875 con la Poisson esatta. L’incertezza statistica è 0,016: venti volte più grande.</p></details>
+<figure class="fig"><svg viewBox="0 0 680 344" role="img" aria-label="Insieme convesso degli stati possibili; fuori la stima lineare al centro di ellissi di uguale scarto; l’ellisse che tocca il bordo indica la stima di massima verosimiglianza"><circle cx="230" cy="190" r="140" class="fp"/><g class="sk"><circle class="i" cx="230" cy="190" r="140"/><ellipse class="i2" cx="452" cy="118" rx="46.2" ry="21.3" transform="rotate(28 452 118)"/><ellipse class="i2" cx="452" cy="118" rx="91.1" ry="41.9" transform="rotate(28 452 118)"/><ellipse class="b" cx="452" cy="118" rx="136.0" ry="62.5" transform="rotate(28 452 118)"/></g><circle cx="452" cy="118" r="6" class="fr"/><circle cx="344.0" cy="108.8" r="7" class="fg"/>
+<text class="h c" x="206" y="206">stati possibili</text><text class="t c" x="206" y="228">autovalori ≥ 0</text><g class="sk"><path class="i2" d="M524 48L459 111"/></g><text class="h fr" x="528" y="46">inversione lineare</text><text class="t" x="466" y="226">ellissi: matrici che spiegano</text><text class="t" x="466" y="246">i dati ugualmente bene</text><text class="h e fg" x="330" y="106">massima</text><text class="h e fg" x="330" y="128">verosimiglianza</text></svg>
+<figcaption>Schema in due dimensioni di uno spazio che ne ha quindici. L’inversione lineare è il centro delle ellissi, con scarto zero, ma può cadere fuori. La stima di massima verosimiglianza è il primo punto lecito toccato quando l’ellisse si allarga: sta sul bordo, e non è per forza il punto più vicino in linea d’aria.</figcaption></figure>
+<div class="bench" data-w="c23-mle" id="p-mle">
+<h3>Salire un passo alla volta</h3>
+<p>La ricerca parte dal rumore puro e corregge $T$ a ogni passo. Le barre sono i conteggi previsti dalla matrice del momento, le tacche bianche quelli veri.</p>
+<ol class="try">
+<li>Premi “Dieci passi”: lo scarto scende da 5116 a 63 e le barre hanno già la forma dei dati. Gli autovalori restano tutti positivi, a ogni passo.</li>
+<li>Vai fino in fondo. Lo scarto si ferma a 11,08: non arriva a zero, perché nessuno stato vero riproduce esattamente questi conteggi. Due autovalori finiscono a zero.</li>
+<li>Guarda i numeri sotto le sigle. Il peggiore è $HL$, a 1,6 deviazioni standard: nessuna misura è in disaccordo.</li>
+<li>Cambia il modo di pesare e ripeti: fedeltà e concurrence si muovono solo alla terza cifra.</li>
+</ol></div>
+<details class="proof"><summary>Approfondimento: la regola di aggiornamento del pannello</summary>
+<p><strong>L’idea.</strong> Se una misura ha contato più del previsto, conviene aumentare il peso del suo stato nella matrice. Se ha contato meno, conviene ridurlo.</p>
+<ol class="steps"><li>$$\op K=\sum_\nu g_\nu\,\ketbra{\psi_\nu}{\psi_\nu},\qquad g_\nu=\Bigl(\frac{n_\nu}{\bar n_\nu}\Bigr)^2-1$$ $g_\nu$ è positivo quando l’osservato supera l’atteso. È la derivata, cambiata di segno e divisa per $N$, dello scarto con $\bar n_\nu$ al denominatore</li>
+<li>$$\op T\ \to\ \op T\,(\id+\varepsilon\op K)\ \text{ e si rinormalizza}$$ un piccolo passo, con $\varepsilon$ scelto in modo che lo scarto scenda sempre</li>
+<li>$$\op\rho\ \to\ (\id+\varepsilon\op K)\,\op\rho\,(\id+\varepsilon\op K)$$ è lo stesso passo visto su $\op\rho=\op T^\dagger\op T$, a meno della traccia. Resta positiva per costruzione</li></ol>
+<p>Lo schema è quello degli algoritmi iterativi “diluiti” di Řeháček e colleghi. Quando si ferma, il risultato coincide con quello di un ottimizzatore generico, entro $10^{-5}$ su ogni elemento.</p></details>
+<p>Il risultato, da confrontare con la matrice di prima:</p>
+$$\op\rho_{\text{MLE}}=\begin{pmatrix}0{,}513&-0{,}065-0{,}003i&0{,}055+0{,}029i&0{,}402+0{,}027i\\\cdot&0{,}015&-0{,}012-0{,}008i&-0{,}046-0{,}031i\\\cdot&\cdot&0{,}015&0{,}062+0{,}007i\\\cdot&\cdot&\cdot&0{,}457\end{pmatrix}$$
+<div class="bench" data-w="c23-matrici" id="p-matrici">
+<h3>Le quattro torri</h3>
+<p>La matrice densità come nei lavori scientifici: una barra per ogni casella. Trascina per girare la vista, passa sopra una barra per leggerla. Il colore è la fase, come nelle lancette degli altri capitoli.</p>
+<ol class="try">
+<li>Parti dallo stato ideale: due torri sulla diagonale dicono “$HH$ o $VV$, metà e metà”. Le due negli angoli sono le <a href="04-stati-misti.html#coerenze">coerenze</a>: dicono che le due possibilità interferiscono.</li>
+<li>Passa all’inversione lineare. Le torri ci sono tutte, un po’ più basse negli angoli, e l’ultimo autovalore è rosso.</li>
+<li>Passa alla massima verosimiglianza: a occhio cambia poco, ma ora è uno stato.</li>
+</ol></div>
+</section>
+
+<section id="che-stato">
+<h2>Quanto è buono lo stato</h2>
+<p>Sedici numeri sono troppi per dire “bene” o “male”. Se ne ricavano alcuni riassuntivi. Il primo è la <span class="gl" data-g="fedelta">fedeltà</span> (<i>fidelity</i>).</p>
+<figure class="fx" data-name="Fedeltà"><div class="fx-tex">\sy{F}{F(\op\rho,\op\sigma)}=\Bigl(\sy{t}{\Tr}\sqrt{\sy{a}{\sqrt{\op\rho}}\,\sy{s}{\op\sigma}\,\sqrt{\op\rho}}\Bigr)^{\sy{q}{2}}\quad\xrightarrow{\ \op\sigma=|\psi\rangle\langle\psi|\ }\quad \sy{p}{\langle\psi|\op\rho|\psi\rangle}</div>
+<figcaption>“Quanto due stati si somigliano, da 0 a 1. Se uno dei due è puro, è la probabilità che l’altro passi per lui.”</figcaption>
+<dl><dt data-k="F">$F(\op\rho,\op\sigma)$</dt><dd>fedeltà tra due stati qualunque: 1 se coincidono, 0 se sono distinguibili con certezza</dd><dt data-k="t">$\Tr$</dt><dd>traccia, cioè somma degli autovalori della radice</dd><dt data-k="a">$\sqrt{\op\rho}$</dt><dd>matrice con gli stessi autovettori di $\op\rho$ e la radice dei suoi autovalori</dd>
+<dt data-k="s">$\op\sigma$</dt><dd>il secondo stato, di solito quello che si voleva preparare. Qui non è una matrice di Pauli</dd><dt data-k="q">$2$</dt><dd>quadrato della convenzione usata in questo sito. Il libro di Nielsen e Chuang non lo mette: controlla sempre quale versione è in uso</dd><dt data-k="p">$\langle\psi|\op\rho|\psi\rangle$</dt><dd>il caso comune: lo stato desiderato è puro</dd></dl></figure>
+<details class="proof"><summary>Dimostrazione: con uno stato puro la formula si semplifica</summary>
+<p><strong>L’idea.</strong> Un proiettore è la radice di se stesso, e sotto la radice resta un numero.</p>
+<ol class="steps"><li>$$\sqrt{\op\sigma}\,\op\rho\,\sqrt{\op\sigma}=|\psi\rangle\langle\psi|\op\rho|\psi\rangle\langle\psi|=f\,|\psi\rangle\langle\psi|,\quad f=\langle\psi|\op\rho|\psi\rangle$$ la fedeltà è simmetrica, quindi si può mettere $\op\sigma=|\psi\rangle\langle\psi|$ all’esterno. Vale $\sqrt{\op\sigma}=\op\sigma$, perché i suoi autovalori sono 0 e 1</li>
+<li>$$\Tr\sqrt{f\,|\psi\rangle\langle\psi|}=\sqrt f$$ la radice agisce sul numero, e la traccia di un proiettore è 1</li><li>$$F=(\sqrt f)^2=\langle\psi|\op\rho|\psi\rangle$$ si eleva al quadrato</li></ol>
+<p><strong>Con i numeri.</strong> Per $|\Phi^+\rangle$ è la media dei quattro angoli della matrice: $\frac12(0{,}513+0{,}457+2\cdot0{,}402)=0{,}887$.</p></details>
+<p>La <span class="gl" data-g="purezza">purezza</span> $\Tr\op\rho^2$ vale 1 per uno stato puro e $\frac14$ per due qubit di rumore. L’<span class="gl" data-g="entropia-von-neumann">entropia di von Neumann</span> $S(\op\rho)=-\sum_k\lambda_k\log_2\lambda_k$ dice la stessa cosa in bit: 0 se puro, 2 al massimo (<a href="11-shannon.html#von-neumann">capitolo 11</a>). Con i nostri autovalori, 0,905 e 0,095, la purezza è $0{,}905^2+0{,}095^2=0{,}828$ e l’entropia 0,45 bit.</p>
+<h3>Quanto entanglement c’è</h3>
+<p>Fedeltà e purezza non misurano l’entanglement: $|HH\rangle$ è purissimo e separabile. Per uno stato puro sai già come fare (<a href="08-riconoscere.html#puri">capitolo 8</a>): guardi metà della coppia. Se la metà di Alice è casuale, il legame è forte. La misura è la sua entropia, $E_F(\psi)=S(\Tr_B\ketbra{\psi}{\psi})$. Vale 1 per gli stati di Bell e l’unità si chiama <i>ebit</i>.</p>
+<p>Con gli stati misti questo trucco inganna, perché la metà di Alice può essere casuale solo per rumore. E c’è un’ambiguità in più: la stessa $\op\rho$ si può preparare con <a href="04-stati-misti.html#ricette">ricette diverse</a>. La miscela metà $|HH\rangle$ e metà $|VV\rangle$ è identica alla miscela metà $|\Phi^+\rangle$ e metà $|\Phi^-\rangle$. La prima ricetta non spende entanglement, la seconda ne spende un ebit per coppia. Quale conta? La più economica: il suo costo medio si chiama <span class="gl" data-g="entanglement-formazione">entanglement of formation</span>.</p>
+<figure class="fx" data-name="Entanglement of formation"><div class="fx-tex">\sy{E}{E_F(\op\rho_{AB})}=\sy{i}{\inf_{\{p_k,\psi_k\}}}\ \sum_k\sy{p}{p_k}\,\sy{e}{E_F(\psi_k)},\qquad\sy{r}{\op\rho_{AB}=\sum_kp_k\ketbra{\psi_k}{\psi_k}}</div>
+<figcaption>“Il costo in entanglement della ricetta più economica che produce questo stato.”</figcaption>
+<dl><dt data-k="E">$E_F(\op\rho_{AB})$</dt><dd><i>entanglement of formation</i>, in ebit: 0 per gli stati separabili, 1 per quelli di Bell</dd><dt data-k="i">$\inf$</dt><dd>estremo inferiore: il valore più basso su tutte le ricette possibili</dd><dt data-k="p">$p_k$</dt><dd>probabilità di preparare lo stato puro numero $k$</dd><dt data-k="e">$E_F(\psi_k)$</dt><dd>costo di quello stato puro: l’entropia di una sua metà</dd><dt data-k="r">$\op\rho_{AB}=\dots$</dt><dd>la condizione: la ricetta deve dare proprio la matrice di partenza</dd></dl></figure>
+<div class="bench" data-w="c23-ricette" id="p-ricette">
+<h3>La ricetta più economica</h3>
+<p>Lo stato è metà $HH$ e metà $VV$, con coerenza $c$ tra i due. Il secondo cursore cambia gli ingredienti senza cambiare la matrice densità: la curva dice quanto costano.</p>
+<ol class="try">
+<li>A 0° gli ingredienti sono $|\Phi^+\rangle$ e $|\Phi^-\rangle$: un ebit per coppia.</li>
+<li>Porta l’angolo a 45°: il costo scende a 0,193 ebit, il minimo. I due ingredienti sono sbilanciati, uno verso $HH$ e l’altro verso $VV$.</li>
+<li>Metti la coerenza a 0. A 45° gli ingredienti sono $|HH\rangle$ e $|VV\rangle$ e il costo è nullo: lo stato è separabile.</li>
+<li>Metti la coerenza a 1: tutte le ricette costano 1. Uno stato puro ha un solo ingrediente.</li>
+</ol></div>
+<p>Cercare il minimo fra infinite ricette sembra impossibile. Per due qubit Wootters ha trovato la risposta in forma chiusa, passando per la <span class="gl" data-g="concurrence">concurrence</span>.</p>
+<figure class="fx" data-name="Formula di Wootters"><div class="fx-tex">\sy{C}{C(\op\rho)}=\max\{\sy{z}{0},\ \sy{l}{\lambda_1-\lambda_2-\lambda_3-\lambda_4}\},\qquad \sy{E}{E_F}=\sy{h}{h_2}\!\left(\sy{a}{\frac{1+\sqrt{1-C^2}}{2}}\right)</div>
+<figcaption>“Il primo numero meno gli altri tre. Se il risultato è negativo, niente entanglement.”</figcaption>
+<dl><dt data-k="C">$C(\op\rho)$</dt><dd>concurrence, da 0 a 1</dd><dt data-k="z">$0$</dt><dd>sotto zero non si va: lo stato è separabile</dd><dt data-k="l">$\lambda_1-\dots$</dt><dd>radici quadrate degli autovalori di $\op\rho\,\tilde\rho$, dalla più grande alla più piccola. $\tilde\rho=(\op\sigma_y\otimes\op\sigma_y)\op\rho^*(\op\sigma_y\otimes\op\sigma_y)$ è lo stato con i due qubit capovolti</dd>
+<dt data-k="E">$E_F$</dt><dd>entanglement of formation: cresce insieme a $C$</dd><dt data-k="h">$h_2$</dt><dd><a href="11-shannon.html">entropia binaria</a>, $h_2(x)=-x\log_2x-(1-x)\log_2(1-x)$</dd><dt data-k="a">$\frac12(1+\sqrt{1-C^2})$</dt><dd>autovalore maggiore della metà di Alice, per uno stato puro con concurrence $C$</dd></dl></figure>
+<div class="fix"><span class="lab">Correzione agli appunti</span><p>Nel testo della lezione i $\lambda_k$ sono gli autovalori di $\op\omega=\sqrt{\op\rho}\sqrt{\tilde\rho}$. Quella matrice in generale non è hermitiana: servono i suoi <em>valori singolari</em>, cioè gli autovalori di $\sqrt{\sqrt{\op\rho}\,\tilde\rho\sqrt{\op\rho}}$, come nell’articolo di Wootters.</p></div>
+<details class="proof"><summary>Dimostrazione: la formula per gli stati puri</summary>
+<p><strong>L’idea.</strong> La metà di Alice è una matrice 2×2 con traccia 1: i suoi autovalori si ricavano dal determinante, che è proprio la concurrence al quadrato, divisa per 4.</p>
+<ol class="steps"><li>$$|\psi\rangle=a|HH\rangle+b|HV\rangle+c|VH\rangle+d|VV\rangle,\qquad M=\begin{pmatrix}a&b\\c&d\end{pmatrix}$$ si mettono le ampiezze in tabella, Alice sulle righe</li>
+<li>$$\op\rho_A=MM^\dagger,\qquad\det\op\rho_A=|\det M|^2=|ad-bc|^2$$ <a href="06-entanglement.html#ridotta">matrice ridotta</a> di Alice, e determinante di un prodotto</li>
+<li>$$\lambda_\pm=\frac{1\pm\sqrt{1-4|ad-bc|^2}}{2}=\frac{1\pm\sqrt{1-C^2}}{2},\qquad C=2|ad-bc|$$ autovalori con somma 1 e prodotto $|ad-bc|^2$</li>
+<li>$$E_F(\psi)=S(\op\rho_A)=h_2(\lambda_+)$$ l’entropia di due probabilità che sommano a 1</li>
+<li>$$(\op\sigma_y\otimes\op\sigma_y)|\psi^*\rangle=-d^*|HH\rangle+c^*|HV\rangle+b^*|VH\rangle-a^*|VV\rangle$$ lo stato capovolto. Il suo prodotto scalare con $|\psi\rangle$ ha modulo $2|ad-bc|$: la concurrence è la somiglianza tra lo stato e il suo capovolto</li></ol>
+<p><strong>Con i numeri.</strong> $|\Phi^+\rangle$: $a=d=\frac{1}{\sqrt2}$, quindi $C=1$ ed $E_F=h_2(\frac12)=1$. Per $|HH\rangle$: $d=0$, $C=0$, $E_F=h_2(1)=0$. Il passaggio agli stati misti è il teorema di Wootters, e la sua dimostrazione esce dal corso. Il pannello ne mostra un caso particolare.</p></details>
+<h3>I risultati</h3>
+<div class="table"><table><thead><tr><th>Grandezza</th><th>Che cosa dice</th><th>$|\Phi^+\rangle$ misurato</th><th>Ideale</th></tr></thead><tbody>
+<tr><td>Fedeltà con $|\Phi^+\rangle$</td><td>somiglianza con lo stato voluto</td><td>0,887 ± 0,016</td><td>1</td></tr><tr><td>Purezza</td><td>quanto poco rumore c’è</td><td>0,828 ± 0,026</td><td>1</td></tr><tr><td>Entropia</td><td>lo stesso, in bit</td><td>0,45 ± 0,05</td><td>0</td></tr>
+<tr><td>Concurrence</td><td>entanglement, da 0 a 1</td><td>0,808 ± 0,032</td><td>1</td></tr><tr><td>Entanglement of formation</td><td>entanglement, in ebit</td><td>0,73 ± 0,04</td><td>1</td></tr></tbody></table></div>
+<div class="quiz"><p class="q">Uno stato ha purezza 1 e concurrence 0. È possibile?</p><ul>
+<li>No, uno stato puro di due qubit è entangled<span class="why">Lo è solo se non si fattorizza. I prodotti sono puri e non entangled.</span></li>
+<li data-ok>Sì, per esempio $|HH\rangle$<span class="why">Purezza ed entanglement rispondono a domande diverse. $|HH\rangle$ è uno stato perfettamente definito, e ognuno dei due fotoni lo è per conto suo.</span></li>
+<li>Sì, è lo stato $\op\rho_0$<span class="why">$\op\rho_0$ ha concurrence 0, ma la sua purezza è 0,5.</span></li></ul></div>
+</section>
+
+<section id="incertezze">
+<h2>Quanto fidarsi</h2>
+<p>Da dove vengono i ±0,016? Il percorso dai conteggi alla fedeltà passa per una minimizzazione, e la propagazione degli errori con le derivate non si può usare direttamente. La guida del laboratorio propone una strada più semplice: <span class="gl" data-g="bootstrap">rifare l’esperimento al computer</span>.</p>
+<ol class="steps"><li>Per ciascuna delle 16 misure estrai un nuovo conteggio dalla distribuzione di Poisson che ha per media quello osservato.</li><li>Rifai tutta la stima di massima verosimiglianza con questi conteggi finti, e calcola fedeltà, entropia, concurrence.</li><li>Ripeti almeno cento volte. La <span class="gl" data-g="varianza">deviazione standard</span> dei risultati è l’incertezza.</li></ol>
+<div class="bench" data-w="c23-bootstrap" id="p-bootstrap">
+<h3>Mille laboratori simulati</h3>
+<p>Ogni esperimento simulato rifà davvero la stima di massima verosimiglianza. L’istogramma mostra come si sparpagliano i risultati.</p>
+<ol class="try">
+<li>Con le nostre 3894 coppie simula 200 esperimenti, più volte. La fedeltà si sparge di circa 0,016, la concurrence di 0,031, l’entropia di 0,05.</li>
+<li>Simula anche con $N$ a 1000 e a 16 000. Da 1000 a 3894 a 16 000 le coppie quadruplicano ogni volta, e l’incertezza sulla fedeltà si dimezza: circa 0,029, 0,016, 0,008. I punti a destra seguono la linea $1/\sqrt N$.</li>
+<li>Scegli come media il conteggio atteso dalla $\op\rho$ stimata, cioè un apparato perfetto. L’autovalore minimo tipico passa da circa −0,06 a circa −0,02, e si avvicina a zero se aumenti $N$.</li>
+<li>Con $N=100$ la fedeltà media è più bassa di quella vera: vicino al bordo la stima è distorta. Con 3894 l’effetto è di pochi millesimi.</li>
+</ol></div>
+<div class="miscon"><span class="lab">Errore comune</span><p><span class="no">Con ±0,016 il valore vero sta fra 0,87 e 0,90.</span> Quella barra contiene solo il rumore di conteggio. Un asse ottico calibrato male di un grado, o una sorgente che si sposta fra la prima e l’ultima misura, non si vedono ripetendo la simulazione. Con un apparato perfetto uno scarto totale di 11,1 o più uscirebbe circa 3 volte su 100: un segnale che qualcosa di sistematico, probabilmente, c’è.</p></div>
+<div class="quiz"><p class="q">Vuoi portare l’incertezza sulla fedeltà da 0,016 a 0,004. Quanto deve durare ogni acquisizione, che ora è di 5 secondi?</p><ul>
+<li>20 secondi<span class="why">L’incertezza scende come la radice del numero di conteggi. Con quattro volte il tempo si dimezza soltanto, a 0,008.</span></li>
+<li data-ok>80 secondi<span class="why">Serve un fattore 4 sull’errore, quindi $4^2=16$ volte i conteggi: $16\cdot5=80$ secondi.</span></li>
+<li>Non si può: il limite è l’efficienza dei rivelatori<span class="why">L’efficienza bassa rallenta i conteggi, ma aspettando di più si compensa. Il vero limite, a tempi lunghi, sono gli errori sistematici.</span></li></ul></div>
+</section>
+
+<section id="relazioni">
+<h2>Due report sugli stessi dati</h2>
+<p>Come per il <a href="22-lab-bell.html#risultati">laboratorio 1</a>, nella cartella del corso ci sono due report, quello di Mattia e un secondo. Partono dagli stessi sedici conteggi, ma per $|\Phi^+\rangle$ non concordano.</p>
+<div class="table"><table><thead><tr><th></th><th>Fedeltà</th><th>Entropia</th><th>Concurrence</th><th>Scarto totale $\mathcal L$</th></tr></thead><tbody>
+<tr><td>Questa rianalisi</td><td>0,887 ± 0,016</td><td>0,45 ± 0,05</td><td>0,808 ± 0,032</td><td>11</td></tr><tr><td>Report di Mattia</td><td>0,887 ± 0,016</td><td>0,45 ± 0,05</td><td>0,808 ± 0,030</td><td>11</td></tr><tr><td>Secondo report</td><td>0,761 ± 0,011</td><td>0,47 ± 0,03</td><td>0,631 ± 0,013</td><td>circa 2600</td></tr></tbody></table></div>
+<p>Come si stabilisce chi ha ragione, senza conoscere lo stato vero? Si chiede a ciascuna matrice di prevedere i conteggi da cui è nata. Quella del secondo report prevede 833 coincidenze in $DD$, dove ne sono state contate 1788: lo scarto è ventitré volte la fluttuazione tipica. La sua inversione lineare invece ha quasi gli stessi autovalori della nostra, quindi il problema nasce nel passo successivo. Il testo dice che l’algoritmo è arrivato a convergenza, ma il minimo sta altrove: esiste uno stato lecito con scarto 11 invece di 2600 (3500 se si divide per l’atteso, come fa il pannello all’apertura). Senza il codice non si può dire che cosa sia andato storto.</p>
+<p>Guarda anche le sue incertezze: sono più piccole delle nostre. <mark>Un’incertezza piccola non dice che il risultato è giusto. Prima di citare una matrice, controlla che riproduca i conteggi da cui viene.</mark> Quella di Mattia supera la prova. È la coniugata della nostra, perché usa per $R$ e $L$ la convenzione opposta.</p>
+<details class="proof"><summary>Approfondimento: una formula da correggere, se vuoi rifare i conti</summary>
+<p>Chi programma la tomografia partendo dall’articolo di James e colleghi incontra alcune sviste, elencate nel <a href="21-sorgente.html#tomografia">capitolo 21</a>. Quella che cambia i risultati è l’equazione 3.4, lo stato interrogato con le lamine agli angoli $h$ (HWP) e $q$ (QWP). A meno di una fase, le componenti corrette su $|H\rangle$ e $|V\rangle$ sono</p>
+$$a=\tfrac{1}{\sqrt2}\{\sin2h+i\sin[2(h-q)]\},\qquad b=\tfrac{1}{\sqrt2}\{\cos2h-i\cos[2(h-q)]\}.$$
+<p>Attenzione anche al cubo. Per loro lascia passare $|V\rangle$, per noi $|H\rangle$, quindi gli angoli della loro tabella non sono quelli del nostro foglio. <strong>Controllo.</strong> Con $h=22{,}5°$ e $q=45°$ si ha $a=\frac{1}{\sqrt2}\bigl(\frac{1}{\sqrt2}-\frac{i}{\sqrt2}\bigr)$ e $b=\frac{1}{\sqrt2}\bigl(\frac{1}{\sqrt2}-\frac{i}{\sqrt2}\bigr)$: componenti uguali, cioè $|D\rangle$, come dice la loro tabella.</p></details>
+</section>
+
+<section id="decoerenza">
+<h2>Cambiare segno, poi togliere due cristalli</h2>
+<p>Ruotando la polarizzazione della pompa a −45° la sorgente passa a $|\Phi^-\rangle=\frac{1}{\sqrt2}(|HH\rangle-|VV\rangle)$. $HH$ e $VV$ cambiano di poco: da 1960 a 2007 e da 1823 a 1956. $DD$ invece crolla da 1788 a 209, $RL$ da 1758 a 231.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span><p>Dove dicono come produrlo, entrambi i quaderni chiamano questo stato $|\Psi^-\rangle$. È $|\Phi^-\rangle$, come scrivono poi nella formula della decoerenza: la sorgente produce solo coppie $HH$ e $VV$, e infatti $HV$ e $VH$ restano vicini a zero.</p></div>
+<p>Poi l’esperimento più istruttivo: togliere i <strong>compensatori</strong> (<a href="21-sorgente.html#compensare">capitolo 21</a>), i due cristalli che cancellano il ritardo e lo spostamento laterale accumulati fra le due polarizzazioni. Senza di loro, le coppie nate nel primo cristallo e quelle nate nel secondo arrivano con un’impronta diversa.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 268" role="img" aria-label="Con i compensatori i due pacchetti HH e VV si sovrappongono; senza, sono separati e rivelano il cristallo di origine">
+<path d="M150 104C205 104 214 34 240 34C266 34 275 104 330 104z" style="fill:var(--blue);opacity:.16"/><path d="M158 104C213 104 222 34 248 34C274 34 283 104 338 104z" style="fill:var(--green);opacity:.16"/><path d="M100 226C155 226 164 156 190 156C216 156 225 226 280 226z" style="fill:var(--blue);opacity:.16"/><path d="M196 226C251 226 260 156 286 156C312 156 321 226 376 226z" style="fill:var(--green);opacity:.16"/>
+<g class="sk"><path class="i arr" d="M60 104H430"/><path class="i arr" d="M60 226H430"/><path class="b" d="M150 104C205 104 214 34 240 34C266 34 275 104 330 104"/><path class="g" d="M158 104C213 104 222 34 248 34C274 34 283 104 338 104"/><path class="b" d="M100 226C155 226 164 156 190 156C216 156 225 226 280 226"/><path class="g" d="M196 226C251 226 260 156 286 156C312 156 321 226 376 226"/><path class="i2" d="M190 246V252H286V246"/></g>
+<text class="m fb e" x="196" y="52">HH</text><text class="m fg" x="292" y="52">VV</text><text class="m fb e" x="148" y="176">HH</text><text class="m fg" x="328" y="176">VV</text><text class="t" x="296" y="256">impronta</text>
+<text class="h" x="470" y="44">Con i compensatori</text><text class="t" x="470" y="68">niente dice in quale cristallo è nata la coppia:</text><text class="t" x="470" y="90">le ampiezze si sommano, DD interferisce.</text><text class="h" x="470" y="164">Senza</text><text class="t" x="470" y="188">chi misurasse ritardo e posizione potrebbe dirlo:</text><text class="t" x="470" y="210">l’interferenza cala, anche se nessuno misura.</text></svg>
+<figcaption>Schema. Conta quanto le due impronte si sovrappongono: sovrapposte del tutto danno uno stato puro, separate del tutto una miscela, sovrapposte in parte una via di mezzo.</figcaption></figure>
+<p>È la <span class="gl" data-g="decoerenza">decoerenza</span> del <a href="10-canali.html">capitolo 10</a>, del tipo chiamato <a href="10-canali.html#altri">sfasamento</a>: l’informazione su dove è nata la coppia esiste da qualche parte, e tanto basta. Il modello scritto in aula ha un parametro solo.</p>
+<figure class="fx" data-name="Decoerenza nel laboratorio 2"><div class="fx-tex">\op\rho=\sy{p}{p}\,\sy{f}{\ketbra{\Phi^-}{\Phi^-}}+\sy{q}{(1-p)}\,\sy{m}{\op\rho_0},\qquad\sy{d}{\langle DD|\op\rho|DD\rangle}=p\cdot\sy{z}{0}+(1-p)\cdot\sy{k}{\tfrac14}</div>
+<figcaption>“Una quota di coppie conserva l’interferenza, il resto si comporta come una miscela.”</figcaption>
+<dl><dt data-k="p">$p$</dt><dd>quota di stato intatto: 1 è lo stato puro, 0 la miscela completa. Attenzione, negli <a href="08-riconoscere.html#werner">stati di Werner</a> la stessa lettera era il peso del rumore</dd><dt data-k="f">$\ketbra{\Phi^-}{\Phi^-}$</dt><dd>lo stato di partenza</dd><dt data-k="q">$1-p$</dt><dd>quota che ha perso la relazione di fase</dd><dt data-k="m">$\op\rho_0$</dt><dd>$\frac12\ketbra{HH}{HH}+\frac12\ketbra{VV}{VV}$, la miscela senza interferenza</dd>
+<dt data-k="d">$\langle DD|\op\rho|DD\rangle$</dt><dd>probabilità di una coincidenza $DD$</dd><dt data-k="z">$0$</dt><dd>$|\Phi^-\rangle$ non passa mai il test $DD$</dd><dt data-k="k">$\frac14$</dt><dd>la miscela lo passa una volta su quattro</dd></dl></figure>
+<div class="fix"><span class="lab">Correzione agli appunti</span><p>In un quaderno accanto a $p$ grande c’è scritto “more is mixed”. È il contrario: più $p$ è grande, più lo stato è puro.</p></div>
+<div class="bench" data-w="c23-deco" id="p-deco">
+<h3>Un solo numero contro sei misure</h3>
+<p>Le barre sono le previsioni del modello, i pallini i dati veri. Muovi $p$ e cerca l’accordo.</p>
+<ol class="try">
+<li>Con i compensatori, porta $p$ a 0,78: $DD$ e $RL$ tornano insieme, entro una deviazione standard.</li>
+<li>Passa ai dati senza compensatori. $DD$ vuole $p=0{,}31$, $RL$ vuole $p=0{,}44$: nessun valore li accontenta entrambi. Il modello a un parametro è solo approssimato.</li>
+<li>Guarda $HH$ e $VV$ mentre muovi $p$: non cambiano mai. La decoerenza qui cancella la relazione tra le due possibilità e lascia intatte le possibilità.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: nel modello la concurrence è proprio $p$</summary>
+<p><strong>L’idea.</strong> La matrice ha solo quattro elementi diversi da zero, e tutto si calcola a mano.</p>
+<ol class="steps"><li>$$\op\rho=\tfrac12\begin{pmatrix}1&0&0&-p\\0&0&0&0\\0&0&0&0\\-p&0&0&1\end{pmatrix}$$ $|\Phi^-\rangle\langle\Phi^-|$ ha $-\frac12$ negli angoli, $\op\rho_0$ ha zero: resta $-\frac p2$</li>
+<li>$$\text{autovalori }\ \tfrac{1+p}{2},\ \tfrac{1-p}{2},\ 0,\ 0\quad\Rightarrow\quad\Tr\op\rho^2=\tfrac{1+p^2}{2},\quad F(\Phi^-)=\tfrac{1+p}{2}$$ gli autovettori sono $|\Phi^-\rangle$ e $|\Phi^+\rangle$</li>
+<li>$$\tilde\rho=\op\rho\quad\Rightarrow\quad\lambda_k=\tfrac{1+p}{2},\ \tfrac{1-p}{2},\ 0,\ 0$$ capovolgere i due qubit scambia $HH$ e $VV$ e lascia la matrice com’era. Le radici degli autovalori di $\op\rho\tilde\rho=\op\rho^2$ sono gli autovalori di $\op\rho$</li>
+<li>$$C=\tfrac{1+p}{2}-\tfrac{1-p}{2}=p$$ formula di Wootters</li></ol>
+<p><strong>Con i numeri.</strong> $p=0{,}31$ dà $C=0{,}31$, fedeltà 0,655, purezza 0,548. L’entanglement si annulla solo a $p=0$.</p></details>
+<h3>Con sei misure serve un’ipotesi</h3>
+<p>Per questi due stati sono state fatte solo sei misure, e sei numeri non ne fissano quindici. Il conto si chiude se si assume che, come per lo stato ideale, le medie locali $\avg{X1}$, $\avg{1X}$, $\avg{Y1}$, $\avg{1Y}$ siano nulle. Allora $\avg{XX}=4P_{DD}-1$ e $\avg{YY}=1-4P_{RL}$.</p>
+<div class="table"><table><thead><tr><th>Stato</th><th>$\avg{XX}$</th><th>$\avg{YY}$</th><th>$\avg{ZZ}$</th><th>$F(\Phi^-)$</th><th>Concurrence</th></tr></thead><tbody>
+<tr><td>$|\Phi^-\rangle$</td><td>−0,79</td><td>0,77</td><td>0,97</td><td>0,884 ± 0,006</td><td>0,77 ± 0,01</td></tr><tr><td>Senza compensatori</td><td>−0,31</td><td>0,44</td><td>0,93</td><td>0,67 ± 0,01</td><td>0,34 ± 0,02</td></tr></tbody></table></div>
+<p>Le incertezze valgono dentro l’ipotesi. I due report trovano per l’ultimo stato una concurrence vicina a 0,25, con matrici diverse tra loro che riproducono gli stessi conteggi: sei numeri non bastano a scegliere. Sul punto importante le tre analisi concordano: l’entanglement è molto ridotto, non distrutto.</p>
+<div class="miscon"><span class="lab">Errore comune</span><p><span class="no">Senza compensatori la fedeltà scende sotto 0,5, quindi l’entanglement è sparito.</span> Quella fedeltà, 0,40 e 0,36 nei due report, è calcolata rispetto a $|\Phi^+\rangle$. Lo stato di partenza era $|\Phi^-\rangle$: rispetto a lui le stesse matrici danno 0,57 e 0,61, sopra la <a href="08-riconoscere.html#testimoni">soglia di un mezzo</a> che certifica l’entanglement.</p></div>
+<div class="quiz"><p class="q">Misuri $HH$ 50%, $VV$ 50%, $DD$ 25%, $RL$ 25%. Quale stato descrive questi dati, tra i tre?</p><ul>
+<li>$|\Phi^+\rangle$, perché $HH$ e $VV$ sono perfettamente correlati<span class="why">Quella correlazione ce l’ha anche una miscela. Per $|\Phi^+\rangle$ servirebbe $DD$ al 50%.</span></li>
+<li data-ok>La miscela metà $HH$ e metà $VV$<span class="why">Nessuna interferenza in $DD$ e $RL$: due buste con lo stesso colore dentro. Concurrence zero.</span></li>
+<li>$|\Phi^-\rangle$<span class="why">Per $|\Phi^-\rangle$ le due strade verso $DD$ si cancellano: ci si aspetta 0%.</span></li></ul></div>
+</section>
+
+<section id="cerchio">
+<h2>Due esperimenti, lo stesso numero</h2>
+<p>La matrice densità permette di prevedere qualunque misura, comprese quelle che non abbiamo fatto. Dalla tabella $T$ si calcola il massimo valore CHSH raggiungibile scegliendo al meglio gli angoli (<a href="08-riconoscere.html#regimi">criterio di Horodecki</a>). La nostra $\op\rho_{\text{MLE}}$ prevede</p>
+<div class="key">$S_{\max}=2{,}57\pm0{,}04$</div>
+<p>Due giorni prima, con altre misure e altri angoli, i due report sul <a href="22-lab-bell.html#risultati">laboratorio 1</a> avevano trovato $2{,}54\pm0{,}02$ e $2{,}52\pm0{,}03$, e negli appunti di Mattia c’è 2,57. L’accordo è notevole. Va preso con una cautela: fra le due sedute il banco è stato modificato, quindi non c’è garanzia che lo stato fosse lo stesso.</p>
+<p>Che cosa ha tolto a $|\Phi^+\rangle$ il suo 11%? Le cause plausibili sono queste.</p>
+<div class="table"><table><thead><tr><th>Causa</th><th>Che cosa produce</th><th>Rimedio</th></tr></thead><tbody>
+<tr><td>Compensazione imperfetta</td><td>$\avg{XX}$ e $\avg{YY}$ più deboli di $\avg{ZZ}$: 0,85 e 0,78 contro 0,94</td><td>compensatori, fori e filtri più stretti</td></tr><tr><td>Sbilanciamento fra i cristalli</td><td>$HH$ 1960 contro $VV$ 1823</td><td>HWP sulla pompa</td></tr><tr><td>Zeri delle lamine</td><td>proiezioni un po’ diverse da quelle scritte, come $RH$ e $RV$</td><td>calibrazione più fine</td></tr><tr><td>Fondo e coincidenze casuali</td><td>una parte dei 55 e 56 conteggi in $HV$ e $VH$</td><td>buio, finestra stretta</td></tr><tr><td>Conteggi finiti</td><td>le incertezze della tabella</td><td>acquisizioni più lunghe</td></tr></tbody></table></div>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li>La tomografia caratterizza una sorgente, non una singola coppia. Per due qubit servono 16 proiezioni: 15 numeri della matrice più il totale $N$.</li>
+<li>La QWP rende accessibili le basi circolari. Senza di lei tutte le medie che contengono $Y$ restano ignote.</li>
+<li>Ogni conteggio dà una combinazione di quattro numeri: 1, la media di Alice, quella di Bob, la correlazione.</li>
+<li>L’inversione lineare risolve il sistema, ma per stati quasi puri dà facilmente autovalori negativi: qui −0,056.</li>
+<li>La massima verosimiglianza scrive $\op\rho=\op T^\dagger\op T/\Tr$ e cerca lo stato lecito più compatibile con i dati: autovalori 0,905, 0,095, 0, 0.</li>
+<li>Risultato per $|\Phi^+\rangle$: fedeltà 0,887 ± 0,016, concurrence 0,808 ± 0,032, entropia 0,45 ± 0,05 bit.</li>
+<li>$DD$ e $RL$ distinguono $|\Phi^+\rangle$ (50%), $|\Phi^-\rangle$ (0%) e miscela (25%). Togliendo i compensatori l’interferenza cala e la concurrence scende da 0,77 a circa 0,3.</li>
+</ul>
+<div class="quiz"><p class="q">All’orale ti chiedono: “Perché non usare direttamente il risultato dell’inversione lineare?”. Qual è la risposta migliore?</p><ul>
+<li>Perché non riproduce bene i dati<span class="why">Al contrario, li riproduce esattamente: 16 equazioni e 16 incognite. Il problema è che riproduce anche il rumore.</span></li>
+<li data-ok>Perché può non essere uno stato, e allora entropia e concurrence perdono significato<span class="why">Con un autovalore negativo il logaritmo nell’entropia non è nemmeno definito. La massima verosimiglianza cerca fra le sole matrici positive con traccia 1.</span></li>
+<li>Perché la massima verosimiglianza elimina gli errori sistematici<span class="why">Non può farlo: se una lamina è storta, cerca lo stato più compatibile con misure descritte male.</span></li></ul></div>
+<p class="sources">Fonti. Lezione 23 del 28/05/2026 (testo ufficiale). La teoria della tomografia era stata svolta nella lezione 20. Quaderno di Matteo, pagine 92, 93, 96 e 97 (la pagina 96 porta per errore la data 28/06). Appunti di Mattia, pagine 16 e 17. Guida pratica ai laboratori, parte 2. Conteggi dal foglio Tomography2026.xlsx, rianalizzati per questo capitolo; due report di laboratorio. D. F. V. James, P. G. Kwiat, W. J. Munro, A. G. White, <i>Measurement of qubits</i>, Phys. Rev. A 64, 052312 (2001). W. K. Wootters, <i>Entanglement of formation of an arbitrary state of two qubits</i>, Phys. Rev. Lett. 80, 2245 (1998). J. Řeháček, Z. Hradil, E. Knill, A. I. Lvovsky, <i>Diluted maximum-likelihood algorithm for quantum tomography</i>, Phys. Rev. A 75, 042108 (2007). Sulla distorsione delle stime vicino al bordo: C. Schwemmer e altri, <i>Systematic errors in current quantum state tomography tools</i>, Phys. Rev. Lett. 114, 080403 (2015).</p>
+</section>
+</main>
+</body>
+</html>

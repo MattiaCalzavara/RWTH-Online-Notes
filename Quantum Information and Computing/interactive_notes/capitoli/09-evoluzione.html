@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evoluzione nel tempo | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/data/gloss-09.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/w/09.js"></script>
+</head>
+<body data-ch="09">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 9, lezione 9</p>
+  <h1>Evoluzione nel tempo</h1>
+  <p class="lead">Prepari uno stato, chiudi la scatola e aspetti. Quando la riapri lo stato è cambiato, in un modo che si può calcolare con esattezza. A decidere come è una sola osservabile: l’energia.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>spiegare perché l’equazione di Schrödinger ha quella forma, con la $i$ e con l’energia;</li>
+    <li>far evolvere qualunque stato con una ricetta in quattro mosse;</li>
+    <li>prevedere che cosa fa uno spin in un campo magnetico, compreso il fattore 2 che confonde quasi tutti;</li>
+    <li>scegliere campo e durata per ottenere la porta che vuoi;</li>
+    <li>elencare i postulati della meccanica quantistica per un sistema isolato.</li>
+  </ul>
+</section>
+
+<section id="aspettare">
+<h2>Aspettare è una trasformazione</h2>
+<p>Nel <a href="05-unitarie.html">capitolo 5</a> abbiamo stabilito che cosa può succedere a un sistema isolato quando nessuno lo guarda: una <span class="gl" data-g="unitario">trasformazione unitaria</span>. Isolato vuol dire che non scambia niente con il resto del mondo, né energia né informazione. Le unitarie erano però scatole già pronte. Restava fuori una domanda: da dove vengono?</p>
+<p>Vengono dal tempo. Uno stato lasciato a se stesso cambia da solo, con continuità. Tra un’ora sarà $\op U(1\text{ ora})|\psi\rangle$, tra un secondo $\op U(1\text{ s})|\psi\rangle$. Invece di indovinare $\op U$ per un tempo lungo conviene fare come con una pellicola: guardare due fotogrammi vicini e capire la regola che porta dall’uno all’altro. Se la regola è sempre la stessa, conoscere quella basta a ricostruire tutto il film.</p>
+<p>Alla regola chiediamo tre cose, tutte già giustificate nei capitoli precedenti.</p>
+<ol>
+<li><strong>È lineare.</strong> Una <span class="gl" data-g="sovrapposizione">sovrapposizione</span> evolve pezzo per pezzo, altrimenti l’interferenza non tornerebbe.</li>
+<li><strong>Conserva la lunghezza.</strong> Le probabilità devono sommare a 1 in ogni istante.</li>
+<li><strong>È la stessa oggi e domani.</strong> Il sistema è isolato, quindi niente dall’esterno può cambiarla.</li>
+</ol>
+
+<h3>Un numero solo, per cominciare</h3>
+<p>Prendi una sola ampiezza $z$, cioè una freccia nel piano complesso, lunga 1. In un istante brevissimo $\dd t$ cambia di poco, e il cambiamento è proporzionale sia a $z$ (linearità) sia a $\dd t$:</p>
+$$z(t+\dd t)=z(t)+\lambda\,z(t)\,\dd t .$$
+<p>Il numero complesso $\lambda$ (“lambda”) <em>è</em> la regola. Quali $\lambda$ sono ammessi?</p>
+<figure class="fig"><svg viewBox="0 0 680 262" role="img" aria-label="A sinistra un passo nella direzione della freccia la allunga, a destra un passo perpendicolare la fa girare">
+<g class="sk"><circle class="i2 dash" cx="150" cy="132" r="88"/><path class="b arr" d="M150 132L219.3 77.8"/><path class="r arr" d="M220.9 76.6L255.6 49.5"/><circle class="i2 dash" cx="480" cy="132" r="88"/><path class="b arr" d="M480 132L549.3 77.8"/><path class="g arr" d="M550.6 79.4L577.7 114.1"/><path class="i2" d="M542.3 83.4l5.5 7.1l7.1 -5.5"/></g>
+<text class="m c" x="178" y="106"><tspan class="mi">z</tspan></text><text class="m c" x="508" y="106"><tspan class="mi">z</tspan></text><text class="fr" x="222" y="36">passo lungo <tspan class="mi">z</tspan></text><text class="fg" x="596" y="100">passo</text><text class="fg" x="596" y="119">di traverso</text><text class="h c" x="150" y="250">la freccia si allunga</text><text class="h c" x="480" y="250">la freccia gira</text>
+</svg>
+<figcaption>Un’ampiezza $z$ e il suo piccolo cambiamento. Solo il passo perpendicolare lascia la punta sul cerchio, e girare di 90° è ciò che fa la moltiplicazione per $i$ o per $-i$.</figcaption></figure>
+<div class="bench" data-w="c09-regola" id="p-regola">
+<h3>Trova la regola che non rompe le probabilità</h3>
+<p>A sinistra trascini $\lambda$ nel piano complesso. A destra la freccia $z$ applica la regola istante dopo istante, partendo da 1. Sotto c’è la sua lunghezza al quadrato, che dovrebbe restare 1.</p>
+<ol class="try">
+<li>Parti con $\lambda=0{,}2+0{,}8i$: la spirale si apre. Al tempo 4 le probabilità sommerebbero al 495%.</li>
+<li>Sposta $\lambda$ a sinistra dell’asse verticale. Ora l’ampiezza svanisce, e una parte delle volte non uscirebbe nessuna risposta.</li>
+<li>Cerca i punti in cui la curva sotto resta piatta su 1. Ne trovi molti, e formano una linea.</li>
+</ol></div>
+<p>I $\lambda$ buoni sono quelli sull’asse verticale, senza parte reale. Il motivo è nella soluzione, $z(t)=e^{\lambda t}$: la sua lunghezza al quadrato è $e^{2\lambda_r t}$, con $\lambda_r$ parte reale di $\lambda$, e resta 1 solo se $\lambda_r=0$. Scriviamo allora $\lambda=-i\omega$, con $\omega$ (“omega”) numero reale. L’ampiezza è $z(t)=e^{-i\omega t}$: una lancetta che gira in senso orario di $\omega$ radianti al secondo. Si chiama <span class="gl" data-g="pulsazione">pulsazione</span>, e in un secondo la lancetta fa $\omega/2\pi$ giri.</p>
+<p>Ecco a che cosa serve la $i$. Senza, a un’ampiezza sola non resterebbe che crescere, svanire o stare ferma. Con la $i$ può cambiare restando lunga 1. Il segno meno è invece una convenzione: se tutti usassero il più, ogni lancetta girerebbe al contrario e nessuna previsione cambierebbe.</p>
+
+<h3>Con molte ampiezze</h3>
+<p>Uno stato vero ha più ampiezze, quindi al posto del numero $\lambda$ c’è una matrice. La condizione “$\omega$ è reale” diventa “la matrice ha autovalori reali su una base ortonormale”, cioè è <span class="gl" data-g="hermitiano">hermitiana</span>. La regola del passo è</p>
+$$|\psi(t+\dd t)\rangle=|\psi(t)\rangle-i\,\op K\,|\psi(t)\rangle\,\dd t,\qquad \op K=\op K^\dagger .$$
+<details class="proof"><summary><span>Dimostrazione: se la lunghezza si conserva, la regola del passo è $-i$ per un operatore hermitiano</span></summary>
+<p><strong>L’idea.</strong> Scriviamo il passo più generale possibile e imponiamo che la lunghezza dopo sia uguale a quella prima. I termini con $\dd t^2$ si trascurano: se $\dd t$ è un millesimo, $\dd t^2$ è un milionesimo.</p>
+<ol class="steps">
+<li>$$|\psi(t+\dd t)\rangle=(\id+\op G\,\dd t)\,|\psi(t)\rangle$$ il passo lineare più generale. $\op G$ è una matrice qualunque, che non dipende da $t$</li>
+<li>$$\langle\psi(t+\dd t)|\psi(t+\dd t)\rangle=\langle\psi|(\id+\op G^\dagger\dd t)(\id+\op G\,\dd t)|\psi\rangle$$ si forma la lunghezza al quadrato. Il bra porta l’aggiunto</li>
+<li>$$=\langle\psi|\psi\rangle+\langle\psi|(\op G^\dagger+\op G)|\psi\rangle\,\dd t+\dots$$ si aprono le parentesi. I puntini sono il termine in $\dd t^2$</li>
+<li>$$\langle\psi|(\op G^\dagger+\op G)|\psi\rangle=0\ \text{ per ogni }|\psi\rangle\ \Rightarrow\ \op G^\dagger=-\op G$$ la lunghezza non deve cambiare. Una matrice hermitiana con valor medio nullo su ogni stato è la matrice nulla (<a href="05-unitarie.html#lunghezze">capitolo 5</a>)</li>
+<li>$$\op K=i\,\op G\ \Rightarrow\ \op K^\dagger=-i\,\op G^\dagger=i\,\op G=\op K$$ basta togliere una $i$, e quello che resta è hermitiano. Quindi $\op G=-i\op K$</li>
+</ol>
+<p><strong>Con i numeri.</strong> Prendi $\op G=\begin{pmatrix}0&amp;-1\\1&amp;0\end{pmatrix}$. Il suo aggiunto è $-\op G$, quindi è ammessa. $\op K=i\op G=\begin{pmatrix}0&amp;-i\\i&amp;0\end{pmatrix}=\op\sigma_y$, che è hermitiana. Invece $\op G=\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}$ non va bene: applicata a $|+\rangle$ lo allunga e basta.</p>
+</details>
+</section>
+
+<section id="schrodinger">
+<h2>Chi decide la velocità: l’energia</h2>
+<p>Gli operatori hermitiani li conosciamo dal <a href="03-osservabili.html#osservabile">capitolo 3</a>: sono le <span class="gl" data-g="osservabile">osservabili</span>. Quindi c’è un’osservabile speciale, $\op K$, che fa scorrere il tempo. I suoi autovalori sono velocità di rotazione, in radianti al secondo. Quale grandezza fisica è?</p>
+<p>Tre indizi portano dalla stessa parte.</p>
+<ul>
+<li><strong>La luce.</strong> Un <span class="gl" data-g="fotone">fotone</span> che oscilla $\nu$ volte al secondo ha energia $h\nu$ (<a href="01-crepe.html#fotoelettrico">capitolo 1</a>). Energia e frequenza sono la stessa cosa, a parte una costante.</li>
+<li><strong>La meccanica classica.</strong> Anche lì, se sai scrivere l’energia in funzione di posizione e quantità di moto, da quella funzione ricavi tutto il movimento. È la formulazione di Hamilton, dell’Ottocento.</li>
+<li><strong>La conservazione.</strong> Se la regola non cambia nel tempo, c’è una quantità che si conserva, ed è proprio la media di $\op K$ (lo dimostriamo <a href="#energia">più avanti</a>). In fisica la quantità che si conserva perché le leggi non cambiano nel tempo si chiama energia.</li>
+</ul>
+<p>Sono indizi, non una dimostrazione. Che $\op K$ sia l’energia è un <em>postulato</em>: Erwin Schrödinger lo propose nel 1926 e gli esperimenti lo confermano da un secolo. Per passare dai joule ai radianti al secondo serve una costante di conversione, la <span class="gl" data-g="hbar">costante di Planck ridotta</span> $\hbar=\frac{h}{2\pi}=1{,}0546\cdot10^{-34}\ \mathrm{J\,s}$ (si legge “acca tagliato”). Quindi $\op K=\op H/\hbar$. Portando $|\psi(t)\rangle$ a sinistra nella regola del passo e dividendo per $\dd t$ si ottiene l’equazione del capitolo.</p>
+
+<figure class="fx" data-name="Equazione di Schrödinger">
+<div class="fx-tex">\sy{i}{i}\,\sy{h}{\hbar}\,\sy{d}{\frac{\dd}{\dd t}}\,\sy{psi}{|\psi(t)\rangle}=\sy{H}{\op H}\,|\psi(t)\rangle</div>
+<figcaption>“L’energia dice allo stato come cambiare, adesso.”</figcaption>
+<dl>
+<dt data-k="i">$i$</dt><dd>l’unità immaginaria. Rende il cambiamento perpendicolare allo stato: rotazione, non crescita</dd>
+<dt data-k="h">$\hbar$</dt><dd>costante di Planck ridotta. Converte un’energia in una velocità di rotazione</dd>
+<dt data-k="d">$\frac{\dd}{\dd t}$</dt><dd>quanto cambia lo stato, diviso per il tempo in cui cambia. Negli appunti è scritta con $\partial$: qui è lo stesso</dd>
+<dt data-k="psi">$|\psi(t)\rangle$</dt><dd>lo stato del sistema all’istante $t$: una freccia che si muove</dd>
+<dt data-k="H">$\op H$</dt><dd>l’Hamiltoniana, cioè l’osservabile energia, scritta come matrice</dd>
+</dl></figure>
+
+<p>L’operatore $\op H$ si chiama <strong><span class="gl" data-g="hamiltoniana">Hamiltoniana</span></strong> (<i>Hamiltonian</i>). In fisica classica è l’energia totale, cinetica più potenziale. Qui è un’osservabile come le altre: gli autovalori $E_n$ sono le energie che puoi trovare misurando, gli autovettori $|E_n\rangle$ sono gli stati in cui l’energia è definita. Ha in più il compito di guidare l’evoluzione. Attenzione alle tre acca: $\op H$ con il cappuccio è l’energia, $H$ senza cappuccio è la porta di Hadamard, $|H\rangle$ è la polarizzazione orizzontale.</p>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>L’Hamiltoniana è la manopola di un giradischi. Stabilisce attorno a quale perno si gira e quanto in fretta. L’operatore $\op U(t)$ è il giro già compiuto dopo un tempo $t$. Per sapere dove si trova un punto del disco servono la manopola, il tempo trascorso e la posizione di partenza, nient’altro.</p></div>
+<p>“Nient’altro” è un fatto importante. L’<strong><span class="gl" data-g="schrodinger">equazione di Schrödinger</span></strong> contiene solo la derivata prima, quindi lo stato di adesso determina lo stato a ogni istante futuro (e passato). L’evoluzione di un sistema isolato è completamente deterministica. Il caso entra in scena soltanto con la misura.</p>
+
+<h3>Un’Hamiltoniana concreta: lo spin in un campo magnetico</h3>
+<p>Uno <span class="gl" data-g="spin">spin</span> si comporta come una minuscola calamita, e una calamita in un campo magnetico ha un’energia che dipende da come è orientata. Per un elettrone, con il campo nella direzione $\hat n$, misurare l’energia dà solo due risultati, uno con lo spin lungo il campo e uno con lo spin opposto. Dal <a href="03-osservabili.html#generico">capitolo 3</a> sappiamo come si scrive un’osservabile così:</p>
+$$\op H=B_0\;\hat n\cdot\vec\sigma,\qquad\text{per esempio}\quad\op H=B_0\,\op\sigma_x\ \text{ con il campo lungo }x .$$
+<figure class="fig"><svg viewBox="0 0 680 276" role="img" aria-label="Due rette che si aprono dallo stesso punto: le due energie dello spin crescono in versi opposti con il campo magnetico">
+<g class="sk"><path class="i2 arr" d="M96 140H460"/><path class="i2 arr" d="M96 258V20"/><path class="b" d="M96 140L426 44.0"/><path class="r" d="M96 140L426 236.0"/><path class="i2 dash" d="M346 228.7V51.3"/><path class="g arr" d="M346 140.0V71.3"/><path class="g arr" d="M346 140.0V208.7"/><path class="i2 arr" d="M480 68V24"/><path class="b arr" d="M504 64V28"/><path class="i2 arr" d="M480 256V212"/><path class="r arr" d="M504 216V252"/></g>
+<text class="t" x="422" y="162">campo <tspan class="mi">B</tspan></text><text class="t e" x="86" y="30">energia</text><text class="m e" x="86" y="146">0</text><text class="m fg" x="355" y="118">2<tspan class="mi">B</tspan>₀</text><text class="m fb e" x="414" y="30">+<tspan class="mi">B</tspan>₀</text><text class="m fr e" x="414" y="262">−<tspan class="mi">B</tspan>₀</text><text class="" x="520" y="40">spin come il campo</text><text class="t" x="520" y="60">costa di più</text><text class="" x="520" y="232">spin opposto</text><text class="t" x="520" y="252">costa di meno</text>
+</svg>
+<figcaption>I due valori possibili dell’energia di un elettrone in un campo magnetico. Senza campo coincidono, con il campo si separano in proporzione alla sua intensità. L’elettrone ha carica negativa, perciò la sua calamita punta al contrario dello spin: è per questo che lo spin parallelo al campo costa di più.</figcaption></figure>
+<p>Come a lezione, $B_0$ è un’<em>energia</em>, proporzionale all’intensità $B$ del campo: $B_0=\frac{g\mu_B}{2}B$. Qui $\mu_B=9{,}274\cdot10^{-24}$ J/T è il magnetone di Bohr, la forza della calamita elementare, e $g\approx2{,}0023$ è un numero tipico dell’elettrone. In un campo di 1 tesla $B_0=9{,}28\cdot10^{-24}$ J, cioè 58 milionesimi di elettronvolt.</p>
+<p>Lo spin immerso nel campo si può ancora considerare isolato. Il magnete entra nei conti solo come un numero e una direzione dentro $\op H$: è talmente grande che lo spin non lo modifica, e nel magnete non resta traccia di che cosa ha fatto lo spin.</p>
+
+<details class="proof"><summary>Approfondimento: la stessa equazione per una particella nello spazio</summary>
+<p><strong>L’idea.</strong> Per un qubit lo stato ha due ampiezze. Per una particella ne ha una per ogni punto $\vec x$ dello spazio: è la <em>funzione d’onda</em> $\psi(\vec x,t)$, e lo spazio degli stati ha dimensione infinita. L’equazione resta la stessa, cambia solo l’Hamiltoniana. È il riquadro in fondo alla pagina di Matteo.</p>
+$$i\hbar\frac{\partial}{\partial t}\psi(\vec x,t)=\Bigl(-\frac{\hbar^2\nabla^2}{2m}+\mathcal U(\vec x)\Bigr)\psi(\vec x,t)$$
+<ol class="steps">
+<li>$$H_\text{classica}=\frac{\vec p^{\,2}}{2m}+\mathcal U(\vec x)$$ energia cinetica più potenziale di una particella di massa $m$ e quantità di moto $\vec p$. La lettera $\mathcal U$ qui è un’energia, non un operatore unitario</li>
+<li>$$\vec p\ \to\ -i\hbar\vec\nabla\quad\Rightarrow\quad\frac{\vec p^{\,2}}{2m}\ \to\ -\frac{\hbar^2\nabla^2}{2m}$$ la quantità di moto diventa un operatore: la derivata rispetto alla posizione. $\nabla^2$ è la somma delle derivate seconde lungo i tre assi</li>
+<li>$$\psi=e^{\frac i\hbar(px-Et)}\ \Rightarrow\ i\hbar\,\partial_t\psi=E\,\psi,\quad-\tfrac{\hbar^2}{2m}\,\partial_x^2\psi=\tfrac{p^2}{2m}\psi$$ controllo con un’onda regolare in una dimensione e $\mathcal U$ costante</li>
+<li>$$E=\frac{p^2}{2m}+\mathcal U$$ l’equazione è soddisfatta proprio quando l’energia è quella giusta</li>
+</ol>
+<p>Negli appunti di Mattia il termine classico è $\vec p/2m$: manca il quadrato. In questo corso useremo solo sistemi con un numero finito di ampiezze, quindi matrici.</p>
+</details>
+</section>
+
+<section id="soluzione">
+<h2>La soluzione: tanti passi, un esponenziale</h2>
+<p>Ripetere infinite volte un passo infinitesimo è quello che fa l’esponenziale. Lo hai visto nel <a href="05-unitarie.html#esponenziale">capitolo 5</a>, dove il generatore si chiamava $\op A$. Ora sappiamo che cos’è: $\op A=-\op Ht/\hbar$. Se $\op H$ non dipende dal tempo la soluzione è questa.</p>
+
+<figure class="fx" data-name="Operatore di evoluzione">
+<div class="fx-tex">|\psi(t)\rangle=\sy{U}{\op U(t)}\,\sy{p0}{|\psi_0\rangle},\qquad \op U(t)=\sy{e}{e}^{\sy{m}{-}\sy{ih}{\frac i\hbar}\,\sy{H}{\op H}\,\sy{t}{t}}</div>
+<figcaption>“Lo stato dopo un tempo $t$ è quello iniziale, girato dall’energia per un tempo $t$.”</figcaption>
+<dl>
+<dt data-k="p0">$|\psi_0\rangle$</dt><dd>lo stato iniziale, cioè $|\psi(0)\rangle$</dd>
+<dt data-k="U">$\op U(t)$</dt><dd>operatore di evoluzione (<i>evolution operator</i>): è unitario. Negli appunti è scritto $\op U_H(t)$, per ricordare da quale Hamiltoniana viene</dd>
+<dt data-k="e">$e$</dt><dd>esponenziale di una matrice, definito dalla serie $\id+\op M+\frac{\op M^2}{2}+\dots$</dd>
+<dt data-k="m">$-$</dt><dd>la convenzione che fa girare le lancette in senso orario</dd>
+<dt data-k="ih">$\frac i\hbar$</dt><dd>la $i$ trasforma la crescita in rotazione, $\hbar$ trasforma i joule in radianti al secondo</dd>
+<dt data-k="H">$\op H$</dt><dd>l’Hamiltoniana, costante nel tempo</dd>
+<dt data-k="t">$t$</dt><dd>il tempo trascorso. L’esponente è un numero puro: energia per tempo diviso $\hbar$</dd>
+</dl></figure>
+
+<details class="proof"><summary>Dimostrazione: è la soluzione, è l’unica, ed è unitaria</summary>
+<p><strong>L’idea.</strong> Derivare un esponenziale fa scendere l’esponente. Quello che scende è proprio ciò che l’equazione chiede.</p>
+<ol class="steps">
+<li>$$\frac{\dd}{\dd t}\sum_{k=0}^\infty\frac{1}{k!}\Bigl(-\frac{it}{\hbar}\Bigr)^k\op H^k=-\frac i\hbar\op H\sum_{k=1}^\infty\frac{1}{(k-1)!}\Bigl(-\frac{it}{\hbar}\Bigr)^{k-1}\op H^{k-1}$$ si deriva la serie termine per termine: $\frac{\dd}{\dd t}t^k=k\,t^{k-1}$, e $\frac{k}{k!}=\frac1{(k-1)!}$. La serie a destra è di nuovo l’esponenziale</li>
+<li>$$i\hbar\frac{\dd}{\dd t}\op U(t)|\psi_0\rangle=\op H\,\op U(t)|\psi_0\rangle,\qquad\op U(0)=\id$$ si moltiplica per $i\hbar$ e si usa $i\cdot(-i)=1$. Equazione e stato iniziale sono a posto</li>
+<li>$$\op U(t)^\dagger=e^{+\frac i\hbar\op H^\dagger t}=e^{+\frac i\hbar\op Ht}$$ aggiunto della serie, con $\op H^\dagger=\op H$</li>
+<li>$$\op U(t)^\dagger\op U(t)=e^{\frac i\hbar\op Ht-\frac i\hbar\op Ht}=\id$$ gli esponenti si sommano perché $\op H$ commuta con se stesso. Dunque $\op U(t)$ è unitario</li>
+<li>$$\frac{\dd}{\dd t}\bigl(\op U^\dagger|\phi(t)\rangle\bigr)=\tfrac i\hbar\op H\,\op U^\dagger|\phi\rangle+\op U^\dagger\bigl(-\tfrac i\hbar\op H\bigr)|\phi\rangle=0$$ se $|\phi(t)\rangle$ è un’altra soluzione, $\op U^\dagger|\phi(t)\rangle$ non cambia mai, quindi vale sempre $|\psi_0\rangle$. Ne segue $|\phi(t)\rangle=\op U(t)|\psi_0\rangle$: la soluzione è una sola</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per $\op H=B_0\op\sigma_z$, che è diagonale, si mette all’esponente ogni elemento della diagonale: $\op U(t)=\begin{pmatrix}e^{-iB_0t/\hbar}&amp;0\\0&amp;e^{+iB_0t/\hbar}\end{pmatrix}$. Con $B_0t/\hbar=\frac\pi2$ viene $\begin{pmatrix}-i&amp;0\\0&amp;i\end{pmatrix}=-i\,\op\sigma_z$, la porta $Z$ con una fase globale.</p>
+</details>
+
+<p>Hermitiana l’energia, unitaria l’evoluzione: sono la stessa affermazione. Da qui tre conseguenze.</p>
+<ul>
+<li><strong>I tempi si sommano.</strong> $\op U(t+s)=\op U(t)\,\op U(s)$: aspettare 3 secondi e poi altri 2 è aspettarne 5.</li>
+<li><strong>Si può tornare indietro.</strong> $\op U(t)^\dagger=\op U(-t)$. In pratica si inverte il segno di $\op H$, per esempio rovesciando il campo, e si aspetta lo stesso tempo.</li>
+<li><strong>Le somiglianze si conservano.</strong> Se due stati partono con $|\langle\varphi|\psi\rangle|^2=0{,}75$, restano a $0{,}75$ per sempre. Nessuna attesa rende più distinguibili due stati, un limite che nel <a href="12-qkd.html">capitolo 12</a> diventerà il teorema di no-cloning.</li>
+</ul>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">L’esponenziale di una matrice si fa elemento per elemento.</span> Funziona solo se la matrice è diagonale. Con $\op\sigma_x$ otterresti $\begin{pmatrix}1&amp;e^{-i\varphi}\\e^{-i\varphi}&amp;1\end{pmatrix}$, perché $e^0=1$: le colonne sono lunghe $\sqrt2$, quindi non è unitaria. Il risultato corretto è $\begin{pmatrix}\cos\varphi&amp;-i\sin\varphi\\-i\sin\varphi&amp;\cos\varphi\end{pmatrix}$.</p></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>In entrambi i quaderni compare anche $|\psi(t)\rangle=e^{-\frac i\hbar\int_0^t\op H(t')\dd t'}|\psi_0\rangle$ per un’Hamiltoniana che cambia nel tempo. Vale solo se le Hamiltoniane di istanti diversi commutano tra loro, per esempio se cambia l’intensità del campo ma non la direzione. Il testo ufficiale della lezione cita soltanto il caso costante, ed è corretto.</p></div>
+<details class="proof"><summary>Approfondimento: che cosa succede quando l’Hamiltoniana cambia nel tempo</summary>
+<p><strong>L’idea.</strong> Si divide il tempo in fettine in cui $\op H$ è quasi costante e si applicano le evoluzioni in fila, dalla prima all’ultima. L’ordine conta, e l’integrale lo cancella.</p>
+<ol class="steps">
+<li>$$\op U=e^{-\frac i\hbar\op H(t_N)\Delta t}\cdots e^{-\frac i\hbar\op H(t_2)\Delta t}\,e^{-\frac i\hbar\op H(t_1)\Delta t}$$ la fettina che agisce per prima sta a destra, vicino allo stato</li>
+<li>$$e^{\op A}e^{\op B}=e^{\op A+\op B}\quad\text{se }[\op A,\op B]=0$$ solo quando le fettine commutano gli esponenti si possono sommare. In quel caso la somma diventa l’integrale scritto negli appunti</li>
+<li>$$\op U=\mathcal T\exp\Bigl(-\frac i\hbar\int_0^t\op H(t')\,\dd t'\Bigr)$$ in generale si scrive così. $\mathcal T$ è l’<em>ordinamento temporale</em> (<i>time ordering</i>), e ricorda che i prodotti del passo 1 vanno tenuti in ordine</li>
+</ol>
+<p><strong>Con i numeri.</strong> Con $\hbar=1$, parti da $|0\rangle$, accendi $\op\sigma_x$ per un’unità di tempo e poi $\op\sigma_z$ per un’altra. Il conto giusto dà $P_0=\cos^2 1=0{,}292$. La formula con l’integrale darebbe $e^{-i(\op\sigma_x+\op\sigma_z)}$ e $P_0=0{,}512$.</p>
+</details>
+</section>
+
+<section id="stazionari">
+<h2>Un’energia sola: lo stato che non cambia</h2>
+<p>Come si calcola in pratica $e^{-\frac i\hbar\op Ht}|\psi_0\rangle$? Conviene cominciare dal caso in cui è facile: lo stato iniziale è un autovettore dell’energia, $\op H|E_n\rangle=E_n|E_n\rangle$. Applicare $\op H$ due volte moltiplica per $E_n^2$, tre volte per $E_n^3$. Quindi in qualunque funzione di $\op H$ costruita con le sue potenze si mette l’autovalore al posto dell’operatore:</p>
+$$e^{-\frac i\hbar\op Ht}\,|E_n\rangle=e^{-\frac i\hbar E_nt}\,|E_n\rangle .$$
+<details class="proof"><summary>Dimostrazione: al posto dell’operatore si mette l’autovalore</summary>
+<p><strong>L’idea.</strong> La serie dell’esponenziale contiene solo potenze di $\op H$, e ogni potenza su un autovettore è un numero.</p>
+<ol class="steps">
+<li>$$\op H^k|E_n\rangle=\op H^{k-1}E_n|E_n\rangle=\dots=E_n^k|E_n\rangle$$ si applica $\op H$ una volta alla volta, e ogni volta esce un fattore $E_n$</li>
+<li>$$e^{-\frac i\hbar\op Ht}|E_n\rangle=\sum_{k=0}^\infty\frac{1}{k!}\Bigl(-\frac{it}\hbar\Bigr)^k\op H^k|E_n\rangle$$ definizione di esponenziale</li>
+<li>$$=\Bigl(\sum_{k=0}^\infty\frac{1}{k!}\Bigl(-\frac{it}\hbar\Bigr)^kE_n^k\Bigr)|E_n\rangle=e^{-\frac i\hbar E_nt}|E_n\rangle$$ la serie tra parentesi è quella dell’esponenziale di un numero</li>
+</ol>
+<p>In entrambi i quaderni, in questo passaggio, alla parentesi elevata alla $k$ manca il tempo: è $\bigl(-\frac{it}{\hbar}\bigr)^k$, non $\bigl(-\frac i\hbar\bigr)^k$. Lo stesso ragionamento vale per ogni funzione che si scrive come serie di potenze: $f(\op A)|a\rangle=f(a)|a\rangle$, la regola annotata da Mattia.</p>
+<p><strong>Con i numeri.</strong> $\op\sigma_x|-\rangle=-|-\rangle$, quindi $e^{-i\frac\pi4\op\sigma_x}|-\rangle=e^{+i\frac\pi4}|-\rangle$: stesso stato, fase di 45°.</p>
+</details>
+<p>Il numero $e^{-\frac i\hbar E_nt}$ ha modulo 1 e moltiplica tutto lo stato: è una <span class="gl" data-g="fase-globale">fase globale</span>. Nessuna misura può vederla. Gli autostati dell’energia sono quindi <strong><span class="gl" data-g="stazionario">stati stazionari</span></strong> (<i>stationary states</i>): preparane uno, torna tra un anno, e ogni misura darà le stesse probabilità di oggi.</p>
+<div class="aula"><span class="lab">In aula</span>
+<p>Nel quaderno di Matteo si legge “Energy eigenstate do not evolve over time (in isolated system)”, e nella pagina prima: “they are stable because it is a global phase”. Mattia aggiunge “constant of motion”. La parentesi sul sistema isolato è essenziale: tra poco si vede perché.</p></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Uno stato stazionario è immobile, l’energia non fa niente.</span> La lancetta gira, e più l’energia è alta più gira in fretta. Solo che una lancetta sola non ha niente con cui confrontarsi: è come un orologio di cui nessuno conosce l’ora zero. Per vedere il tempo ne servono due.</p></div>
+</section>
+
+<section id="due-energie">
+<h2>Due energie: si vede la differenza</h2>
+<p>Gli autovettori di un’osservabile formano una base ortonormale. Quindi <em>ogni</em> stato iniziale è una combinazione di stati a energia definita. L’evoluzione è lineare e agisce su ciascun pezzo separatamente:</p>
+
+<figure class="fx" data-name="Evoluzione nella base dell’energia">
+<div class="fx-tex">|\psi(t)\rangle=\sy{s}{\sum_{n=0}^{d-1}}\sy{c}{c_n}\,\sy{f}{e^{-i\sy{w}{\omega_n}t}}\,\sy{E}{|E_n\rangle},\qquad \sy{cd}{c_n=\langle E_n|\psi_0\rangle},\qquad\sy{wd}{\omega_n=\frac{E_n}{\hbar}}</div>
+<figcaption>“Scomponi lo stato in pezzi a energia definita e fai girare ogni pezzo alla sua velocità.”</figcaption>
+<dl>
+<dt data-k="s">$\sum_{n=0}^{d-1}$</dt><dd>somma sui livelli di energia. Un sistema di dimensione $d$ ne ha $d$, un qubit ne ha due</dd>
+<dt data-k="c">$c_n$</dt><dd>quanto pesa il livello $n$ nello stato iniziale. Non cambia nel tempo</dd>
+<dt data-k="f">$e^{-i\omega_nt}$</dt><dd>la lancetta del livello $n$: lunga 1, gira in senso orario</dd>
+<dt data-k="w">$\omega_n$</dt><dd>la velocità della lancetta, in radianti al secondo</dd>
+<dt data-k="E">$|E_n\rangle$</dt><dd>stato con energia definita $E_n$: autovettore di $\op H$</dd>
+<dt data-k="cd">$\langle E_n|\psi_0\rangle$</dt><dd>come si trova $c_n$: chiedi allo stato iniziale quanto somiglia a $|E_n\rangle$</dd>
+<dt data-k="wd">$\frac{E_n}\hbar$</dt><dd>più energia, lancetta più veloce</dd>
+</dl></figure>
+
+<div class="key">Ricetta in quattro mosse: (1) trova autovalori e autovettori di $\op H$; (2) scrivi $|\psi_0\rangle$ in quella base; (3) metti $e^{-iE_nt/\hbar}$ davanti a ogni pezzo; (4) torna nella base che ti serve.</div>
+<p>A lezione è stato detto così: trovare gli autostati dell’energia <em>è</em> risolvere l’equazione di Schrödinger. La fatica sta tutta nella prima mossa.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 226" role="img" aria-label="A sinistra tre istanti di un orologio solo, a destra tre istanti di due lancette che girano a velocità diverse e si allontanano">
+<g class="sk"><circle class="i" cx="74" cy="104" r="48"/><path class="b arr" d="M74 104L74.0 62.7"/><circle class="i" cx="204" cy="104" r="48"/><path class="b arr" d="M204 104L235.6 77.5"/><circle class="i" cx="334" cy="104" r="48"/><path class="b arr" d="M334 104L374.7 111.2"/><circle class="i" cx="556" cy="104" r="48"/><path class="b arr" d="M553.5 104V62.7"/><path class="r arr" d="M558.5 104V62.7"/><circle class="i" cx="696" cy="104" r="48"/><path class="fg" style="opacity:.22" d="M696 104L707.5 84.1A23 23 0 0 1 718.9 102.0Z"/><path class="g" d="M707.5 84.1A23 23 0 0 1 718.9 102.0"/><path class="b arr" d="M696 104L716.6 68.3"/><path class="r arr" d="M696 104L737.1 100.4"/><circle class="i" cx="836" cy="104" r="48"/><path class="fg" style="opacity:.22" d="M836 104L855.9 92.5A23 23 0 0 1 840.0 126.7Z"/><path class="g" d="M855.9 92.5A23 23 0 0 1 840.0 126.7"/><path class="b arr" d="M836 104L871.7 83.4"/><path class="r arr" d="M836 104L843.2 144.7"/><path class="i2" d="M446 20V206"/></g>
+<text class="fg" x="731" y="58">55°</text><text class="fg" x="871" y="58">110°</text><text class="t c" x="74" y="180">adesso</text><text class="t c" x="556" y="180">adesso</text><text class="t c" x="204" y="180">dopo un po’</text><text class="t c" x="696" y="180">dopo un po’</text><text class="t c" x="334" y="180">più tardi</text><text class="t c" x="836" y="180">più tardi</text><text class="h c" x="204" y="30">Una sola energia</text><text class="h c" x="696" y="30">Due energie insieme</text><text class="c" x="204" y="212">nessun riferimento: fase globale</text><text class="fg c" x="696" y="212">l’angolo tra le lancette cresce: si vede</text>
+</svg>
+<figcaption>Le lancette girano in senso orario, tanto più in fretta quanto più l’energia è alta. Una lancetta sola non ha niente con cui confrontarsi. Con due, l’angolo verde è una fase relativa, e una misura adatta lo rivela.</figcaption></figure>
+<p>Con due soli livelli raccogliamo la prima lancetta:</p>
+$$|\psi(t)\rangle=e^{-i\omega_0t}\Bigl(c_0|E_0\rangle+c_1\,e^{-i(\omega_1-\omega_0)t}|E_1\rangle\Bigr).$$
+<p>Fuori dalla parentesi c’è una fase globale, da buttare. Dentro resta una <span class="gl" data-g="fase-relativa">fase relativa</span> che cresce con velocità $\omega_1-\omega_0$. È quella che cambia lo stato. <mark>Nell’evoluzione le singole energie non lasciano traccia: contano solo le loro differenze.</mark></p>
+
+<div class="bench" data-w="c09-orologi" id="p-orologi">
+<h3>Gli orologi dell’energia</h3>
+<p>Ogni disco è l’ampiezza $c_ne^{-i\omega_nt}$ di un livello, tutti con lo stesso peso. Il disco a destra mostra soltanto l’angolo tra le lancette. Il grafico dice quanto lo stato somiglia a quello di partenza: puoi trascinarci sopra il tempo.</p>
+<ol class="try">
+<li>Scegli “una” energia e fai scorrere il tempo. La lancetta gira, la somiglianza resta 1.</li>
+<li>Con “due” energie, alzale entrambe. Le lancette corrono di più, la curva non si sposta. Poi allontana $E_1$ da $E_0$: la curva si stringe.</li>
+<li>Con tre energie 0, 1 e 1,5 lo stato torna esatto dopo 2 giri. Con 0, 1 e $\sqrt2$ non torna mai: dopo 12 giri arriva a 0,9924, dopo 29 a 0,9987.</li>
+</ol></div>
+
+<h3>Il salto ha una frequenza</h3>
+<p>Quando un atomo scende dal livello $E_m$ al livello $E_n$ emette un fotone, e l’energia del fotone è quella persa dall’atomo:</p>
+<figure class="fx" data-name="Frequenza di un salto di energia">
+<div class="fx-tex">\sy{h}{\hbar}\,\sy{w}{\omega_{mn}}=\sy{m}{E_m}\sy{me}{-}\sy{n}{E_n}</div>
+<figcaption>“La luce emessa oscilla al ritmo della differenza tra due livelli.”</figcaption>
+<dl>
+<dt data-k="h">$\hbar$</dt><dd>costante di Planck ridotta</dd>
+<dt data-k="w">$\omega_{mn}$</dt><dd>pulsazione della luce, in radianti al secondo. La frequenza in hertz è $\nu=\omega_{mn}/2\pi$</dd>
+<dt data-k="m">$E_m$</dt><dd>energia del livello di partenza, il più alto</dd>
+<dt data-k="me">$-$</dt><dd>conta solo la distanza. Se sposti lo zero dell’energia, i due valori cambiano insieme e la differenza no</dd>
+<dt data-k="n">$E_n$</dt><dd>energia del livello di arrivo</dd>
+</dl></figure>
+<figure class="fig"><svg viewBox="0 0 680 274" role="img" aria-label="Due schemi di livelli con lo stesso intervallo e lo zero in posizione diversa: il fotone emesso è lo stesso">
+<g class="sk"><path class="i2 arr" d="M60 232V26"/><path class="b" d="M94 196H210"/><path class="r" d="M94 104H210"/><path class="i arr" d="M140 108V190"/><path class="i2" d="M54 226H66"/><path class="g arr" d="M168.0 150.0L169.6 146.1L171.2 143.5L172.8 143.2L174.4 145.1L176.0 148.8L177.6 152.9L179.2 156.0L180.9 157.0L182.5 155.6L184.1 152.4L185.7 148.3L187.3 144.8L188.9 143.1L190.5 143.7L192.1 146.6L193.7 150.6L195.3 154.4L196.9 156.7L198.5 156.7L200.1 154.4L201.8 150.6L203.4 146.6L205.0 143.8L206.6 143.0L208.2 144.7L209.8 148.2L211.4 152.3L213.0 155.6L214.6 157.0L216.2 156.0L217.8 153.0L219.4 148.9L221.0 145.2L222.6 143.2L224.2 143.5L225.9 146.0L227.5 149.9L229.1 153.8L230.7 156.5L232.3 156.9L233.9 154.9L235.5 151.3L237.1 147.2L238.7 144.1L240.3 143.0L241.9 144.3L243.5 147.6L245.1 151.6L246.8 155.2L248.4 156.9L250.0 156.3L251.6 153.5L253.2 149.5L254.8 145.7L256.4 143.3L258.0 143.3L272 150"/><path class="i2 arr" d="M390 232V26"/><path class="b" d="M424 146H540"/><path class="r" d="M424 54H540"/><path class="i arr" d="M470 58V140"/><path class="i2" d="M384 226H396"/><path class="g arr" d="M498.0 100.0L499.6 96.1L501.2 93.5L502.8 93.2L504.4 95.1L506.0 98.8L507.6 102.9L509.2 106.0L510.9 107.0L512.5 105.6L514.1 102.4L515.7 98.3L517.3 94.8L518.9 93.1L520.5 93.7L522.1 96.6L523.7 100.6L525.3 104.4L526.9 106.7L528.5 106.7L530.1 104.4L531.8 100.6L533.4 96.6L535.0 93.8L536.6 93.0L538.2 94.7L539.8 98.2L541.4 102.3L543.0 105.6L544.6 107.0L546.2 106.0L547.8 103.0L549.4 98.9L551.0 95.2L552.6 93.2L554.2 93.5L555.9 96.0L557.5 99.9L559.1 103.8L560.7 106.5L562.3 106.9L563.9 104.9L565.5 101.3L567.1 97.2L568.7 94.1L570.3 93.0L571.9 94.3L573.5 97.6L575.1 101.6L576.8 105.2L578.4 106.9L580.0 106.3L581.6 103.5L583.2 99.5L584.8 95.7L586.4 93.3L588.0 93.3L602 100"/></g>
+<text class="m fb" x="216" y="202"><tspan class="mi">E</tspan>₀</text><text class="m fr" x="216" y="110"><tspan class="mi">E</tspan>₁</text><text class="fg" x="282" y="156"><tspan class="mi">ħω</tspan></text><text class="t e" x="50" y="231">0</text><text class="m fb" x="546" y="152"><tspan class="mi">E</tspan>₀</text><text class="m fr" x="546" y="60"><tspan class="mi">E</tspan>₁</text><text class="fg" x="612" y="106"><tspan class="mi">ħω</tspan></text><text class="t e" x="380" y="231">0</text><text class="h c" x="165" y="262">uno zero dell’energia</text><text class="h c" x="495" y="262">un altro zero</text>
+</svg>
+<figcaption>Spostare lo zero alza tutti i livelli insieme. Il fotone emesso nel salto non se ne accorge, perché la sua energia è la distanza tra i due livelli.</figcaption></figure>
+<div class="example"><span class="lab">Esempio: un secondo</span>
+<p>Due livelli dell’atomo di cesio 133 distano $6{,}091\cdot10^{-24}$ J, cioè 38 milionesimi di elettronvolt. La frequenza corrispondente è 9 192 631 770 Hz, e dal 1967 il secondo è <em>definito</em> come la durata di altrettante oscillazioni. Gli orologi atomici contano i giri di una fase relativa.</p></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nella foto 40 del quaderno di Matteo $\omega_n$ è la “frequenza della radiazione magnetica emessa ad un salto energetico”. La luce emessa ha la pulsazione della <em>differenza</em>, $\omega_{mn}$: una singola $\omega_n$ dipende da dove metti lo zero dell’energia. Inoltre $\omega$ si misura in radianti al secondo. Gli hertz contano i giri, e i giri sono $\omega/2\pi$.</p></div>
+<p>Una domanda legittima: se il livello $E_m$ è uno stato stazionario, perché l’atomo non resta lì per sempre? Perché non è isolato. Anche nel vuoto è a contatto con il campo elettromagnetico, che gli permette di cedere energia sotto forma di luce. Atomo e campo insieme sono isolati e obbediscono a questo capitolo, l’atomo da solo no. È il tema del <a href="10-canali.html">capitolo 10</a>.</p>
+
+<h3>Si torna mai al punto di partenza?</h3>
+<p>Con due livelli sì, sempre: quando la differenza tra le lancette ha fatto un giro intero, dopo $t=2\pi/(\omega_1-\omega_0)$. Con tre o più livelli tutte le differenze devono fare un numero intero di giri nello stesso momento. Succede solo se i loro rapporti sono frazioni, cioè numeri razionali. Altrimenti lo stato non torna mai esatto, ma ripassa vicino quanto vuoi, se hai pazienza: è il teorema di ricorrenza quantistico.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>In entrambi i quaderni il ritorno esatto è legato a un rapporto “non trascendente”, tra le $\omega$ per Matteo e tra le fasi per Mattia. La condizione giusta è rapporto <em>razionale</em>, e riguarda le differenze $\omega_n-\omega_0$. Il numero $\sqrt2$ non è trascendente, eppure con $\omega=(0,1,\sqrt2)$ il ritorno esatto non arriva mai.</p></div>
+<div class="quiz"><p class="q">Aggiungi 5 elettronvolt a tutte le energie di un sistema: $\op H$ diventa $\op H+5\,\text{eV}\cdot\id$. Che cosa cambia negli esperimenti?</p>
+<ul>
+<li>Le probabilità oscillano più in fretta<span class="why">Le lancette girano tutte più in fretta, ma della stessa quantità. Gli angoli tra loro crescono come prima.</span></li>
+<li>Lo stato torna al punto di partenza più tardi<span class="why">Il tempo di ritorno dipende dalle differenze tra le energie, che non sono cambiate.</span></li>
+<li data-ok>Niente<span class="why">Compare il fattore $e^{-i\,5\text{ eV}\,t/\hbar}$ davanti a tutto lo stato: una fase globale. Lo zero dell’energia si può scegliere dove si vuole.</span></li>
+</ul></div>
+</section>
+
+<section id="precessione">
+<h2>Uno spin in un campo magnetico</h2>
+<p>Applichiamo la ricetta all’esercizio svolto in aula. Un elettrone ha lo spin in su, $|\psi_0\rangle=|0\rangle$. Accendi un campo magnetico orizzontale, lungo $x$: $\op H=B_0\op\sigma_x$. Che cosa fa lo spin?</p>
+<ol class="steps">
+<li><strong>Autovettori dell’energia.</strong> Sono quelli di $\op\sigma_x$: $$|E_0\rangle=|+\rangle\ \text{con}\ E_0=+B_0,\qquad|E_1\rangle=|-\rangle\ \text{con}\ E_1=-B_0$$ Nota che $|E_0\rangle$ è il livello più alto: l’etichetta 0 segue gli appunti, non l’ordine delle energie</li>
+<li><strong>Stato iniziale in quella base.</strong> $$c_0=\langle+|0\rangle=\tfrac1{\sqrt2},\quad c_1=\langle-|0\rangle=\tfrac1{\sqrt2}\quad\Rightarrow\quad|0\rangle=\tfrac1{\sqrt2}\bigl(|+\rangle+|-\rangle\bigr)$$ metà e metà: lo spin è perpendicolare al campo</li>
+<li><strong>Una lancetta per ogni pezzo.</strong> $$|\psi(t)\rangle=\tfrac1{\sqrt2}\Bigl(e^{-\frac i\hbar B_0t}|+\rangle+e^{+\frac i\hbar B_0t}|-\rangle\Bigr)$$ energie opposte, lancette che girano in versi opposti</li>
+<li><strong>Ritorno a</strong> $|0\rangle,|1\rangle$. Con $\varphi=B_0t/\hbar$: $$|\psi(t)\rangle=\frac{e^{-i\varphi}+e^{i\varphi}}2|0\rangle+\frac{e^{-i\varphi}-e^{i\varphi}}2|1\rangle$$ si scrivono $|\pm\rangle=\frac1{\sqrt2}(|0\rangle\pm|1\rangle)$ e si raccolgono i termini. Per la formula di Eulero la prima frazione è $\cos\varphi$, la seconda $-i\sin\varphi$</li>
+</ol>
+<figure class="fx" data-name="Spin in su, campo lungo x">
+<div class="fx-tex">|\psi(t)\rangle=\sy{c}{\cos\sy{a}{\frac{B_0t}{\hbar}}}\,|0\rangle\;\sy{i}{-\,i}\;\sy{s}{\sin\frac{B_0t}{\hbar}}\,|1\rangle</div>
+<figcaption>“Lo spin passa da su a giù e torna su, con regolarità.”</figcaption>
+<dl>
+<dt data-k="c">$\cos\frac{B_0t}\hbar$</dt><dd>ampiezza di $|0\rangle$: vale 1 all’inizio. Al quadrato dà $P_0(t)=\cos^2\frac{B_0t}\hbar$</dd>
+<dt data-k="a">$\frac{B_0t}\hbar$</dt><dd>l’angolo percorso da ciascuna lancetta fino al tempo $t$. È metà dell’angolo di cui gira la sfera</dd>
+<dt data-k="i">$-i$</dt><dd>sfasamento di 90° tra i due pezzi. Dice che la strada passa per $|{-i}\rangle$ e non per $|+\rangle$</dd>
+<dt data-k="s">$\sin\frac{B_0t}\hbar$</dt><dd>quanto $|1\rangle$ è comparso. Al quadrato dà $P_1(t)=\sin^2\frac{B_0t}\hbar$</dd>
+</dl></figure>
+
+<div class="table"><table>
+<thead><tr><th>$B_0t/\hbar$</th><th>Stato, a parte una fase globale</th><th>Punto sulla sfera</th><th>$P_0$</th></tr></thead>
+<tbody>
+<tr><td>$0$</td><td>$|0\rangle$</td><td>$(0,0,1)$</td><td>1</td></tr>
+<tr><td>$\pi/8$</td><td>$0{,}924\,|0\rangle-0{,}383\,i\,|1\rangle$</td><td>$(0;\,-0{,}707;\,0{,}707)$</td><td>0,854</td></tr>
+<tr><td>$\pi/4$</td><td>$|{-i}\rangle$</td><td>$(0,-1,0)$</td><td>0,5</td></tr>
+<tr><td>$\pi/2$</td><td>$|1\rangle$</td><td>$(0,0,-1)$</td><td>0</td></tr>
+<tr><td>$\pi$</td><td>$|0\rangle$</td><td>$(0,0,1)$</td><td>1</td></tr>
+</tbody></table></div>
+
+<h3>Sulla sfera è una rotazione</h3>
+<p>Dal <a href="05-unitarie.html#rotazioni">capitolo 5</a>: $e^{-i\frac\phi2\hat n\cdot\vec\sigma}$ gira la <span class="gl" data-g="bloch">sfera di Bloch</span> di un angolo $\phi$ attorno a $\hat n$. Qui l’esponente è $-i\frac{B_0t}\hbar\,\hat n\cdot\vec\sigma$, quindi $\frac\phi2=\frac{B_0t}\hbar$. L’angolo cresce in proporzione al tempo: il punto gira attorno al campo a velocità costante. Il moto si chiama <strong><span class="gl" data-g="larmor">precessione di Larmor</span></strong> (<i>Larmor precession</i>).</p>
+<figure class="fx" data-name="Pulsazione di Larmor">
+<div class="fx-tex">\phi=\sy{O}{\Omega}\,t,\qquad\Omega=\frac{\sy{d}{E_+-E_-}}{\hbar}=\frac{\sy{due}{2}\sy{B0}{B_0}}{\hbar}=\sy{g}{\frac{g\mu_B}{\hbar}}\,\sy{B}{B}</div>
+<figcaption>“Il punto gira attorno al campo, tanto più in fretta quanto più il campo è forte.”</figcaption>
+<dl>
+<dt data-k="O">$\Omega$</dt><dd>velocità angolare sulla sfera di Bloch, in radianti al secondo: la pulsazione di Larmor</dd>
+<dt data-k="d">$E_+-E_-$</dt><dd>differenza tra l’energia dello spin lungo il campo, $+B_0$, e quella dello spin opposto, $-B_0$</dd>
+<dt data-k="due">$2$</dt><dd>viene dalla differenza $B_0-(-B_0)$: una lancetta gira avanti, l’altra indietro</dd>
+<dt data-k="B0">$B_0$</dt><dd>l’energia che compare in $\op H=B_0\,\hat n\cdot\vec\sigma$</dd>
+<dt data-k="g">$\frac{g\mu_B}\hbar$</dt><dd>una costante dell’elettrone: $1{,}761\cdot10^{11}$ radianti al secondo per ogni tesla</dd>
+<dt data-k="B">$B$</dt><dd>intensità del campo magnetico, in tesla</dd>
+</dl></figure>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 374" role="img" aria-label="Due sfere di Bloch: con il campo lungo x lo stato zero percorre il cerchio verticale, con il campo lungo z lo stato più percorre l’equatore">
+<g class="sk"><circle class="i" cx="250" cy="200" r="116"/><path class="i2" d="M134.0 200.9L134.3 202.8L135.0 204.7L135.9 206.6L137.1 208.4L138.7 210.3L140.6 212.1L142.7 213.9L145.2 215.6L147.9 217.3L150.9 219.0L154.2 220.6L157.8 222.1L161.6 223.6L165.7 225.0L169.9 226.4L174.4 227.7L179.1 228.9L184.1 230.0L189.1 231.1L194.4 232.0L194.4 232.0L199.8 232.9L205.3 233.7L211.0 234.4L216.8 235.0L222.6 235.5L228.6 235.9L234.6 236.2L240.6 236.4L246.7 236.5L252.7 236.5L258.8 236.4L264.8 236.2L270.8 235.9L276.8 235.5L282.7 235.0L288.4 234.4L294.1 233.7L299.7 233.0L305.1 232.1L310.4 231.2L315.5 230.1L320.4 229.0L325.1 227.8L329.6 226.5L333.9 225.2L338.0 223.8L341.8 222.3L345.4 220.7L348.7 219.1L351.8 217.5L354.6 215.8L357.1 214.1L359.2 212.3L361.1 210.5L362.7 208.6L364.0 206.7L365.0 204.9L365.6 203.0L366.0 201.0"/><path class="i2 dash" d="M366.0 199.1L365.7 197.2L365.0 195.3L364.1 193.4L362.9 191.6L361.3 189.7L359.4 187.9L357.3 186.1L354.8 184.4L352.1 182.7L349.1 181.0L345.8 179.4L342.2 177.9L338.4 176.4L334.3 175.0L330.1 173.6L325.6 172.3L320.9 171.1L315.9 170.0L310.9 168.9L305.6 168.0L300.2 167.1L294.7 166.3L289.0 165.6L283.2 165.0L277.4 164.5L271.4 164.1L265.4 163.8L259.4 163.6L253.3 163.5L247.3 163.5L241.2 163.6L235.2 163.8L229.2 164.1L223.2 164.5L217.3 165.0L211.6 165.6L205.9 166.3L200.3 167.0L194.9 167.9L189.6 168.8L184.5 169.9L179.6 171.0L174.9 172.2L170.4 173.5L166.1 174.8L162.0 176.2L158.2 177.7L154.6 179.3L151.3 180.9L148.2 182.5L145.4 184.2L142.9 185.9L140.8 187.7L138.9 189.5L137.3 191.4L136.0 193.3L135.0 195.1L134.4 197.0L134.0 199.0"/><path class="g" d="M309.8 299.4L314.1 296.6L318.1 293.5L322.0 290.2L325.7 286.7L329.1 282.9L332.4 278.9L335.4 274.6L338.2 270.2L340.7 265.6L343.0 260.8L345.0 255.8L346.8 250.7L348.3 245.4L349.6 240.0L350.5 234.5L351.2 228.9L351.7 223.2L351.8 217.5L351.7 211.7L351.2 205.9L350.5 200.1L349.6 194.2L348.3 188.4L346.8 182.6L345.0 176.9L343.0 171.2L340.7 165.6L338.2 160.1L335.4 154.7L332.4 149.4L329.1 144.3L325.7 139.3L322.0 134.5L318.1 129.9L314.1 125.4L309.8 121.2L305.4 117.2L300.9 113.4L296.2 109.8L291.4 106.5L286.5 103.5L281.5 100.7L276.3 98.2L271.2 95.9L265.9 94.0L260.6 92.3L255.3 91.0L250.0 89.9L250.0 89.9L244.7 89.1L239.4 88.7L234.1 88.5L228.8 88.7L223.7 89.1L218.5 89.9L213.5 90.9L208.6 92.3L203.8 93.9L199.1 95.9L194.6 98.1"/><path class="g dash" d="M190.2 100.6L185.9 103.4L181.9 106.5L178.0 109.8L174.3 113.3L170.9 117.1L167.6 121.1L164.6 125.4L161.8 129.8L159.3 134.4L157.0 139.2L155.0 144.2L153.2 149.3L151.7 154.6L150.4 160.0L149.5 165.5L148.8 171.1L148.3 176.8L148.2 182.5L148.3 188.3L148.8 194.1L149.5 199.9L150.4 205.8L151.7 211.6L153.2 217.4L155.0 223.1L157.0 228.8L159.3 234.4L161.8 239.9L164.6 245.3L167.6 250.6L170.9 255.7L174.3 260.7L178.0 265.5L181.9 270.1L185.9 274.6L190.2 278.8L194.6 282.8L199.1 286.6L203.8 290.2L208.6 293.5L213.5 296.5L218.5 299.3L223.7 301.8L228.8 304.1L234.1 306.0L239.4 307.7L244.7 309.0L250.0 310.1L255.3 310.9L260.6 311.3L265.9 311.5L271.2 311.3L276.3 310.9L281.5 310.1L286.5 309.1L291.4 307.7L296.2 306.1L300.9 304.1L305.4 301.9"/><path class="i2 dash" d="M305.6 168.0L250.0 200.0"/><path class="b arr" d="M250.0 200.0L176.6 242.3"/><path class="r arr" d="M208.6 92.3L203.8 93.9L199.1 95.9L194.6 98.1L190.2 100.6L185.9 103.4L181.9 106.5L178.0 109.8L174.3 113.3L170.9 117.1L167.6 121.1L164.6 125.4L161.8 129.8"/><circle class="fr" cx="250.0" cy="89.9" r="5"/><circle class="fi" cx="148.2" cy="182.5" r="4"/><circle class="fi" cx="250.0" cy="310.1" r="4"/><circle class="fi" cx="351.8" cy="217.5" r="4"/><circle class="i" cx="720" cy="200" r="116"/><path class="g" d="M604.0 200.9L604.3 202.8L605.0 204.7L605.9 206.6L607.1 208.4L608.7 210.3L610.6 212.1L612.7 213.9L615.2 215.6L617.9 217.3L620.9 219.0L624.2 220.6L627.8 222.1L631.6 223.6L635.7 225.0L639.9 226.4L644.4 227.7L649.1 228.9L654.1 230.0L659.1 231.1L664.4 232.0L664.4 232.0L669.8 232.9L675.3 233.7L681.0 234.4L686.8 235.0L692.6 235.5L698.6 235.9L704.6 236.2L710.6 236.4L716.7 236.5L722.7 236.5L728.8 236.4L734.8 236.2L740.8 235.9L746.8 235.5L752.7 235.0L758.4 234.4L764.1 233.7L769.7 233.0L775.1 232.1L780.4 231.2L785.5 230.1L790.4 229.0L795.1 227.8L799.6 226.5L803.9 225.2L808.0 223.8L811.8 222.3L815.4 220.7L818.7 219.1L821.8 217.5L824.6 215.8L827.1 214.1L829.2 212.3L831.1 210.5L832.7 208.6L834.0 206.7L835.0 204.9L835.6 203.0L836.0 201.0"/><path class="g dash" d="M836.0 199.1L835.7 197.2L835.0 195.3L834.1 193.4L832.9 191.6L831.3 189.7L829.4 187.9L827.3 186.1L824.8 184.4L822.1 182.7L819.1 181.0L815.8 179.4L812.2 177.9L808.4 176.4L804.3 175.0L800.1 173.6L795.6 172.3L790.9 171.1L785.9 170.0L780.9 168.9L775.6 168.0L770.2 167.1L764.7 166.3L759.0 165.6L753.2 165.0L747.4 164.5L741.4 164.1L735.4 163.8L729.4 163.6L723.3 163.5L717.3 163.5L711.2 163.6L705.2 163.8L699.2 164.1L693.2 164.5L687.3 165.0L681.6 165.6L675.9 166.3L670.3 167.0L664.9 167.9L659.6 168.8L654.5 169.9L649.6 171.0L644.9 172.2L640.4 173.5L636.1 174.8L632.0 176.2L628.2 177.7L624.6 179.3L621.3 180.9L618.2 182.5L615.4 184.2L612.9 185.9L610.8 187.7L608.9 189.5L607.3 191.4L606.0 193.3L605.0 195.1L604.4 197.0L604.0 199.0"/><path class="i2 dash" d="M720.0 310.1L720.0 200.0"/><path class="b arr" d="M720.0 200.0L720.0 54.7"/><path class="r arr" d="M710.6 236.4L716.7 236.5L722.7 236.5L728.8 236.4L734.8 236.2L740.8 235.9L746.8 235.5L752.7 235.0L758.4 234.4L764.1 233.7L769.7 233.0L775.1 232.1L780.4 231.2"/><circle class="fr" cx="664.4" cy="232.0" r="5"/><circle class="fi" cx="821.8" cy="217.5" r="4"/><circle class="fi" cx="775.6" cy="168.0" r="4"/><circle class="fi" cx="618.2" cy="182.5" r="4"/></g>
+<text class="m fb" x="187" y="262"><tspan class="mi">B</tspan></text><text class="m c" x="250" y="76">|0⟩</text><text class="m e" x="126" y="179">|−<tspan class="mi">i</tspan>⟩</text><text class="m c" x="250" y="338">|1⟩</text><text class="m " x="378" y="229">|+<tspan class="mi">i</tspan>⟩</text><text class="m fb" x="730" y="65"><tspan class="mi">B</tspan></text><text class="m e" x="650" y="256">|+⟩</text><text class="m " x="848" y="229">|+<tspan class="mi">i</tspan>⟩</text><text class="m " x="790" y="156">|−⟩</text><text class="m e" x="596" y="179">|−<tspan class="mi">i</tspan>⟩</text><text class="h c" x="250" y="24">In aula: parte |0⟩, campo lungo <tspan class="mi">x</tspan></text><text class="h c" x="720" y="24">Lezione: parte |+⟩, campo lungo <tspan class="mi">z</tspan></text><text class="t c" x="250" y="362">tappe: |0⟩, |−i⟩, |1⟩, |+i⟩, |0⟩</text><text class="t c" x="720" y="362">tappe: |+⟩, |+i⟩, |−⟩, |−i⟩, |+⟩</text>
+</svg>
+<figcaption>I due esercizi sono lo stesso esercizio, visto da un’altra direzione. In blu il campo, in verde la strada, in rosso il punto di partenza e il verso. Un giro completo dura $\pi\hbar/B_0$.</figcaption></figure>
+
+<div class="bench" data-w="c09-precessione" id="p-precessione">
+<h3>Precessione di Larmor</h3>
+<p>Trascina la punta azzurra per orientare il campo e quella bianca per scegliere lo stato iniziale. La scia gialla è la strada percorsa. Trascina altrove per girare il punto di vista.</p>
+<ol class="try">
+<li>Esercizio in aula a 0,125 giri: il punto è in $(0;\,-0{,}707;\,0{,}707)$ e $P_0=0{,}854$. Confronta con la tabella.</li>
+<li>Esercizio della lezione: $|+\rangle$ percorre l’equatore e $P_0$ resta 0,5. Il moto c’è, ma chiedendo “0 o 1?” non lo vedi.</li>
+<li>Campo inclinato: a mezzo giro $|0\rangle$ arriva in $|+\rangle$. È la porta di Hadamard, ottenuta aspettando.</li>
+<li>Aggiungi un secondo stato e fai scorrere il tempo: i due punti girano come incisi sulla stessa sfera rigida.</li>
+</ol></div>
+
+<details class="proof"><summary><span>L’esercizio della lezione svolto: $|+\rangle$ con $\op H=B_0\op\sigma_z$</span></summary>
+<p><strong>L’idea.</strong> Stessa ricetta, più corta: l’Hamiltoniana è già diagonale, quindi la base dell’energia è $|0\rangle,|1\rangle$ e la quarta mossa non serve.</p>
+<ol class="steps">
+<li>$$\op\sigma_z|0\rangle=|0\rangle,\quad\op\sigma_z|1\rangle=-|1\rangle\quad\Rightarrow\quad E_0=+B_0,\ E_1=-B_0$$ autovettori e autovalori dell’energia</li>
+<li>$$|+\rangle=\tfrac1{\sqrt2}|0\rangle+\tfrac1{\sqrt2}|1\rangle$$ lo stato iniziale è già scritto in quella base: $c_0=c_1=\frac1{\sqrt2}$</li>
+<li>$$|\psi(t)\rangle=\tfrac1{\sqrt2}\bigl(e^{-i\varphi}|0\rangle+e^{i\varphi}|1\rangle\bigr)=e^{-i\varphi}\,\tfrac1{\sqrt2}\bigl(|0\rangle+e^{2i\varphi}|1\rangle\bigr),\quad\varphi=\tfrac{B_0t}\hbar$$ si raccoglie la fase globale. Resta una fase relativa $2\varphi$</li>
+<li>$$\vec r(t)=(\cos2\varphi,\ \sin2\varphi,\ 0)$$ la fase relativa è la longitudine: il punto gira sull’equatore in senso antiorario visto dal polo nord</li>
+<li>$$P_0=P_1=\tfrac12\ \text{ sempre},\qquad P_+=\bigl|\tfrac{e^{-i\varphi}+e^{i\varphi}}{2}\bigr|^2=\cos^2\varphi,\quad P_-=\sin^2\varphi$$ lungo $z$ non si vede niente, lungo $x$ si vede tutto</li>
+</ol>
+<p><strong>Con i numeri.</strong> Le tappe sono $|+\rangle$ a $\varphi=0$, $|{+i}\rangle$ a $\frac\pi4$, $|-\rangle$ a $\frac\pi2$, $|{-i}\rangle$ a $\frac{3\pi}4$, e di nuovo $|+\rangle$ a $\pi$ (con un segno meno davanti, che è una fase globale).</p>
+</details>
+
+<h3>Quanto corre, e il fattore 2</h3>
+<p>In un campo di 1 tesla lo spin di un elettrone fa 28 miliardi di giri al secondo (28,02 GHz) e si capovolge in 17,8 picosecondi. Il nucleo dell’idrogeno ha una calamita molto più debole: in una macchina per la risonanza magnetica da 1,5 tesla gira a 63,9 MHz, una frequenza radio. È il segnale con cui si costruiscono le immagini.</p>
+<p>Ci sono in giro tre tempi diversi, ed è facile scambiarli. Eccoli in fila, partendo da $|0\rangle$ con il campo lungo $x$.</p>
+<div class="table"><table>
+<thead><tr><th>Dopo un tempo</th><th>Angolo $\Omega t$ sulla sfera</th><th>Che cosa è successo</th></tr></thead>
+<tbody>
+<tr><td>$\frac{\pi\hbar}{2B_0}$</td><td>180°</td><td>lo spin è capovolto: $|1\rangle$</td></tr>
+<tr><td>$\frac{\pi\hbar}{B_0}$</td><td>360°</td><td>stesso stato fisico. Il ket però è $-|0\rangle$</td></tr>
+<tr><td>$\frac{2\pi\hbar}{B_0}$</td><td>720°</td><td>anche il ket è tornato $+|0\rangle$</td></tr>
+</tbody></table></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Mattia annota $B_0t/\hbar$ come “frequency of rotation of the spin”. Tolto il tempo, resta $B_0/\hbar$. È la velocità delle singole lancette. Il vettore di Bloch, e con lui le probabilità, gira con $\Omega=2B_0/\hbar$, il doppio. Nella stessa pagina la riga lunga del primo tentativo ha $|0\rangle,|1\rangle$ dove servono $|+\rangle,|-\rangle$: darebbe $P_0=\frac12$ a ogni istante. Il calcolo riscritto più sotto è giusto.</p></div>
+
+<h3>La trottola, e dove il paragone finisce</h3>
+<figure class="fig"><svg viewBox="0 0 680 280" role="img" aria-label="A sinistra una trottola inclinata il cui asse descrive un cono, a destra il vettore di Bloch che descrive un cono attorno al campo">
+<g class="sk"><ellipse class="g dash" cx="150" cy="92.1" rx="63.4" ry="17.7"/><path class="i2 dash" d="M150 228V58.1"/><path class="i2" d="M80 230H230"/><path class="i fp" d="M150.0 228.0L216.2 194.9L222.1 182.2L193.7 155.7L194.2 142.7L212.6 103.3L205.3 99.9L186.9 139.3L177.3 148.1L138.7 143.3L132.8 156.0Z"/><path class="i" d="M216.2 194.9L132.8 156.0"/><path class="i" d="M222.1 182.2L138.7 143.3"/><path class="g arr" d="M161.0 109.5L167.5 109.1L173.7 108.5L179.8 107.7L185.4 106.8L190.7 105.7L195.6 104.4L200.0 103.0L203.8 101.5L207.0 99.8L209.6 98.1L211.5 96.3"/><path class="r arr" d="M176.2 171.8V222"/><path class="b arr" d="M470 234V34"/><ellipse class="g dash" cx="470" cy="109.8" rx="92.3" ry="25.9"/><path class="i2" d="M470 228L377.7 109.8"/><path class="r arr" d="M470 228L562.3 109.8"/><path class="g arr" d="M478.0 135.6L487.6 135.2L497.0 134.5L506.1 133.6L514.8 132.4L523.0 131.0L530.6 129.3L537.5 127.4L543.8 125.4L549.2 123.1L553.7 120.7L557.3 118.2"/><path class="i" d="M470 172A56 56 0 0 1 504.5 183.9"/></g>
+<text class="fr" x="202" y="223">peso</text><text class="h c" x="150" y="268">trottola inclinata</text><text class="m fb" x="480" y="46"><tspan class="mi">B</tspan></text><text class="m fr" x="570" y="132"><tspan class="mi">r</tspan></text><text class="m c" x="492" y="162"><tspan class="mi">θ</tspan></text><text class="h c" x="470" y="268">spin in un campo</text><text class="t" x="570" y="154">l’angolo <tspan class="mi">θ</tspan></text><text class="t" x="570" y="173">non cambia</text>
+</svg>
+<figcaption>La trottola non cade: il peso la fa girare attorno alla verticale. Allo stesso modo il vettore di Bloch $\vec r$ gira attorno al campo $B$ mantenendo l’angolo $\theta$.</figcaption></figure>
+<p>Il paragone è buono per il movimento: in entrambi i casi l’asse descrive un cono invece di allinearsi. Per l’elettrone, però, il vettore $\vec r$ non è un asse materiale che qualcuno potrebbe filmare. Le sue tre componenti sono i <span class="gl" data-g="valor-medio">valori medi</span> di $\op\sigma_x$, $\op\sigma_y$ e $\op\sigma_z$, e ogni singola misura risponde solo $+1$ o $-1$. A percorrere il cono è lo stato, cioè l’insieme delle probabilità.</p>
+</section>
+
+<section id="vedere">
+<h2>Vederlo in laboratorio: la base conta</h2>
+<p>Per disegnare $P_0(t)$ non basta seguire un elettrone con lo sguardo, perché la prima misura lo fa <span class="gl" data-g="collasso">collassare</span>. Si procede per istanti: prepari lo stato, aspetti un tempo $t$, misuri, scrivi l’esito e butti la copia. Dopo cento copie hai un punto della curva, con la sua incertezza. Poi cambi $t$ e ricominci.</p>
+<p>La probabilità di trovare lo spin lungo una direzione $\hat m$ è quella del <a href="02-qubit.html#bloch">capitolo 2</a>, con il punto che ora si muove:</p>
+$$P(+\hat m,\,t)=\frac{1+\hat m\cdot\vec r(t)}2 .$$
+<p>È l’ombra di un punto che gira. Vista di lato oscilla, vista lungo l’asse del cerchio sta ferma. Per questo la stessa evoluzione può sembrare vivacissima o inesistente, a seconda della domanda.</p>
+<div class="bench" data-w="c09-probabilita" id="p-probabilita">
+<h3>Probabilità nel tempo</h3>
+<p>Scegli campo, stato iniziale e misura. Trascina sul grafico per spostare l’istante della misura: la sfera mostra dove si trova lo stato.</p>
+<ol class="try">
+<li>Campo $x$, stato $|0\rangle$, misura $z$: la curva va da 1 a 0 e ritorno. Premi il pulsante e confronta i punti con la curva.</li>
+<li>Campo $z$, stato $|+\rangle$, misura $z$: linea piatta su 0,5. Passa alla misura $x$ e il moto compare.</li>
+<li>Campo tra $x$ e $z$, stato $|0\rangle$, misura $z$: l’oscillazione non arriva a 0. Lo stato gira troppo vicino al campo per raggiungere $|1\rangle$.</li>
+<li>Cerca tutte le combinazioni piatte. Quante sono piatte perché lo stato è fermo, e quante perché la domanda è quella sbagliata? (Risposta: 9 e 6.)</li>
+</ol></div>
+<div class="quiz"><p class="q">Prepari molti spin in $|+\rangle$, li lasci per tempi diversi in un campo sconosciuto e misuri sempre lungo $z$. Trovi 50 e 50 a ogni istante. Che cosa concludi?</p>
+<ul>
+<li>Il campo è spento<span class="why">Potrebbe, ma con un campo lungo $z$ i dati sarebbero identici: lo stato gira sull’equatore e l’altezza non cambia.</span></li>
+<li>Lo stato è stazionario<span class="why">Lo sarebbe con un campo lungo $x$. Con un campo lungo $z$ si muove eccome, e questa misura non lo distingue.</span></li>
+<li data-ok>Che l’altezza sulla sfera resta zero, e niente di più<span class="why">Campo nullo, campo lungo $x$ e campo lungo $z$ danno tutti questo risultato. Per distinguerli bisogna misurare anche in un’altra base.</span></li>
+</ul></div>
+</section>
+
+<section id="energia">
+<h2>L’energia media non si muove</h2>
+<p>Mentre lo stato gira, c’è una cosa che resta ferma. La probabilità di trovare l’energia $E_n$ è $|c_ne^{-i\omega_nt}|^2=|c_n|^2$: le lancette girano ma non si allungano. Se le probabilità non cambiano, non cambia nemmeno la media. Vale per ogni sistema isolato con $\op H$ costante, ed è la conservazione dell’energia.</p>
+<p>E le altre osservabili? La risposta sta in una formula, che collega l’evoluzione al <span class="gl" data-g="commutatore">commutatore</span> $[\op H,\op A]=\op H\op A-\op A\op H$ del capitolo 5.</p>
+<figure class="fx" data-name="Evoluzione di un valor medio">
+<div class="fx-tex">\sy{d}{\frac{\dd}{\dd t}}\,\sy{a}{\langle\op A\rangle}=\sy{ih}{\frac i\hbar}\;\sy{m}{\langle}\,\sy{c}{[\op H,\op A]}\,\sy{m}{\rangle}</div>
+<figcaption>“Una media cambia solo se la sua osservabile non commuta con l’energia.”</figcaption>
+<dl>
+<dt data-k="d">$\frac{\dd}{\dd t}$</dt><dd>quanto in fretta cambia</dd>
+<dt data-k="a">$\langle\op A\rangle$</dt><dd>valor medio di $\op A$ all’istante $t$, cioè $\langle\psi(t)|\op A|\psi(t)\rangle$. L’osservabile $\op A$ in sé non cambia nel tempo</dd>
+<dt data-k="ih">$\frac i\hbar$</dt><dd>la $i$ rende reale il risultato: il commutatore di due osservabili ha media immaginaria</dd>
+<dt data-k="m">$\langle\cdot\rangle$</dt><dd>valor medio sullo stato in quell’istante</dd>
+<dt data-k="c">$[\op H,\op A]$</dt><dd>commutatore tra l’energia e l’osservabile. Se è zero, la media non si muove mai</dd>
+</dl></figure>
+<p>Una grandezza che commuta con $\op H$ si chiama <span class="gl" data-g="costante-del-moto">costante del moto</span>. L’energia commuta con se stessa, quindi lo è sempre. Per uno spin lo è anche la componente lungo il campo, che dell’energia è la copia in altre unità. Le componenti perpendicolari no, e infatti ruotano.</p>
+<details class="proof"><summary>Dimostrazione: come cambia un valor medio</summary>
+<p><strong>L’idea.</strong> Si deriva un prodotto di tre pezzi, bra, operatore e ket. L’operatore non dipende dal tempo, gli altri due obbediscono a Schrödinger.</p>
+<ol class="steps">
+<li>$$\frac{\dd}{\dd t}|\psi\rangle=-\frac i\hbar\op H|\psi\rangle,\qquad\frac{\dd}{\dd t}\langle\psi|=+\frac i\hbar\langle\psi|\op H$$ l’equazione di Schrödinger divisa per $i\hbar$, e la sua aggiunta (la $i$ cambia segno, $\op H$ è hermitiana)</li>
+<li>$$\frac{\dd}{\dd t}\langle\psi|\op A|\psi\rangle=\Bigl(\frac{\dd}{\dd t}\langle\psi|\Bigr)\op A|\psi\rangle+\langle\psi|\op A\Bigl(\frac{\dd}{\dd t}|\psi\rangle\Bigr)$$ regola della derivata di un prodotto</li>
+<li>$$=\frac i\hbar\langle\psi|\op H\op A|\psi\rangle-\frac i\hbar\langle\psi|\op A\op H|\psi\rangle=\frac i\hbar\langle\psi|[\op H,\op A]|\psi\rangle$$ si sostituisce il passo 1 e si raccoglie</li>
+<li>$$\op A=\op H\ \Rightarrow\ [\op H,\op H]=0\ \Rightarrow\ \langle\op H\rangle=\text{costante}$$ il caso dell’energia</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\op H=B_0\op\sigma_x$, $\op A=\op\sigma_z$: $[\op\sigma_x,\op\sigma_z]=-2i\op\sigma_y$, quindi $\frac{\dd}{\dd t}\langle\op\sigma_z\rangle=\frac{2B_0}\hbar\langle\op\sigma_y\rangle$. Controllo con l’esercizio in aula, dove $\langle\op\sigma_z\rangle=\cos\Omega t$ e $\langle\op\sigma_y\rangle=-\sin\Omega t$: la derivata di $\cos\Omega t$ è $-\Omega\sin\Omega t$, come previsto.</p>
+</details>
+<div class="bench" data-w="c09-energia" id="p-energia">
+<h3>Quello che oscilla e quello che resta fermo</h3>
+<p>A sinistra i due livelli con le loro probabilità, le lancette e la media dell’energia. A destra le medie di energia e spin nel tempo. Poi prova a guardare davvero quanta energia c’è.</p>
+<ol class="try">
+<li>Con il campo tra $x$ e $z$ e un angolo di 60°, tutte e tre le componenti dello spin oscillano. L’energia media resta $0{,}50\,B_0$, con probabilità 75% e 25%.</li>
+<li>Porta l’angolo a 0°: autostato. Tutto fermo.</li>
+<li>Torna a 60° e misura l’energia a metà strada. Da quel punto in poi non oscilla più niente: la misura ha lasciato una lancetta sola.</li>
+</ol></div>
+<p>L’ultima prova solleva un dubbio: se prima la media era $0{,}50\,B_0$ e adesso l’energia è $+B_0$ oppure $-B_0$, da dove viene la differenza? Dallo strumento. Durante la misura il sistema non è isolato, e scambia energia con l’apparato. Su tante copie, il 75% di $+B_0$ e il 25% di $-B_0$ ridanno $0{,}50\,B_0$.</p>
+</section>
+
+<section id="rotazioni">
+<h2>Dal campo alla porta: rotazioni di un qubit</h2>
+<p>Finora il campo c’era e noi guardavamo. Adesso lo usiamo: accendendolo nella direzione giusta per il tempo giusto si costruisce la <span class="gl" data-g="porta">porta</span> che si vuole. Funziona sempre, perché ogni Hamiltoniana di un qubit, qualunque sia l’oggetto fisico, ha la forma di uno spin in un campo.</p>
+<figure class="fx" data-name="Ogni evoluzione di un qubit è una rotazione">
+<div class="fx-tex">\op H=\sy{e}{\varepsilon\,\id}+\sy{w}{\frac{\hbar\Omega}2}\,\sy{n}{\hat n\cdot\vec\sigma}\quad\Rightarrow\quad\op U(t)=\sy{f}{e^{-\frac i\hbar\varepsilon t}}\;\sy{R}{\op R_{\hat n}}(\sy{a}{\Omega t})</div>
+<figcaption>“Un’Hamiltoniana costante è una rotazione a velocità costante.”</figcaption>
+<dl>
+<dt data-k="e">$\varepsilon\,\id$</dt><dd>energia uguale per tutti gli stati ($\varepsilon$, “epsilon”): sposta solo lo zero</dd>
+<dt data-k="w">$\frac{\hbar\Omega}2$</dt><dd>metà della distanza tra i due livelli. Nell’esercizio dello spin è $B_0$</dd>
+<dt data-k="n">$\hat n\cdot\vec\sigma$</dt><dd>la direzione del campo, vero o efficace: sarà l’asse di rotazione</dd>
+<dt data-k="f">$e^{-\frac i\hbar\varepsilon t}$</dt><dd>fase globale, senza effetti osservabili</dd>
+<dt data-k="R">$\op R_{\hat n}$</dt><dd>rotazione della sfera attorno a $\hat n$, definita nel capitolo 5</dd>
+<dt data-k="a">$\Omega t$</dt><dd>angolo di rotazione: velocità per tempo</dd>
+</dl></figure>
+<details class="proof"><summary>Dimostrazione: ogni Hamiltoniana di un qubit è un campo</summary>
+<p><strong>L’idea.</strong> Una matrice hermitiana 2×2 ha quattro numeri reali. Uno è lo zero dell’energia, gli altri tre sono le componenti di un vettore.</p>
+<ol class="steps">
+<li>$$\op H=\varepsilon\,\id+\vec v\cdot\vec\sigma$$ identità e matrici di Pauli bastano a scrivere ogni matrice hermitiana 2×2 (<a href="03-osservabili.html#pauli">capitolo 3</a>)</li>
+<li>$$\vec v=\frac{\hbar\Omega}2\,\hat n,\qquad\frac{\hbar\Omega}2=|\vec v|$$ si separa il vettore in lunghezza e direzione. Gli autovalori di $\hat n\cdot\vec\sigma$ sono $\pm1$, quindi le energie sono $\varepsilon\pm\frac{\hbar\Omega}2$ e la loro distanza è $\hbar\Omega$</li>
+<li>$$e^{-\frac i\hbar\op Ht}=e^{-\frac i\hbar\varepsilon t}\,e^{-i\frac{\Omega t}2\hat n\cdot\vec\sigma}$$ si può spezzare perché l’identità commuta con tutto</li>
+<li>$$e^{-i\frac{\Omega t}2\hat n\cdot\vec\sigma}=\op R_{\hat n}(\Omega t)=\cos\tfrac{\Omega t}2\,\id-i\sin\tfrac{\Omega t}2\,\hat n\cdot\vec\sigma$$ è la definizione di rotazione, con angolo $\phi=\Omega t$</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\op H=\begin{pmatrix}3&amp;1\\1&amp;1\end{pmatrix}$ in qualche unità di energia: $\varepsilon=2$, $\vec v=(1,0,1)$, quindi $\frac{\hbar\Omega}2=\sqrt2$ e $\hat n=\frac1{\sqrt2}(1,0,1)$. Le energie sono $2\pm\sqrt2$, e mezzo giro attorno a questo asse è la porta di Hadamard.</p>
+</details>
+<p>Per i tre assi principali le matrici sono queste. Conviene averle sotto mano.</p>
+<div class="table"><table>
+<thead><tr><th>Campo lungo</th><th>Rotazione</th><th>Con un angolo di 180°</th></tr></thead>
+<tbody>
+<tr><td>$x$</td><td>$\op R_x(\phi)=\begin{pmatrix}\cos\frac\phi2&amp;-i\sin\frac\phi2\\[3pt]-i\sin\frac\phi2&amp;\cos\frac\phi2\end{pmatrix}$</td><td>$-i\,\op\sigma_x$, la porta $X$</td></tr>
+<tr><td>$y$</td><td>$\op R_y(\phi)=\begin{pmatrix}\cos\frac\phi2&amp;-\sin\frac\phi2\\[3pt]\sin\frac\phi2&amp;\cos\frac\phi2\end{pmatrix}$</td><td>$-i\,\op\sigma_y$, la porta $Y$</td></tr>
+<tr><td>$z$</td><td>$\op R_z(\phi)=\begin{pmatrix}e^{-i\phi/2}&amp;0\\[3pt]0&amp;e^{i\phi/2}\end{pmatrix}$</td><td>$-i\,\op\sigma_z$, la porta $Z$</td></tr>
+</tbody></table></div>
+
+<h3>Quanto deve durare un impulso</h3>
+<p>Un campo acceso per un tempo limitato si chiama <strong><span class="gl" data-g="impulso">impulso</span></strong> (<i>pulse</i>). La durata si ricava da “angolo uguale velocità per tempo”:</p>
+<figure class="fx" data-name="Durata di un impulso">
+<div class="fx-tex">\sy{t}{t}=\frac{\sy{p}{\phi}}{\sy{O}{\Omega}}=\frac{\sy{h}{\hbar}\,\phi}{\sy{B}{2B_0}}</div>
+<figcaption>“Tieni acceso il campo finché la sfera ha fatto l’angolo che ti serve.”</figcaption>
+<dl>
+<dt data-k="t">$t$</dt><dd>durata dell’impulso</dd>
+<dt data-k="p">$\phi$</dt><dd>angolo voluto, in radianti: $\pi$ per capovolgere lo spin, $\frac\pi2$ per portarlo sull’equatore</dd>
+<dt data-k="O">$\Omega$</dt><dd>velocità di rotazione mentre il campo è acceso</dd>
+<dt data-k="h">$\hbar$</dt><dd>costante di Planck ridotta</dd>
+<dt data-k="B">$2B_0$</dt><dd>distanza tra i due livelli di energia mentre il campo è acceso</dd>
+</dl></figure>
+<div class="example"><span class="lab">Esempio</span>
+<p>Un campo di 1 millitesla fa girare l’elettrone a 28,02 milioni di giri al secondo. Un impulso “π”, cioè mezzo giro, dura $\frac{1}{2\cdot28{,}02\text{ MHz}}=17{,}8$ ns. L’impulso “π/2” dura la metà, 8,9 ns. Con un campo doppio entrambe le durate si dimezzano.</p></div>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 240" role="img" aria-label="Tre impulsi di campo nel tempo: due rettangoli di forma diversa e stessa area, e uno con metà area">
+<g class="sk"><path class="i2 arr" d="M50 170H930"/><path class="i2 arr" d="M50 170V26"/><path class="fm" d="M96 170V58H156V170Z"/><path class="b" d="M96 170V58H156V170"/><path class="fm" d="M300 170V114H420V170Z"/><path class="b" d="M300 170V114H420V170"/><path class="fm" d="M560 170V114H620V170Z"/><path class="b" d="M560 170V114H620V170"/></g>
+<text class="m c" x="126" y="121">180°</text><text class="m c" x="360" y="149">180°</text><text class="m c" x="590" y="149">90°</text><text class="t" x="62" y="34">campo</text><text class="t e" x="930" y="192">tempo</text><text class="c" x="126" y="194">forte e breve</text><text class="c" x="360" y="194">debole e lungo</text><text class="c" x="590" y="194">metà area</text><text class="m c" x="126" y="222">|0⟩ diventa |1⟩</text><text class="m c" x="360" y="222">|0⟩ diventa |1⟩</text><text class="m c" x="590" y="222">|0⟩ va all’equatore</text><text class="t" x="700" y="72">nelle pause il campo è zero</text><text class="t" x="700" y="92">e lo stato resta dov’è</text>
+</svg>
+<figcaption>Se l’asse resta lo stesso, conta solo l’area dell’impulso, cioè intensità per durata: è l’angolo di rotazione. I primi due impulsi fanno la stessa porta.</figcaption></figure>
+<div class="bench" data-w="c09-impulso" id="p-impulso">
+<h3>Costruisci una porta con un impulso</h3>
+<p>Il rettangolo giallo è l’impulso: trascina il suo angolo per cambiare intensità e durata. Le curve verdi raccolgono tutte le coppie giuste. Lo spin è quello di un elettrone che parte da $|0\rangle$.</p>
+<ol class="try">
+<li>Porta $X$ con 1 mT: cerca la durata giusta a mano, poi controlla con “Durata esatta”. Devi trovare 17,84 ns.</li>
+<li>Porta il campo a 2 mT senza toccare la durata: 360°, e lo spin è tornato dov’era. Più forte non vuol dire meglio.</li>
+<li>Con 1 mT aggiungi 1 mT indesiderato lungo $z$. L’asse si inclina di 45° e $P_1$ non supera più 0,5, qualunque durata tu scelga.</li>
+</ol></div>
+<div class="quiz"><p class="q">Un impulso di 20 ns porta $|0\rangle$ esattamente in $|1\rangle$. Raddoppi l’intensità del campo e lasci la stessa durata. Dove finisce $|0\rangle$?</p>
+<ul>
+<li>Ancora in $|1\rangle$, solo più in fretta<span class="why">Ci passa dopo 10 ns, ma il campo resta acceso altri 10 ns e la rotazione continua.</span></li>
+<li data-ok>In $|0\rangle$<span class="why">Velocità doppia, stesso tempo, angolo doppio: $2\cdot180°=360°$. È lo stato di partenza, a parte un segno meno globale.</span></li>
+<li>Sull’equatore<span class="why">Sull’equatore si arriva con 90° o 270°, cioè con metà campo o con una volta e mezza.</span></li>
+</ul></div>
+
+<h3>Come si fa davvero</h3>
+<p>Ogni tecnologia ha il suo modo di realizzare $\hat n$ e $\Omega$. La sfera è sempre la stessa.</p>
+<div class="table"><table>
+<thead><tr><th>Qubit</th><th>Che cosa fa da campo</th><th>Che cosa si regola</th></tr></thead>
+<tbody>
+<tr><td>Spin di elettrone o nucleo</td><td>un campo magnetico, di solito oscillante</td><td>intensità, durata e fase dell’impulso</td></tr>
+<tr><td>Atomo o ione, circuito superconduttore</td><td>luce laser o microonde in risonanza con il salto</td><td>le stesse tre cose. La fase sceglie l’asse sull’equatore</td></tr>
+<tr><td>Polarizzazione di un fotone</td><td>un cristallo che rallenta una componente</td><td>spessore e orientazione della <span class="gl" data-g="hwp">lamina</span></td></tr>
+<tr><td>Cammino in un interferometro</td><td>un beam splitter, uno sfasatore</td><td>riflettività, differenza di percorso</td></tr>
+</tbody></table></div>
+<p>Per gli spin c’è una complicazione. Di solito un forte campo lungo $z$ è sempre acceso, perché è lui a separare i livelli. Eppure basta un secondo campo mille volte più debole per capovolgere lo spin, purché oscilli alla frequenza di Larmor. È la <em>risonanza</em>, la stessa della risonanza magnetica: come su un’altalena, tante piccole spinte al momento giusto fanno più di una grande.</p>
+<details class="proof"><summary>Approfondimento: perché una spinta debole ma a tempo basta</summary>
+<p><strong>L’idea.</strong> Salire su una giostra che gira insieme al campo debole. Da lì quel campo sembra fermo, e il campo forte sembra sparito.</p>
+<ol class="steps">
+<li>$$\op H(t)=\frac{\hbar\omega_0}2\op\sigma_z+\frac{\hbar\Omega}2\bigl(\cos\omega t\,\op\sigma_x+\sin\omega t\,\op\sigma_y\bigr)$$ campo forte lungo $z$, che da solo farebbe girare a $\omega_0$, più un campo debole che ruota nel piano $x,y$ con pulsazione $\omega$</li>
+<li>$$\cos\omega t\,\op\sigma_x+\sin\omega t\,\op\sigma_y=\op R_z(\omega t)\,\op\sigma_x\,\op R_z(\omega t)^\dagger$$ il campo debole è un campo lungo $x$, girato di $\omega t$ attorno a $z$</li>
+<li>$$|\psi(t)\rangle=\op R_z(\omega t)\,|\chi(t)\rangle$$ si definisce $|\chi\rangle$, lo stato visto dalla giostra</li>
+<li>$$i\hbar\frac{\dd}{\dd t}\bigl(\op R_z|\chi\rangle\bigr)=\frac{\hbar\omega}2\op\sigma_z\op R_z|\chi\rangle+\op R_z\,i\hbar\frac{\dd}{\dd t}|\chi\rangle$$ derivata di un prodotto, con $\op R_z(\omega t)=e^{-i\frac{\omega t}2\op\sigma_z}$. Il tutto deve valere $\op H\,\op R_z|\chi\rangle$</li>
+<li>$$i\hbar\frac{\dd}{\dd t}|\chi\rangle=\Bigl[\frac{\hbar(\omega_0-\omega)}2\op\sigma_z+\frac{\hbar\Omega}2\op\sigma_x\Bigr]|\chi\rangle$$ si applica $\op R_z^\dagger$ a sinistra. $\op R_z$ commuta con $\op\sigma_z$, e per il passo 2 il campo debole diventa $\op\sigma_x$. L’Hamiltoniana nuova è costante</li>
+<li>$$\omega=\omega_0\ \Rightarrow\ |\chi(t)\rangle=\op R_x(\Omega t)|\chi(0)\rangle$$ in risonanza il campo forte scompare dai conti. Resta una rotazione attorno a $x$ alla velocità del campo debole</li>
+</ol>
+<p><strong>Fuori risonanza.</strong> Se $\omega\ne\omega_0$ resta un campo lungo $z$ di valore $\delta=\omega_0-\omega$. L’asse è inclinato, come nella terza prova del pannello, e la probabilità di capovolgere lo spin è $P_1=\frac{\Omega^2}{\Omega^2+\delta^2}\sin^2\frac{\sqrt{\Omega^2+\delta^2}\,t}2$. Queste oscillazioni si chiamano <span class="gl" data-g="rabi">oscillazioni di Rabi</span>.</p>
+<p><strong>Con i numeri.</strong> Campo forte 1 T ($\omega_0/2\pi=28{,}02$ GHz), campo debole rotante 1 mT ($\Omega/2\pi=28{,}02$ MHz). Il mezzo giro dura 17,8 ns, e intanto lo spin fa 500 giri attorno a $z$. Con un campo che oscilla lungo una linea, invece di ruotare, il risultato vale in ottima approssimazione usando metà della sua ampiezza: un’oscillazione è la somma di due rotazioni opposte, e solo quella nel verso giusto conta.</p>
+</details>
+
+<h3>Lamine: il tempo diventa spessore</h3>
+<p>Nel <a href="05-unitarie.html#lamine">capitolo 5</a> le lamine giravano la sfera senza dire come. Il meccanismo sono di nuovo due orologi. Un cristallo come il quarzo ha due direzioni, e la luce polarizzata lungo una viaggia un po’ più lenta di quella polarizzata lungo l’altra. Le due componenti entrano a passo ed escono sfasate di</p>
+$$\delta=2\pi\,\frac{\Delta n\;d}{\lambda},$$
+<p>dove $d$ è lo spessore, $\lambda$ la lunghezza d’onda nel vuoto e $\Delta n$ la differenza tra i due indici di rifrazione (nel quarzo circa $0{,}009$). Se la polarizzazione lenta è $V$, la matrice della lamina è $\op R_z(\delta)$, a parte una fase globale. Il paragone con la precessione ha un limite: qui l’energia del fotone non cambia e i due stati hanno la stessa energia. A far crescere lo sfasamento è lo spazio percorso, non il tempo.</p>
+<div class="bench" data-w="c09-lamina" id="p-lamina">
+<h3>Due orologi dentro un cristallo</h3>
+<p>Le due onde sono le componenti H e V della luce, rossa a 633 nm. Il disegno non è in scala: in 35 micrometri di quarzo stanno circa 86 lunghezze d’onda. Lo sfasamento e la polarizzazione in uscita sono esatti.</p>
+<ol class="try">
+<li>Con 35,2 µm lo sfasamento è 180° e la diagonale $|D\rangle$ esce antidiagonale: è la lamina a mezz’onda.</li>
+<li>Dimezza lo spessore. Sulla sfera sei a un quarto di giro, e l’ellisse è diventata un cerchio.</li>
+<li>Metti la polarizzazione in ingresso a 0°. Una componente sola, un orologio solo: il cristallo non fa più niente. H è uno stato stazionario di questa lamina.</li>
+</ol></div>
+</section>
+
+<section id="postulati">
+<h2>I postulati, tutti insieme</h2>
+<p>Con l’evoluzione il quadro è completo. Tutto quello che abbiamo fatto dal capitolo 2 a qui, finché il sistema è isolato, poggia su cinque affermazioni. Non si dimostrano: si accettano perché le loro conseguenze funzionano.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 234" role="img" aria-label="La probabilità di zero scende con continuità, alla misura salta a uno e poi ricomincia a scendere">
+<g class="sk"><path class="i2 arr" d="M76 196H930"/><path class="i2 arr" d="M76 196V28"/><path class="i2 dash" d="M76 56H900"/><path class="b" d="M76.0 56.0L80.3 56.0L84.6 56.1L88.9 56.1L93.1 56.2L97.4 56.4L101.7 56.6L106.0 56.8L110.3 57.0L114.6 57.3L118.8 57.5L123.1 57.9L127.4 58.2L131.7 58.6L136.0 59.0L140.3 59.5L144.6 59.9L148.8 60.4L153.1 61.0L157.4 61.5L161.7 62.1L166.0 62.7L170.3 63.4L174.6 64.1L178.8 64.8L183.1 65.5L187.4 66.3L191.7 67.0L196.0 67.8L200.3 68.7L204.5 69.5L208.8 70.4L213.1 71.3L217.4 72.3L221.7 73.2L226.0 74.2L230.3 75.2L234.5 76.2L238.8 77.3L243.1 78.4L247.4 79.4L251.7 80.6L256.0 81.7L260.2 82.8L264.5 84.0L268.8 85.2L273.1 86.4L277.4 87.6L281.7 88.9L286.0 90.1L290.2 91.4L294.5 92.7L298.8 94.0L303.1 95.3L307.4 96.7L311.7 98.0L315.9 99.4L320.2 100.7L324.5 102.1L328.8 103.5L333.1 104.9L337.4 106.3L341.7 107.7L345.9 109.2L350.2 110.6L354.5 112.0L358.8 113.5L363.1 115.0L367.4 116.4L371.7 117.9L375.9 119.3L380.2 120.8L384.5 122.3L388.8 123.8L393.1 125.2L397.4 126.7L401.6 128.2L405.9 129.7L410.2 131.1L414.5 132.6L418.8 134.1L423.1 135.5L427.4 137.0L431.6 138.4L435.9 139.9L440.2 141.3L444.5 142.8L448.8 144.2L453.1 145.6L457.3 147.0L461.6 148.4L465.9 149.8L470.2 151.2L474.5 152.6L478.8 153.9L483.1 155.3L487.3 156.6L491.6 157.9L495.9 159.2L500.2 160.5L504.5 161.8"/><path class="b" d="M504.5 56.0L508.4 56.0L512.4 56.1L516.3 56.1L520.3 56.2L524.3 56.3L528.2 56.5L532.2 56.6L536.1 56.8L540.1 57.1L544.0 57.3L548.0 57.6L551.9 57.9L555.9 58.2L559.9 58.6L563.8 59.0L567.8 59.4L571.7 59.8L575.7 60.2L579.6 60.7L583.6 61.2L587.5 61.8L591.5 62.3L595.4 62.9L599.4 63.5L603.4 64.1L607.3 64.8L611.3 65.4L615.2 66.1L619.2 66.9L623.1 67.6L627.1 68.4L631.0 69.1L635.0 69.9L639.0 70.8L642.9 71.6L646.9 72.5L650.8 73.4L654.8 74.3L658.7 75.2L662.7 76.2L666.6 77.1L670.6 78.1L674.6 79.1L678.5 80.1L682.5 81.2L686.4 82.2L690.4 83.3L694.3 84.4L698.3 85.5L702.2 86.6L706.2 87.7L710.2 88.9L714.1 90.0L718.1 91.2L722.0 92.4L726.0 93.6L729.9 94.8L733.9 96.0L737.8 97.3L741.8 98.5L745.7 99.8L749.7 101.1L753.7 102.3L757.6 103.6L761.6 104.9L765.5 106.2L769.5 107.5L773.4 108.8L777.4 110.2L781.3 111.5L785.3 112.8L789.3 114.2L793.2 115.5L797.2 116.9L801.1 118.2L805.1 119.6L809.0 120.9L813.0 122.3L816.9 123.6L820.9 125.0L824.9 126.4L828.8 127.7L832.8 129.1L836.7 130.5L840.7 131.8L844.6 133.2L848.6 134.5L852.5 135.9L856.5 137.2L860.4 138.6L864.4 139.9L868.4 141.2L872.3 142.6L876.3 143.9L880.2 145.2L884.2 146.5L888.1 147.8L892.1 149.1L896.0 150.4L900.0 151.6"/><path class="r arr" d="M504.5 161.8V63.0"/><path class="i2 dash" d="M504.5 161.8V204"/><circle class="fi" cx="76" cy="56" r="5"/><circle class="fr" cx="504.5" cy="56" r="5"/></g>
+<text class="m e" x="66" y="62">1</text><text class="m e" x="66" y="202">0</text><text class="m" x="86" y="34"><tspan class="mi">P</tspan>₀</text><text class="t e" x="930" y="218">tempo</text><text class="h" x="80" y="222">preparo |0⟩</text><text class="h c" x="504" y="222">misuro: esce 0</text><text class="fb" x="117" y="126">evoluzione: liscia,</text><text class="fb" x="117" y="146">certa, reversibile</text><text class="fr" x="518" y="126">collasso: un salto,</text><text class="fr" x="518" y="146">casuale, irreversibile</text><text class="fb" x="735" y="76">e si riparte da |0⟩</text>
+</svg>
+<figcaption>La vita di un esperimento. Tra una misura e l’altra comanda l’equazione di Schrödinger, durante la misura comandano la regola di Born e il collasso. Sono i postulati 3, 4 e 5 in un solo grafico.</figcaption></figure>
+<div class="table"><table id="tab-postulati">
+<thead><tr><th>Postulato</th><th>In formule</th><th>In parole</th></tr></thead>
+<tbody>
+<tr><td>1. Stati</td><td style="white-space:nowrap">$|\psi\rangle\in\mathcal H$<br>$\langle\psi|\psi\rangle=1$</td><td>Uno stato fisico è un vettore di lunghezza 1 in uno <span class="gl" data-g="hilbert">spazio di Hilbert</span> $\mathcal H$ (<a href="02-qubit.html">capitolo 2</a>)</td></tr>
+<tr><td>2. Sovrapposizione</td><td style="white-space:nowrap">$|\psi\rangle=\alpha|\psi_1\rangle+\beta|\psi_2\rangle$</td><td>Ogni combinazione di stati, riportata a lunghezza 1, è uno stato (<a href="02-qubit.html#sovrapposizione">capitolo 2</a>)</td></tr>
+<tr><td>3. Evoluzione</td><td style="white-space:nowrap">$i\hbar\frac{\dd}{\dd t}|\psi(t)\rangle=\op H|\psi(t)\rangle$<br>$|\psi(t)\rangle=e^{-\frac i\hbar\op Ht}|\psi(0)\rangle$</td><td>Il tempo è guidato dall’energia. La seconda riga vale se $\op H$ non dipende dal tempo (questo capitolo)</td></tr>
+<tr><td>4. Misura</td><td style="white-space:nowrap">$\op A|a\rangle=a|a\rangle$<br>$\op\Pi_a=|a\rangle\langle a|$<br>$p_a=|\langle a|\psi\rangle|^2=\Tr[\op\Pi_a\hat\rho]$</td><td>Le osservabili sono operatori hermitiani, i risultati possibili sono gli autovalori $a$. La probabilità è data dalla <span class="gl" data-g="born">regola di Born</span>, con $\hat\rho=|\psi\rangle\langle\psi|$ (capitoli <a href="03-osservabili.html">3</a> e <a href="04-stati-misti.html#born">4</a>)</td></tr>
+<tr><td>5. Collasso</td><td style="white-space:nowrap">$|\psi\rangle\ \to\ |a\rangle\sim\dfrac{\op\Pi_a|\psi\rangle}{\sqrt{p_a}}$</td><td>Se è uscito $a$, lo stato è diventato $|a\rangle$ (<a href="02-qubit.html#collasso">capitolo 2</a>)</td></tr>
+</tbody></table></div>
+<p>Il simbolo $\sim$ nell’ultima riga vuol dire “uguale a parte una fase globale”. Infatti $\op\Pi_a|\psi\rangle=\langle a|\psi\rangle\,|a\rangle$, e dividendo per $\sqrt{p_a}=|\langle a|\psi\rangle|$ resta $|a\rangle$ moltiplicato per un numero di modulo 1. Se più stati hanno lo stesso autovalore, $\op\Pi_a$ è la somma dei loro proiettori: la formula con la traccia e la proiezione al numeratore restano valide.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nell’elenco di Mattia il punto 3 dice “measurement are Hermitian operators”. Hermitiane sono le <em>osservabili</em>, che della misura contengono base ed etichette. La misura è ciò che descrivono i punti 4 e 5. Manca inoltre il principio di sovrapposizione, che nel testo ufficiale è il secondo punto.</p></div>
+<p>Restano fuori due cose. Per più sistemi serve la regola del <span class="gl" data-g="tensore">prodotto tensore</span> del <a href="06-entanglement.html#tensore">capitolo 6</a>, che molti libri contano come un postulato a parte. E la parola “isolato” esclude quasi tutto ciò che si incontra in un laboratorio. Che cosa resta di questa tabella quando il sistema parla con l’ambiente è l’argomento del <a href="10-canali.html">prossimo capitolo</a>: gli stati diventano matrici densità, le unitarie diventano canali, e la misura si allarga.</p>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li>L’<strong>Hamiltoniana</strong> $\op H$ è l’osservabile energia, e genera il tempo: $i\hbar\frac{\dd}{\dd t}|\psi\rangle=\op H|\psi\rangle$. La $i$ fa ruotare lo stato invece di allungarlo.</li>
+<li>Se $\op H$ è costante, $\op U(t)=e^{-\frac i\hbar\op Ht}$: unitaria, reversibile, deterministica.</li>
+<li>Uno stato con <strong>una sola energia</strong> è stazionario. Con più energie contano le <strong>differenze</strong>, cioè le fasi relative.</li>
+<li>Uno spin con $\op H=B_0\,\hat n\cdot\vec\sigma$ gira attorno a $\hat n$ con velocità $\Omega=2B_0/\hbar$ sulla sfera. Le ampiezze contengono la metà, $B_0t/\hbar$.</li>
+<li>Una <strong>porta</strong> è un asse e una durata: $t=\phi/\Omega$.</li>
+<li>L’energia media di un sistema isolato non cambia. Le medie che cambiano sono quelle delle osservabili che non commutano con $\op H$.</li>
+</ul>
+<div class="quiz"><p class="q">Uno spin parte da $|0\rangle$ con $\op H=B_0\op\sigma_x$. Dopo quanto tempo, per la prima volta, una misura lungo $z$ dà di nuovo 0 con certezza?</p>
+<ul>
+<li>$\frac{\pi\hbar}{2B_0}$<span class="why">In questo istante $P_0=\cos^2\frac\pi2=0$: lo spin è capovolto. Sei a metà strada.</span></li>
+<li data-ok>$\frac{\pi\hbar}{B_0}$<span class="why">$P_0=\cos^2\pi=1$. Sulla sfera è un giro intero, $\Omega t=360°$, anche se il ket ha cambiato segno.</span></li>
+<li>$\frac{2\pi\hbar}{B_0}$<span class="why">Anche qui $P_0=1$, ma è il secondo ritorno. È il primo istante in cui torna uguale anche il segno del ket, che però nessuna misura vede.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Quale di queste operazioni su un qubit <em>non</em> si può annullare con un’altra evoluzione?</p>
+<ul>
+<li>Un impulso di campo di durata sconosciuta, ma fissa<span class="why">È un’unitaria, quindi l’inversa esiste: lo stesso campo rovesciato, per la stessa durata. Se non conosci la durata devi prima misurarla, ma la strada del ritorno c’è.</span></li>
+<li>Un anno di attesa in un campo costante<span class="why">$\op U(t)^\dagger=\op U(-t)$ vale per qualunque $t$. In pratica è difficile solo perché in un anno il qubit non resta isolato.</span></li>
+<li data-ok>Una misura in cui è uscito 0<span class="why">Il collasso manda in $|0\rangle$ stati di partenza diversi, e dall’arrivo non si può risalire a quale fosse. È l’unico dei cinque postulati che cancella informazione.</span></li>
+</ul></div>
+<p class="sources">Fonti: lezione 9 del 26 marzo 2026; quaderno di Matteo, foto 39–41; appunti di Mattia, pagina 10 (metà sinistra). In aula è stato svolto $|0\rangle$ con $\op\sigma_x$, nel testo ufficiale l’esercizio è $|+\rangle$ con $\op\sigma_z$: qui ci sono entrambi. Le rotazioni con gli impulsi, la risonanza e le lamine sono un’aggiunta a partire dal punto “single qubit rotations” del programma. Per approfondire: Nielsen e Chuang, <i>Quantum Computation and Quantum Information</i>, §2.2 (postulati) e §4.2 (operazioni su un qubit); Feynman, <i>Lectures on Physics</i>, vol. III, cap. 7–11; P. Bocchieri e A. Loinger, <i>Quantum recurrence theorem</i>, Phys. Rev. 107, 337 (1957); I. I. Rabi, <i>Space quantization in a gyrating magnetic field</i>, Phys. Rev. 51, 652 (1937).</p>
+</section>
+</main>
+</body>
+</html>

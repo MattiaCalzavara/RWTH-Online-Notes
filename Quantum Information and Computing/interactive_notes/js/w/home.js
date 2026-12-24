@@ -1,0 +1,17 @@
+/* Copertina: interferometro giocabile e mappa del corso */
+(function () {
+  'use strict';
+  Q.widget('home-mz', host => { Optics.board(host, { ...Optics.presets.mz, params: [{ i: 5, label: 'Fase $\\varphi$ nel braccio in alto' }], step: false }); });
+  const D = { '00': ['Numeri complessi, matrici e probabilità, spiegati con le frecce', ''], '01': ['Perché la fisica classica non basta?', '00'], '02': ['Che cos’è un bit quantistico, e come lo si interroga?', '00 01'], '03': ['Che cosa si può misurare, e che risultati escono?', '02'], '04': ['Come si descrive ciò che non si conosce del tutto?', '03'], '05': ['Come si trasforma uno stato? Perché certe domande si escludono?', '04'],
+    '06': ['Che cosa succede quando due sistemi diventano uno?', '04 05'], '07': ['Le particelle hanno già le risposte in tasca?', '06'], '08': ['Come faccio a sapere se due qubit sono entangled?', '06 07'], '09': ['Che cosa fa muovere uno stato nel tempo?', '05'], '10': ['E se il sistema non è isolato?', '04 06 08 09'],
+    '11': ['Quanta informazione sta in un qubit?', '04 10'], '12': ['Come si scambia un segreto che nessuno può copiare?', '05 06'], '13': ['Quanti bit davvero segreti restano?', '07 11 12'], '14': ['Che cosa cambia con laser, fibre e rivelatori reali?', '13'], '15': ['Come si trasferisce uno stato senza conoscerlo?', '06 07'],
+    '16': ['Che cosa può calcolare un circuito quantistico?', '05 06'], '17': ['Quante porte diverse servono per fare tutto?', '16'], '18': ['Come si trova un periodo nascosto, e perché rompe RSA?', '17'], '19': ['Come si cerca più in fretta in un elenco disordinato?', '18'], '20': ['Come si costruisce un computer quantistico che sbaglia poco?', '10 17'],
+    '21': ['Da dove arrivano i fotoni gemelli, e come si misurano?', '05 07'], '22': ['Che cosa abbiamo misurato, e quanto è lontano da 2?', '07 21'], '23': ['Come si ricostruisce uno stato dai conteggi?', '04 08 21'] };
+  const intro = { 1: 'Le regole del gioco: stati, misure, entanglement. È la parte da non saltare.', 2: 'Che cosa si guadagna usando qubit al posto dei bit per comunicare.', 3: 'Che cosa si guadagna usandoli per calcolare.', 4: 'I due esperimenti di laboratorio, con apparati, procedura e dati veri.' };
+  addEventListener('DOMContentLoaded', () => {
+    const m = document.getElementById('mappa'); if (!m) return; let done = {}; try { done = JSON.parse(localStorage.getItem('qic.done') || localStorage.getItem('done') || '{}'); } catch (e) { /* senza memoria locale */ }
+    m.innerHTML = Q.course.filter(p => p.items.some(c => D[c.id])).map(p => { const n = p.part.match(/\d/)?.[0]; return `<h3>${p.part}</h3>${intro[n] ? `<p class="part">${intro[n]}</p>` : ''}<ul class="map">${p.items.map(c => `<li><a href="${c.href}" data-id="${c.id}" class="${done[c.id] ? 'done' : ''}"><span class="n">${+c.id}</span><span class="t">${c.title}</span><span class="q">${D[c.id][0]}</span></a></li>`).join('')}</ul>`; }).join('');
+    const A = [...m.querySelectorAll('a')], by = Object.fromEntries(A.map(a => [a.dataset.id, a])), hl = id => { A.forEach(a => a.classList.remove('need')); const go = k => (D[k]?.[1] || '').split(' ').filter(Boolean).forEach(q => { if (!by[q].classList.contains('need')) { by[q].classList.add('need'); go(q); } }); if (id) go(id); };
+    A.forEach(a => { a.onpointerenter = a.onfocus = () => hl(a.dataset.id); a.onpointerleave = a.onblur = () => hl(); });
+  });
+})();

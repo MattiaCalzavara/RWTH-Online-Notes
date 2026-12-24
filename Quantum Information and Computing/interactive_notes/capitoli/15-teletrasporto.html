@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fotoni gemelli e teletrasporto | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/data/gloss-15.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/circuit.js"></script>
+<script src="../js/w/15.js"></script>
+</head>
+<body data-ch="15">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 15, lezione 15</p>
+  <h1>Fotoni gemelli e teletrasporto</h1>
+  <p class="lead">Due fotoni identici che si incontrano su uno specchio semitrasparente escono sempre insieme, dalla stessa parte. Da questa stranezza si ricava una misura su coppie, e con quella misura si porta uno stato quantistico da un luogo a un altro senza mai leggerlo.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>descrivere la luce contando i fotoni in ogni modo, con gli operatori che ne aggiungono e ne tolgono uno;</li>
+    <li>calcolare che cosa fanno due fotoni identici su un beam splitter, e perché la risposta non è quella delle palline;</li>
+    <li>dire quali stati di Bell si riconoscono con specchi e rivelatori, e quali no;</li>
+    <li>rifare da capo il conto del teletrasporto e dire che cosa viaggia e che cosa resta fermo;</li>
+    <li>rendere entangled due particelle che non si sono mai incontrate.</li>
+  </ul>
+</section>
+
+<section id="contare">
+<h2>Contare i fotoni invece di dar loro un nome</h2>
+<p>Finora abbiamo descritto i sistemi con una domanda: “in che stato è <em>questa</em> particella?”. Con due qubit scrivevamo $|0\rangle_A|1\rangle_B$, cioè il qubit di Alice e quello di Bob. Funziona perché Alice e Bob stanno in posti diversi, e il posto fa da nome.</p>
+<p>Ora mettiamo due fotoni uguali in tutto, stesso colore, stessa polarizzazione, stesso istante, e facciamoli incontrare. Quando escono, quale dei due è uscito da destra? La domanda non ha risposta, e non perché ci sfugga qualcosa: in natura non esiste un segno che distingua il “primo” dal “secondo”. Serve un linguaggio che non dia nomi ai fotoni. Si cambia domanda: <strong>quanti fotoni ci sono in ciascun posto?</strong> È la <strong>seconda quantizzazione</strong> (<i>second quantization</i>).</p>
+<div class="aula"><span class="lab">In aula</span>
+<p>“Descriveremo solo il campo elettromagnetico quantistico, non tutto il Modello Standard.”</p></div>
+<p>Lo stesso linguaggio funziona per ogni tipo di particella. In questo corso serve per i fotoni.</p>
+
+<p>Un “posto” per la luce si chiama <strong><span class="gl" data-g="modo">modo</span></strong> (<i>mode</i>). Lo individuano tre cose: la polarizzazione $\varepsilon$, la pulsazione $\omega$ (cioè il colore) e il vettore d’onda $\vec k$, una freccia che punta nella direzione in cui la luce viaggia ed è lunga $|\vec k|=\omega/c$, con $c$ la velocità della luce. Due fotoni con la stessa terna stanno nello stesso modo.</p>
+<figure class="fig"><svg viewBox="0 0 680 250" role="img" aria-label="A sinistra un modo: un’onda con la sua polarizzazione, il suo colore e la sua direzione. A destra quattro caselle con due, zero, uno e un fotone">
+<g class="sk"><path class="b" d="M76.0 96.0L78.5 85.5L81.0 75.9L83.5 67.8L86.0 61.8L88.4 58.6L90.9 58.2L93.4 60.8L95.9 66.1L98.4 73.7L100.9 83.0L103.4 93.3L105.9 103.9L108.4 113.8L110.8 122.4L113.3 128.9L115.8 132.9L118.3 134.0L120.8 132.1L123.3 127.5L125.8 120.4L128.3 111.5L130.8 101.3L133.2 90.7L135.7 80.5L138.2 71.6L140.7 64.5L143.2 59.9L145.7 58.0L148.2 59.1L150.7 63.1L153.2 69.6L155.6 78.2L158.1 88.1L160.6 98.7L163.1 109.0L165.6 118.3L168.1 125.9L170.6 131.2L173.1 133.8L175.6 133.4L178.0 130.2L180.5 124.2L183.0 116.1L185.5 106.5L188.0 96.0L190.5 85.5L193.0 75.9L195.5 67.8L198.0 61.8L200.4 58.6L202.9 58.2L205.4 60.8L207.9 66.1L210.4 73.7L212.9 83.0L215.4 93.3L217.9 103.9L220.4 113.8L222.8 122.4L225.3 128.9L227.8 132.9L230.3 134.0L232.8 132.1L235.3 127.5L237.8 120.4L240.3 111.5L242.8 101.3L245.2 90.7L247.7 80.5L250.2 71.6L252.7 64.5L255.2 59.9L257.7 58.0L260.2 59.1L262.7 63.1L265.2 69.6L267.6 78.2L270.1 88.1L272.6 98.7L275.1 109.0L277.6 118.3L280.1 125.9L282.6 131.2L285.1 133.8L287.6 133.4L290.0 130.2L292.5 124.2L295.0 116.1L297.5 106.5L300.0 96.0"/><path class="r arr" d="M52 96V44"/><path class="r arr" d="M52 96V148"/><path class="g arr" d="M110 178H232"/><path class="i2" d="M132 36v-8h56v8"/>
+<path class="i" d="M344 60V160H418V60M430 60V160H504V60M516 60V160H590V60M602 60V160H676V60"/><path class="b" d="M351.0 142.0L352.0 142.1L353.0 142.2L354.0 142.4L355.0 142.5L356.0 142.7L357.0 142.7L358.0 142.6L359.0 142.3L360.0 141.8L361.0 141.1L362.0 140.3L363.0 139.5L364.0 139.0L365.0 138.8L366.0 139.1L367.0 140.1L368.0 141.7L369.0 143.8L370.0 146.0L371.0 148.1L372.0 149.6L373.0 150.1L374.0 149.4L375.0 147.5L376.0 144.6L377.0 140.9L378.0 137.2L379.0 134.0L380.0 131.8L381.0 131.0L382.0 131.8L383.0 134.0L384.0 137.2L385.0 140.9L386.0 144.6L387.0 147.5L388.0 149.4L389.0 150.1L390.0 149.6L391.0 148.1L392.0 146.0L393.0 143.8L394.0 141.7L395.0 140.1L396.0 139.1L397.0 138.8L398.0 139.0L399.0 139.5L400.0 140.3L401.0 141.1L402.0 141.8L403.0 142.3L404.0 142.6L405.0 142.7L406.0 142.7L407.0 142.5L408.0 142.4L409.0 142.2L410.0 142.1L411.0 142.0M351.0 110.0L352.0 110.1L353.0 110.2L354.0 110.4L355.0 110.5L356.0 110.7L357.0 110.7L358.0 110.6L359.0 110.3L360.0 109.8L361.0 109.1L362.0 108.3L363.0 107.5L364.0 107.0L365.0 106.8L366.0 107.1L367.0 108.1L368.0 109.7L369.0 111.8L370.0 114.0L371.0 116.1L372.0 117.6L373.0 118.1L374.0 117.4L375.0 115.5L376.0 112.6L377.0 108.9L378.0 105.2L379.0 102.0L380.0 99.8L381.0 99.0L382.0 99.8L383.0 102.0L384.0 105.2L385.0 108.9L386.0 112.6L387.0 115.5L388.0 117.4L389.0 118.1L390.0 117.6L391.0 116.1L392.0 114.0L393.0 111.8L394.0 109.7L395.0 108.1L396.0 107.1L397.0 106.8L398.0 107.0L399.0 107.5L400.0 108.3L401.0 109.1L402.0 109.8L403.0 110.3L404.0 110.6L405.0 110.7L406.0 110.7L407.0 110.5L408.0 110.4L409.0 110.2L410.0 110.1L411.0 110.0"/><path class="b" d="M523.0 142.0L524.0 142.1L525.0 142.2L526.0 142.4L527.0 142.5L528.0 142.7L529.0 142.7L530.0 142.6L531.0 142.3L532.0 141.8L533.0 141.1L534.0 140.3L535.0 139.5L536.0 139.0L537.0 138.8L538.0 139.1L539.0 140.1L540.0 141.7L541.0 143.8L542.0 146.0L543.0 148.1L544.0 149.6L545.0 150.1L546.0 149.4L547.0 147.5L548.0 144.6L549.0 140.9L550.0 137.2L551.0 134.0L552.0 131.8L553.0 131.0L554.0 131.8L555.0 134.0L556.0 137.2L557.0 140.9L558.0 144.6L559.0 147.5L560.0 149.4L561.0 150.1L562.0 149.6L563.0 148.1L564.0 146.0L565.0 143.8L566.0 141.7L567.0 140.1L568.0 139.1L569.0 138.8L570.0 139.0L571.0 139.5L572.0 140.3L573.0 141.1L574.0 141.8L575.0 142.3L576.0 142.6L577.0 142.7L578.0 142.7L579.0 142.5L580.0 142.4L581.0 142.2L582.0 142.1L583.0 142.0"/><path class="b" d="M609.0 142.0L610.0 142.1L611.0 142.2L612.0 142.4L613.0 142.5L614.0 142.7L615.0 142.7L616.0 142.6L617.0 142.3L618.0 141.8L619.0 141.1L620.0 140.3L621.0 139.5L622.0 139.0L623.0 138.8L624.0 139.1L625.0 140.1L626.0 141.7L627.0 143.8L628.0 146.0L629.0 148.1L630.0 149.6L631.0 150.1L632.0 149.4L633.0 147.5L634.0 144.6L635.0 140.9L636.0 137.2L637.0 134.0L638.0 131.8L639.0 131.0L640.0 131.8L641.0 134.0L642.0 137.2L643.0 140.9L644.0 144.6L645.0 147.5L646.0 149.4L647.0 150.1L648.0 149.6L649.0 148.1L650.0 146.0L651.0 143.8L652.0 141.7L653.0 140.1L654.0 139.1L655.0 138.8L656.0 139.0L657.0 139.5L658.0 140.3L659.0 141.1L660.0 141.8L661.0 142.3L662.0 142.6L663.0 142.7L664.0 142.7L665.0 142.5L666.0 142.4L667.0 142.2L668.0 142.1L669.0 142.0"/></g>
+<text class="m fr" x="28" y="104"><tspan class="mi">ε</tspan></text><text class="m fg c" x="172" y="204"><tspan class="mi">k</tspan>, la direzione</text><text class="t c" x="160" y="20">colore: <tspan class="mi">ω</tspan></text><text class="t c" x="150" y="238">un modo del campo</text>
+<text class="m c" x="381" y="188">2</text><text class="m c" x="467" y="188">0</text><text class="m c" x="553" y="188">1</text><text class="m c" x="639" y="188">1</text><text class="t c" x="381" y="46">modo 1</text><text class="t c" x="467" y="46">modo 2</text><text class="t c" x="553" y="46">modo 3</text><text class="t c" x="639" y="46">modo 4</text><text class="m c" x="510" y="232">|2, 0, 1, 1⟩</text></svg>
+<figcaption>Un modo è una casella individuata da polarizzazione, colore e direzione. Lo stato si scrive dicendo quanti fotoni ci sono in ogni casella.</figcaption></figure>
+<p>Uno stato con un numero preciso di fotoni in ogni modo si chiama <strong><span class="gl" data-g="fock">stato di Fock</span></strong>, o stato numero (<i>number state</i>). $|n\rangle$ è il ket “in questo modo ci sono $n$ fotoni”. Numeri diversi sono stati perfettamente distinguibili, quindi ortogonali: $\langle n|m\rangle$ vale 1 se $n=m$ e 0 altrimenti. Lo stato $|0\rangle$, senza fotoni, si chiama <strong>vuoto</strong> (<i>vacuum</i>).</p>
+
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">$|0\rangle$ è sempre lo stesso oggetto.</span> In questo corso il simbolo zero fa tre mestieri. Conviene fissarli adesso.</p></div>
+<div class="table"><table>
+<thead><tr><th>Simbolo</th><th>Che cosa è</th><th>Si può preparare in laboratorio?</th></tr></thead>
+<tbody>
+<tr><td>$|0\rangle$ quando si contano i fotoni</td><td>il vuoto: zero fotoni nel modo</td><td>sì, è un modo spento</td></tr>
+<tr><td>$|0\rangle$ di un qubit</td><td>una delle due risposte, per esempio un fotone polarizzato $H$. Il fotone c’è</td><td>sì</td></tr>
+<tr><td>$0$, senza ket</td><td>il vettore nullo, lungo zero</td><td>no, non è uno stato</td></tr>
+</tbody></table></div>
+
+<h3>Aggiungere e togliere un fotone</h3>
+<p>Per muoversi tra gli stati di Fock bastano due operatori. L’<strong><span class="gl" data-g="creazione">operatore di creazione</span></strong> $\hat a^\dagger$ (si legge “a croce”, in inglese <i>a dagger</i>) aggiunge un fotone al modo. L’<strong><span class="gl" data-g="distruzione">operatore di distruzione</span></strong> $\hat a$ (<i>annihilation operator</i>) ne toglie uno.</p>
+<figure class="fx" data-name="Creazione e distruzione di un fotone">
+<div class="fx-tex">\sy{ad}{\hat a^\dagger}\,\sy{n}{|n\rangle}=\sy{r}{\sqrt{n+1}}\,\sy{n1}{|n+1\rangle},\qquad \sy{a}{\hat a}\,|n\rangle=\sy{s}{\sqrt n}\,\sy{n2}{|n-1\rangle}</div>
+<figcaption>“Un gradino in su, un gradino in giù. Il fattore davanti dipende da quanti fotoni ci sono.”</figcaption>
+<dl>
+<dt data-k="ad">$\hat a^\dagger$</dt><dd>aggiunge un fotone al modo. Con più modi si mette un’etichetta: $\hat a_1^\dagger$ agisce sul modo 1</dd>
+<dt data-k="n">$|n\rangle$</dt><dd>$n$ fotoni nel modo</dd>
+<dt data-k="r">$\sqrt{n+1}$</dt><dd>fattore quando si aggiunge: conta i fotoni che ci saranno <em>dopo</em></dd>
+<dt data-k="n1">$|n+1\rangle$</dt><dd>un fotone in più</dd>
+<dt data-k="a">$\hat a$</dt><dd>toglie un fotone. È l’aggiunto di $\hat a^\dagger$: stessa macchina, letta al contrario</dd>
+<dt data-k="s">$\sqrt n$</dt><dd>fattore quando si toglie: conta i fotoni che c’erano <em>prima</em>. Con $n=0$ vale zero, quindi $\hat a|0\rangle=0$: da un modo vuoto non si toglie niente</dd>
+<dt data-k="n2">$|n-1\rangle$</dt><dd>un fotone in meno</dd>
+</dl></figure>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Pensa al saldo di un conto. Se versi un euro e poi un altro euro, il saldo segna 2 e chiedere “quale euro è il primo?” non ha senso. $\hat a^\dagger$ versa, $\hat a$ preleva. L’analogia si rompe in due punti: i saldi non si sovrappongono e non interferiscono, gli stati di Fock sì; e versare su un conto pieno non è più facile che su uno vuoto, mentre qui il fattore cresce. Il quadrato del fattore, $n+1$, dice che aggiungere un fotone è tanto più probabile quanti più ce ne sono già. È il principio del laser.</p></div>
+
+<div class="bench" data-w="c15-fock" id="p-fock">
+<h3>La scala dei fotoni</h3>
+<p>Tre modi e i loro fotoni. Scegli un modo, aggiungi e togli. Il ket si aggiorna insieme al numero che gli sta davanti, calcolato in modo esatto.</p>
+<ol class="try">
+<li>Dal vuoto aggiungi due fotoni al modo 1: esce $\sqrt2\,|2,0,0\rangle$. Il primo passo vale 1, il secondo $\sqrt2$.</li>
+<li>Riparti. Aggiungi un fotone al modo 1 e poi uno al modo 2. Riparti e fallo nell’ordine inverso: stesso risultato, $|1,1,0\rangle$. Non esiste “il fotone messo per primo”.</li>
+<li>Riparti e togli un fotone dal vuoto. Prova poi ad aggiungerne uno: dal vettore nullo non si torna indietro.</li>
+<li>Guarda le tre letture in basso mentre $n$ cambia: la differenza tra i due ordini è sempre la stessa.</li>
+</ol></div>
+
+<h3>L’ordine conta solo nella stessa casella</h3>
+<p>L’ultima prova del pannello è una legge. Aggiungi e poi togli: passi da $n$ a $n+1$ e torni, con fattore $\sqrt{n+1}\cdot\sqrt{n+1}=n+1$. Togli e poi aggiungi: fattore <span style="white-space:nowrap">$\sqrt n\cdot\sqrt n=n$.</span> La differenza è 1, qualunque sia $n$. Con il <a href="05-unitarie.html#incompatibili">commutatore</a>, $[\hat A,\hat B]=\hat A\hat B-\hat B\hat A$, si scrive così:</p>
+<figure class="fx" data-name="Regole di commutazione dei fotoni">
+<div class="fx-tex">\sy{c}{[\hat a_j,\hat a_k^\dagger]}=\sy{d}{\delta_{jk}},\qquad \sy{z}{[\hat a_j^\dagger,\hat a_k^\dagger]}=\sy{z2}{[\hat a_j,\hat a_k]}=0</div>
+<figcaption>“Togliere e mettere si disturbano solo se la casella è la stessa. Mettere e mettere non si disturbano mai.”</figcaption>
+<dl>
+<dt data-k="c">$[\hat a_j,\hat a_k^\dagger]$</dt><dd>differenza tra “aggiungi in $k$, poi togli da $j$” e l’ordine opposto. Agisce per primo l’operatore più a destra</dd>
+<dt data-k="d">$\delta_{jk}$</dt><dd>vale 1 se $j$ e $k$ sono lo stesso modo, 0 se sono modi diversi</dd>
+<dt data-k="z">$[\hat a_j^\dagger,\hat a_k^\dagger]$</dt><dd>zero: aggiungere fotoni in un ordine o nell’altro dà lo stesso stato. L’assenza di nomi è scritta qui</dd>
+<dt data-k="z2">$[\hat a_j,\hat a_k]$</dt><dd>zero: vale anche per togliere</dd>
+</dl></figure>
+<p>La seconda regola, all’apparenza la più noiosa, è quella che produce tutto il capitolo. Tienila da parte.</p>
+<p>Il prodotto “togli, poi rimetti” è l’<strong>operatore numero</strong> (<i>number operator</i>): $\hat N=\hat a^\dagger\hat a$, con $\hat N|n\rangle=n|n\rangle$. È l’osservabile “quanti fotoni ci sono?”: gli stati di Fock sono i suoi <a href="03-osservabili.html#osservabile">autostati</a> e $n$ è il risultato.</p>
+
+<details class="proof"><summary>Dimostrazione: ogni stato di Fock si costruisce dal vuoto</summary>
+<p><strong>L’idea.</strong> Si sale la scala un gradino per volta. Ogni gradino lascia un fattore, e alla fine si divide per il loro prodotto.</p>
+<ol class="steps">
+<li>$$\hat a^\dagger|0\rangle=\sqrt1\,|1\rangle$$ regola della creazione con $n=0$</li>
+<li>$$(\hat a^\dagger)^2|0\rangle=\hat a^\dagger|1\rangle=\sqrt1\sqrt2\,|2\rangle$$ la stessa regola con $n=1$</li>
+<li>$$(\hat a^\dagger)^n|0\rangle=\sqrt1\sqrt2\cdots\sqrt n\;|n\rangle=\sqrt{n!}\;|n\rangle$$ dopo $n$ gradini. $n!$ è il prodotto $1\cdot2\cdots n$</li>
+<li>$$|n\rangle=\frac{(\hat a^\dagger)^n}{\sqrt{n!}}|0\rangle,\qquad |n_1,\dots,n_N\rangle=\frac{(\hat a_1^\dagger)^{n_1}}{\sqrt{n_1!}}\cdots\frac{(\hat a_N^\dagger)^{n_N}}{\sqrt{n_N!}}|0\rangle$$ si divide per $\sqrt{n!}$. Con $N$ modi si ripete su ciascuno, in qualunque ordine perché le creazioni commutano</li>
+</ol>
+<p><strong>Con i numeri.</strong> $|2\rangle=\frac{1}{\sqrt2}(\hat a^\dagger)^2|0\rangle$, cioè $(\hat a^\dagger)^2|0\rangle=\sqrt2\,|2\rangle$. È l’unico caso che serve in questo capitolo.</p>
+<p>Uno stato qualsiasi della luce è una sovrapposizione di questi, con un’ampiezza per ogni elenco di numeri:</p>
+$$|\psi\rangle=\sum_{n_1,\dots,n_N=0}^{\infty}\psi_{n_1n_2\dots n_N}\,|n_1,\dots,n_N\rangle .$$
+<p>Ogni $n_j$ può crescere senza limite, quindi lo spazio di Hilbert ha dimensione infinita anche con un modo solo.</p>
+</details>
+<details class="proof"><summary>Approfondimento: la luce di un laser in questo linguaggio</summary>
+<p>Lo <a href="14-implementazioni.html#laser">stato coerente</a> del capitolo 14 è una sovrapposizione di tutti gli $|n\rangle$. Sostituendo $|n\rangle=(\hat a^\dagger)^n|0\rangle/\sqrt{n!}$ si trova una forma compatta:</p>
+$$|\alpha\rangle=e^{-|\alpha|^2/2}\sum_{n=0}^\infty\frac{\alpha^n}{\sqrt{n!}}|n\rangle=e^{-|\alpha|^2/2}\sum_{n=0}^\infty\frac{(\alpha\hat a^\dagger)^n}{n!}|0\rangle=e^{-|\alpha|^2/2}\,e^{\alpha\hat a^\dagger}|0\rangle .$$
+<p>L’ultimo passaggio è la serie dell’esponenziale. Togliere un fotone a questo stato non lo cambia: $\hat a|\alpha\rangle=\alpha|\alpha\rangle$, perché $\hat a|n\rangle=\sqrt n|n-1\rangle$ fa scalare la somma di un posto e lascia fuori un fattore $\alpha$. Negli appunti di Mattia, accanto a questa formula, c’è scritto “don’t study”.</p>
+</details>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>In entrambi i quaderni si legge $\hat a_1^\dagger|1\rangle_1=\sqrt2\,|2\rangle_2$. Il numero nel ket conta i fotoni, il pedice è il nome del modo: il secondo fotone finisce nello stesso modo 1, quindi $\sqrt2\,|2\rangle_1$. In quello di Mattia manca anche qualche croce: senza, $\hat a|0\rangle$ darebbe zero e non un fotone.</p></div>
+</section>
+
+<section id="due-fotoni">
+<h2>Due fotoni sullo stesso beam splitter</h2>
+<p>Prendi un <span class="gl" data-g="bs">beam splitter</span> 50/50 e manda un fotone da ciascun lato. Chiamiamo $a$ e $b$ i due modi di ingresso, $c$ e $d$ quelli di uscita, come alla lavagna: chi entra da $a$ e passa dritto esce in $c$, chi entra da $a$ e rimbalza esce in $d$. Per $b$ è il contrario.</p>
+<p>Se i fotoni fossero palline che scelgono a testa o croce, ci sarebbero quattro casi ugualmente probabili.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 262" role="img" aria-label="I quattro casi: passano entrambi, rimbalzano entrambi, escono tutti e due in d, escono tutti e due in c. Ciascuno con probabilità un quarto">
+<g class="sk"><path class="i2" d="M120 84l26 26 -26 26 -26 -26zM120 84v52M360 84l26 26 -26 26 -26 -26zM360 84v52M600 84l26 26 -26 26 -26 -26zM600 84v52M840 84l26 26 -26 26 -26 -26zM840 84v52"/>
+<path class="b arr" d="M52 178L188 42"/><path class="r arr" d="M188 178L52 42"/>
+<path class="b arr" d="M292 178L355 113Q358 110 355 107L292 42"/><path class="r arr" d="M428 178L365 113Q362 110 365 107L428 42"/>
+<path class="b arr" d="M530 182L592 118Q596 113 592 108L528 46"/><path class="r arr" d="M672 174L538 36"/>
+<path class="r arr" d="M910 182L848 118Q844 113 848 108L912 46"/><path class="b arr" d="M768 174L902 36"/></g>
+<text class="h c" x="120" y="22">passano entrambi</text><text class="h c" x="360" y="22">rimbalzano entrambi</text><text class="h c" x="600" y="22">tutti e due in <tspan class="mi">d</tspan></text><text class="h c" x="840" y="22">tutti e due in <tspan class="mi">c</tspan></text>
+<text class="m fb c" x="40" y="194"><tspan class="mi">a</tspan></text><text class="m fr c" x="200" y="194"><tspan class="mi">b</tspan></text><text class="m c" x="36" y="58"><tspan class="mi">d</tspan></text><text class="m c" x="204" y="58"><tspan class="mi">c</tspan></text>
+<text class="m c" x="120" y="222">1/4</text><text class="m c" x="360" y="222">1/4</text><text class="m c" x="600" y="222">1/4</text><text class="m c" x="840" y="222">1/4</text><text class="t c" x="240" y="250">uno per parte: 1/2</text><text class="t c" x="720" y="250">tutti e due insieme: 1/2</text></svg>
+<figcaption>La previsione con le palline. Lo strato semiriflettente è la linea verticale nel rombo. In blu chi entra da $a$, in rosso chi entra da $b$: con le palline i colori si possono seguire.</figcaption></figure>
+<p>Con due fotoni identici l’esperimento dà un’altra risposta: <mark>i due fotoni escono sempre dalla stessa parte</mark>, metà delle volte in $c$ e metà in $d$. Mai uno per parte. È l’<strong><span class="gl" data-g="hom">effetto Hong–Ou–Mandel</span></strong>, osservato nel 1987.</p>
+
+<h3>Che cosa fa il beam splitter</h3>
+<p>Per ogni fotone il beam splitter è quello del <a href="01-crepe.html#mach-zehnder">Mach–Zehnder</a>: passa con ampiezza $\frac{1}{\sqrt2}$, rimbalza con ampiezza $\frac{i}{\sqrt2}$. In questo linguaggio si scrive dicendo che cosa diventa ogni operatore di creazione.</p>
+<figure class="fx" data-name="Beam splitter 50/50 sugli operatori">
+<div class="fx-tex">\sy{a}{\hat a^\dagger}\ \sy{f}{\longrightarrow}\ \sy{n}{\tfrac{1}{\sqrt2}}\bigl(\sy{c}{\hat c^\dagger}+\sy{i}{i}\,\sy{d}{\hat d^\dagger}\bigr),\qquad \sy{b}{\hat b^\dagger}\ \longrightarrow\ \tfrac{1}{\sqrt2}\bigl(\hat d^\dagger+i\,\hat c^\dagger\bigr)</div>
+<figcaption>“Un fotone che entra da $a$ diventa: un fotone in $c$, più $i$ volte un fotone in $d$.”</figcaption>
+<dl>
+<dt data-k="a">$\hat a^\dagger$</dt><dd>“un fotone entra da $a$”</dd>
+<dt data-k="f">$\longrightarrow$</dt><dd>“si sostituisce con”: ogni volta che nel conto compare il termine di sinistra, al suo posto si scrive quello di destra</dd>
+<dt data-k="n">$\frac{1}{\sqrt2}$</dt><dd>due strade ugualmente probabili: $\bigl(\frac{1}{\sqrt2}\bigr)^2=\frac12$</dd>
+<dt data-k="c">$\hat c^\dagger$</dt><dd>“un fotone esce in $c$”. Per chi entra da $a$ è la strada dritta</dd>
+<dt data-k="i">$i$</dt><dd>un quarto di giro della lancetta per chi rimbalza. Senza una fase del genere le probabilità non sommerebbero a 1. Altri libri mettono al suo posto un segno meno su un lato solo: i clic previsti sono gli stessi</dd>
+<dt data-k="d">$\hat d^\dagger$</dt><dd>“un fotone esce in $d$”. Per chi entra da $a$ è il rimbalzo</dd>
+<dt data-k="b">$\hat b^\dagger$</dt><dd>“un fotone entra da $b$”: stessa regola, con $c$ e $d$ scambiati</dd>
+</dl></figure>
+
+<h3>Due strade che si cancellano</h3>
+<p>“Uno per parte” può succedere in due modi: passano entrambi, oppure rimbalzano entrambi. Alla fine c’è comunque un fotone in $c$ e uno in $d$. Se i fotoni sono identici, quel finale non conserva nessuna traccia di quale delle due storie sia avvenuta. Vale allora la regola del capitolo 1: si sommano le ampiezze.</p>
+<figure class="fx" data-name="Hong–Ou–Mandel: uno per parte">
+<div class="fx-tex">\sy{A}{A_{1,1}}=\sy{t}{\tfrac{1}{\sqrt2}\cdot\tfrac{1}{\sqrt2}}+\sy{r}{\tfrac{i}{\sqrt2}\cdot\tfrac{i}{\sqrt2}}=\sy{t2}{\tfrac12}\sy{m}{-}\sy{r2}{\tfrac12}=0</div>
+<figcaption>“Passano tutti e due, più rimbalzano tutti e due: le frecce sono opposte e non resta nulla.”</figcaption>
+<dl>
+<dt data-k="A">$A_{1,1}$</dt><dd>ampiezza del finale “un fotone in $c$ e uno in $d$”</dd>
+<dt data-k="t">$\frac{1}{\sqrt2}\cdot\frac{1}{\sqrt2}$</dt><dd>prima storia: passa il fotone entrato da $a$ e passa quello entrato da $b$. Ampiezze di eventi che succedono insieme si moltiplicano</dd>
+<dt data-k="r">$\frac{i}{\sqrt2}\cdot\frac{i}{\sqrt2}$</dt><dd>seconda storia: rimbalzano tutti e due, ciascuno con la sua $i$</dd>
+<dt data-k="t2">$\frac12$</dt><dd>valore della prima storia</dd>
+<dt data-k="m">$-$</dt><dd>viene da $i\cdot i=-1$: due quarti di giro fanno mezzo giro</dd>
+<dt data-k="r2">$\frac12$</dt><dd>modulo della seconda storia</dd>
+</dl></figure>
+<div class="aula"><span class="lab">In aula</span>
+<p>È stata chiamata “interferenza di secondo tipo”.</p></div>
+<p>Nel Mach–Zehnder un fotone interferisce con se stesso, perché ha due strade. Qui nessuno dei due fotoni, preso da solo, mostra interferenza. A interferire sono due storie della <em>coppia</em>.</p>
+
+<div class="bench" data-w="c15-strade" id="p-strade">
+<h3>Quattro strade per due fotoni</h3>
+<p>In alto le quattro storie, ognuna con la sua ampiezza: raggio della lancetta uguale al modulo, direzione uguale alla fase. Sotto, le due storie che finiscono “uno per parte” vengono messe insieme. Decidi tu se i fotoni sono identici o se si possono distinguere.</p>
+<ol class="try">
+<li>Identici, 50%: la freccia blu e quella arancione si annullano. Manda 1000 coppie: mai una per parte. Le altre due strade valgono ciascuna $2\cdot0{,}5^2=50\%$: il 2 è il fattore $(\sqrt2)^2$ di due fotoni nello stesso modo.</li>
+<li>Rendi i fotoni distinguibili, per esempio di colore diverso. Le ampiezze sono le stesse, ma ora si sommano i quadrati: uno per parte torna al 50%, come con le palline.</li>
+<li>Identici, con $R=10\%$: la cancellazione è parziale e uno per parte vale $(0{,}9-0{,}1)^2=64\%$. A un terzo vale circa $\frac19$.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: lo stato di uscita, con gli operatori</summary>
+<p><strong>L’idea.</strong> Si sostituiscono i due operatori di ingresso e si aprono le parentesi. Il passo che conta è uno solo: $\hat c^\dagger$ e $\hat d^\dagger$ commutano, quindi due termini scritti in ordine diverso sono lo stesso termine.</p>
+<ol class="steps">
+<li>$$\hat a^\dagger\hat b^\dagger|0\rangle\ \xrightarrow{\text{BS}}\ \tfrac{1}{\sqrt2}(\hat c^\dagger+i\hat d^\dagger)\;\tfrac{1}{\sqrt2}(\hat d^\dagger+i\hat c^\dagger)|0\rangle$$ un fotone in $a$ e uno in $b$, poi la sostituzione</li>
+<li>$$=\tfrac12\bigl[\hat c^\dagger\hat d^\dagger+i\,\hat c^\dagger\hat c^\dagger+i\,\hat d^\dagger\hat d^\dagger+i^2\,\hat d^\dagger\hat c^\dagger\bigr]|0\rangle$$ si aprono le parentesi: i quattro termini sono i quattro casi del disegno</li>
+<li>$$\hat c^\dagger\hat d^\dagger-\hat d^\dagger\hat c^\dagger=[\hat c^\dagger,\hat d^\dagger]=0$$ con $i^2=-1$, il primo e l’ultimo termine si cancellano</li>
+<li>$$=\tfrac i2\bigl[(\hat c^\dagger)^2+(\hat d^\dagger)^2\bigr]|0\rangle=\tfrac i2\bigl[\sqrt2\,|2_c\rangle+\sqrt2\,|2_d\rangle\bigr]$$ si usa $(\hat a^\dagger)^2|0\rangle=\sqrt2\,|2\rangle$ in ciascun modo</li>
+<li>$$=\frac{i}{\sqrt2}\bigl(|2_c\rangle+|2_d\rangle\bigr)$$ $|2_c\rangle$ vuol dire due fotoni in $c$ e nessuno in $d$</li>
+</ol>
+<p><strong>Con i numeri.</strong> $P(2\text{ in }c)=\bigl|\frac{i}{\sqrt2}\bigr|^2=\frac12$, e lo stesso in $d$. Con le palline era $\frac14$. Il fattore 2 viene dalla $\sqrt2$ del passo 4: i fotoni, che sono <span class="gl" data-g="bosone">bosoni</span>, si accumulano volentieri nello stesso modo.</p>
+</details>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nei disegni di Matteo, sotto i due casi rimasti, è scritto $\frac i2$. È il numero davanti a <span style="white-space:nowrap">$(\hat c^\dagger)^2|0\rangle$,</span> che però è lungo $\sqrt2$. L’ampiezza vera è $\frac{i}{\sqrt2}$, altrimenti le probabilità sommerebbero a $\frac12$. La riga finale dello stesso foglio è giusta.</p></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">I due fotoni si attraggono, o si mettono d’accordo.</span> Tra loro non c’è nessuna forza. Non serve nemmeno che siano nati dalla stessa sorgente. Basta che, alla fine, nessuno possa dire in linea di principio quale dei due sia quale.</p></div>
+</section>
+
+<section id="dip">
+<h2>La valle: misurare quanto due fotoni sono uguali</h2>
+<p>“Identici” è una parola da mettere alla prova. Se uno dei due fotoni arriva un po’ in ritardo, l’ora di arrivo lo riconosce. Le due storie non sono più indistinguibili e la cancellazione si guasta. Contando quante volte i due rivelatori scattano insieme (<span class="gl" data-g="coincidenze">coincidenze</span>) al variare del ritardo, si vede una valle: lontano dallo zero la metà delle coppie, al centro quasi nessuna. In inglese è il <strong><i>HOM dip</i></strong>.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 316" role="img" aria-label="Apparato di Hong, Ou e Mandel: un cristallo produce due fotoni, due specchi li fanno incontrare su un beam splitter, due rivelatori e un contatore di coincidenze">
+<g class="sk"><path class="b arr" d="M30 158H146"/><path class="i" d="M150 128h36v60h-36z"/><path class="r arr" d="M188 152L360 56L522 146"/><path class="r arr" d="M188 164L360 260L522 170"/><path class="i" d="M318 48H402M318 268H402" style="stroke-width:4"/><path class="i2" d="M326 44l8 -10M346 44l8 -10M366 44l8 -10M386 44l8 -10M326 272l-8 10M346 272l-8 10M366 272l-8 10M386 272l-8 10"/>
+<path class="i" d="M540 122l36 36 -36 36 -36 -36zM504 158h72"/><path class="r arr" d="M560 148L694 72"/><path class="r arr" d="M560 168L694 244"/><path class="i" d="M700 48l22 38a22 22 0 0 0 -22 -38M700 268l22 -38a22 22 0 0 1 -22 38"/><path class="i" d="M700 48L722 86M700 268L722 230"/><path class="i2" d="M728 62Q800 66 816 128M728 254Q800 250 816 190"/><path class="i" d="M780 130h110v58h-110z"/><path class="g arr" d="M540 206V240"/><path class="g arr" d="M540 110V76"/></g>
+<text class="t c" x="86" y="146">laser</text><text class="t c" x="168" y="212">cristallo</text><text class="t c" x="360" y="24">specchio</text><text class="t c" x="360" y="306">specchio</text><text class="m c" x="262" y="96"><tspan class="mi">a</tspan></text><text class="m c" x="262" y="236"><tspan class="mi">b</tspan></text><text class="t c" x="540" y="262">si sposta di poco</text><text class="m c" x="636" y="98"><tspan class="mi">d</tspan></text><text class="m c" x="636" y="236"><tspan class="mi">c</tspan></text><text class="t c" x="835" y="154">contatore di</text><text class="t c" x="835" y="174">coincidenze</text></svg>
+<figcaption>L’esperimento del 1987. Un cristallo trasforma un fotone del laser in due (lo vedrai nel <a href="21-sorgente.html">capitolo 21</a>). Spostando il beam splitter una strada si allunga e l’altra si accorcia: è il ritardo. Il disegno è girato di 90° rispetto a quello della lezione, e con lui lo strato semiriflettente.</figcaption></figure>
+<p>Diamo a ogni fotone una “carta d’identità”, uno stato $|\varphi\rangle$ che contiene tutto ciò che potrebbe distinguerlo: istante di arrivo, durata, colore, polarizzazione. Quanto le due carte si somigliano lo dice il loro <a href="02-qubit.html#bra">prodotto scalare</a>.</p>
+<figure class="fx" data-name="Coincidenze e indistinguibilità">
+<div class="fx-tex">\sy{P}{P_{\text{coinc}}}=\sy{h}{\tfrac12}\Bigl(1-\sy{o}{\bigl|\langle\varphi_a|\varphi_b\rangle\bigr|^2}\Bigr)=\tfrac12\Bigl(1-\sy{c}{\cos^2\theta}\;\sy{g}{e^{-\tau^2/4\sigma_t^2}}\Bigr)</div>
+<figcaption>“Più i due fotoni si somigliano, meno spesso escono separati.”</figcaption>
+<dl>
+<dt data-k="P">$P_{\text{coinc}}$</dt><dd>probabilità di un clic in $c$ e uno in $d$ insieme, con un beam splitter 50/50</dd>
+<dt data-k="h">$\frac12$</dt><dd>il valore per fotoni del tutto distinguibili, quello delle palline</dd>
+<dt data-k="o">$|\langle\varphi_a|\varphi_b\rangle|^2$</dt><dd>sovrapposizione delle due carte d’identità: 1 se sono indistinguibili, 0 se si possono riconoscere con certezza</dd>
+<dt data-k="c">$\cos^2\theta$</dt><dd>parte dovuta alla polarizzazione: $\theta$ è l’angolo tra le due</dd>
+<dt data-k="g">$e^{-\tau^2/4\sigma_t^2}$</dt><dd>parte dovuta al tempo, per due pacchetti gaussiani uguali: $\tau$ è il ritardo, $\sigma_t$ la durata di ciascuno (deviazione standard dell’intensità)</dd>
+</dl></figure>
+
+<div class="bench" data-w="c15-dip" id="p-dip">
+<h3>La valle di Hong, Ou e Mandel</h3>
+<p>In alto i due pacchetti che arrivano sul beam splitter: trascina quello magenta per ritardarlo. La doppia freccia è la polarizzazione. Un femtosecondo (fs) è un milionesimo di miliardesimo di secondo: in 100 fs la luce fa 30 millesimi di millimetro.</p>
+<ol class="try">
+<li>Porta il ritardo a 100 fs con pacchetti da 50 fs: la previsione è 31,6%. A zero scende a 0.</li>
+<li>Fai la scansione: i punti sono esperimenti simulati da 1000 coppie, con la loro incertezza.</li>
+<li>Con ritardo zero ruota una polarizzazione: 25% a 45°, 50% a 90°. A 90° la valle sparisce del tutto, perché basterebbe un polarizzatore per riconoscere i fotoni. Che nessuno lo metta davvero non cambia nulla.</li>
+<li>Accorcia i pacchetti: la valle si stringe.</li>
+</ol></div>
+<p>La valle è utile in due modi. Nel lavoro originale servì a misurare la durata dei fotoni, circa 100 fs, molto sotto il tempo di risposta di qualunque rivelatore. Oggi serve soprattutto come esame: prima di far lavorare insieme due fotoni si controlla quanto è profonda la valle. La sua <strong>visibilità</strong>, cioè la profondità divisa per l’altezza lontano dal centro, è 1 per fotoni perfetti. Con due fasci di luce classica indipendenti, con fase relativa del tutto casuale, non supera $\frac12$: in quelle condizioni una valle più profonda non si spiega senza fotoni.</p>
+<details class="proof"><summary>Dimostrazione: da dove viene la formula della valle</summary>
+<p><strong>L’idea.</strong> Il secondo fotone si scompone in una parte uguale al primo e una parte riconoscibile. La prima parte interferisce, l’altra si comporta come una pallina. Le due situazioni finali sono distinguibili, quindi si sommano le probabilità.</p>
+<ol class="steps">
+<li>$$|\varphi_b\rangle=s\,|\varphi_a\rangle+\sqrt{1-|s|^2}\;|\varphi_\perp\rangle,\qquad s=\langle\varphi_a|\varphi_b\rangle$$ ombra di $|\varphi_b\rangle$ su $|\varphi_a\rangle$ più il resto, che è perpendicolare</li>
+<li>$$P_{\text{coinc}}=|s|^2\,(T-R)^2+(1-|s|^2)\,(T^2+R^2)$$ $T$ e $R$ sono le probabilità di passare e di rimbalzare. Fotoni uguali: si sommano le ampiezze $T$ e $-R$. Fotoni diversi: si sommano le probabilità</li>
+<li>$$=T^2+R^2-2RT\,|s|^2\ \xrightarrow{T=R=\frac12}\ \tfrac12\bigl(1-|s|^2\bigr)$$ si raccoglie, poi si mette il 50/50</li>
+<li>$$s=\cos\theta\int\varphi^*(t)\,\varphi(t-\tau)\,\dd t,\qquad\varphi(t)\propto e^{-t^2/4\sigma_t^2}\ \Rightarrow\ |s|=\cos\theta\;e^{-\tau^2/8\sigma_t^2}$$ polarizzazione e tempo sono indipendenti, quindi i prodotti scalari si moltiplicano. $\propto$ vuol dire “proporzionale a”. L’integrale di due gaussiane spostate di $\tau$ è ancora una gaussiana. L’oscillazione della luce aggiunge solo una fase, che nel modulo sparisce</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\sigma_t=50$ fs, $\tau=100$ fs, $\theta=0$: $|s|^2=e^{-1}=0{,}368$ e $P_{\text{coinc}}=\frac12\cdot0{,}632=0{,}316$. La valle è larga a metà altezza $4\sigma_t\sqrt{\ln2}\approx167$ fs.</p>
+</details>
+<div class="quiz"><p class="q">Due fotoni arrivano insieme sul beam splitter 50/50, uno polarizzato $H$ e l’altro $V$. I rivelatori non distinguono la polarizzazione. Quante coincidenze?</p>
+<ul>
+<li>Nessuna: arrivano insieme, quindi le strade si cancellano<span class="why">Le due storie lasciano finali diversi: $H$ in $c$ e $V$ in $d$, oppure il contrario. Sono stati ortogonali, e tra stati ortogonali non c’è cancellazione.</span></li>
+<li data-ok>Il 50%<span class="why">La polarizzazione conserva la traccia di chi è chi. Non importa se qualcuno la legge: basta che la traccia esista.</span></li>
+<li>Il 50%, ma solo se si usano rivelatori sensibili alla polarizzazione<span class="why">Il rivelatore non c’entra. Conta se l’informazione è scritta da qualche parte, e qui lo è, nei fotoni stessi.</span></li>
+</ul></div>
+</section>
+
+<section id="bell-bs">
+<h2>Il beam splitter riconosce gli stati di Bell</h2>
+<p>Finora i due fotoni avevano ciascuno la propria polarizzazione. Che cosa succede se arrivano <a href="06-entanglement.html#entanglement">entangled</a>? Ogni modo ha ora due versioni, $H$ e $V$, e il beam splitter le tratta allo stesso modo: la regola di prima vale due volte, una per ciascuna polarizzazione. Con $H=0$ e $V=1$, il <a href="06-entanglement.html#singoletto">singoletto</a> si scrive così.</p>
+<figure class="fx" data-name="Il singoletto attraversa un beam splitter">
+<div class="fx-tex">\sy{p}{|\Psi^-\rangle}=\sy{n}{\tfrac{1}{\sqrt2}}\bigl(\sy{x}{\hat a_H^\dagger\hat b_V^\dagger}\sy{m}{-}\sy{y}{\hat a_V^\dagger\hat b_H^\dagger}\bigr)\sy{v}{|0\rangle}\ \sy{f}{\xrightarrow{\ \text{BS}\ }}\ \tfrac{1}{\sqrt2}\bigl(\sy{z}{\hat c_H^\dagger\hat d_V^\dagger}-\sy{w}{\hat c_V^\dagger\hat d_H^\dagger}\bigr)|0\rangle</div>
+<figcaption>“Entra un singoletto, esce un singoletto: sempre un fotone per parte.”</figcaption>
+<dl>
+<dt data-k="p">$|\Psi^-\rangle$</dt><dd>$\frac{1}{\sqrt2}(|01\rangle-|10\rangle)$, con il primo fotone in $a$ e il secondo in $b$</dd>
+<dt data-k="n">$\frac{1}{\sqrt2}$</dt><dd>normalizzazione dei due termini</dd>
+<dt data-k="x">$\hat a_H^\dagger\hat b_V^\dagger$</dt><dd>un fotone $H$ in $a$ e uno $V$ in $b$</dd>
+<dt data-k="m">$-$</dt><dd>il segno che fa la differenza: scambiando $H$ e $V$ lo stato cambia segno</dd>
+<dt data-k="y">$\hat a_V^\dagger\hat b_H^\dagger$</dt><dd>un fotone $V$ in $a$ e uno $H$ in $b$</dd>
+<dt data-k="v">$|0\rangle$</dt><dd>il vuoto: tutti i modi spenti, prima di aggiungere i fotoni</dd>
+<dt data-k="f">BS</dt><dd>si sostituiscono gli operatori di ingresso con quelli di uscita</dd>
+<dt data-k="z">$\hat c_H^\dagger\hat d_V^\dagger$</dt><dd>$H$ esce in $c$, $V$ esce in $d$</dd>
+<dt data-k="w">$\hat c_V^\dagger\hat d_H^\dagger$</dt><dd>$V$ esce in $c$, $H$ esce in $d$</dd>
+</dl></figure>
+<p>È il contrario di Hong–Ou–Mandel: i fotoni del singoletto vanno <em>sempre</em> da parti opposte. Gli altri tre stati di Bell si comportano come i fotoni gemelli e vanno sempre insieme. Allora una coincidenza tra $c$ e $d$ è una firma: su quei due fotoni è uscito $|\Psi^-\rangle$.</p>
+
+<details class="proof"><summary>Dimostrazione: i quattro stati di Bell su un beam splitter</summary>
+<p><strong>L’idea.</strong> Basta un conto solo, quello di un fotone $H$ in $a$ e uno $V$ in $b$, e il suo gemello con $H$ e $V$ scambiati. $|\Psi^+\rangle$ è la loro somma, $|\Psi^-\rangle$ la loro differenza.</p>
+<ol class="steps">
+<li>$$\hat a_H^\dagger\hat b_V^\dagger\to\tfrac12(\hat c_H^\dagger+i\hat d_H^\dagger)(\hat d_V^\dagger+i\hat c_V^\dagger)=\tfrac12\bigl[\hat c_H^\dagger\hat d_V^\dagger+i\hat c_H^\dagger\hat c_V^\dagger+i\hat d_H^\dagger\hat d_V^\dagger-\hat d_H^\dagger\hat c_V^\dagger\bigr]$$ si sostituisce e si aprono le parentesi</li>
+<li>$$\hat a_V^\dagger\hat b_H^\dagger\to\tfrac12\bigl[\hat c_V^\dagger\hat d_H^\dagger+i\hat c_V^\dagger\hat c_H^\dagger+i\hat d_V^\dagger\hat d_H^\dagger-\hat d_V^\dagger\hat c_H^\dagger\bigr]$$ lo stesso, con $H$ e $V$ scambiati</li>
+<li>$$|\Psi^-\rangle:\quad\tfrac{1}{\sqrt2}\cdot\tfrac12\bigl[2\,\hat c_H^\dagger\hat d_V^\dagger-2\,\hat c_V^\dagger\hat d_H^\dagger\bigr]|0\rangle=\tfrac{1}{\sqrt2}\bigl(\hat c_H^\dagger\hat d_V^\dagger-\hat c_V^\dagger\hat d_H^\dagger\bigr)|0\rangle$$ prima riga meno seconda. I termini con la $i$ sono uguali, perché le creazioni commutano, e spariscono. È il conto fatto a lezione</li>
+<li>$$|\Psi^+\rangle:\quad\tfrac{i}{\sqrt2}\bigl(\hat c_H^\dagger\hat c_V^\dagger+\hat d_H^\dagger\hat d_V^\dagger\bigr)|0\rangle$$ prima riga più seconda: ora spariscono i termini “uno per parte”</li>
+<li>$$|\Phi^\pm\rangle:\quad\tfrac i2\bigl(|2_{c_H}\rangle+|2_{d_H}\rangle\pm|2_{c_V}\rangle\pm|2_{d_V}\rangle\bigr)$$ due fotoni con la stessa polarizzazione: è Hong–Ou–Mandel per $HH$ e per $VV$, poi si somma o si sottrae</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per $|\Phi^+\rangle$ ogni ampiezza ha modulo $\frac12$: quattro finali al 25%, sempre con due fotoni nello stesso posto e della stessa polarizzazione. Per $|\Phi^-\rangle$ cambiano due segni e i quattro numeri restano 25%.</p>
+</details>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Perché proprio $|\Psi^-\rangle$ si comporta al contrario? Se scambi due fotoni non deve cambiare niente, nemmeno un segno. Lo stato di polarizzazione del singoletto però cambia segno. Per compensare deve cambiare segno anche il modo in cui i due fotoni si distribuiscono nello spazio, e un segno meno nello spazio vuol dire “mai insieme”. Gli altri tre stati non cambiano segno e possono stare insieme.</p></div>
+
+<h3>Aggiungere due separatori di polarizzazione</h3>
+<p>Tre stati su quattro escono dalla stessa parte. Si può sapere di più? Mettiamo un <strong><span class="gl" data-g="pbs">PBS</span></strong> su ciascuna uscita: trasmette $H$ e riflette $V$. Ora i rivelatori sono quattro.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 330" role="img" aria-label="Tre schemi dello stesso apparato con i rivelatori che scattano per Psi meno, Psi più e Phi">
+<g class="sk"><path class="i2 arr" d="M90 282L138 234"/><path class="i2 arr" d="M230 282L182 234"/><path class="i2" d="M164 208L230 142M156 208L90 142"/><path class="i2" d="M230 142L266 106"/><path class="i2" d="M230 142L266 178"/><path class="i2" d="M90 142L54 106"/><path class="i2" d="M90 142L54 178"/><path class="b" d="M160 212L230 142L266 106"/><path class="r" d="M160 212L90 142L54 178"/><path class="i" style="fill:var(--paper)" d="M160 188L184 212L160 236L136 212z"/><path class="i" d="M160 188V236"/><path class="g" style="fill:var(--paper)" d="M230 124L248 142L230 160L212 142z"/><path class="g" d="M212 142H248"/><path class="g" style="fill:var(--paper)" d="M90 124L108 142L90 160L72 142z"/><path class="g" d="M72 142H108"/><path class="i" style="fill:var(--mark)" transform="translate(266 106) rotate(-45)" d="M0 -14V14A14 14 0 0 0 0 -14z"/><path class="i" transform="translate(266 178) rotate(45)" d="M0 -14V14A14 14 0 0 0 0 -14z"/><path class="i" transform="translate(54 106) rotate(-135)" d="M0 -14V14A14 14 0 0 0 0 -14z"/><path class="i" style="fill:var(--mark)" transform="translate(54 178) rotate(135)" d="M0 -14V14A14 14 0 0 0 0 -14z"/></g><text class="m c" x="160" y="28">|Ψ<tspan dy="-7" style="font-size:14px">−</tspan><tspan dy="7">⟩</tspan></text><text class="t " x="283" y="96"><tspan class="mi" style="font-size:17px">c</tspan> H</text><text class="t " x="283" y="204"><tspan class="mi" style="font-size:17px">c</tspan> V</text><text class="t e" x="37" y="96"><tspan class="mi" style="font-size:17px">d</tspan> H</text><text class="t e" x="37" y="204"><tspan class="mi" style="font-size:17px">d</tspan> V</text><text class="t c" x="160" y="312">lati opposti</text><g class="sk"><path class="i2 arr" d="M410 282L458 234"/><path class="i2 arr" d="M550 282L502 234"/><path class="i2" d="M484 208L550 142M476 208L410 142"/><path class="i2" d="M550 142L586 106"/><path class="i2" d="M550 142L586 178"/><path class="i2" d="M410 142L374 106"/><path class="i2" d="M410 142L374 178"/><path class="b" d="M480 212L550 142L586 106"/><path class="r" d="M480 212L550 142L586 178"/><path class="i" style="fill:var(--paper)" d="M480 188L504 212L480 236L456 212z"/><path class="i" d="M480 188V236"/><path class="g" style="fill:var(--paper)" d="M550 124L568 142L550 160L532 142z"/><path class="g" d="M532 142H568"/><path class="g" style="fill:var(--paper)" d="M410 124L428 142L410 160L392 142z"/><path class="g" d="M392 142H428"/><path class="i" style="fill:var(--mark)" transform="translate(586 106) rotate(-45)" d="M0 -14V14A14 14 0 0 0 0 -14z"/><path class="i" style="fill:var(--mark)" transform="translate(586 178) rotate(45)" d="M0 -14V14A14 14 0 0 0 0 -14z"/><path class="i" transform="translate(374 106) rotate(-135)" d="M0 -14V14A14 14 0 0 0 0 -14z"/><path class="i" transform="translate(374 178) rotate(135)" d="M0 -14V14A14 14 0 0 0 0 -14z"/></g><text class="m c" x="480" y="28">|Ψ<tspan dy="-7" style="font-size:14px">+</tspan><tspan dy="7">⟩</tspan></text><text class="t " x="603" y="96"><tspan class="mi" style="font-size:17px">c</tspan> H</text><text class="t " x="603" y="204"><tspan class="mi" style="font-size:17px">c</tspan> V</text><text class="t e" x="357" y="96"><tspan class="mi" style="font-size:17px">d</tspan> H</text><text class="t e" x="357" y="204"><tspan class="mi" style="font-size:17px">d</tspan> V</text><text class="t c" x="480" y="312">stesso lato, separati dal PBS</text><g class="sk"><path class="i2 arr" d="M730 282L778 234"/><path class="i2 arr" d="M870 282L822 234"/><path class="i2" d="M804 208L870 142M796 208L730 142"/><path class="i2" d="M870 142L906 106"/><path class="i2" d="M870 142L906 178"/><path class="i2" d="M730 142L694 106"/><path class="i2" d="M730 142L694 178"/><path class="b" d="M800 212L730 142L694 106"/><path class="i" style="fill:var(--paper)" d="M800 188L824 212L800 236L776 212z"/><path class="i" d="M800 188V236"/><path class="g" style="fill:var(--paper)" d="M870 124L888 142L870 160L852 142z"/><path class="g" d="M852 142H888"/><path class="g" style="fill:var(--paper)" d="M730 124L748 142L730 160L712 142z"/><path class="g" d="M712 142H748"/><path class="i" transform="translate(906 106) rotate(-45)" d="M0 -14V14A14 14 0 0 0 0 -14z"/><path class="i" transform="translate(906 178) rotate(45)" d="M0 -14V14A14 14 0 0 0 0 -14z"/><path class="i" style="fill:var(--mark)" transform="translate(694 106) rotate(-135)" d="M0 -14V14A14 14 0 0 0 0 -14z"/><path class="i" transform="translate(694 178) rotate(135)" d="M0 -14V14A14 14 0 0 0 0 -14z"/></g><text class="m c" x="800" y="28">|Φ<tspan dy="-7" style="font-size:14px">+</tspan><tspan dy="7">⟩</tspan> o |Φ<tspan dy="-7" style="font-size:14px">−</tspan><tspan dy="7">⟩</tspan></text><text class="t " x="923" y="96"><tspan class="mi" style="font-size:17px">c</tspan> H</text><text class="t " x="923" y="204"><tspan class="mi" style="font-size:17px">c</tspan> V</text><text class="t e" x="677" y="96"><tspan class="mi" style="font-size:17px">d</tspan> H</text><text class="h c" x="690" y="108">2</text><text class="t e" x="677" y="204"><tspan class="mi" style="font-size:17px">d</tspan> V</text><text class="t c" x="800" y="312">stesso rivelatore</text>
+</svg><figcaption>Lo stesso apparato con tre stati diversi in ingresso. In giallo i rivelatori che scattano, in uno dei casi possibili. Il 2 indica due fotoni nello stesso rivelatore.</figcaption></figure>
+<div class="table"><table>
+<thead><tr><th>Entra</th><th>Che cosa scatta</th><th>Che cosa concludi</th></tr></thead>
+<tbody>
+<tr><td>$|\Psi^-\rangle$</td><td>lati opposti, polarizzazioni opposte</td><td>è $|\Psi^-\rangle$, senza dubbi. Basta il beam splitter</td></tr>
+<tr><td>$|\Psi^+\rangle$</td><td>stesso lato, polarizzazioni opposte</td><td>è $|\Psi^+\rangle$, senza dubbi. Servono i PBS</td></tr>
+<tr><td>$|\Phi^+\rangle$ o $|\Phi^-\rangle$</td><td>due fotoni nello stesso rivelatore</td><td>è uno dei due, ma non si sa quale</td></tr>
+</tbody></table></div>
+<p>I due $|\Phi\rangle$ differiscono solo per un segno tra termini che accendono rivelatori diversi, e un segno così i rivelatori non lo vedono. In più, un rivelatore comune fa un clic solo sia con uno sia con due fotoni.</p>
+
+<div class="bench" data-w="c15-bsm" id="p-bsm">
+<h3>L’analizzatore di stati di Bell</h3>
+<p>Scegli lo stato che entra e spedisci coppie. Accanto all’apparato c’è la tabella di tutte le coppie di clic possibili: la casella nella riga $D_{cH}$ e colonna $D_{dV}$ è “uno scatta, l’altro pure”, la diagonale è “due fotoni nello stesso rivelatore”.</p>
+<ol class="try">
+<li>Passa da $|\Phi^+\rangle$ a $|\Phi^-\rangle$: la tabella non cambia di un numero.</li>
+<li>Scegli “a sorpresa” e manda qualche coppia. Prova a dire lo stato prima di leggere la risposta.</li>
+<li>Sempre “a sorpresa”, mandane 400: l’apparato è sicuro circa una volta su due.</li>
+<li>Togli i PBS: resta riconoscibile solo $|\Psi^-\rangle$, una volta su quattro.</li>
+</ol></div>
+<p>Una misura che chiede a due qubit “in quale dei quattro stati di Bell siete?” si chiama <strong><span class="gl" data-g="bsm">misura di Bell</span></strong> (<i>Bell state measurement</i>, BSM). È una domanda sulla coppia: dice se le due risposte sono uguali o diverse e con quale segno relativo, senza dire quanto valga nessuna delle due. Con specchi, beam splitter e rivelatori se ne riconoscono 2 su 4, cioè il <strong>50%</strong> se gli stati sono equiprobabili. Non è un difetto di questo montaggio: Calsamiglia e Lütkenhaus hanno dimostrato nel 2001 che, con ottica lineare e senza fotoni ausiliari, nessun montaggio fa meglio. Per superarlo servono risorse in più, come altri fotoni ausiliari. Per arrivare al 100% la via diretta è un’interazione vera tra i due qubit, come quella di un <span class="gl" data-g="cnot">CNOT</span>.</p>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">La misura di Bell con il beam splitter funziona metà delle volte perché i rivelatori perdono fotoni.</span> Il 50% vale con rivelatori perfetti. Due stati diversi danno clic identici, e nessun rivelatore può separarli.</p></div>
+</section>
+
+<section id="teletrasporto">
+<h2>Teletrasporto: il problema e l’idea</h2>
+<p>Alice ha un qubit nello stato $|\psi\rangle=\alpha|0\rangle+\beta|1\rangle$. Non sa quale sia: glielo ha consegnato qualcuno. Vuole che quello stato finisca nel laboratorio di Bob, e tra loro non c’è un canale capace di trasportare un qubit fragile, solo un telefono.</p>
+<p>Misurarlo e telefonare il risultato non va: una misura dà <a href="02-qubit.html#collasso">un bit</a> e cancella $\alpha$ e $\beta$. Copiarlo non si può, per il <a href="12-qkd.html#copiare">teorema di no-cloning</a>. Eppure c’è un modo, se Alice e Bob si sono divisi in anticipo una coppia entangled. È il <strong><span class="gl" data-g="teletrasporto">teletrasporto quantistico</span></strong>, proposto da Bennett e altri nel 1993.</p>
+<div class="aula"><span class="lab">In aula</span>
+<p>“Basta spostare la funzione d’onda.”</p></div>
+<p>Non serve spedire l’oggetto: due particelle dello stesso tipo sono identiche in tutto tranne che nello stato. Se quella di Bob prende lo stato di quella di Alice, nessuna misura può distinguere il risultato da una consegna a mano.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 336" role="img" aria-label="Schema del teletrasporto: A e B entrano nella misura di Bell, due bit classici arrivano a Bob che applica U al qubit C">
+<g class="sk"><circle class="fi" cx="92" cy="278" r="6"/><path class="b arr" d="M96 274L188 212"/><path class="b" d="M184 214L274 154"/><path class="i" d="M308 78L360 130L308 182L256 130z"/><path class="g" d="M342 152L488 238"/><path class="g arr" d="M488 238L410 192"/><ellipse class="g" cx="540" cy="256" rx="62" ry="32"/><path class="g arr" d="M590 236L672 180"/><path class="g" d="M666 184L714 152"/><circle class="i" cx="742" cy="134" r="32"/><path class="b arr" d="M769 116L872 48"/><circle class="fi" cx="878" cy="44" r="6"/>
+<path class="i2 dash" d="M416 178Q540 128 664 166"/><path class="r arr" d="M362 122q14 -34 30 -10t30 -8t30 -7t30 -5t30 -2t30 0t30 2t30 5t30 8t30 10L706 122"/></g>
+<text class="m" x="42" y="312">|<tspan class="mi">ψ</tspan>⟩ = <tspan class="mi">α</tspan>|0⟩ + <tspan class="mi">β</tspan>|1⟩</text><text class="h c" x="76" y="262">A</text><text class="h c" x="308" y="136">BSM</text><text class="h c" x="398" y="218">B</text><text class="h c" x="676" y="208">C</text><text class="m c" x="540" y="262">|Ψ<tspan dy="-7" style="font-size:14px">−</tspan><tspan dy="7">⟩</tspan></text><text class="t c" x="540" y="312">sorgente di coppie entangled</text><text class="t c" x="540" y="172">entanglement</text>
+<text class="m c" x="742" y="141"><tspan class="mi">U</tspan></text><text class="m" x="892" y="38">|<tspan class="mi">ψ</tspan>⟩</text><text class="h" x="892" y="66">C</text><text class="t c fr" x="545" y="66">2 bit su un canale classico</text><text class="m c" x="308" y="34">|Φ<tspan dy="-7" style="font-size:14px">+</tspan><tspan dy="7">⟩</tspan> |Φ<tspan dy="-7" style="font-size:14px">−</tspan><tspan dy="7">⟩</tspan> |Ψ<tspan dy="-7" style="font-size:14px">+</tspan><tspan dy="7">⟩</tspan> |Ψ<tspan dy="-7" style="font-size:14px">−</tspan><tspan dy="7">⟩</tspan></text><text class="t c" x="308" y="62">uno di questi, a caso</text><text class="t" x="786" y="154">la rotazione che</text><text class="t" x="786" y="174">dicono i due bit</text></svg>
+<figcaption>Lo schema della lezione. $A$ e $B$ stanno da Alice, $C$ da Bob. Alla fine $C$ è nello stato in cui era $A$.</figcaption></figure>
+<ol>
+<li>Una sorgente prepara $B$ e $C$ nel singoletto. Alice riceve $B$, Bob riceve $C$.</li>
+<li>Alice fa una misura di Bell su $A$ e $B$ <em>insieme</em>.</li>
+<li>Esce uno dei quattro stati di Bell, a caso. Per dire quale bastano 2 bit.</li>
+<li>Alice telefona i 2 bit a Bob.</li>
+<li>Bob applica a $C$ una di quattro operazioni: niente, $\hat\sigma_x$, $\hat\sigma_y$ o $\hat\sigma_z$. Fatto.</li>
+</ol>
+</section>
+
+<section id="riscrittura">
+<h2>Il conto: riscrivere lo stesso stato in un’altra base</h2>
+<p>Prima della misura i tre qubit sono nello stato</p>
+$$|\chi\rangle_{ABC}=|\psi\rangle_A\otimes|\Psi^-\rangle_{BC}=\tfrac{1}{\sqrt2}\bigl(\alpha|001\rangle-\alpha|010\rangle+\beta|101\rangle-\beta|110\rangle\bigr).$$
+<p>Scritto così, lo stato da spedire sta su $A$. Ma i qubit di Alice sono $A$ e $B$, e la sua misura parla la lingua dei quattro stati di Bell. Traduciamo: è lo stesso stato, senza che nessuno abbia ancora toccato niente.</p>
+<figure class="fx" data-name="Teletrasporto: lo stato riscritto">
+<div class="fx-tex">\begin{aligned}\sy{c}{|\psi\rangle_A|\Psi^-\rangle_{BC}}=\sy{h}{\tfrac12}\Bigl[&amp;\sy{i}{-i}\,\sy{fp}{|\Phi^+\rangle_{AB}}\,\sy{y}{\hat\sigma_y|\psi\rangle_C}+\sy{fm}{|\Phi^-\rangle_{AB}}\,\sy{x}{\hat\sigma_x|\psi\rangle_C}\\&amp;-\sy{pp}{|\Psi^+\rangle_{AB}}\,\sy{z}{\hat\sigma_z|\psi\rangle_C}-\sy{pm}{|\Psi^-\rangle_{AB}}\,\sy{u}{|\psi\rangle_C}\Bigr]\end{aligned}</div>
+<figcaption>“In ognuno dei quattro casi, $C$ contiene già $|\psi\rangle$, girato in un modo noto.”</figcaption>
+<dl>
+<dt data-k="c">$|\psi\rangle_A|\Psi^-\rangle_{BC}$</dt><dd>lo stato di partenza: il messaggio su $A$, la coppia su $B$ e $C$</dd>
+<dt data-k="h">$\frac12$</dt><dd>ampiezza di ogni caso, uguale per tutti: probabilità $\bigl(\frac12\bigr)^2=\frac14$. Non dipende da $\alpha$ e $\beta$</dd>
+<dt data-k="i">$-i$</dt><dd>una fase davanti a un intero caso. Dopo la misura diventa fase globale e non conta, come i segni meno</dd>
+<dt data-k="fp">$|\Phi^+\rangle_{AB}$</dt><dd>primo caso: la misura di Alice dà $\Phi^+$</dd>
+<dt data-k="y">$\hat\sigma_y|\psi\rangle_C$</dt><dd>in quel caso $C$ è $|\psi\rangle$ dopo mezzo giro attorno a $y$</dd>
+<dt data-k="fm">$|\Phi^-\rangle_{AB}$</dt><dd>secondo caso</dd>
+<dt data-k="x">$\hat\sigma_x|\psi\rangle_C$</dt><dd>mezzo giro attorno a $x$: 0 e 1 scambiati</dd>
+<dt data-k="pp">$|\Psi^+\rangle_{AB}$</dt><dd>terzo caso</dd>
+<dt data-k="z">$\hat\sigma_z|\psi\rangle_C$</dt><dd>mezzo giro attorno a $z$: segno di $|1\rangle$ cambiato</dd>
+<dt data-k="pm">$|\Psi^-\rangle_{AB}$</dt><dd>quarto caso: la misura ha trovato lo stesso stato prodotto dalla sorgente</dd>
+<dt data-k="u">$|\psi\rangle_C$</dt><dd>qui $C$ è già lo stato giusto</dd>
+</dl></figure>
+<details class="proof"><summary>Dimostrazione: tutti i passaggi della riscrittura</summary>
+<p><strong>L’idea.</strong> Le quattro coppie $|00\rangle,|01\rangle,|10\rangle,|11\rangle$ di Alice si scrivono con gli stati di Bell. Si sostituisce e si raccoglie: ogni stato di Bell si porta dietro il suo pezzo di $C$.</p>
+<ol class="steps">
+<li>$$|00\rangle=\tfrac{|\Phi^+\rangle+|\Phi^-\rangle}{\sqrt2},\quad|11\rangle=\tfrac{|\Phi^+\rangle-|\Phi^-\rangle}{\sqrt2},\quad|01\rangle=\tfrac{|\Psi^+\rangle+|\Psi^-\rangle}{\sqrt2},\quad|10\rangle=\tfrac{|\Psi^+\rangle-|\Psi^-\rangle}{\sqrt2}$$ si ricavano sommando e sottraendo le definizioni degli stati di Bell</li>
+<li>$$|\chi\rangle=\tfrac{1}{\sqrt2}\bigl(\alpha|00\rangle|1\rangle_C-\alpha|01\rangle|0\rangle_C+\beta|10\rangle|1\rangle_C-\beta|11\rangle|0\rangle_C\bigr)$$ si separano i qubit di Alice da quello di Bob</li>
+<li>$$=\tfrac12\bigl[\alpha(\Phi^++\Phi^-)|1\rangle-\alpha(\Psi^++\Psi^-)|0\rangle+\beta(\Psi^+-\Psi^-)|1\rangle-\beta(\Phi^+-\Phi^-)|0\rangle\bigr]$$ si sostituisce. $\frac{1}{\sqrt2}\cdot\frac{1}{\sqrt2}=\frac12$. Per brevità $\Phi^+$ sta per $|\Phi^+\rangle_{AB}$</li>
+<li>$$=\tfrac12\bigl[\Phi^+(\alpha|1\rangle-\beta|0\rangle)+\Phi^-(\alpha|1\rangle+\beta|0\rangle)+\Psi^+(\beta|1\rangle-\alpha|0\rangle)-\Psi^-(\alpha|0\rangle+\beta|1\rangle)\bigr]$$ si raccoglie per stato di Bell</li>
+<li>$$\hat\sigma_x|\psi\rangle=\alpha|1\rangle+\beta|0\rangle,\quad\hat\sigma_z|\psi\rangle=\alpha|0\rangle-\beta|1\rangle,\quad\hat\sigma_y|\psi\rangle=i(\alpha|1\rangle-\beta|0\rangle)$$ si riconoscono le <a href="03-osservabili.html#pauli">matrici di Pauli</a>. Dall’ultima, $\alpha|1\rangle-\beta|0\rangle=-i\,\hat\sigma_y|\psi\rangle$. Sostituendo si ha la formula</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\alpha=0{,}6$ e $\beta=0{,}8$, esito $\Phi^+$: a Bob resta $0{,}6|1\rangle-0{,}8|0\rangle$. Applica $\hat\sigma_y$, che manda $|1\rangle$ in $-i|0\rangle$ e $|0\rangle$ in $i|1\rangle$: ottiene $-i(0{,}6|0\rangle+0{,}8|1\rangle)$, cioè $|\psi\rangle$ a meno di una fase globale.</p>
+</details>
+<p>Quando Alice misura, uno dei quattro casi diventa il solo. Bob deve disfare la rotazione corrispondente, e ogni $\hat\sigma$ applicata due volte dà l’identità: basta ripeterla.</p>
+<div class="table"><table>
+<thead><tr><th>Alice trova</th><th>$C$ è in (a meno di una fase)</th><th>Bob applica</th><th>Probabilità</th></tr></thead>
+<tbody>
+<tr><td>$|\Phi^+\rangle$</td><td>$\alpha|1\rangle-\beta|0\rangle$</td><td>$\hat\sigma_y$</td><td>$\frac14$</td></tr>
+<tr><td>$|\Phi^-\rangle$</td><td>$\alpha|1\rangle+\beta|0\rangle$</td><td>$\hat\sigma_x$</td><td>$\frac14$</td></tr>
+<tr><td>$|\Psi^+\rangle$</td><td>$\alpha|0\rangle-\beta|1\rangle$</td><td>$\hat\sigma_z$</td><td>$\frac14$</td></tr>
+<tr><td>$|\Psi^-\rangle$</td><td>$\alpha|0\rangle+\beta|1\rangle$</td><td>niente</td><td>$\frac14$</td></tr>
+</tbody></table></div>
+<div class="example"><span class="lab">Un invio, con i numeri</span>
+<p>Lo stato da spedire è $0{,}6|0\rangle+0{,}8|1\rangle$, e ad Alice esce $|\Phi^-\rangle$. A Bob resta $0{,}8|0\rangle+0{,}6|1\rangle$: misurandolo adesso troverebbe 0 nel 64% dei casi, mentre lo stato originale dà 0 nel 36%. Arrivano i bit, Bob applica $\hat\sigma_x$ e i due numeri si scambiano: $0{,}6|0\rangle+0{,}8|1\rangle$, lo stato di partenza.</p></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>In entrambi i quaderni lo stato di partenza è $(\alpha|0\rangle_A+\beta|1\rangle_B)$: il secondo pedice deve essere $A$. Il prodotto $\hat\sigma_z\hat\sigma_x$ sotto la graffa non è $\hat\sigma_y$ ma $i\hat\sigma_y$, e in quello di Mattia manca il segno meno davanti a $\frac12$. Sono fasi globali, quindi la tabella delle correzioni è comunque giusta.</p></div>
+
+<div class="bench" data-w="c15-tele" id="p-tele">
+<h3>Teletrasporto passo per passo</h3>
+<p>Scegli lo stato di Alice trascinando la punta gialla, poi vai avanti un passo alla volta. La palla di Bob mostra ciò che sa del suo qubit $C$: un punto al centro vuol dire “niente”. I due bit sono codificati così: 00 per $\Phi^+$, 01 per $\Psi^+$, 10 per $\Phi^-$, 11 per $\Psi^-$.</p>
+<ol class="try">
+<li>Premi “Misura A e B insieme”. Da Alice lo stato sparisce. Da Bob compaiono quattro frecce grigie, una per esito: la loro media è il centro.</li>
+<li>Telefona i bit: tra le quattro ne resta una. Applica la correzione: mezzo giro attorno a un asse, e la freccia è quella di partenza.</li>
+<li>Ricomincia più volte senza cambiare stato: l’esito cambia, il risultato finale no.</li>
+<li>Fai 500 ripetizioni con i 2 bit e 500 senza. A ogni prova si chiede a $C$ “sei $|\psi\rangle$?”. Con i bit risponde sempre sì, senza risponde sì una volta su due.</li>
+</ol></div>
+</section>
+
+<section id="che-cosa-viaggia">
+<h2>Che cosa viaggia, e che cosa no</h2>
+<p>Dopo la misura di Alice, Bob ha davvero una delle quattro frecce. Però non sa quale. Lo stato che può usare per le sue previsioni è la <a href="04-stati-misti.html#baricentro">media</a>:</p>
+<figure class="fx" data-name="Bob prima dei due bit">
+<div class="fx-tex">\sy{r}{\hat\rho_C}=\sy{q}{\tfrac14}\bigl(\sy{p}{\ketbra\psi\psi}+\sy{x}{\hat\sigma_x\ketbra\psi\psi\hat\sigma_x}+\sy{y}{\hat\sigma_y\ketbra\psi\psi\hat\sigma_y}+\sy{z}{\hat\sigma_z\ketbra\psi\psi\hat\sigma_z}\bigr)=\sy{m}{\frac{\id}{2}}</div>
+<figcaption>“Quattro frecce che si bilanciano: senza i due bit, rumore bianco.”</figcaption>
+<dl>
+<dt data-k="r">$\hat\rho_C$</dt><dd>lo stato di $C$ per chi non conosce l’esito di Alice</dd>
+<dt data-k="q">$\frac14$</dt><dd>i quattro esiti sono equiprobabili</dd>
+<dt data-k="p">$\ketbra\psi\psi$</dt><dd>caso $\Psi^-$: lo stato giusto</dd>
+<dt data-k="x">$\hat\sigma_x\ketbra\psi\psi\hat\sigma_x$</dt><dd>caso $\Phi^-$: la <a href="05-unitarie.html#matrice-densita">matrice trasformata</a> da $\hat\sigma_x$</dd>
+<dt data-k="y">$\hat\sigma_y\ketbra\psi\psi\hat\sigma_y$</dt><dd>caso $\Phi^+$</dd>
+<dt data-k="z">$\hat\sigma_z\ketbra\psi\psi\hat\sigma_z$</dt><dd>caso $\Psi^+$</dd>
+<dt data-k="m">$\frac{\id}{2}$</dt><dd>il centro della palla di Bloch, qualunque fosse $|\psi\rangle$: ogni misura dà metà e metà</dd>
+</dl></figure>
+<figure class="fig"><svg viewBox="0 0 680 272" role="img" aria-label="Sezione della sfera di Bloch con le quattro frecce possibili di Bob, che formano un rettangolo centrato nell’origine">
+<g class="sk"><circle class="i" cx="190" cy="136" r="104"/><path class="i2 dash" d="M190 24V248M78 136H302"/><path class="b arr" d="M190 136L252 53"/><path class="r arr" d="M190 136L252 219"/><path class="r arr" d="M190 136L128 219"/><path class="r arr" d="M190 136L128 53"/><path class="i2 dash" d="M252 53H128V219H252z"/><circle class="fg" cx="190" cy="136" r="6"/></g>
+<text class="t c" x="190" y="16">z</text><text class="t" x="308" y="141">x</text><text class="m fb" x="264" y="50">|<tspan class="mi">ψ</tspan>⟩</text><text class="m fr" x="264" y="236"><tspan class="mi">σ</tspan><tspan class="mi" dy="5" style="font-size:14px">x</tspan><tspan dy="-5">|</tspan><tspan class="mi">ψ</tspan>⟩</text><text class="m fr e" x="116" y="236"><tspan class="mi">σ</tspan><tspan class="mi" dy="5" style="font-size:14px">y</tspan><tspan dy="-5">|</tspan><tspan class="mi">ψ</tspan>⟩</text><text class="m fr e" x="116" y="50"><tspan class="mi">σ</tspan><tspan class="mi" dy="5" style="font-size:14px">z</tspan><tspan dy="-5">|</tspan><tspan class="mi">ψ</tspan>⟩</text>
+<text x="386" y="96">Le quattro frecce hanno</text><text x="386" y="120">per somma zero.</text><text class="fg" x="386" y="160">Il punto al centro è lo stato</text><text class="fg" x="386" y="184">di Bob prima dei due bit.</text></svg>
+<figcaption>Per uno stato con ampiezze reali le quattro possibilità stanno su uno stesso piano e formano un rettangolo. Per uno stato qualunque sono i vertici di un tetraedro, sempre centrato nell’origine.</figcaption></figure>
+<p>Con una conseguenza netta: guardando $C$ prima della telefonata, Bob non scopre nulla di $|\psi\rangle$ e nemmeno se Alice abbia già misurato. La notizia arriva con i due bit, che sono un segnale ordinario e viaggiano al più alla velocità della luce.</p>
+<figure class="fig"><svg viewBox="0 0 680 392" role="img" aria-label="Diagramma spazio tempo del teletrasporto: la sorgente emette B e C, Alice misura, i due bit raggiungono Bob alla velocità della luce, solo allora C diventa psi">
+<g class="sk"><path class="i2 arr" d="M60 366V24"/><path class="i2 arr" d="M60 366H640"/><path class="i2 dash" d="M230 366V30M430 366V30"/><path class="g arr" d="M330 346L234 250"/><path class="g arr" d="M330 346L426 250"/><path class="r arr" d="M230 240L426 44"/><path class="g" d="M430 246V46" style="stroke-width:5"/><path class="b" d="M230 366V246" style="stroke-width:4"/><circle class="fi" cx="330" cy="348" r="6"/><circle class="fr" cx="230" cy="243" r="8"/><circle class="fb" cx="430" cy="40" r="8"/></g>
+<text class="t" x="30" y="16">tempo</text><text class="t" x="566" y="388">posizione</text><text class="h c" x="206" y="22">Alice</text><text class="h c" x="454" y="22">Bob</text><text class="fb e" x="218" y="322">A porta |<tspan class="mi">ψ</tspan>⟩</text><text class="fg" x="296" y="292">B</text><text class="fg" x="354" y="292">C</text><text class="t c" x="330" y="384">sorgente</text>
+<text class="fr e" x="216" y="240">misura di Bell:</text><text class="fr e" x="216" y="261">qui |<tspan class="mi">ψ</tspan>⟩ sparisce</text><text class="fr" x="322" y="180">2 bit, al più</text><text class="fr" x="322" y="201">a velocità <tspan class="mi">c</tspan></text><text class="fg" x="446" y="140">C aspetta: per Bob</text><text class="fg" x="446" y="161">è ancora rumore bianco</text><text class="fb" x="448" y="58">correzione:</text><text class="fb" x="448" y="79">C è |<tspan class="mi">ψ</tspan>⟩</text></svg>
+<figcaption>Il tempo scorre verso l’alto e la luce viaggia a 45°. Tra la misura di Alice e l’arrivo dei bit, Bob ha in mano un qubit che non gli dice niente.</figcaption></figure>
+<div class="table"><table>
+<thead><tr><th></th><th>Si sposta?</th><th>Perché</th></tr></thead>
+<tbody>
+<tr><td>Lo stato $|\psi\rangle$</td><td>sì</td><td>sparisce da $A$, ricompare su $C$</td></tr>
+<tr><td>La particella $A$</td><td>no</td><td>resta da Alice. Con $B$ forma ora uno stato di Bell, che non contiene $\alpha$ e $\beta$</td></tr>
+<tr><td>Una copia</td><td>no</td><td>in ogni istante $|\psi\rangle$ è al massimo in un posto. Il no-cloning è rispettato</td></tr>
+<tr><td>La conoscenza di $\alpha$ e $\beta$</td><td>no</td><td>non l’ha Alice, che vede solo un esito a caso, e non l’ha Bob</td></tr>
+<tr><td>Due bit classici</td><td>sì</td><td>al più alla velocità della luce, e fissano loro la velocità di tutto il resto</td></tr>
+</tbody></table></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nei quaderni si legge che si invia “una quantità infinita di informazione con soli 2 bit”. L’osservazione coglie qualcosa di vero: per <em>descrivere</em> lo stato a parole servirebbero due numeri reali con tutte le loro cifre. Ma Bob riceve lo stato, non i numeri, e misurandolo ne ricava <a href="11-shannon.html#holevo">al massimo un bit</a>. E i 2 bit non bastano: si consuma anche una coppia entangled. Il bilancio è: 1 coppia più 2 bit classici danno 1 qubit trasferito. In più $\alpha$ e $\beta$ sono complessi, non reali come scrive Mattia.</p></div>
+<div class="quiz"><p class="q">La sorgente produce $|\Psi^-\rangle$ e la misura di Alice dà $|\Phi^-\rangle$. Bob sente cadere la linea prima dei due bit e non fa niente. Con che fedeltà il suo qubit è $|\psi\rangle$, se $|\psi\rangle=|0\rangle$?</p>
+<ul>
+<li>$\frac12$<span class="why">È il valore medio per Bob, che non conosce l’esito. In questo caso particolare però sappiamo che è uscito $\Phi^-$, e lo stato di $C$ è preciso.</span></li>
+<li data-ok>0<span class="why">Con $\Phi^-$ il qubit di Bob è $\hat\sigma_x|0\rangle=|1\rangle$, ortogonale a $|\psi\rangle$. Con altri esiti sarebbe andata bene. Facendo la media sui quattro si torna a $\frac12$.</span></li>
+<li>1<span class="why">Succede solo quando la misura trova lo stesso stato di Bell della sorgente, qui $|\Psi^-\rangle$. Per $|0\rangle$ va bene anche $|\Psi^+\rangle$, perché $\hat\sigma_z$ non lo cambia.</span></li>
+</ul></div>
+
+<h3>Lo stesso protocollo come circuito</h3>
+<p>Se si dispone di porte tra due qubit, la misura di Bell si fa per intero: è la <a href="06-entanglement.html#entanglement">fabbrica degli stati di Bell</a> percorsa al contrario, CNOT e poi Hadamard, seguita da due misure ordinarie. I due risultati sono i 2 bit. Il primo dice il segno, il secondo se la coppia è di tipo $\Phi$ o $\Psi$.</p>
+<div class="bench" data-w="c15-circuito" id="p-circuito">
+<h3>Tre righe, sei porte</h3>
+<p>Le prime due porte fabbricano la coppia tra $B$ e $C$, le due centrali preparano la misura di Bell di Alice, le ultime due sono le correzioni di Bob. Qui le correzioni sono comandate direttamente dai qubit $A$ e $B$: è equivalente a misurarli e usare i due bit, e permette di seguire lo stato senza sorteggi. Il pallino pieno è il controllo.</p>
+<ol class="try">
+<li>Porta il cursore a “ingresso” e avanza. Lo stato di $A$ si vede subito sulla prima sfera, poi le frecce si accorciano: l’informazione è nelle correlazioni.</li>
+<li>Dopo quattro porte $C$ è al centro della palla, come Bob prima dei due bit.</li>
+<li>Alla fine la freccia di $C$ è quella che aveva $A$, e $A$ e $B$ sono in $|{+}\rangle$: non ricordano più nulla.</li>
+</ol></div>
+<p>Questo circuito usa la coppia $|\Phi^+\rangle$, la più comune nei libri, e la tabella delle correzioni cambia: niente per $\Phi^+$, $\hat\sigma_x$ per $\Psi^+$, $\hat\sigma_z$ per $\Phi^-$, $\hat\sigma_y$ per $\Psi^-$. C’è una regola che vale sempre: se la misura trova lo stesso stato della sorgente non si corregge niente; se cambia solo il segno serve $\hat\sigma_z$; se cambia solo la lettera serve $\hat\sigma_x$; se cambiano entrambi serve $\hat\sigma_y$.</p>
+
+<h3>Quanto deve essere buona la coppia</h3>
+<p>In laboratorio la coppia non è mai perfetta e la <span class="gl" data-g="fedelta">fedeltà</span> media scende sotto 1. Quale valore dimostra che si è davvero teletrasportato qualcosa? Il confronto giusto è con la migliore strategia senza entanglement: Alice misura, telefona, Bob prepara lo stato corrispondente al risultato. La sua fedeltà media è $\frac23$. Chi supera $\frac23$ sta usando entanglement.</p>
+<details class="proof"><summary>Approfondimento: da dove viene 2/3, e che cosa succede con una coppia rumorosa</summary>
+<p><strong>L’idea.</strong> Alice misura lungo $z$. Se lo stato ha altezza $z$ sulla sfera di Bloch, l’esito $|0\rangle$ esce con probabilità $\frac{1+z}{2}$, e Bob prepara $|0\rangle$, che somiglia a $|\psi\rangle$ proprio nella misura $\frac{1+z}{2}$. Lo stesso per $|1\rangle$. Poi si fa la media su tutti gli stati.</p>
+<ol class="steps">
+<li>$$F(z)=\Bigl(\frac{1+z}{2}\Bigr)^2+\Bigl(\frac{1-z}{2}\Bigr)^2=\frac{1+z^2}{2}$$ probabilità dell’esito per somiglianza, sommate sui due esiti</li>
+<li>$$\overline{z^2}=\frac13$$ su una sfera di raggio 1 si ha $x^2+y^2+z^2=1$, e i tre assi sono equivalenti, quindi ciascun quadrato vale in media un terzo</li>
+<li>$$\bar F=\frac{1+\frac13}{2}=\frac23$$ da 1 per i poli a $\frac12$ per l’equatore. Che nessun’altra misura di Alice permetta di fare meglio segue da un risultato di Massar e Popescu (1995), che qui prendiamo per buono</li>
+</ol>
+<p><strong>Con una coppia rumorosa.</strong> Usiamo uno <a href="08-riconoscere.html#werner">stato di Werner</a>, singoletto con peso $1-p$ e rumore con peso $p$. Quando la coppia è buona la fedeltà è 1, quando è rumore è $\frac12$. In media $\bar F=(1-p)\cdot1+p\cdot\frac12=1-\frac p2$. Supera $\frac23$ se $p\lt\frac23$: esattamente la soglia sotto cui lo stato di Werner è entangled.</p>
+<div class="bench" data-w="c15-rumore" id="p-rumore">
+<h3>Teletrasportare con una coppia rovinata</h3>
+<p>La retta è calcolata con le matrici densità, eseguendo tutto il protocollo sui sei stati lungo gli assi della sfera e facendo la media. La linea orizzontale tratteggiata è il limite di chi non ha entanglement.</p>
+<ol class="try">
+<li>Con $p=0{,}3$ la fedeltà media è 0,85.</li>
+<li>Passa da $p=0{,}66$ a $p=0{,}67$: la fedeltà scende sotto $\frac23$ nello stesso punto in cui la coppia smette di essere entangled.</li>
+</ol></div>
+</details>
+</section>
+
+<section id="scambio">
+<h2>Scambio di entanglement: legare chi non si è mai incontrato</h2>
+<p>Il teletrasporto porta da $A$ a $C$ tutto quello che si può dire di $A$. Anche i suoi legami? Supponi che $A$ non sia un qubit isolato ma la metà di un’altra coppia, con un partner $D$ lontano. Alice e Bob fanno esattamente gli stessi gesti di prima. Alla fine $C$ ha preso il posto di $A$, compreso il legame con $D$. È lo <strong><span class="gl" data-g="swapping">scambio di entanglement</span></strong> (<i>entanglement swapping</i>).</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 312" role="img" aria-label="Schema dello scambio di entanglement: due sorgenti di singoletti, la misura di Bell su A e B, alla fine D e C sono entangled">
+<g class="sk"><path class="g arr" d="M206 212L112 112"/><circle class="fi" cx="106" cy="105" r="6"/><ellipse class="g" cx="244" cy="238" rx="58" ry="30"/><path class="g arr" d="M280 212L344 170"/><path class="g" d="M340 173L388 142"/><path class="i" d="M420 70L468 118L420 166L372 118z"/><path class="g arr" d="M562 212L498 170"/><path class="g" d="M502 173L452 142"/><ellipse class="g" cx="598" cy="238" rx="58" ry="30"/><path class="g arr" d="M634 212L692 152"/><path class="g" d="M688 156L706 138"/><circle class="i" cx="728" cy="116" r="30"/><path class="b arr" d="M752 94L806 48"/><circle class="fi" cx="812" cy="43" r="6"/><path class="r arr" d="M472 112Q580 74 692 106"/><path class="i2 dash" d="M118 98Q430 -52 800 40"/></g>
+<text class="h c" x="84" y="110">D</text><text class="h c" x="322" y="164">A</text><text class="h c" x="420" y="124">BSM</text><text class="h c" x="518" y="164">B</text><text class="h c" x="682" y="190">C</text><text class="m c" x="728" y="123"><tspan class="mi">U</tspan></text><text class="h" x="826" y="50">C</text><text class="m c" x="244" y="244">|Ψ<tspan dy="-7" style="font-size:14px">−</tspan><tspan dy="7">⟩</tspan></text><text class="m c" x="598" y="244">|Ψ<tspan dy="-7" style="font-size:14px">−</tspan><tspan dy="7">⟩</tspan></text><text class="t c" x="244" y="292">prima sorgente</text><text class="t c" x="598" y="292">seconda sorgente</text><text class="t c fr" x="584" y="76">2 bit</text><text class="t c" x="420" y="48">alla fine D e C sono entangled</text></svg>
+<figcaption>Lo schema della lezione: il teletrasporto di prima, dove $A$ è a sua volta entangled con $D$. Le due sorgenti possono essere indipendenti e lontane.</figcaption></figure>
+<figure class="fx" data-name="Scambio di entanglement">
+<div class="fx-tex">\begin{aligned}\sy{i}{|\Psi^-\rangle_{DA}|\Psi^-\rangle_{BC}}=\sy{h}{\tfrac12}\Bigl[&amp;\sy{s}{-}\,\sy{a}{|\Phi^+\rangle_{AB}}\,\sy{b}{|\Phi^+\rangle_{DC}}+\sy{c}{|\Phi^-\rangle_{AB}|\Phi^-\rangle_{DC}}\\&amp;+\sy{d}{|\Psi^+\rangle_{AB}|\Psi^+\rangle_{DC}}-\sy{e}{|\Psi^-\rangle_{AB}|\Psi^-\rangle_{DC}}\Bigr]\end{aligned}</div>
+<figcaption>“Quello che leggi su $A$ e $B$ è lo stato in cui si trovano $D$ e $C$.”</figcaption>
+<dl>
+<dt data-k="i">$|\Psi^-\rangle_{DA}|\Psi^-\rangle_{BC}$</dt><dd>due singoletti indipendenti. Tra $D$ e $C$, per ora, nessuna correlazione</dd>
+<dt data-k="h">$\frac12$</dt><dd>quattro casi con la stessa ampiezza: 25% ciascuno</dd>
+<dt data-k="s">$-$</dt><dd>segno davanti a un intero caso: dopo la misura è una fase globale</dd>
+<dt data-k="a">$|\Phi^+\rangle_{AB}$</dt><dd>esito della misura di Bell su $A$ e $B$</dd>
+<dt data-k="b">$|\Phi^+\rangle_{DC}$</dt><dd>stato in cui si trovano $D$ e $C$ quando esce quell’esito</dd>
+<dt data-k="c">$|\Phi^-\rangle|\Phi^-\rangle$</dt><dd>stessa lettura per il secondo esito</dd>
+<dt data-k="d">$|\Psi^+\rangle|\Psi^+\rangle$</dt><dd>terzo esito</dd>
+<dt data-k="e">$|\Psi^-\rangle|\Psi^-\rangle$</dt><dd>quarto esito: $D$ e $C$ sono già nel singoletto</dd>
+</dl></figure>
+<details class="proof"><summary>Dimostrazione: lo scambio dal teletrasporto</summary>
+<p><strong>L’idea.</strong> La formula del teletrasporto vale per qualunque stato di $A$, quindi anche per i due pezzi $|0\rangle_A$ e $|1\rangle_A$ del singoletto $DA$. $D$ sta a guardare.</p>
+<ol class="steps">
+<li>$$|\Psi^-\rangle_{DA}|\Psi^-\rangle_{BC}=\tfrac12\bigl[-i\,\Phi^+_{AB}\,\hat\sigma_y-\Psi^+_{AB}\,\hat\sigma_z+\Phi^-_{AB}\,\hat\sigma_x-\Psi^-_{AB}\,\id\bigr]_C\,|\Psi^-\rangle_{DC}$$ si applica la formula del teletrasporto a ciascun termine e si raccoglie: $C$ prende il posto di $A$, e la $\hat\sigma$ agisce su $C$</li>
+<li>$$(\id\otimes\hat\sigma_x)|\Psi^-\rangle=\tfrac{1}{\sqrt2}(|00\rangle-|11\rangle)=|\Phi^-\rangle$$ $\hat\sigma_x$ ribalta il secondo bit di $|01\rangle-|10\rangle$</li>
+<li>$$(\id\otimes\hat\sigma_z)|\Psi^-\rangle=\tfrac{1}{\sqrt2}(-|01\rangle-|10\rangle)=-|\Psi^+\rangle$$ $\hat\sigma_z$ cambia segno dove il secondo bit è 1</li>
+<li>$$(\id\otimes\hat\sigma_y)|\Psi^-\rangle=\tfrac{1}{\sqrt2}(-i|00\rangle-i|11\rangle)=-i\,|\Phi^+\rangle$$ $\hat\sigma_y|1\rangle=-i|0\rangle$ e $\hat\sigma_y|0\rangle=i|1\rangle$. Moltiplicando per il $-i$ del passo 1 si ottiene $-1$</li>
+</ol>
+<p><strong>Con i numeri.</strong> Esce $\Phi^-$ su $AB$, probabilità $\frac14$: allora $DC$ è $\frac{1}{\sqrt2}(|00\rangle-|11\rangle)$. Se Bob applica $\hat\sigma_x$ a $C$, come nella tabella del teletrasporto, $DC$ torna $|\Psi^-\rangle$. Le stesse quattro correzioni funzionano sempre.</p>
+</details>
+
+<div class="bench" data-w="c15-swap" id="p-swap">
+<h3>I legami si spostano</h3>
+<p>Le linee gialle tratteggiate sono i legami di entanglement. La misura di Bell al centro li ricuce. Sotto, i risultati di chi misura $D$ e $C$, raggruppati secondo quello che è uscito su $AB$.</p>
+<ol class="try">
+<li>Misura $A$ e $B$: i due legami si uniscono in uno solo, tra $D$ e $C$. Ne resta anche uno tra $A$ e $B$, consumato dalla misura.</li>
+<li>Ripeti 400 volte. Con $\Phi^+$ su $AB$, $D$ e $C$ danno sempre lo stesso risultato; con $\Psi^-$ sempre l’opposto. Controlla nell’altra base: $\Phi^-$ passa da “uguali” a “opposti”.</li>
+<li>Spegni “Conosco l’esito su AB”: i dati sono gli stessi, ma tutti insieme non mostrano più nessuna correlazione.</li>
+</ol></div>
+<p>L’ultima prova spiega perché anche qui non si batte la luce: $D$ e $C$ sono entangled, ma chi non ha ricevuto i due bit non se ne può accorgere. E l’entanglement non è nato dal nulla: due coppie sono state consumate per averne una utile. Localmente e al telefono <a href="08-riconoscere.html#misti">non se ne crea</a>.</p>
+<div class="aula"><span class="lab">In aula</span>
+<p>“$D$ e $C$ possono essere atomi, mentre $A$ e $B$ possono essere fotoni.”</p></div>
+<p>Gli atomi stanno fermi e conservano lo stato, i fotoni viaggiano bene. Ogni atomo emette un fotone entangled con sé, i due fotoni si incontrano a metà strada, e alla fine sono entangled due atomi lontani.</p>
+
+<h3>A che cosa serve: allungare i collegamenti</h3>
+<p>Una fibra lascia passare un decimo dei fotoni ogni <a href="14-implementazioni.html#canale">50 km</a>. Su 1000 km ne arriva uno su $10^{20}$: con un miliardo di tentativi al secondo sono circa tremila anni di attesa per fotone. Spezzando la strada in dieci tratti da 100 km, su ogni tratto ne passa uno su cento. Si crea una coppia per tratto, la si conserva in una memoria finché sono pronti anche i vicini, poi si cuciono i tratti con misure di Bell.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 280" role="img" aria-label="Un collegamento diretto di mille chilometri e lo stesso collegamento diviso in tratti cuciti con misure di Bell">
+<g class="sk"><path class="i" d="M96 52H864"/><circle class="fb" cx="90" cy="52" r="9"/><circle class="fr" cx="870" cy="52" r="9"/>
+<path class="g" d="M98 142Q186 108 270 142M322 142Q410 108 462 142M514 142Q566 108 638 142M690 142Q776 108 862 142"/><circle class="fb" cx="90" cy="146" r="9"/><circle class="fr" cx="870" cy="146" r="9"/><circle class="fi" cx="276" cy="146" r="7"/><circle class="fi" cx="316" cy="146" r="7"/><circle class="fi" cx="468" cy="146" r="7"/><circle class="fi" cx="508" cy="146" r="7"/><circle class="fi" cx="644" cy="146" r="7"/><circle class="fi" cx="684" cy="146" r="7"/><path class="r" d="M258 124h76v44h-76zM450 124h76v44h-76zM626 124h76v44h-76z"/><path class="i2 dash" d="M96 158Q480 336 864 158"/></g>
+<text class="h c" x="90" y="28">Alice</text><text class="h c" x="870" y="28">Bob</text><text class="t c" x="480" y="40">1000 km diretti: arriva un fotone su 10²⁰</text><text class="t c" x="184" y="110">una coppia per tratto</text><text class="t c fr" x="296" y="190">misura di Bell</text><text class="t c fr" x="488" y="190">misura di Bell</text><text class="t c fr" x="664" y="190">misura di Bell</text><text class="t c" x="480" y="270">alla fine l’entanglement è tra Alice e Bob</text></svg>
+<figcaption>L’idea del ripetitore quantistico, qui con quattro tratti. Nessun fotone fa tutto il viaggio.</figcaption></figure>
+<p>È il <span class="gl" data-g="ripetitore">ripetitore quantistico</span> (<i>quantum repeater</i>), proposto da Briegel, Dür, Cirac e Zoller nel 1998. La parte difficile sono le memorie: devono conservare il qubit per tutto il tempo dell’attesa.</p>
+</section>
+
+<section id="esperimenti">
+<h2>Dalla lavagna al laboratorio</h2>
+<p>Con i fotoni il modo più semplice di fare la misura di Bell è tenere solo $|\Psi^-\rangle$: basta un beam splitter e una coincidenza. Se anche la sorgente produce $|\Psi^-\rangle$, quel caso non chiede nessuna correzione. Si riesce una volta su quattro, ma quando si riesce Bob ha già lo stato giusto. È la strada del primo esperimento di Innsbruck, e il motivo per cui conviene conoscere bene proprio quello stato. Resta un vincolo pratico: $A$ e $B$ devono arrivare sul beam splitter indistinguibili, con una valle di Hong–Ou–Mandel profonda.</p>
+<div class="table"><table>
+<thead><tr><th>Anno</th><th>Chi</th><th>Che cosa è stato fatto</th></tr></thead>
+<tbody>
+<tr><td>1997</td><td>Bouwmeester e altri, Innsbruck</td><td>teletrasporto della polarizzazione di un fotone, riconoscendo $|\Psi^-\rangle$</td></tr>
+<tr><td>1998</td><td>Boschi e altri, Roma</td><td>teletrasporto con uno schema diverso: due dei tre qubit sono polarizzazione e cammino dello stesso fotone</td></tr>
+<tr><td>1998</td><td>Pan e altri, Innsbruck</td><td>primo scambio di entanglement tra fotoni di coppie diverse</td></tr>
+<tr><td>2004</td><td>Riebe e altri, Innsbruck; Barrett e altri, NIST</td><td>teletrasporto tra ioni intrappolati con misura di Bell completa: riesce a ogni tentativo, con fedeltà 75% e 78%, sopra $\frac23$</td></tr>
+<tr><td>2007</td><td>Moehring e altri</td><td>due ioni a un metro di distanza resi entangled facendo incontrare i fotoni che emettono</td></tr>
+<tr><td>2015</td><td>Hensen e altri, Delft</td><td>scambio di entanglement tra due elettroni in diamanti a 1,3 km, usato per il <a href="07-bell.html#esperimenti">test di Bell</a> senza scappatoie</td></tr>
+<tr><td>2017</td><td>Ren e altri, satellite Micius</td><td>teletrasporto da terra a un satellite fino a 1400 km, fedeltà media 0,80</td></tr>
+</tbody></table></div>
+<div class="quiz"><p class="q">In un esperimento con beam splitter e quattro rivelatori perfetti, la sorgente produce $|\Psi^-\rangle$. Bob riceve i risultati e può applicare qualunque correzione. Quante volte su cento il teletrasporto riesce in modo certo?</p>
+<ul>
+<li>25<span class="why">È il caso con il solo beam splitter, che riconosce soltanto $|\Psi^-\rangle$. Con i PBS si riconosce anche $|\Psi^+\rangle$.</span></li>
+<li data-ok>50<span class="why">Si riconoscono $|\Psi^-\rangle$ (niente da correggere) e $|\Psi^+\rangle$ (Bob applica $\hat\sigma_z$). Con i due $|\Phi\rangle$ non si sa se serva $\hat\sigma_x$ o $\hat\sigma_y$.</span></li>
+<li>100<span class="why">Servirebbe distinguere $|\Phi^+\rangle$ da $|\Phi^-\rangle$, che danno gli stessi clic. Gli ioni ci riescono perché tra loro si può fare una porta a due qubit.</span></li>
+</ul></div>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li>I fotoni identici <strong>si contano</strong>, non si nominano. $\hat a^\dagger$ ne aggiunge uno, $\hat a$ ne toglie uno. L’ordine conta solo nello stesso modo.</li>
+<li>Su un beam splitter 50/50 due fotoni identici escono <strong>sempre insieme</strong>: “passano entrambi” e “rimbalzano entrambi” hanno ampiezze $+\frac12$ e $-\frac12$. Se si possono distinguere la cancellazione sparisce.</li>
+<li>Il singoletto fa il contrario ed esce sempre separato. Con due PBS si riconosce anche $|\Psi^+\rangle$: <strong>2 stati di Bell su 4</strong>.</li>
+<li>Il <strong>teletrasporto</strong> è una riscrittura seguita da una misura: 1 coppia entangled e 2 bit classici trasferiscono 1 qubit. L’originale è distrutto, e senza i 2 bit Bob ha $\frac{\id}{2}$.</li>
+<li>Se il qubit teletrasportato è metà di una coppia, si sposta il legame: lo <strong>scambio di entanglement</strong> unisce particelle che non si sono mai incontrate.</li>
+</ul>
+<div class="quiz"><p class="q">Dopo un teletrasporto riuscito, che cosa può scoprire Alice su $\alpha$ e $\beta$ studiando $A$ e $B$?</p>
+<ul>
+<li>Tutto: l’originale è rimasto da lei<span class="why">$A$ e $B$ sono in uno stato di Bell, uguale qualunque fosse $|\psi\rangle$. Se l’originale fosse rimasto ci sarebbero due copie.</span></li>
+<li>Un bit, dal risultato della misura<span class="why">L’esito è casuale con probabilità $\frac14$ per ogni $\alpha$ e $\beta$: non porta informazione sullo stato.</span></li>
+<li data-ok>Niente<span class="why">È la condizione perché funzioni. Se la misura di Alice rivelasse qualcosa di $|\psi\rangle$, lo disturberebbe, e a Bob arriverebbe uno stato rovinato.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Alice e Bob vogliono usare il teletrasporto per comunicare più in fretta della luce. Alice misura quando vuole dire “sì”, non misura quando vuole dire “no”. Bob guarda subito $C$. Che cosa vede?</p>
+<ul>
+<li>Se Alice ha misurato, $|\psi\rangle$; altrimenti rumore<span class="why">Dopo la misura $C$ è una di quattro frecce, e Bob non sa quale. La media è il centro della palla.</span></li>
+<li data-ok>In entrambi i casi metà e metà, in qualunque base<span class="why">$\hat\rho_C=\frac{\id}{2}$ prima e dopo. È lo stesso motivo per cui <a href="06-entanglement.html#segnale">una coppia entangled non trasmette messaggi</a>.</span></li>
+</ul></div>
+<p class="sources">Fonti: lezione 15 del 28 aprile 2026; quaderno di Matteo, foto 63–68; appunti di Mattia, pagina 13. Gli altri tre stati di Bell, i PBS, la forma della valle, il conto dello scambio di entanglement e gli esperimenti non sono nei quaderni. Per approfondire: Nielsen e Chuang, <i>Quantum Computation and Quantum Information</i>, §1.3.7. Articoli: Hong, Ou e Mandel, <i>Phys. Rev. Lett.</i> 59, 2044 (1987); Bennett e altri, <i>Phys. Rev. Lett.</i> 70, 1895 (1993); Calsamiglia e Lütkenhaus, <i>Appl. Phys. B</i> 72, 67 (2001); Massar e Popescu, <i>Phys. Rev. Lett.</i> 74, 1259 (1995); Bouwmeester e altri, <i>Nature</i> 390, 575 (1997); Boschi e altri, <i>Phys. Rev. Lett.</i> 80, 1121 (1998); Pan e altri, <i>Phys. Rev. Lett.</i> 80, 3891 (1998); Briegel e altri, <i>Phys. Rev. Lett.</i> 81, 5932 (1998); Riebe e altri e Barrett e altri, <i>Nature</i> 429, 734 e 737 (2004); Moehring e altri, <i>Nature</i> 449, 68 (2007); Hensen e altri, <i>Nature</i> 526, 682 (2015); Ren e altri, <i>Nature</i> 549, 70 (2017).</p>
+</section>
+</main>
+</body>
+</html>

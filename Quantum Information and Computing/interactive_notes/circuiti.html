@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="it" data-base="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circuiti liberi | Quantum Information and Computing</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/style.css">
+
+<script src="js/data/course.js"></script>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="js/qm.js"></script>
+<script src="js/core.js"></script>
+<script src="js/data/glossary.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/viz.js"></script>
+<script src="js/circuit.js"></script>
+<script src="js/w/sfide.js"></script>
+<script src="js/w/circuiti.js"></script>
+</head>
+<body data-ch="circuiti">
+<main>
+<header class="ch-head"><p class="where">Strumenti</p><h1>Circuiti liberi</h1>
+<p class="lead">Un piccolo computer quantistico simulato senza approssimazioni, fino a cinque qubit. Metti una porta, guarda come cambiano le ampiezze.</p></header>
+<section id="libero"><h2>Costruisci un circuito</h2>
+<p>Scegli una porta e clicca una casella. Per quelle controllate clicca prima il controllo e poi il bersaglio. Il cursore del passo ti fa vedere lo stato in ogni punto del circuito. La riga in alto è il bit più a sinistra del <span class="gl" data-g="ket">ket</span>.</p>
+<div class="bench" data-w="circuiti-libero"><h3>Editor</h3><p>Carica un circuito famoso o parti da zero.</p></div>
+</section>
+<section id="sfide"><h2>Sfide</h2>
+<p>Costruisci il circuito che realizza l’obiettivo. Il controllo confronta gli stati a meno di una fase globale, che non si può osservare.</p>
+<div class="bench" data-w="circuiti-sfide"><h3>Realizza la trasformazione</h3></div>
+</section>
+<section id="porte"><h2>Le porte a disposizione</h2>
+<div class="table"><table><thead><tr><th>Porta</th><th>Che cosa fa</th><th>Matrice</th></tr></thead><tbody>
+<tr><td>$X$</td><td>scambia $|0\rangle$ e $|1\rangle$ (il NOT)</td><td>$\begin{pmatrix}0&1\\1&0\end{pmatrix}$</td></tr>
+<tr><td>$Z$</td><td>cambia segno a $|1\rangle$</td><td>$\begin{pmatrix}1&0\\0&-1\end{pmatrix}$</td></tr>
+<tr><td>$Y$</td><td>le due cose insieme: $Y=iXZ$</td><td>$\begin{pmatrix}0&-i\\i&0\end{pmatrix}$</td></tr>
+<tr><td><span class="gl" data-g="hadamard">$H$</span></td><td>crea e disfa sovrapposizioni</td><td>$\frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$</td></tr>
+<tr><td>$S$, $T$</td><td>aggiungono a $|1\rangle$ una fase di 90° e di 45°</td><td>$\begin{pmatrix}1&0\\0&i\end{pmatrix}$, $\begin{pmatrix}1&0\\0&e^{i\pi/4}\end{pmatrix}$</td></tr>
+<tr><td>$R_x,R_y,R_z$</td><td>ruotano la <span class="gl" data-g="bloch">sfera di Bloch</span> attorno a un asse</td><td>$e^{-i\theta\sigma/2}$</td></tr>
+<tr><td><span class="gl" data-g="cnot">CNOT</span></td><td>inverte il bersaglio se il controllo è 1</td><td>$|a,b\rangle\to|a,b\oplus a\rangle$</td></tr>
+<tr><td>CZ</td><td>cambia segno solo a $|11\rangle$. Controllo e bersaglio sono intercambiabili</td><td>$|a,b\rangle\to(-1)^{ab}|a,b\rangle$</td></tr>
+<tr><td><span class="gl" data-g="toffoli">Toffoli</span></td><td>inverte il terzo se i primi due sono 1</td><td>$|a,b,c\rangle\to|a,b,c\oplus ab\rangle$</td></tr>
+</tbody></table></div>
+<p>La teoria è nei capitoli <a href="capitoli/16-calcolo.html">16</a> e <a href="capitoli/17-porte.html">17</a>.</p>
+</section>
+</main></body></html>

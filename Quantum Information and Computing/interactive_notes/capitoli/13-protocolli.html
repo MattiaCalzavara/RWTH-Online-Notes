@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protocolli QKD e chiave segreta | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/data/gloss-13.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/w/13.js"></script>
+</head>
+<body data-ch="13">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 13, lezione 13</p>
+  <h1>Protocolli QKD e chiave segreta</h1>
+  <p class="lead">Il BB84 ha molti parenti. Ognuno cambia una cosa sola, guadagna qualcosa e paga qualcos’altro. Alla fine c’è un unico conto da fare: quanti bit restano davvero segreti.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>descrivere un protocollo QKD con quattro scelte: stati, misure, setacciatura, controllo;</li>
+    <li>dire di ogni protocollo del corso un punto forte e un punto debole;</li>
+    <li>ricavare quanti bit segreti dà il BB84, e perché sopra l’11% di errore la formula del corso non ne dà più;</li>
+    <li>spiegare perché sei stati e qudit sopportano più errore del BB84;</li>
+    <li>spiegare come fa il round-robin a limitare Eve senza guardare gli errori.</li>
+  </ul>
+</section>
+
+<section id="mestieri">
+<h2>Un protocollo sono quattro scelte</h2>
+<p>Nel <a href="12-qkd.html">capitolo 12</a> hai visto il <span class="gl" data-g="bb84">BB84</span>. Alice spedisce fotoni in uno di quattro stati, presi da due basi. Bob misura ogni volta in una base a caso. Poi annunciano le basi, tengono i casi in cui coincidono e sacrificano qualche bit per contare gli errori. Che cosa succede se cambi una di queste regole?</p>
+<figure class="fig"><svg viewBox="0 0 680 236" role="img" aria-label="Alice spedisce fotoni a Bob sul canale quantistico, dove Eve può intervenire; poi parlano sul canale pubblico">
+<g class="sk"><path class="i" d="M18 46h150v84h-150z"/><path class="i" d="M512 46h150v84h-150z"/><path class="b arr" d="M168 88H508"/><circle cx="340" cy="34" r="24" class="r"/><path class="r arr" d="M340 58V84"/><path class="i2 dash" d="M93 130V188H587V130"/></g>
+<text class="h c" x="93" y="34">Alice</text><text class="h c" x="587" y="34">Bob</text><text class="c fr" x="340" y="40">Eve</text><text class="c" x="93" y="82">1. quali stati</text><text class="c" x="93" y="106">prepara?</text><text class="c" x="587" y="82">2. quali misure</text><text class="c" x="587" y="106">fa?</text><text class="t c" x="250" y="78">canale quantistico</text><text class="c" x="340" y="178">3. che cosa si dice in pubblico, e che cosa si tiene?</text><text class="c" x="340" y="216">4. da quale numero si scopre Eve?</text>
+</svg><figcaption>Le quattro scelte di un protocollo. Le prime due riguardano i fotoni, le altre due le parole.</figcaption></figure>
+<p>Le prime due scelte decidono che cosa c’è sul tavolo ottico. La terza è la <span class="gl" data-g="sifting">setacciatura</span> (<em>sifting</em>): quali fotoni diventano bit, e quale bit. La quarta dice da dove si capisce che qualcuno ha ascoltato. Quasi sempre è il <span class="gl" data-g="qber">QBER</span>, la frazione $Q$ di bit diversi tra Alice e Bob.</p>
+<div class="aula"><span class="lab">In aula</span><p>“La trasmissione fisica può essere la stessa, ma è un protocollo diverso.” Si parlava del SARG04: gli stati sono quelli del BB84, cambia quello che Alice e Bob si dicono dopo.</p></div>
+<p>Per ogni protocollo farai le stesse tre domande. Quanti fotoni diventano chiave? Quanto errore sopporta? Quanto è difficile da costruire?</p>
+<p>Le basi avranno sempre gli stessi nomi: $\mathbb Z=\{|0\rangle,|1\rangle\}$, $\mathbb X=\{|+\rangle,|-\rangle\}$ e $\mathbb Y=\{|{+i}\rangle,|{-i}\rangle\}$. Sono i tre assi perpendicolari della <a href="02-qubit.html">sfera di Bloch</a>. Due a due sono <span class="gl" data-g="mub">mutuamente imparziali</span>: uno stato di una dà esiti 50 e 50 nelle altre.</p>
+</section>
+
+<section id="efficiente">
+<h2>BB84 efficiente: sbilanciare le basi</h2>
+<p>Il BB84 butta via metà dei fotoni, quelli in cui le basi non coincidono. Si può evitare? Basta che Alice e Bob scelgano quasi sempre la stessa base. Diciamo $\mathbb Z$ con probabilità $p_z$, uguale per tutti e due e nota a chiunque.</p>
+<figure class="fig"><svg viewBox="0 0 680 196" role="img" aria-label="Venti fotoni: quasi sempre base Z, qualche X. Quindici servono alla chiave, uno al controllo, quattro si scartano">
+<g class="sk"><path class="i2" d="M92 60H668M92 110H668"/><circle cx="110.3" cy="137" r="7" class="fb"/><circle cx="138.9" cy="137" r="7" class="fb"/><circle cx="167.5" cy="137" r="7" class="fb"/><path class="i2" d="M190.1 131l12 12M202.1 131l-12 12"/><circle cx="224.7" cy="137" r="7" class="fb"/><circle cx="253.3" cy="137" r="7" class="fb"/><circle cx="281.9" cy="137" r="7" class="fb"/><path class="i2" d="M304.5 131l12 12M316.5 131l-12 12"/><circle cx="339.1" cy="137" r="7" class="fb"/><circle cx="367.7" cy="137" r="7" class="fb"/><path class="fg" d="M388.3 129h16v16h-16z"/><circle cx="424.9" cy="137" r="7" class="fb"/><circle cx="453.5" cy="137" r="7" class="fb"/><circle cx="482.1" cy="137" r="7" class="fb"/><path class="i2" d="M504.7 131l12 12M516.7 131l-12 12"/><circle cx="539.3" cy="137" r="7" class="fb"/><path class="i2" d="M561.9 131l12 12M573.9 131l-12 12"/><circle cx="596.5" cy="137" r="7" class="fb"/><circle cx="625.1" cy="137" r="7" class="fb"/><circle cx="653.7" cy="137" r="7" class="fb"/><circle cx="104" cy="176" r="7" class="fb"/><path class="fg" d="M250 168h16v16h-16z"/><path class="i2" d="M452 170l12 12M464 170l-12 12"/></g>
+<text class="h" x="8" y="40">Alice</text><text class="h" x="8" y="92">Bob</text><text class="h" x="8" y="142">uso</text><text class="c" x="110.3" y="40">Z</text><text class="c" x="110.3" y="92">Z</text><text class="c" x="138.9" y="40">Z</text><text class="c" x="138.9" y="92">Z</text><text class="c" x="167.5" y="40">Z</text><text class="c" x="167.5" y="92">Z</text><text class="c fr" x="196.1" y="40">X</text><text class="c" x="196.1" y="92">Z</text><text class="c" x="224.7" y="40">Z</text><text class="c" x="224.7" y="92">Z</text><text class="c" x="253.3" y="40">Z</text><text class="c" x="253.3" y="92">Z</text><text class="c" x="281.9" y="40">Z</text><text class="c" x="281.9" y="92">Z</text><text class="c" x="310.5" y="40">Z</text><text class="c fr" x="310.5" y="92">X</text><text class="c" x="339.1" y="40">Z</text><text class="c" x="339.1" y="92">Z</text><text class="c" x="367.7" y="40">Z</text><text class="c" x="367.7" y="92">Z</text><text class="c fr" x="396.3" y="40">X</text><text class="c fr" x="396.3" y="92">X</text><text class="c" x="424.9" y="40">Z</text><text class="c" x="424.9" y="92">Z</text><text class="c" x="453.5" y="40">Z</text><text class="c" x="453.5" y="92">Z</text><text class="c" x="482.1" y="40">Z</text><text class="c" x="482.1" y="92">Z</text><text class="c" x="510.7" y="40">Z</text><text class="c fr" x="510.7" y="92">X</text><text class="c" x="539.3" y="40">Z</text><text class="c" x="539.3" y="92">Z</text><text class="c fr" x="567.9" y="40">X</text><text class="c" x="567.9" y="92">Z</text><text class="c" x="596.5" y="40">Z</text><text class="c" x="596.5" y="92">Z</text><text class="c" x="625.1" y="40">Z</text><text class="c" x="625.1" y="92">Z</text><text class="c" x="653.7" y="40">Z</text><text class="c" x="653.7" y="92">Z</text><text class="t" x="118" y="182">chiave (Z e Z)</text><text class="t" x="274" y="182">controllo (X e X)</text><text class="t" x="474" y="182">scartati</text>
+</svg><figcaption>Venti fotoni con la base Z molto più frequente: 15 diventano chiave, 1 fa da controllo, 4 si scartano. Con basi equiprobabili ne avresti scartati una decina.</figcaption></figure>
+<figure class="fx" data-name="Efficienza del BB84 sbilanciato">
+<div class="fx-tex">\sy{pk}{p_{\text{chiave}}}=\sy{pz}{p_z^2},\qquad \sy{pc}{p_{\text{controllo}}}=\sy{px}{(1-p_z)^2}</div>
+<figcaption>“Per fare un bit di chiave devono scegliere Z tutti e due.”</figcaption>
+<dl>
+<dt data-k="pk">$p_{\text{chiave}}$</dt><dd>frazione dei fotoni ricevuti che diventa chiave</dd>
+<dt data-k="pz">$p_z^2$</dt><dd>probabilità che Alice scelga $\mathbb Z$, moltiplicata per quella che lo faccia Bob: scelte indipendenti</dd>
+<dt data-k="pc">$p_{\text{controllo}}$</dt><dd>frazione che serve solo a misurare l’errore nella base $\mathbb X$</dd>
+<dt data-k="px">$(1-p_z)^2$</dt><dd>probabilità che tutti e due scelgano $\mathbb X$</dd>
+</dl></figure>
+<div class="example"><span class="lab">Con i numeri</span><p>Con $p_z=0{,}9$ l’81% dei fotoni diventa chiave, l’1% fa da controllo e il 18% si scarta. Su un milione di fotoni il controllo ne ha comunque diecimila. Più fotoni hai, più puoi spingere $p_z$ verso 1.</p></div>
+<p>Sembra pericoloso: se tutti sanno che la base è quasi sempre $\mathbb Z$, Eve misura sempre in $\mathbb Z$ e indovina quasi sempre. È vero, e per questo gli errori delle due basi vanno contati <mark>separatamente</mark>. In $\mathbb Z$ Eve non lascia tracce, ma nei pochi fotoni di controllo in $\mathbb X$ sbaglia una volta su due.</p>
+<div class="miscon"><span class="lab">Errore comune</span><p><span class="no">“Il QBER è la media degli errori di tutte le basi.”</span> Con $p_z=0{,}9$ e Eve che intercetta tutto, l’errore in $\mathbb X$ è il 50%, ma la media fa 0,61%. Chi guarda la media crede di avere un canale ottimo e consegna l’intera chiave a Eve.</p></div>
+<div class="bench" data-w="c13-efficiente" id="p-efficiente"><h3>Quanto conviene sbilanciare</h3>
+<p>Il quadrato ha lato 1: le aree sono le probabilità delle quattro combinazioni di basi. A destra, gli errori che si misurano e i bit segreti per fotone. La stima dell’errore è prudente: più pochi sono i fotoni di controllo, più margine si aggiunge.</p>
+<ol class="try">
+<li>Porta $p_z$ da 0,5 a 0,9. La chiave passa dal 25% all’81% dei fotoni.</li>
+<li>Fai intercettare a Eve il 100% dei fotoni. L’errore in $\mathbb Z$ resta 0, quello in $\mathbb X$ sale al 50%, la media è 0,61%.</li>
+<li>Rimetti Eve a zero e cambia $N$. Con $10^6$ fotoni conviene $p_z\approx0{,}90$, con $10^{10}$ circa 0,988.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: Eve sempre in Z lascia il 50% di errore in X</summary>
+<p><strong>L’idea.</strong> Una misura in $\mathbb Z$ distrugge tutto quello che lo stato sapeva di $\mathbb X$. Quello che Bob riceve, nella base $\mathbb X$, è una moneta.</p>
+<ol class="steps">
+<li>$$|0\rangle\ \text{oppure}\ |1\rangle\ \Rightarrow\ \text{Eve legge il bit e rispedisce lo stesso stato}$$ quando Alice usa $\mathbb Z$ la misura di Eve è quella giusta: $Q_z=0$</li>
+<li>$$|{\pm}\rangle=\tfrac1{\sqrt2}(|0\rangle\pm|1\rangle)\ \Rightarrow\ |\langle0|{\pm}\rangle|^2=|\langle1|{\pm}\rangle|^2=\tfrac12$$ quando Alice usa $\mathbb X$ Eve trova 0 o 1 a caso e rispedisce $|0\rangle$ o $|1\rangle$</li>
+<li>$$|\langle\mp|0\rangle|^2=|\langle\mp|1\rangle|^2=\tfrac12\ \Rightarrow\ Q_x=\tfrac12$$ qualunque cosa abbia rispedito, Bob in $\mathbb X$ trova l’esito sbagliato una volta su due</li>
+<li>$$\bar Q=\frac{p_z^2\cdot0+(1-p_z)^2\cdot\frac12}{p_z^2+(1-p_z)^2}$$ la media pesa ogni base con i suoi fotoni</li>
+</ol>
+<p><strong>Con i numeri.</strong> $p_z=0{,}9$: $\bar Q=\frac{0{,}01\cdot0{,}5}{0{,}81+0{,}01}=0{,}0061$. Se Eve intercetta solo una frazione $\omega$ dei fotoni, $Q_x=\frac\omega2$.</p>
+</details>
+<p><strong>Punto forte:</strong> quasi tutti i fotoni diventano chiave, senza cambiare l’hardware. <strong>Punto debole:</strong> i fotoni di controllo sono pochi, quindi servono sessioni lunghe prima che la stima sia affidabile.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span><p>Negli appunti di Mattia la probabilità $p_z^2$ è scritta accanto a $X_AX_B$. È quella di $Z_AZ_B$; a $X_AX_B$ spetta $(1-p_z)^2$.</p></div>
+</section>
+
+<section id="entangled">
+<h2>Due protocolli con coppie entangled</h2>
+<h3>BBM92: la sorgente prepara, Alice misura</h3>
+<p>Alice può anche non scegliere lo stato da spedire. Usa una sorgente di <a href="06-entanglement.html#singoletto">singoletti</a>, tiene un fotone e manda l’altro a Bob. Poi misura il suo in $\mathbb Z$ o in $\mathbb X$ a caso, e Bob fa lo stesso. Quando le basi coincidono, i risultati sono sempre opposti: Bob ribalta il suo e hanno lo stesso bit.</p>
+<figure class="fig"><svg viewBox="0 0 680 206" role="img" aria-label="La sorgente di singoletti sta da Alice: un fotone va alla sua misura, l’altro attraversa il canale fino a Bob">
+<g class="sk"><path class="i2 dash" d="M14 36H292V158H14z"/><path class="i" d="M30 66h104v60h-104z"/><circle cx="224" cy="96" r="32" class="i"/><path class="b arr" d="M192 96H140"/><path class="b arr" d="M256 96H540"/><path class="i" d="M546 66h104v60h-104z"/><circle cx="410" cy="34" r="23" class="r"/><path class="r arr" d="M410 57V90"/></g>
+<text class="h c" x="152" y="26">Alice</text><text class="h c" x="598" y="26">Bob</text><text class="c" x="82" y="103">Z o X</text><text class="c" x="598" y="103">Z o X</text><text class="m c" x="224" y="103">|<tspan class="mi">Ψ</tspan><tspan dy="-7" style="font-size:14px">−</tspan><tspan dy="7">⟩</tspan></text><text class="c fr" x="410" y="40">Eve</text><text class="t c" x="153" y="184">preparare è misurare metà coppia</text><text class="t c" x="410" y="132">canale</text><text class="t c" x="598" y="150">poi ribalta il bit</text>
+</svg><figcaption>La versione entangled. Per chi sta nel canale niente è cambiato: passa un fotone solo, in uno stato che non si può leggere senza disturbarlo.</figcaption></figure>
+<div class="intuition"><span class="lab">Intuizione</span><p>Se Alice trova $|0\rangle$, il fotone di Bob è in $|1\rangle$. Se trova $|+\rangle$, è in $|-\rangle$. Vista dal canale, la scena è quella del BB84: passa un fotone in uno di quattro stati, a caso. Il caso però lo mette la natura, non un generatore di numeri di Alice.</p></div>
+<p>Per questo un BB84 si può sempre pensare come un BBM92 in cui la metà di Alice è stata misurata in anticipo. Useremo questo trucco per dimostrare la formula della chiave. C’è anche un vantaggio pratico: la sorgente può stare a metà strada, e perfino in mano a Eve. Se manda coppie sbagliate, gli errori la tradiscono.</p>
+<h3>E91: la disuguaglianza di Bell come allarme</h3>
+<p>Ekert, nel 1991, propone di usare la violazione della <a href="07-bell.html#chsh">disuguaglianza CHSH</a> per scoprire Eve. Servono assi diversi, e ne usa tre a testa.</p>
+<figure class="fig"><svg viewBox="0 0 680 234" role="img" aria-label="Alice misura a 0, 45 e 90 gradi; Bob a 45, 90 e 135 gradi. Due assi coincidono">
+<g class="sk"><circle cx="170" cy="120" r="84" class="i2"/><path class="b arr" d="M170 120L170.0 38.0"/><path class="b arr" d="M170 120L228.0 62.0"/><path class="b arr" d="M170 120L252.0 120.0"/><circle cx="500" cy="120" r="84" class="i2"/><path class="g arr" d="M500 120L558.0 62.0"/><path class="g arr" d="M500 120L582.0 120.0"/><path class="g arr" d="M500 120L558.0 178.0"/></g>
+<text class="h" x="20" y="34">Alice</text><text class="c fb" x="170" y="22">0°</text><text class="c fb" x="243.539" y="52.4609">45°</text><text class="c fb" x="274" y="126">90°</text><text class="h" x="350" y="34">Bob</text><text class="c fg" x="573.539" y="52.4609">45°</text><text class="c fg" x="604" y="126">90°</text><text class="c fg" x="573.539" y="199.539">135°</text>
+</svg><figcaption>I tre assi di Alice e i tre di Bob, sul piano $xz$ della sfera di Bloch. A 45° e a 90° coincidono: da lì viene la chiave.</figcaption></figure>
+<p>Con tre assi a testa le combinazioni sono nove. Due hanno assi uguali e danno la chiave: $\frac29$, cioè il 22% delle coppie. Quattro entrano nel parametro di Bell $S$. Le altre tre si buttano.</p>
+<figure class="fx" data-name="Parametro di Bell nell’E91">
+<div class="fx-tex">\sy{S}{S}=\sy{e1}{E(0°,45°)}\sy{men}{-}\sy{e2}{E(0°,135°)}+\sy{e3}{E(90°,45°)}+\sy{e4}{E(90°,135°)}=\sy{v}{-2\sqrt2}</div>
+<figcaption>“Quattro correlazioni, una col segno meno: con i singoletti intatti il modulo arriva a 2,83.”</figcaption>
+<dl>
+<dt data-k="S">$S$</dt><dd>il <span class="gl" data-g="parametro-bell">parametro di Bell</span>. Se $|S|\le2$ bastano istruzioni scritte in anticipo, che qualcuno potrebbe conoscere</dd>
+<dt data-k="e1">$E(a,b)$</dt><dd>media del prodotto dei risultati $\pm1$, con Alice sull’asse $a$ e Bob sull’asse $b$. Per il singoletto vale $-\cos(a-b)$: qui $-0{,}707$</dd>
+<dt data-k="men">$-$</dt><dd>il solo segno meno, davanti alla coppia di assi più lontani</dd>
+<dt data-k="e2">$E(0°,135°)$</dt><dd>$-\cos135°=+0{,}707$: con il meno davanti contribuisce come gli altri</dd>
+<dt data-k="e3">$E(90°,45°)$</dt><dd>vale $-0{,}707$</dd>
+<dt data-k="e4">$E(90°,135°)$</dt><dd>vale $-0{,}707$</dd>
+<dt data-k="v">$-2\sqrt2$</dt><dd>la <a href="07-bell.html#violazione">violazione massima</a> permessa dalla meccanica quantistica</dd>
+</dl></figure>
+<div class="bench" data-w="c13-e91" id="p-e91"><h3>La CHSH come allarme</h3>
+<p>A sinistra gli assi, a destra le nove correlazioni. Eve misura il fotone di Bob lungo un asse a sua scelta e lo rispedisce.</p>
+<ol class="try">
+<li>Senza Eve: $|S|=2{,}828$ e zero errori sulla chiave.</li>
+<li>Falle intercettare tutte le coppie e gira il suo asse. Gli errori cambiano, ma $|S|$ resta sempre 1,414.</li>
+<li>Cerca la frazione a cui $|S|$ scende a 2: è circa il 59%.</li>
+<li>Premi “Misura 9000 coppie” e confronta le medie osservate con quelle previste.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: con Eve sul canale |S| scende a √2</summary>
+<p><strong>L’idea.</strong> Misurando, Eve rompe l’entanglement e lascia due fotoni con direzioni definite, opposte. Due fotoni così seguono istruzioni, e non possono violare Bell.</p>
+<ol class="steps">
+<li>$$\text{esito }s=\pm1\text{ lungo }\hat e\ \Rightarrow\ \text{Bob riceve }s\,\hat e,\quad\text{Alice ha }-s\,\hat e$$ dopo la misura di Eve il singoletto collassa: le due frecce di Bloch sono opposte</li>
+<li>$$E(a,b)=(-s\,\hat a\cdot\hat e)(s\,\hat b\cdot\hat e)=-(\hat a\cdot\hat e)(\hat b\cdot\hat e)$$ il valore medio di uno spin è la proiezione della sua freccia sull’asse, e $s^2=1$</li>
+<li>$$S=-\cos\varepsilon\,[\cos(45°{-}\varepsilon)-\cos(135°{-}\varepsilon)]-\sin\varepsilon\,[\cos(45°{-}\varepsilon)+\cos(135°{-}\varepsilon)]$$ si mettono i quattro assi; $\varepsilon$ è l’angolo dell’asse di Eve, sul piano degli altri</li>
+<li>$$S=-\cos\varepsilon\cdot\sqrt2\cos\varepsilon-\sin\varepsilon\cdot\sqrt2\sin\varepsilon=-\sqrt2$$ si aprono i coseni delle differenze: l’angolo $\varepsilon$ sparisce</li>
+<li>$$|S|=(1-\omega)\,2\sqrt2+\omega\sqrt2=2\sqrt2\left(1-\tfrac\omega2\right)$$ se Eve tocca una frazione $\omega$ delle coppie, le correlazioni si mescolano in proporzione</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\omega=20\%$ dà $|S|=2{,}546$. Si arriva a 2 per $\omega=2-\sqrt2\approx0{,}586$.</p>
+</details>
+<p><strong>Punto forte:</strong> la violazione di Bell non chiede come sono fatti gli apparecchi. Da qui nasce la QKD <span class="gl" data-g="device-independent">indipendente dai dispositivi</span>, sicura anche con strumenti comprati da Eve, a patto di chiudere le <a href="07-bell.html#esperimenti">scappatoie</a>. <strong>Punto debole:</strong> servono coppie entangled e rivelatori molto efficienti, solo il 22% delle coppie fa chiave, e con apparecchi non fidati l’errore tollerato scende al 7,1% nella dimostrazione del 2007 (oltre l’8% con quelle più recenti).</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span><p>A lezione e nelle slide E91 e BBM92 sono presentati insieme, e quello descritto è il BBM92. Sono protocolli diversi: il BBM92 usa due basi e controlla il QBER, l’E91 tre assi a testa e controlla $S$. Nel quaderno di Matteo compare “BBM84”: è il BB84.</p></div>
+</section>
+
+<section id="sarg04">
+<h2>SARG04: stessi fotoni, altre parole</h2>
+<p>I laser veri, ogni tanto, mandano due fotoni uguali invece di uno. Eve ne tiene uno e aspetta che Alice annunci la base. Poi lo misura nella base giusta e sa il bit con certezza: è l’attacco <span class="gl" data-g="pns">PNS</span>, che vedrai nel <a href="14-implementazioni.html">capitolo 14</a>. Il rimedio di Scarani, Acín, Ribordy e Gisin è di non annunciare mai la base.</p>
+<p>Gli stati sono quelli del BB84. Cambia che cosa significano: il bit è la <em>base</em>, 0 per $\mathbb Z$ e 1 per $\mathbb X$. Alice annuncia solo il segno: “+” per $|0\rangle$ e $|+\rangle$, “−” per $|1\rangle$ e $|-\rangle$. Bob ragiona per esclusione.</p>
+<figure class="fig"><svg viewBox="0 0 680 274" role="img" aria-label="Tre passi: due stati possibili, Bob trova meno, il più è escluso e resta lo zero">
+<g class="sk"><circle cx="112" cy="150" r="62" class="i2"/><path class="b arr" d="M112 150L112.0 90.0"/><path class="i2" d="M112 150L112.0 210.0"/><path class="b arr" d="M112 150L172.0 150.0"/><path class="i2" d="M112 150L52.0 150.0"/><circle cx="340" cy="150" r="62" class="i2"/><path class="b arr" d="M340 150L340.0 90.0"/><path class="i2" d="M340 150L340.0 210.0"/><path class="b arr" d="M340 150L400.0 150.0"/><path class="i2" d="M340 150L280.0 150.0"/><circle cx="278" cy="150" r="8" class="fg"/><circle cx="568" cy="150" r="62" class="i2"/><path class="b arr" d="M568 150L568.0 90.0"/><path class="i2" d="M568 150L568.0 210.0"/><path class="i2 dash" d="M568 150L628.0 150.0"/><path class="i2" d="M568 150L508.0 150.0"/><path class="r" d="M591.0 140.0l20 20M611.0 140.0l-20 20"/><circle cx="506" cy="150" r="8" class="fg"/></g>
+<text class="m c" x="112" y="74">|0⟩</text><text class="m c" x="112" y="238">|1⟩</text><text class="m c" x="194" y="156">|+⟩</text><text class="m c" x="30" y="156">|−⟩</text><text class="m c" x="340" y="74">|0⟩</text><text class="m c" x="340" y="238">|1⟩</text><text class="m c" x="422" y="156">|+⟩</text><text class="m c" x="258" y="156">|−⟩</text><text class="m c" x="568" y="74">|0⟩</text><text class="m c" x="568" y="238">|1⟩</text><text class="m c" x="650" y="156">|+⟩</text><text class="m c" x="486" y="156">|−⟩</text><text class="h c" x="112" y="24">Alice annuncia “+”</text><text class="t c" x="112" y="262">due stati possibili</text><text class="h c" x="340" y="24">Bob trova |−⟩</text><text class="t c" x="340" y="262">misurando in X</text><text class="h c" x="568" y="24">|+⟩ è escluso</text><text class="t c" x="568" y="262">era |0⟩: bit 0</text>
+</svg><figcaption>Un ragionamento per esclusione, su una circonferenza della sfera di Bloch. $|+\rangle$ misurato in $\mathbb X$ non darebbe mai $|-\rangle$.</figcaption></figure>
+<p>Bob decide solo quando il suo esito ha segno opposto a quello annunciato. In quel caso l’esito esclude uno dei due stati possibili e resta l’altro. Se i segni sono uguali, tutti e due gli stati sono ancora in gioco e il fotone si scarta.</p>
+<div class="bench" data-w="c13-sarg" id="p-sarg"><h3>Gli stessi fotoni letti in due modi</h3>
+<p>Ogni colonna è un fotone, già spedito e già misurato. Il selettore cambia soltanto quello che si dicono dopo.</p>
+<ol class="try">
+<li>Passa da BB84 a SARG04: gli stati e gli esiti non cambiano, i bit sì.</li>
+<li>Tocca una colonna tenuta e segui il ragionamento sul cerchio.</li>
+<li>Porta l’errore del canale al 5% e conta 20 000 fotoni. BB84: 50% tenuti, 5% di errori. SARG04: circa 27,5% tenuti, 9,1% di errori.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: un quarto dei fotoni, ed errore Q/(½+Q)</summary>
+<p><strong>L’idea.</strong> Basta seguire un caso: Alice manda $|0\rangle$ e annuncia “+”. Gli altri tre sono uguali, a parte i nomi.</p>
+<ol class="steps">
+<li>$$\text{Bob in }\mathbb Z\ \text{(prob. }\tfrac12):\quad\text{trova }|0\rangle$$ segno uguale a quello annunciato: scarta</li>
+<li>$$\text{Bob in }\mathbb X\ \text{(prob. }\tfrac12):\quad\text{trova }|-\rangle\text{ con probabilità }\tfrac12$$ $|+\rangle$ non può dare $|-\rangle$, quindi era $|0\rangle$. Tenuti: $\frac12\cdot\frac12=\frac14$, e senza errori</li>
+<li>$$\text{con errore }Q:\quad\text{Bob in }\mathbb Z\text{ trova }|1\rangle\text{ con probabilità }Q$$ crede di aver escluso $|0\rangle$ e deduce $|+\rangle$: è un fotone tenuto con il bit sbagliato</li>
+<li>$$Q_{\text{SARG}}=\frac{\frac12Q}{\frac14+\frac12Q}=\frac{Q}{\frac12+Q}$$ errori diviso fotoni tenuti. Le misure in $\mathbb X$ restano 50 e 50, e l’errore non le cambia</li>
+</ol>
+<p><strong>Con i numeri.</strong> Un canale con $Q=5\%$ dà il 9,1%. Se Eve intercetta tutto, il 25% del BB84 diventa il 33,3%.</p>
+</details>
+<p><strong>Punto forte:</strong> con un fotone in tasca Eve deve ancora distinguere due stati non ortogonali, e non può saperne più di 0,60 bit invece di 1 (0,40 se misura i fotoni uno alla volta). <strong>Punto debole:</strong> si tiene un quarto dei fotoni, e lo stesso canale produce più errori. Oggi il problema dei fotoni doppi si risolve di solito con gli <span class="gl" data-g="decoy">stati esca</span>.</p>
+</section>
+
+<section id="b92">
+<h2>B92: bastano due stati</h2>
+<p>Quanti stati servono, al minimo? Bennett, nel 1992, risponde due, purché non ortogonali. Se fossero ortogonali Eve li distinguerebbe senza sbagliare e senza disturbarli.</p>
+<figure class="fig"><svg viewBox="0 0 680 318" role="img" aria-label="Circonferenza con quattro stati: b barrato 0 e b barrato 1 vicini ad H, i loro opposti b0 e b1 vicini a V">
+<g class="sk"><circle cx="176" cy="164" r="112" class="i2"/><path class="i2" d="M176 52V276"/><path class="i2 dash" d="M64 164H288"/><path class="r arr" d="M176 164L260.3 93.3"/><path class="r arr" d="M176 164L91.7 93.3"/><path class="g arr" d="M176 164L91.7 234.7"/><path class="g arr" d="M176 164L260.3 234.7"/><path class="i" d="M176 122A42 42 0 0 1 208.2 137.0"/><path class="i2" d="M364 72H664M364 202H664"/></g>
+<text class="m c" x="176" y="38">|<tspan class="mi">H</tspan>⟩</text><text class="m c" x="176" y="302">|<tspan class="mi">V</tspan>⟩</text><text class="m c" x="201.357" y="115.622"><tspan class="mi">φ</tspan></text><text class="m c fr" x="281.714" y="81.2953">|<tspan class="mi">b̄</tspan><tspan dy="5" style="font-size:14px">0</tspan><tspan dy="-5">⟩</tspan></text><text class="m c fr" x="70.2859" y="81.2953">|<tspan class="mi">b̄</tspan><tspan dy="5" style="font-size:14px">1</tspan><tspan dy="-5">⟩</tspan></text><text class="m c fg" x="70.2859" y="258.705">|<tspan class="mi">b</tspan><tspan dy="5" style="font-size:14px">0</tspan><tspan dy="-5">⟩</tspan></text><text class="m c fg" x="281.714" y="258.705">|<tspan class="mi">b</tspan><tspan dy="5" style="font-size:14px">1</tspan><tspan dy="-5">⟩</tspan></text><text class="h" x="364" y="60">Alice spedisce</text><text class="m fr" x="364" y="102">|<tspan class="mi">b̄</tspan><tspan dy="5" style="font-size:14px">0</tspan><tspan dy="-5">⟩</tspan><tspan dy="0"> per il bit 0</tspan></text><text class="m fr" x="364" y="132">|<tspan class="mi">b̄</tspan><tspan dy="5" style="font-size:14px">1</tspan><tspan dy="-5">⟩</tspan> per il bit 1</text><text class="t" x="364" y="150"></text><text class="h" x="364" y="190">Bob trova</text><text class="m fg" x="364" y="232">|<tspan class="mi">b</tspan><tspan dy="5" style="font-size:14px">1</tspan><tspan dy="-5">⟩</tspan>: non era |<tspan class="mi">b̄</tspan><tspan dy="5" style="font-size:14px">1</tspan><tspan dy="-5">⟩</tspan>, bit 0</text><text class="m fg" x="364" y="262">|<tspan class="mi">b</tspan><tspan dy="5" style="font-size:14px">0</tspan><tspan dy="-5">⟩</tspan>: non era |<tspan class="mi">b̄</tspan><tspan dy="5" style="font-size:14px">0</tspan><tspan dy="-5">⟩</tspan>, bit 1</text><text class="m" x="364" y="292">|<tspan class="mi">b̄</tspan><tspan dy="5" style="font-size:14px">0</tspan><tspan dy="-5">⟩</tspan> o |<tspan class="mi">b̄</tspan><tspan dy="5" style="font-size:14px">1</tspan><tspan dy="-5">⟩</tspan>: nessuna conclusione</text>
+</svg><figcaption>Gli stati del B92. In rosso quelli di Alice, in verde i loro ortogonali, che stanno agli antipodi. È il cerchio delle slide girato di 90°, per avere $|H\rangle$ in alto come sulla sfera di Bloch.</figcaption></figure>
+<p>Alice manda $|\bar b_0\rangle$ per il bit 0 e $|\bar b_1\rangle$ per il bit 1. Ciascuno sta ad angolo $\varphi$ dal polo nord della sfera di Bloch, uno per lato. Bob misura a caso nella base $\mathcal B_0=\{|b_0\rangle,|\bar b_0\rangle\}$ oppure $\mathcal B_1=\{|b_1\rangle,|\bar b_1\rangle\}$. Se trova $|b_1\rangle$, lo stato non poteva essere $|\bar b_1\rangle$, che gli è ortogonale. Quindi era $|\bar b_0\rangle$: bit 0.</p>
+<div class="bench" data-w="c13-b92" id="p-b92"><h3>Fai la parte di Bob</h3>
+<p>Alice ha già scelto un bit. Tu scegli la base, guardi l’esito e decidi se puoi concludere.</p>
+<ol class="try">
+<li>Gioca una decina di fotoni a $\varphi=45°$. In media uno su quattro è conclusivo.</li>
+<li>Prova a rispondere anche quando l’esito è $|\bar b_0\rangle$ o $|\bar b_1\rangle$, e leggi quanto stavi rischiando.</li>
+<li>Trascina gli stati fino a $90°$: diventano ortogonali e gli esiti conclusivi salgono al 50%. Ora però li distingue anche Eve.</li>
+</ol></div>
+<figure class="fx" data-name="Esiti conclusivi del B92">
+<div class="fx-tex">\sy{P}{P_{\text{concl}}}=\sy{m}{\tfrac12}\bigl(1-\sy{ov}{|\langle\bar b_0|\bar b_1\rangle|^2}\bigr)=\tfrac12\,\sy{s}{\sin^2\varphi}</div>
+<figcaption>“Più gli stati si somigliano, più spesso Bob deve dire: non lo so.”</figcaption>
+<dl>
+<dt data-k="P">$P_{\text{concl}}$</dt><dd>probabilità che un fotone ricevuto dia un bit certo</dd>
+<dt data-k="m">$\tfrac12$</dt><dd>Bob sceglie la base utile metà delle volte: con il bit 0 serve $\mathcal B_1$, con il bit 1 serve $\mathcal B_0$</dd>
+<dt data-k="ov">$|\langle\bar b_0|\bar b_1\rangle|^2$</dt><dd>quanto si sovrappongono i due stati di Alice: vale $\cos^2\varphi$</dd>
+<dt data-k="s">$\sin^2\varphi$</dt><dd>probabilità di un esito che esclude lo stato sbagliato, nella base utile</dd>
+</dl></figure>
+<details class="proof"><summary>Dimostrazione: da dove viene ½ sin²φ</summary>
+<p><strong>L’idea.</strong> Sulla sfera gli angoli sono il doppio di quelli tra i ket. Due punti a distanza $2\varphi$ corrispondono a ket separati di $\varphi$.</p>
+<ol class="steps">
+<li>$$|\bar b_{0,1}\rangle=\cos\tfrac\varphi2|H\rangle\pm\sin\tfrac\varphi2|V\rangle$$ punti a distanza $\varphi$ dal polo nord, da parti opposte</li>
+<li>$$\langle\bar b_0|\bar b_1\rangle=\cos^2\tfrac\varphi2-\sin^2\tfrac\varphi2=\cos\varphi$$ prodotto scalare e formula di duplicazione</li>
+<li>$$P(b_1\,|\,\bar b_0)=1-|\langle\bar b_1|\bar b_0\rangle|^2=1-\cos^2\varphi=\sin^2\varphi$$ in $\mathcal B_1$ gli esiti sono solo due: quello che non è $|\bar b_1\rangle$ è $|b_1\rangle$</li>
+<li>$$P_{\text{concl}}=\tfrac12\sin^2\varphi$$ Bob sceglie $\mathcal B_1$ metà delle volte. Per il bit 1 il conto è lo stesso a ruoli scambiati</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\varphi=30°$ dà il 12,5%, $45°$ il 25%, $60°$ il 37,5%. La misura migliore possibile (una <span class="gl" data-g="povm">POVM</span> con tre esiti) arriva a $1-\cos\varphi$: a $45°$ il 29,3%.</p>
+</details>
+<p><strong>Punto forte:</strong> un trasmettitore minimo, due stati e basta. <strong>Punto debole:</strong> le perdite. Anche Eve può usare la misura ottima: quando l’esito è certo rispedisce una copia perfetta, quando non lo è blocca il fotone. Bob vede soltanto più perdite. A $45°$ le basta che il canale faccia passare meno del 29,3% dei fotoni, cioè 27 km di fibra a 0,2 dB/km. Bennett rimediava mandando con ogni segnale un impulso di riferimento intenso, che Bob si aspetta sempre.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span><p>Nelle slide il piè di pagina del B92 e quello dei sei stati rimandano all’articolo del SARG04. I riferimenti giusti sono in fondo al capitolo.</p></div>
+</section>
+
+<section id="sei-stati">
+<h2>Sei stati: aggiungere la terza base</h2>
+<p>Sulla sfera di Bloch c’è ancora un asse libero, $\mathbb Y$. Con <a href="03-osservabili.html">tre basi</a> invece di due, Eve che misura a caso indovina più di rado.</p>
+<figure class="fig"><svg viewBox="0 0 680 268" role="img" aria-label="Sfera di Bloch con tre assi e sei stati; Eve sbaglia base due volte su tre">
+<g class="sk"><circle cx="160" cy="138" r="98" class="i"/><path class="i2 dash" d="M62 138a98 28 0 0 1 196 0"/><path class="i2" d="M62 138a98 28 0 0 0 196 0"/><path class="b arr" d="M160 236V42"/><path class="b arr" d="M160 138V234"/><path class="g arr" d="M160 138L98 160"/><path class="g arr" d="M160 138L222 116"/><path class="r arr" d="M160 138L236 155"/><path class="r arr" d="M160 138L84 121"/><path class="i2" d="M330 66H664"/><path class="i2" d="M330 178H664"/></g>
+<text class="m c" x="160" y="28">|0⟩</text><text class="m c" x="160" y="260">|1⟩</text><text class="m c fg" x="90" y="180">|+⟩</text><text class="m c fg" x="230" y="108">|−⟩</text><text class="m c fr" x="285" y="175">|+<tspan class="mi">i</tspan>⟩</text><text class="m c fr" x="35" y="115">|−<tspan class="mi">i</tspan>⟩</text><text class="h" x="330" y="52">Alice prepara in Z, Eve misura in…</text><text class="t" x="330" y="96">Z</text><text class="t" x="400" y="96">non sbaglia</text><text class="e" x="620" y="96">0%</text><text class="t" x="330" y="128">X</text><text class="t" x="400" y="128">Bob tira a sorte</text><text class="e" x="620" y="128">50%</text><text class="t" x="330" y="160">Y</text><text class="t" x="400" y="160">Bob tira a sorte</text><text class="e" x="620" y="160">50%</text><text class="h" x="330" y="206">in media</text><text class="e fr" x="620" y="206" style="font-size:20px">33,3%</text>
+</svg><figcaption>I sei stati ai capi dei tre assi. Con tre basi possibili Eve indovina quella giusta solo una volta su tre.</figcaption></figure>
+<div class="example"><span class="lab">Con i numeri</span><p>Eve intercetta tutto e sceglie una base su tre. Una volta su tre indovina e non sbaglia, due volte su tre lascia il 50% di errore: $\frac23\cdot\frac12=33{,}3\%$. Nel BB84 era $\frac12\cdot\frac12=25\%$.</p></div>
+<p>Il guadagno vero è un altro. Gli errori in $\mathbb Z$ e in $\mathbb X$ lasciano a Eve una libertà, che un terzo asse le toglie. Lo vedrai nel <a href="#rate-altri">conto della chiave</a>: la soglia sale dall’11,0% al 12,6%.</p>
+<p><strong>Punto forte:</strong> più errore tollerato e una descrizione completa del canale. <strong>Punto debole:</strong> con basi equiprobabili si tiene solo $\frac13$ dei fotoni, e servono due stati in più da preparare e una base in più da misurare. Anche qui si può sbilanciare la scelta delle basi.</p>
+</section>
+
+<section id="catalogo">
+<h2>Tutti sulla stessa sfera</h2>
+<p>I sette protocolli visti finora usano un solo qubit per volta. Si possono quindi disegnare tutti sulla sfera di Bloch e interrogare con le stesse domande.</p>
+<div class="bench" data-w="c13-catalogo" id="p-catalogo"><h3>Catalogo dei protocolli</h3>
+<p>Scegli il protocollo, lo stato e la misura, poi misura il fotone e leggi che cosa si annuncia. In fondo, i conti esatti su tutti i casi: Eve, quando c’è, misura ogni fotone in una delle basi di Bob scelta a caso.</p>
+<ol class="try">
+<li>BB84: 50% dei fotoni, 25% di errori con Eve.</li>
+<li>Sei stati: 33,3% e 33,3%. Gira la sfera per vedere i tre assi.</li>
+<li>SARG04: gli stessi quattro punti del BB84, ma colorati in un altro modo. 25% e 33,3%.</li>
+<li>E91: conta quanti stati di Bob corrispondono ai tre assi di Alice, poi leggi il 22,2%.</li>
+</ol></div>
+<div class="quiz"><p class="q">In un SARG04 Alice annuncia “−”. Bob ha misurato in $\mathbb Z$ e ha trovato $|0\rangle$. Che cosa conclude?</p>
+<ul>
+<li>Niente, si scarta<span class="why">Si scarta quando i segni sono uguali. Qui Alice ha detto “−” e l’esito di Bob è “+”.</span></li>
+<li>Lo stato era $|0\rangle$, bit 0<span class="why">Con l’annuncio “−” $|0\rangle$ non è nemmeno tra i candidati.</span></li>
+<li data-ok>Lo stato era $|-\rangle$, bit 1<span class="why">I candidati sono $|1\rangle$ e $|-\rangle$. In $\mathbb Z$ lo stato $|1\rangle$ non dà mai $|0\rangle$, quindi resta $|-\rangle$. Il bit è la base, $\mathbb X$: 1.</span></li>
+</ul></div>
+</section>
+
+<section id="qudit">
+<h2>Qudit: più di un bit per fotone</h2>
+<p>Finora ogni fotone portava al massimo un bit. Un <span class="gl" data-g="qudit">qudit</span> ha $d$ stati perfettamente distinguibili invece di due, e può portare $\log_2d$ bit. Con $d=4$ sono due bit per fotone.</p>
+<figure class="fig"><svg viewBox="0 0 680 262" role="img" aria-label="Un fotone in tre caselle temporali: a sinistra in una casella sola, a destra in tutte e tre con fasi diverse">
+<g class="sk"><path class="i2" d="M60 92h228"/><path class="fb" d="M87 92C94.8 92 93.5 50 100 50C106.5 50 105.2 92 113 92z"/><path class="i2 dash" d="M161 92C169 92 168 50 174 50C180 50 179 92 187 92"/><path class="i2 dash" d="M235 92C243 92 242 50 248 50C254 50 253 92 261 92"/><path class="i2" d="M400 92h228"/><path class="fb" d="M427 92C434.8 92 433.5 66 440 66C446.5 66 445.2 92 453 92z"/><circle cx="468" cy="76" r="13" class="i2"/><path class="r" d="M468 76L480.0 76.0"/><path class="fb" d="M501 92C508.8 92 507.5 66 514 66C520.5 66 519.2 92 527 92z"/><circle cx="542" cy="76" r="13" class="i2"/><path class="r" d="M542 76L554.0 76.0"/><path class="fb" d="M575 92C582.8 92 581.5 66 588 66C594.5 66 593.2 92 601 92z"/><circle cx="616" cy="76" r="13" class="i2"/><path class="r" d="M616 76L628.0 76.0"/><path class="i2" d="M60 162h228"/><path class="i2 dash" d="M87 162C95 162 94 120 100 120C106 120 105 162 113 162"/><path class="fb" d="M161 162C168.8 162 167.5 120 174 120C180.5 120 179.2 162 187 162z"/><path class="i2 dash" d="M235 162C243 162 242 120 248 120C254 120 253 162 261 162"/><path class="i2" d="M400 162h228"/><path class="fb" d="M427 162C434.8 162 433.5 136 440 136C446.5 136 445.2 162 453 162z"/><circle cx="468" cy="146" r="13" class="i2"/><path class="r" d="M468 146L480.0 146.0"/><path class="fb" d="M501 162C508.8 162 507.5 136 514 136C520.5 136 519.2 162 527 162z"/><circle cx="542" cy="146" r="13" class="i2"/><path class="r" d="M542 146L536.0 135.6"/><path class="fb" d="M575 162C582.8 162 581.5 136 588 136C594.5 136 593.2 162 601 162z"/><circle cx="616" cy="146" r="13" class="i2"/><path class="r" d="M616 146L610.0 156.4"/><path class="i2" d="M60 232h228"/><path class="i2 dash" d="M87 232C95 232 94 190 100 190C106 190 105 232 113 232"/><path class="i2 dash" d="M161 232C169 232 168 190 174 190C180 190 179 232 187 232"/><path class="fb" d="M235 232C242.8 232 241.5 190 248 190C254.5 190 253.2 232 261 232z"/><path class="i2" d="M400 232h228"/><path class="fb" d="M427 232C434.8 232 433.5 206 440 206C446.5 206 445.2 232 453 232z"/><circle cx="468" cy="216" r="13" class="i2"/><path class="r" d="M468 216L480.0 216.0"/><path class="fb" d="M501 232C508.8 232 507.5 206 514 206C520.5 206 519.2 232 527 232z"/><circle cx="542" cy="216" r="13" class="i2"/><path class="r" d="M542 216L536.0 226.4"/><path class="fb" d="M575 232C582.8 232 581.5 206 588 206C594.5 206 593.2 232 601 232z"/><circle cx="616" cy="216" r="13" class="i2"/><path class="r" d="M616 216L610.0 205.6"/></g>
+<text class="h" x="20" y="28">Base computazionale: in quale casella?</text><text class="h" x="360" y="28">Base di Fourier: quale passo di fase?</text><text class="m c" x="32" y="84">|0⟩</text><text class="m c" x="372" y="84">|0̃⟩</text><text class="m c" x="32" y="154">|1⟩</text><text class="m c" x="372" y="154">|1̃⟩</text><text class="m c" x="32" y="224">|2⟩</text><text class="m c" x="372" y="224">|2̃⟩</text>
+</svg><figcaption>Un qutrit ($d=3$) fatto con l’istante di arrivo. A sinistra il simbolo è la casella, a destra è l’angolo di cui gira la lancetta da una casella alla successiva: 0°, 120° o 240°.</figcaption></figure>
+<p>Come si trova una base “diversa” quando gli stati sono $d$? Si generalizzano le <span class="gl" data-g="pauli">matrici di Pauli</span>. Nel qubit $\hat\sigma_x$ scambia 0 e 1, e $\hat\sigma_z$ cambia segno a 1. Nel qudit si sposta di $j$ posti e si sfasa di $k$ passi.</p>
+<figure class="fx" data-name="Operatori di Pauli generalizzati">
+<div class="fx-tex">\sy{U}{\hat U_{jk}}=\sy{som}{\sum_{n=0}^{d-1}}\sy{f}{e^{2\pi i\,nk/d}}\,\sy{s}{|n+j\rangle\langle n|}</div>
+<figcaption>“Sposta il simbolo avanti di j caselle, e gira la fase di k passi per ogni casella.”</figcaption>
+<dl>
+<dt data-k="U">$\hat U_{jk}$</dt><dd>un operatore per ogni coppia $j,k$ da 0 a $d-1$. Per $d=2$: $\hat U_{01}=\hat\sigma_z$, $\hat U_{10}=\hat\sigma_x$, $\hat U_{11}=-i\hat\sigma_y$</dd>
+<dt data-k="som">$\sum_n$</dt><dd>somma su tutti i $d$ simboli</dd>
+<dt data-k="f">$e^{2\pi ink/d}$</dt><dd>la fase: per $n$ e $k$ fissati è una lancetta su un quadrante diviso in $d$ parti</dd>
+<dt data-k="s">$|n+j\rangle\langle n|$</dt><dd>prende il simbolo $n$ e lo trasforma in $n+j$; dopo $d-1$ si ricomincia da 0</dd>
+</dl></figure>
+<p>Gli autostati di $\hat U_{01}$ sono la base computazionale. Quelli di $\hat U_{10}$ sono la base di Fourier, a destra nel disegno. Se $d$ è un numero primo, gli autostati di $\hat U_{01},\hat U_{10},\hat U_{11},\dots,\hat U_{1,d-1}$ formano $d+1$ basi, e due qualsiasi sono mutuamente imparziali.</p>
+<figure class="fx" data-name="Basi mutuamente imparziali">
+<div class="fx-tex">\sy{p}{|\langle e_m|f_n\rangle|^2}=\sy{d}{\frac1d}\quad\sy{ogni}{\text{per ogni }m,n}</div>
+<figcaption>“Chi misura nella base sbagliata tira un dado a d facce.”</figcaption>
+<dl>
+<dt data-k="p">$|\langle e_m|f_n\rangle|^2$</dt><dd>probabilità di trovare $f_n$ quando è stato spedito $e_m$, dell’altra base</dd>
+<dt data-k="d">$\frac1d$</dt><dd>probabilità uguale per tutti gli esiti: il risultato non dice nulla sul simbolo</dd>
+<dt data-k="ogni">$m,n$</dt><dd>deve valere per ogni coppia di vettori delle due basi</dd>
+</dl></figure>
+<div class="bench" data-w="c13-mub" id="p-mub"><h3>Basi mutuamente imparziali in dimensione d</h3>
+<p>Ogni riga è un simbolo di Alice, ogni colonna un esito di Bob. L’area del disco è proporzionale alla probabilità.</p>
+<ol class="try">
+<li>Con $d=3$ cambia la base di Bob: diagonale se è uguale a quella di Alice, tutta uniforme se è diversa.</li>
+<li>Con $d=2$ prova le tre basi: sono $\mathbb Z$, $\mathbb X$ e $\mathbb Y$.</li>
+<li>Con $d=4$ metti Alice su $\hat U_{10}$ e Bob su $\hat U_{12}$: metà delle caselle si svuota.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: perché funziona con i numeri primi</summary>
+<p><strong>L’idea.</strong> Il primo operatore fa scorrere, uno dopo l’altro, gli autostati del secondo. Un vettore che il primo operatore lascia fermo deve quindi avere la stessa sovrapposizione con tutti quelli su cui si passa.</p>
+<ol class="steps">
+<li>$$\hat U_{1k}\hat U_{1k'}=\omega^{\,c}\,\hat U_{1k'}\hat U_{1k},\qquad \omega=e^{2\pi i/d},\ c=k-k'$$ si ottiene applicando i due prodotti a $|n\rangle$: le fasi differiscono di $\omega^{k-k'}$</li>
+<li>$$\hat U_{1k'}|w\rangle=\mu|w\rangle\ \Rightarrow\ \hat U_{1k'}\bigl(\hat U_{1k}|w\rangle\bigr)=\omega^{-c}\mu\,\bigl(\hat U_{1k}|w\rangle\bigr)$$ quindi $\hat U_{1k}$ porta un autostato $|w_m\rangle$ in un altro, spostato di $c$ posti</li>
+<li>$$\hat U_{1k}|v\rangle=\lambda|v\rangle\ \Rightarrow\ |\langle w_m|v\rangle|=|\langle w_{m+c}|v\rangle|$$ $|v\rangle$ cambia solo di una fase, e le unitarie conservano i prodotti scalari</li>
+<li>$$d\text{ primo e }c\ne0\ \Rightarrow\ m,\,m+c,\,m+2c,\dots\text{ tocca tutti i }d\text{ posti}$$ le $d$ probabilità sono uguali e sommano a 1: ognuna vale $\frac1d$</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per $d=4$ e $c=2$ si saltano due posti alla volta: si torna al punto di partenza dopo averne toccati due. Le probabilità sono uguali solo a coppie, $\frac12$ e 0. Contro la base computazionale $c=\pm1$, quindi quella funziona per ogni $d$.</p>
+</details>
+<p><strong>Punto forte:</strong> più bit per fotone e più errore tollerato, con le soglie che calcolerai <a href="#rate-altri">più avanti</a>. <strong>Punto debole:</strong> l’apparato si complica in fretta, e un simbolo fatto di $d$ istanti tiene occupato il canale più a lungo.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span><p>“Non si conosce il numero massimo di basi mutuamente imparziali” va precisato. Non sono mai più di $d+1$. Il massimo si raggiunge se $d$ è un primo o la potenza di un primo, quindi anche per $d=4$, con una ricetta diversa da questa. Per gli altri valori la domanda è aperta: in $d=6$ se ne conoscono solo tre.</p></div>
+</section>
+
+<section id="luce">
+<h2>Quando il segnale è una luce debole</h2>
+<p>I protocolli di questa sezione rinunciano al fotone singolo. Usano un laser attenuato, cioè uno <span class="gl" data-g="coerente">stato coerente</span>, e componenti da telecomunicazioni.</p>
+<h3>Variabili continue (CV)</h3>
+<p>Un’onda si può scrivere come una parte coseno e una parte seno. Le loro ampiezze sono le <span class="gl" data-g="quadratura">quadrature</span> $\hat X$ e $\hat P$. Come $\mathbb Z$ e $\mathbb X$, non si possono conoscere insieme con precisione: sono <a href="05-unitarie.html#incompatibili">incompatibili</a>.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 308" role="img" aria-label="A sinistra una macchia nel piano delle quadrature, a destra laser, modulatori, canale con perdita e doppia misura di Bob">
+<g class="sk"><path class="i2 arr" d="M20 150H284"/><path class="i2 arr" d="M150 270V24"/><path class="b arr" d="M150 150L214 96"/><circle cx="222" cy="88" r="26" class="g"/><path class="i2 dash" d="M222 118V146"/><path class="i2 dash" d="M190 88H156"/><path class="i" d="M420 130h70v40h-70z"/><path class="i" d="M510 130h46v40h-46z"/><path class="i" d="M574 130h46v40h-46z"/><path class="b" d="M490 150H510M556 150H574M620 150H900"/><path class="i2" d="M691 167l34 -34" style="stroke-width:4"/><path class="r arr" d="M708 214V156"/><path class="i2 arr" d="M708 150V92"/><path class="i2" d="M821 167l34 -34" style="stroke-width:4"/><path class="b" d="M838 150V96"/><path class="i2 arr" d="M838 214V156"/><path class="fi2" d="M900 164v-28a14 14 0 0 1 0 28z"/><path class="fi2" d="M824 96h28a14 14 0 0 0 -28 0z"/><path class="g arr" d="M533 92V126"/><path class="g arr" d="M597 92V126"/><path class="i2 dash" d="M656 120h104v60h-104z"/></g>
+<text class="m" x="292" y="156"><tspan class="mi">X</tspan></text><text class="m" x="162" y="34"><tspan class="mi">P</tspan></text><text class="m c" x="222" y="170"><tspan class="mi">x</tspan></text><text class="m c" x="138" y="94"><tspan class="mi">p</tspan></text><text class="t" x="256" y="76">rumore del vuoto</text><text class="t c" x="150" y="296">lo stato è una macchia, non un punto</text><text class="c" x="455" y="156">laser</text><text class="c" x="533" y="156">AM</text><text class="c" x="597" y="156">PM</text><text class="m c" x="533" y="80"><tspan class="mi">x</tspan></text><text class="m c" x="597" y="80"><tspan class="mi">p</tspan></text><text class="h c" x="520" y="206">Alice</text><text class="c fr" x="708" y="234">rumore</text><text class="t c" x="708" y="82">luce persa</text><text class="t c" x="838" y="234">vuoto</text><text class="t" x="856" y="86">misura <tspan class="mi">P</tspan></text><text class="t" x="886" y="128">misura <tspan class="mi">X</tspan></text><text class="h c" x="868" y="272">Bob</text><text class="h c" x="708" y="272">canale</text>
+</svg><figcaption>QKD a variabili continue. Alice sposta la macchia dove vuole con un modulatore di ampiezza (AM) e uno di fase (PM). Nel canale una parte della luce esce e al suo posto entra rumore. Bob divide il fascio e misura le due quadrature insieme.</figcaption></figure>
+<p>Alice estrae due numeri $x$ e $p$ da una gaussiana e sposta lì il suo stato. Bob misura una quadratura a caso, oppure divide il fascio e le misura entrambe, pagando un po’ di rumore in più. Eve si rivela come rumore in eccesso rispetto a quello del vuoto.</p>
+<p><strong>Punto forte:</strong> niente rivelatori di singolo fotone, bastano fotodiodi normali e veloci. <strong>Punto debole:</strong> il conto dopo la misura è pesante, e la distanza è limitata. Se è Bob a correggersi sulla chiave di Alice, oltre 3 dB di perdita (metà della luce, 15 km di fibra) Eve riceve più luce di lui e la chiave sparisce. Il rimedio è la <span class="gl" data-g="riconciliazione-inversa">riconciliazione inversa</span>: è Alice a correggersi sui dati di Bob, che Eve conosce peggio.</p>
+<h3>DPS: il bit sta tra un impulso e il successivo</h3>
+<p>Nel <em>differential phase shift</em> Alice manda un treno di impulsi tutti uguali e dà a ognuno una fase, 0 o π. Il bit è nella differenza tra due impulsi vicini: 0 se le fasi sono uguali, 1 se sono opposte. Sulla slide lo stato è un treno di stati coerenti:</p>
+$$\cdots\,|e^{i\varphi_{k-1}}\sqrt\mu\rangle\otimes|e^{i\varphi_k}\sqrt\mu\rangle\otimes|e^{i\varphi_{k+1}}\sqrt\mu\rangle\,\cdots$$
+<p>Ogni ket è un impulso: $\varphi_k$ è la sua fase, 0 o π, e $\mu$ il suo numero medio di fotoni, molto minore di 1.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 286" role="img" aria-label="Laser, modulatore di fase, treno di sette impulsi con fasi 0 o pi greco, interferometro sbilanciato con due rivelatori">
+<g class="sk"><path class="i" d="M16 146h84v60h-84z"/><path class="i" d="M118 146h60v60h-60z"/><path class="b" d="M100 176H118M178 176H600"/><path class="fi2" d="M529 176C535.6 176 534.5 140 540 140C545.5 140 544.4 176 551 176z"/><path class="i2" d="M537 134Q514 110 491 134"/><path class="fi2" d="M477 176C483.6 176 482.5 140 488 140C493.5 140 492.4 176 499 176z"/><path class="i2" d="M485 134Q462 110 439 134"/><path class="fr" d="M425 176C431.6 176 430.5 140 436 140C441.5 140 440.4 176 447 176z"/><path class="i2" d="M433 134Q410 110 387 134"/><path class="fi2" d="M373 176C379.6 176 378.5 140 384 140C389.5 140 388.4 176 395 176z"/><path class="i2" d="M381 134Q358 110 335 134"/><path class="fi2" d="M321 176C327.6 176 326.5 140 332 140C337.5 140 336.4 176 343 176z"/><path class="i2" d="M329 134Q306 110 283 134"/><path class="fi2" d="M269 176C275.6 176 274.5 140 280 140C285.5 140 284.4 176 291 176z"/><path class="i2" d="M277 134Q254 110 231 134"/><path class="fr" d="M217 176C223.6 176 222.5 140 228 140C233.5 140 232.4 176 239 176z"/><path class="i2 arr" d="M330 226H430"/><path class="b" d="M640 176H800"/><path class="b" d="M640 176V70H800V176"/><path class="i2" d="M623 193l34 -34" style="stroke-width:4"/><path class="i" d="M625 85l30 -30" style="stroke-width:2.4"/><path class="i" d="M785 55l30 30" style="stroke-width:2.4"/><path class="i2" d="M783 159l34 34" style="stroke-width:4"/><path class="b" d="M600 176H640M800 176H872"/><path class="b" d="M800 176V244"/><path class="fi2" d="M872 190v-28a14 14 0 0 1 0 28z"/><path class="fi2" d="M786 244h28a14 14 0 0 1 -28 0z"/></g>
+<text class="c" x="58" y="182">laser</text><text class="c" x="148" y="182">PM</text><text class="h c" x="98" y="132">Alice</text><text class="m c" x="540" y="202">0</text><text class="c h" x="514" y="112">0</text><text class="m c" x="488" y="202">0</text><text class="c h" x="462" y="112">1</text><text class="m c fr" x="436" y="202">π</text><text class="c h" x="410" y="112">1</text><text class="m c" x="384" y="202">0</text><text class="c h" x="358" y="112">0</text><text class="m c" x="332" y="202">0</text><text class="c h" x="306" y="112">0</text><text class="m c" x="280" y="202">0</text><text class="c h" x="254" y="112">1</text><text class="m c fr" x="228" y="202">π</text><text class="t" x="446" y="232">verso Bob</text><text class="m" x="900" y="182">D₀</text><text class="m" x="828" y="262">D₁</text><text class="t c" x="720" y="38">strada più lunga di un periodo</text><text class="t c" x="720" y="200"></text><text class="t c" x="640" y="212">BS</text><text class="t c" x="768" y="212">BS</text><text class="t e" x="212" y="100">bit</text>
+</svg><figcaption>Il protocollo DPS. Gli impulsi viaggiano verso destra, quindi il primo a partire è il più a destra. Sotto ogni impulso la sua fase, sopra gli archetti il bit. L’interferometro sovrappone ogni impulso al successivo ed è regolato perché fasi uguali escano su D₀.</figcaption></figure>
+<p>Quando in $N$ impulsi di fila c’è un fotone solo, il suo stato è questo.</p>
+<figure class="fx" data-name="Un fotone nel treno DPS">
+<div class="fx-tex">\sy{psi}{|\psi\rangle}=\sy{norm}{\frac1{\sqrt N}}\sy{som}{\sum_{n=1}^{N}}\sy{seg}{(-1)^{s_n}}\,\sy{n}{|n\rangle},\qquad \sy{b}{b_n}=\sy{x}{s_n\oplus s_{n+1}}</div>
+<figcaption>“Il fotone è in tutti gli impulsi insieme, e il bit è scritto nel confronto tra due vicini.”</figcaption>
+<dl>
+<dt data-k="psi">$|\psi\rangle$</dt><dd>stato di un fotone distribuito su $N$ impulsi</dd>
+<dt data-k="norm">$\frac1{\sqrt N}$</dt><dd>stessa ampiezza in ogni impulso</dd>
+<dt data-k="som">$\sum_n$</dt><dd>una sovrapposizione: finché nessuno guarda, l’istante non è definito</dd>
+<dt data-k="seg">$(-1)^{s_n}$</dt><dd>la fase scelta da Alice: $+1$ se $s_n=0$, $-1$ (fase π) se $s_n=1$</dd>
+<dt data-k="n">$|n\rangle$</dt><dd>“il fotone è nell’impulso $n$”</dd>
+<dt data-k="b">$b_n$</dt><dd>il bit che Bob legge se il fotone esce quando si incontrano gli impulsi $n$ e $n+1$</dd>
+<dt data-k="x">$\oplus$</dt><dd>somma modulo 2: 0 se uguali, 1 se diversi</dd>
+</dl></figure>
+<p>L’<a href="05-unitarie.html">interferometro</a> di Bob ha una strada più lunga di un periodo. Sul secondo beam splitter ogni impulso incontra il successivo: se le fasi sono uguali il fotone esce su D₀, se sono opposte su D₁. Bob annuncia solo <em>quando</em> ha visto il fotone, e Alice, che conosce le fasi, ricava il bit.</p>
+<p><strong>Punto forte:</strong> si usa quasi ogni fotone ricevuto, con un solo interferometro e nessuna scelta di base. <strong>Punto debole:</strong> i bit sono intrecciati lungo tutto il treno, quindi non si può ragionare un fotone alla volta e le dimostrazioni di sicurezza sono più difficili.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span><p>La slide del DPS assegna i bit al contrario di quanto fa di solito la letteratura. Qui usiamo la convenzione comune: fasi uguali, bit 0. È solo un nome, basta che Alice e Bob usino lo stesso.</p></div>
+<h3>COW: il bit è l’istante di arrivo</h3>
+<p>Nel <em>coherent one-way</em> ogni bit occupa due caselle temporali. Impulso pieno e poi vuoto vale 0, vuoto e poi pieno vale 1. Ogni tanto Alice manda un’esca, con entrambe le caselle piene: serve solo al controllo, e non è lo “stato esca” del capitolo 14. In formule, per il bit numero $k$, che occupa le caselle $2k-1$ e $2k$:</p>
+$$|0\rangle_k=|\sqrt\mu\rangle_{2k-1}|0\rangle_{2k},\qquad|1\rangle_k=|0\rangle_{2k-1}|\sqrt\mu\rangle_{2k}$$
+<p>A sinistra dell’uguale c’è il bit. A destra $|\sqrt\mu\rangle$ è l’impulso pieno e $|0\rangle$ la casella vuota, non il bit 0.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 350" role="img" aria-label="Laser e modulatore di intensità, coppie di impulsi pieni e vuoti, una linea dati diretta e una linea di controllo con interferometro">
+<g class="sk"><path class="i" d="M16 80h84v60h-84z"/><path class="i" d="M118 80h60v60h-60z"/><path class="b" d="M100 110H118M178 110H850"/><path class="fi2" d="M556 110C562 110 561 76 566 76C571 76 570 110 576 110z"/><path class="i2 dash" d="M520 110C526 110 525 76 530 76C535 76 534 110 540 110"/><path class="i2" d="M512 64V122"/><path class="i2 dash" d="M484 110C490 110 489 76 494 76C499 76 498 110 504 110"/><path class="fi2" d="M448 110C454 110 453 76 458 76C463 76 462 110 468 110z"/><path class="i2" d="M440 64V122"/><path class="fi2" d="M412 110C418 110 417 76 422 76C427 76 426 110 432 110z"/><path class="fi2" d="M376 110C382 110 381 76 386 76C391 76 390 110 396 110z"/><path class="i2" d="M368 64V122"/><path class="fi2" d="M340 110C346 110 345 76 350 76C355 76 354 110 360 110z"/><path class="i2 dash" d="M304 110C310 110 309 76 314 76C319 76 318 110 324 110"/><path class="i2" d="M296 64V122"/><path class="fi2" d="M268 110C274 110 273 76 278 76C283 76 282 110 288 110z"/><path class="i2 dash" d="M232 110C238 110 237 76 242 76C247 76 246 110 252 110"/><path class="i2" d="M623 93l34 34" style="stroke-width:4"/><path class="b" d="M640 110V262H700"/><path class="i" d="M625 247l30 30" style="stroke-width:2.4"/><path class="b" d="M700 262H812"/><path class="b" d="M700 262V190H812V262"/><path class="i2" d="M683 279l34 -34" style="stroke-width:4"/><path class="i" d="M685 205l30 -30" style="stroke-width:2.4"/><path class="i" d="M797 175l30 30" style="stroke-width:2.4"/><path class="i2" d="M795 245l34 34" style="stroke-width:4"/><path class="b" d="M812 262H850M812 262V312"/><path class="fi2" d="M850 276v-28a14 14 0 0 1 0 28z"/><path class="fi2" d="M798 312h28a14 14 0 0 1 -28 0z"/><path class="fi2" d="M850 124v-28a14 14 0 0 1 0 28z"/></g>
+<text class="c" x="58" y="116">laser</text><text class="c" x="148" y="116">IM</text><text class="h c" x="98" y="66">Alice</text><text class="c h" x="548" y="138">0</text><text class="c h" x="476" y="138">1</text><text class="c fr" x="404" y="138">esca</text><text class="c h" x="332" y="138">0</text><text class="c h" x="260" y="138">0</text><text class="m" x="878" y="116">D</text><text class="t" x="893" y="121">B</text><text class="m" x="878" y="268">D</text><text class="t" x="893" y="273">M1</text><text class="m" x="838" y="330">D</text><text class="t" x="853" y="335">M2</text><text class="t" x="660" y="96">quasi tutta la luce prosegue</text><text class="t e" x="620" y="190">una piccola parte</text><text class="t e" x="620" y="210">va al controllo</text><text class="t c" x="756" y="176">+1 periodo</text><text class="h c" x="752" y="60">linea dati</text><text class="h e" x="560" y="268">linea di monitoraggio</text>
+</svg><figcaption>Il protocollo COW. Ogni bit occupa due caselle: conta quale delle due è piena. La prima casella a partire è la più a destra, quindi la sequenza inviata è 0, 1, esca, 0, 0.</figcaption></figure>
+<p>Per la chiave Bob guarda solo l’istante di arrivo, che è difficile da sbagliare. Una piccola parte della luce va all’interferometro di controllo. Due impulsi pieni vicini (un’esca, oppure un 1 seguito da uno 0), se sono coerenti, accendono solo $D_{M1}$. Se Eve ha misurato l’istante, la coerenza è persa e si accende anche $D_{M2}$: la <span class="gl" data-g="visibilita">visibilità</span> crolla.</p>
+<div class="bench" data-w="c13-treni" id="p-treni"><h3>Treni di impulsi</h3>
+<p>Tocca un impulso del treno di Alice per cambiarlo. In basso, che cosa vedono i rivelatori di Bob.</p>
+<ol class="try">
+<li>DPS: cambia una sola fase in mezzo al treno. Cambiano due bit, quello prima e quello dopo.</li>
+<li>Accendi Eve: ogni bit diventa 50 e 50.</li>
+<li>COW: accendi Eve. La linea dati resta perfetta, i due rivelatori di controllo si dividono a metà.</li>
+<li>COW: componi una sequenza di soli 0. Senza impulsi pieni vicini i due rivelatori di controllo scattano a caso, con Eve o senza: della coerenza non dicono niente.</li>
+</ol></div>
+<p><strong>Punto forte:</strong> la linea dati è semplicissima e sbaglia poco. <strong>Punto debole:</strong> la sicurezza. Nel 2020 è stato dimostrato che la chiave del COW, nella forma originale, cala almeno con il quadrato della trasmissione del canale: sulle lunghe distanze non è adatto. Le distanze record di alcuni esperimenti si basavano su analisi che non coprivano tutti gli attacchi.</p>
+</section>
+
+<section id="round-robin">
+<h2>Round-robin: Bob sceglie quando è troppo tardi</h2>
+<p>In tutti i protocolli visti si misura l’errore e da lì si stima Eve. Sasaki, Yamamoto e Koashi, nel 2014, si chiedono se si può fare a meno della stima. La risposta è sì, e il corso lo chiama <em>no-disturbance</em>.</p>
+<p>Alice prepara <em>un</em> fotone distribuito su $L$ impulsi, ognuno con fase 0 o π. Bob sceglie a caso un ritardo $r$ tra 1 e $L-1$ e confronta due impulsi distanti $r$. Poi annuncia quali due.</p>
+<p>La slide aggiunge a tutte le fasi un valore $\delta$ casuale, uguale per l’intero blocco. Non cambia le differenze, quindi nemmeno i bit.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 392" role="img" aria-label="Treno di sette impulsi, interferometro con ritardo variabile, e le due file sfasate di due posti con cinque sovrapposizioni">
+<g class="sk"><path class="i" d="M16 122h84v56h-84z"/><path class="i" d="M118 122h60v56h-60z"/><path class="b" d="M100 150H118M178 150H480"/><circle cx="440" cy="150" r="9" class="fi2"/><circle cx="402" cy="150" r="9" class="fr"/><circle cx="364" cy="150" r="9" class="fr"/><circle cx="326" cy="150" r="9" class="fi2"/><circle cx="288" cy="150" r="9" class="fr"/><circle cx="250" cy="150" r="9" class="fi2"/><circle cx="212" cy="150" r="9" class="fi2"/><path class="b" d="M520 150H680"/><path class="b" d="M520 150V56H680V150"/><path class="i2" d="M503 167l34 -34" style="stroke-width:4"/><path class="i" d="M505 71l30 -30" style="stroke-width:2.4"/><path class="i" d="M665 41l30 30" style="stroke-width:2.4"/><path class="i2" d="M663 133l34 34" style="stroke-width:4"/><path class="b" d="M480 150H520M680 150H752"/><path class="b" d="M680 150V212"/><path class="fi2" d="M752 164v-28a14 14 0 0 1 0 28z"/><path class="fi2" d="M666 212h28a14 14 0 0 1 -28 0z"/><path class="fp" d="M572 36h56v40h-56z"/><path class="g" d="M572 36h56v40h-56z"/><path class="g" d="M331 274h270v98h-270z"/><circle cx="250" cy="300" r="10" class="fi2"/><circle cx="358" cy="346" r="10" class="fi2"/><circle cx="304" cy="300" r="10" class="fr"/><circle cx="412" cy="346" r="10" class="fr"/><circle cx="358" cy="300" r="10" class="fr"/><circle cx="466" cy="346" r="10" class="fr"/><circle cx="412" cy="300" r="10" class="fi2"/><circle cx="520" cy="346" r="10" class="fi2"/><circle cx="466" cy="300" r="10" class="fr"/><circle cx="574" cy="346" r="10" class="fr"/><circle cx="520" cy="300" r="10" class="fi2"/><circle cx="628" cy="346" r="10" class="fi2"/><circle cx="574" cy="300" r="10" class="fi2"/><circle cx="682" cy="346" r="10" class="fi2"/></g>
+<text class="c" x="58" y="156">laser</text><text class="c" x="148" y="156">PM</text><text class="h c" x="98" y="108">Alice</text><text class="t c" x="98" y="202">fase 0 o π</text><text class="t c" x="440" y="130">1</text><text class="t c" x="402" y="130">2</text><text class="t c" x="364" y="130">3</text><text class="t c" x="326" y="130">4</text><text class="t c" x="288" y="130">5</text><text class="t c" x="250" y="130">6</text><text class="t c" x="212" y="130">7</text><text class="m c fg" x="600" y="62"><tspan class="mi">r</tspan></text><text class="t c" x="600" y="24">ritardo scelto a caso</text><text class="m" x="780" y="156">D₀</text><text class="m" x="706" y="232">D₁</text><text class="m c" x="326" y="196"><tspan class="mi">L</tspan> impulsi, un solo fotone</text><text class="h c" x="820" y="60">Bob</text><text class="t" x="265" y="316">1</text><text class="t" x="373" y="362">1</text><text class="t" x="319" y="316">2</text><text class="t" x="427" y="362">2</text><text class="t" x="373" y="316">3</text><text class="t" x="481" y="362">3</text><text class="t" x="427" y="316">4</text><text class="t" x="535" y="362">4</text><text class="t" x="481" y="316">5</text><text class="t" x="589" y="362">5</text><text class="t" x="535" y="316">6</text><text class="t" x="643" y="362">6</text><text class="t" x="589" y="316">7</text><text class="t" x="697" y="362">7</text><text class="t" x="20" y="306">strada corta</text><text class="t" x="20" y="352">strada lunga, <tspan class="mi">r</tspan> = 2</text><text class="c fg" x="466" y="262">5 sovrapposizioni utili</text><text class="t" x="700" y="306"></text>
+</svg><figcaption>Il protocollo round-robin. In basso, le due copie del treno come arrivano al secondo beam splitter: con $L=7$ e $r=2$ si sovrappongono 5 coppie. In rosso gli impulsi con fase π.</figcaption></figure>
+<figure class="fx" data-name="Bit del round-robin">
+<div class="fx-tex">\sy{psi}{|\psi\rangle}=\frac1{\sqrt{L}}\sum_{k=1}^{\sy{L}{L}}\sy{seg}{(-1)^{s_k}}|k\rangle,\qquad\sy{b}{b}=\sy{si}{s_i}\oplus\sy{sj}{s_j},\quad \sy{r}{j-i=\pm r}</div>
+<figcaption>“Il bit è la differenza di fase tra due impulsi che nessuno, prima, sapeva quali fossero.”</figcaption>
+<dl>
+<dt data-k="psi">$|\psi\rangle$</dt><dd>il fotone, in tutti gli $L$ impulsi con la stessa ampiezza</dd>
+<dt data-k="L">$L$</dt><dd>numero di impulsi nel blocco: è il numero che limita Eve</dd>
+<dt data-k="seg">$(-1)^{s_k}$</dt><dd>le $L$ fasi segrete di Alice</dd>
+<dt data-k="b">$b$</dt><dd>il bit di chiave</dd>
+<dt data-k="si">$s_i$</dt><dd>fase di uno dei due impulsi che si incontrano</dd>
+<dt data-k="sj">$s_j$</dt><dd>fase dell’altro</dd>
+<dt data-k="r">$r$</dt><dd>ritardo estratto da Bob dopo che il fotone è partito</dd>
+</dl></figure>
+<div class="intuition"><span class="lab">Intuizione</span><p>Il blocco contiene $L$ fasi, ma il fotone è uno e può portarne fuori circa una differenza sola. Eve ne può scoprire una. Bob ne sceglie una a caso tra molte, quando ormai Eve ha già giocato: che sia la stessa succede una volta su $L-1$.</p></div>
+<div class="bench" data-w="c13-rr" id="p-rr"><h3>Round-robin</h3>
+<p>Le due file sono la strada corta e quella lunga. Dove si sovrappongono, il fotone può interferire. Il colore dell’impulso è la fase, e lo cambi toccandolo. Il limite $I_E$ in fondo è quanto può sapere Eve di ogni bit: lo ricaverai <a href="#rate-altri">più avanti</a>.</p>
+<ol class="try">
+<li>Con $L=7$ e $r=2$ gli incontri utili sono 5.</li>
+<li>Manda qualche fotone: quando cade fuori dalla zona chiara si scarta.</li>
+<li>Accendi Eve e manda 5000 fotoni. Ha la coppia di Bob nel 16,7% dei casi, e provoca il 41,7% di errori.</li>
+<li>Porta $L$ a 14: le resta il 7,7%.</li>
+</ol></div>
+<p><strong>Punto forte:</strong> non serve stimare Eve dagli errori, e si sopporta un rumore enorme. <strong>Punto debole:</strong> Bob deve avere un interferometro con ritardo variabile fino a $L-1$ periodi, stabile per ogni ritardo, e si tiene in media metà dei fotoni.</p>
+</section>
+
+<section id="rate">
+<h2>Quanti bit restano segreti</h2>
+<p>Dopo la setacciatura Alice e Bob hanno due stringhe quasi uguali, su cui Eve sa qualcosa. Restano due lavori, entrambi in pubblico: correggere gli errori e cancellare ciò che Eve sa. Ognuno costa bit.</p>
+<figure class="fig"><svg viewBox="0 0 680 166" role="img" aria-label="Undici bit di Alice e di Bob, tre diversi; sotto, la stringa che segna gli errori con 1">
+<g class="sk"><path class="i" d="M150 26h484v32h-484zM150 72h484v32h-484z"/><path class="i2" d="M194 26v32M194 72v32"/><path class="i2" d="M238 26v32M238 72v32"/><path class="i2" d="M282 26v32M282 72v32"/><circle cx="304" cy="88" r="14" class="r"/><path class="i2" d="M326 26v32M326 72v32"/><path class="i2" d="M370 26v32M370 72v32"/><path class="i2" d="M414 26v32M414 72v32"/><path class="i2" d="M458 26v32M458 72v32"/><circle cx="480" cy="88" r="14" class="r"/><path class="i2" d="M502 26v32M502 72v32"/><path class="i2" d="M546 26v32M546 72v32"/><path class="i2" d="M590 26v32M590 72v32"/><circle cx="612" cy="88" r="14" class="r"/></g>
+<text class="t" x="16" y="48">bit di Alice</text><text class="t" x="16" y="94">bit di Bob</text><text class="t" x="16" y="146">errori</text><text class="c" x="172" y="48">0</text><text class="c" x="172" y="94">0</text><text class="c" x="172" y="146">0</text><text class="c" x="216" y="48">1</text><text class="c" x="216" y="94">1</text><text class="c" x="216" y="146">0</text><text class="c" x="260" y="48">1</text><text class="c" x="260" y="94">1</text><text class="c" x="260" y="146">0</text><text class="c" x="304" y="48">0</text><text class="c fr" x="304" y="94">1</text><text class="c fr h" x="304" y="146">1</text><text class="c" x="348" y="48">1</text><text class="c" x="348" y="94">1</text><text class="c" x="348" y="146">0</text><text class="c" x="392" y="48">0</text><text class="c" x="392" y="94">0</text><text class="c" x="392" y="146">0</text><text class="c" x="436" y="48">0</text><text class="c" x="436" y="94">0</text><text class="c" x="436" y="146">0</text><text class="c" x="480" y="48">1</text><text class="c fr" x="480" y="94">0</text><text class="c fr h" x="480" y="146">1</text><text class="c" x="524" y="48">1</text><text class="c" x="524" y="94">1</text><text class="c" x="524" y="146">0</text><text class="c" x="568" y="48">0</text><text class="c" x="568" y="94">0</text><text class="c" x="568" y="146">0</text><text class="c" x="612" y="48">1</text><text class="c fr" x="612" y="94">0</text><text class="c fr h" x="612" y="146">1</text>
+</svg><figcaption>L’esempio del quaderno di Matteo: undici bit, errori ai posti 4, 8 e 11. La stringa in basso è l’informazione che serve a Bob per correggersi.</figcaption></figure>
+<p>Per correggersi, Bob ha bisogno di sapere <em>dove</em> sono gli errori. Comprimere quella stringa di 0 e 1 costa $h_2(Q)$ bit per posto, la sua <span class="gl" data-g="entropia-binaria">entropia binaria</span>: è il <a href="11-shannon.html">limite di Shannon</a>. I codici veri spendono un po’ di più, $f\,h_2(Q)$ con $f$ tra 1,05 e 1,2. E tutto quello che si dice in pubblico, Eve lo sente.</p>
+<figure class="fx" data-name="Tasso di chiave segreta">
+<div class="fx-tex">\sy{r}{r}=\sy{iab}{I_{AB}}-\sy{ie}{I_E}</div>
+<figcaption>“La chiave è quello che Alice e Bob hanno in comune, meno quello che ha Eve.”</figcaption>
+<dl>
+<dt data-k="r">$r$</dt><dd>il <span class="gl" data-g="key-rate">tasso di chiave segreta</span> (<em>secret key rate</em>): bit segreti per ogni bit setacciato. Per i bit al secondo si moltiplica per la frequenza dei fotoni e per la frazione tenuta</dd>
+<dt data-k="iab">$I_{AB}$</dt><dd><span class="gl" data-g="informazione-mutua">informazione mutua</span> tra Alice e Bob: con bit equiprobabili ed errore $Q$ vale $1-h_2(Q)$</dd>
+<dt data-k="ie">$I_E$</dt><dd>quello che Eve può sapere di quel bit, con il miglior attacco compatibile con gli errori visti. Si toglie con l’<span class="gl" data-g="privacy-amplification">amplificazione della segretezza</span></dd>
+</dl></figure>
+<p>Eve può conoscere meglio la stringa di Alice o quella di Bob. Per questo a lezione si scrive $I_E=\min(I_{EA},I_{EB})$, dove $I_{EA}$ è quanto sa della prima e $I_{EB}$ quanto sa della seconda. Una stringa fa da originale e l’altra si corregge: conviene prendere come originale quella che Eve conosce meno. Se è quella di Alice la correzione si dice diretta, se è quella di Bob inversa, come nella <a href="#luce">CV</a>. Nel BB84 le due quantità sono uguali.</p>
+<figure class="fig"><svg viewBox="0 0 680 118" role="img" aria-label="Mille bit setacciati: 601 segreti, 194 tolti per la privacy, 204 spesi nella correzione">
+<g class="sk"><path class="i" d="M20 40h640v44h-640z"/><path class="fm" d="M20 40h385.0v44h-385.0z"/><path class="i" d="M405.0 40v44M529.4 40v44"/><path class="i" d="M20 40h640v44h-640z"/></g>
+<text class="h c" x="212" y="68">601 bit segreti</text><text class="c" x="467.168" y="68">194</text><text class="c" x="594.656" y="68">204</text><text class="t" x="20" y="28">1000 bit setacciati, errore 3%, correzione con <tspan class="mi">f</tspan> = 1,05</text><text class="t c" x="467.168" y="106">privacy</text><text class="t c" x="594.656" y="106">correzione</text>
+</svg><figcaption>Dove finiscono mille bit setacciati di un BB84 con il 3% di errore (numeri arrotondati).</figcaption></figure>
+<details class="proof"><summary>Dimostrazione: perché $I_{AB}=1-h_2(Q)$</summary>
+<p><strong>L’idea.</strong> Prima di vedere il proprio bit, Bob non sa niente di quello di Alice. Dopo, gli resta solo il dubbio “e se fosse uno degli sbagliati?”.</p>
+<ol class="steps">
+<li>$$I_{AB}=H(A)-H(A|B)$$ definizione: dubbio iniziale meno dubbio rimasto</li>
+<li>$$H(A)=h_2(\tfrac12)=1$$ i bit di Alice sono equiprobabili</li>
+<li>$$H(A|B)=-(1-Q)\log_2(1-Q)-Q\log_2Q=h_2(Q)$$ qualunque sia il bit di Bob, quello di Alice è uguale con probabilità $1-Q$ e diverso con probabilità $Q$</li>
+</ol>
+<p><strong>Con i numeri.</strong> $Q=3\%$: $h_2=0{,}194$, quindi $I_{AB}=0{,}806$. Con $f=1{,}05$ la correzione costa $0{,}204$ bit per posto.</p>
+</details>
+<div class="miscon"><span class="lab">Errore comune</span><p><span class="no">“Se Eve sa il 28% di ogni bit, basta scegliere i bit che non conosce.”</span> Alice e Bob non sanno quali siano. Mescolano tutta la stringa con una funzione hash casuale e la accorciano: quello che esce dipende da tutti i bit, e a Eve ne manca sempre qualcuno.</p></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span><p>Negli appunti di Mattia si legge che questi sono valori medi, non il caso peggiore. La media è sui segnali: le formule valgono per un numero molto grande di fotoni. Su Eve invece si prende sempre il caso peggiore, cioè l’attacco migliore che quegli errori permettono.</p></div>
+</section>
+
+<section id="attacchi">
+<h2>Che cosa può fare Eve</h2>
+<p>$I_E$ dipende da quanto si concede a Eve. In tutti i casi fa interagire i fotoni con un sistema quantistico suo, una sonda (un’<span class="gl" data-g="ancilla">ancilla</span>), e poi misura quella. Cambia <em>quando</em> e <em>come</em>.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 282" role="img" aria-label="Tre schemi di attacco: sonde misurate una per una, sonde conservate in memoria, sonda unica">
+<g class="sk"><path class="b arr" d="M20 64H300"/><circle cx="70" cy="64" r="10" class="fb"/><path class="r" d="M70 76V108"/><circle cx="70" cy="120" r="11" class="r"/><path class="r arr" d="M70 132V156"/><path class="fr" d="M56 164h28a14 14 0 0 1 -28 0z"/><circle cx="155" cy="64" r="10" class="fb"/><path class="r" d="M155 76V108"/><circle cx="155" cy="120" r="11" class="r"/><path class="r arr" d="M155 132V156"/><path class="fr" d="M141 164h28a14 14 0 0 1 -28 0z"/><circle cx="240" cy="64" r="10" class="fb"/><path class="r" d="M240 76V108"/><circle cx="240" cy="120" r="11" class="r"/><path class="r arr" d="M240 132V156"/><path class="fr" d="M226 164h28a14 14 0 0 1 -28 0z"/><path class="b arr" d="M340 64H620"/><circle cx="390" cy="64" r="10" class="fb"/><path class="r" d="M390 76V108"/><circle cx="390" cy="120" r="11" class="r"/><path class="r" d="M390 132V146"/><circle cx="475" cy="64" r="10" class="fb"/><path class="r" d="M475 76V108"/><circle cx="475" cy="120" r="11" class="r"/><path class="r" d="M475 132V146"/><circle cx="560" cy="64" r="10" class="fb"/><path class="r" d="M560 76V108"/><circle cx="560" cy="120" r="11" class="r"/><path class="r" d="M560 132V146"/><path class="r" d="M362 147h226v30h-226z"/><path class="r arr" d="M475 177V196"/><path class="fr" d="M461 202h28a14 14 0 0 1 -28 0z"/><path class="b arr" d="M660 64H940"/><circle cx="710" cy="64" r="10" class="fb"/><path class="r" d="M710 76V104"/><circle cx="795" cy="64" r="10" class="fb"/><path class="r" d="M795 76V104"/><circle cx="880" cy="64" r="10" class="fb"/><path class="r" d="M880 76V104"/><path class="r" d="M682 105h226v44h-226z"/><path class="r arr" d="M795 149V190"/><path class="fr" d="M781 198h28a14 14 0 0 1 -28 0z"/></g>
+<text class="h c" x="160" y="24">Individuale</text><text class="t c" x="160" y="246">misura ogni sonda da sola,</text><text class="t c" x="160" y="266">prima della correzione</text><text class="h c" x="480" y="24">Collettivo</text><text class="t c" x="480" y="246">conserva le sonde, ascolta tutto,</text><text class="t c" x="480" y="266">poi le misura insieme</text><text class="c fr" x="475" y="168">memoria quantistica</text><text class="h c" x="800" y="24">Coerente</text><text class="t c" x="800" y="246">una sonda sola per tutti i fotoni:</text><text class="t c" x="800" y="266">qualunque interazione</text><text class="c fr" x="795" y="133">sonda unica</text>
+</svg><figcaption>Che cosa si concede a Eve. In blu i fotoni che viaggiano verso Bob, in rosso le sue sonde (le <i>ancille</i>) e le sue misure.</figcaption></figure>
+<p>Nell’attacco individuale Eve misura le sonde una per una, prima che Alice e Bob correggano gli errori. In quello collettivo ha una memoria quantistica: conserva le sonde, aspetta di sapere tutto quello che si dice in pubblico e poi le misura insieme. L’attacco coerente è il più generale permesso dalla fisica: la slide lo descrive con <i>no limits to fantasy</i>, nessun limite alla fantasia di Eve. Per il BB84, con molti fotoni, non fa meglio di quello collettivo: per questo ci si difende da quest’ultimo.</p>
+<figure class="fx" data-name="Limite di Holevo per Eve">
+<div class="fx-tex">\sy{ie}{I_E}\le\sy{chi}{\chi(A{:}E)}=\sy{s}{S(\hat\rho_E)}-\sy{m}{\tfrac12\bigl[S(\hat\rho_E^{0})+S(\hat\rho_E^{1})\bigr]}</div>
+<figcaption>“Quanto sono confuse le sonde di Eve in tutto, meno quanto lo sono ancora se le si dice il bit.”</figcaption>
+<dl>
+<dt data-k="ie">$I_E$</dt><dd>informazione di Eve per bit setacciato</dd>
+<dt data-k="chi">$\chi(A{:}E)$</dt><dd>il <span class="gl" data-g="holevo">limite di Holevo</span>: nessuna misura, nemmeno collettiva, estrae di più</dd>
+<dt data-k="s">$S(\hat\rho_E)$</dt><dd><span class="gl" data-g="entropia-von-neumann">entropia di von Neumann</span> della sonda, quando Eve non sa il bit</dd>
+<dt data-k="m">$S(\hat\rho_E^{0}),S(\hat\rho_E^{1})$</dt><dd>entropia della sonda quando il bit di Alice è 0 oppure 1. Se le due sonde sono uguali, $\chi=0$</dd>
+</dl></figure>
+<div class="table"><table>
+<thead><tr><th>Attacco di Eve sul BB84</th><th>$I_E$ in funzione di $Q$</th><th>a $Q{=}5\%$</th><th>chiave zero a</th></tr></thead>
+<tbody>
+<tr><td>Intercetta e rispedisce una parte dei fotoni</td><td>$2Q$</td><td>0,100</td><td>17,1%</td></tr>
+<tr><td>Individuale, il migliore</td><td>$1-h_2\bigl(\tfrac12+\sqrt{Q(1-Q)}\bigr)$</td><td>0,142</td><td>14,6%</td></tr>
+<tr><td>Collettivo</td><td>$h_2(Q)$</td><td>0,286</td><td>11,0%</td></tr>
+</tbody></table></div>
+<figure class="fig"><svg viewBox="0 0 680 184" role="img" aria-label="Asse dell’errore: soglia 11 per cento per attacchi collettivi, 14,6 per individuali, 17,1 per intercetta e rispedisci">
+<g class="sk"><path class="i arr" d="M60 124H646"/><path class="i2" d="M60 118v12"/><path class="i2" d="M205 118v12"/><path class="i2" d="M350 118v12"/><path class="i2" d="M495 118v12"/><path class="i2" d="M640 118v12"/><path class="r arr" d="M379.0 84V116"/><path class="i arr" d="M483.4 58V116"/><path class="b arr" d="M555.9 32V116"/></g>
+<text class="t c" x="60" y="150">0%</text><text class="t c" x="205" y="150">5%</text><text class="t c" x="350" y="150">10%</text><text class="t c" x="495" y="150">15%</text><text class="t c" x="640" y="150">20%</text><text class="t e" x="646" y="174">errore massimo tollerato dal BB84</text><text class="e fr" x="385" y="76">collettivo: 11,0%</text><text class="e" x="489.4" y="50">individuale: 14,6%</text><text class="e fb" x="561.9" y="24">intercetta e rispedisce: 17,1%</text>
+</svg><figcaption>Più è forte l’attacco da cui ci si difende, meno errore si tollera. Il numero che si usa davvero è il primo.</figcaption></figure>
+<p>La prima riga si ricava a mente. Se Eve misura una frazione $\omega$ dei fotoni, provoca $Q=\frac\omega4$ e conosce il bit quando ha azzeccato la base, metà delle volte: $I_E=\frac\omega2=2Q$. La seconda riga è un risultato di Fuchs e altri (1997) che qui non dimostriamo. La terza è l’argomento della prossima sezione.</p>
+</section>
+
+<section id="rate-bb84">
+<h2>La formula del BB84</h2>
+<p>Ora il conto importante. Alice e Bob vedono un errore $Q_z$ sui bit di chiave e un errore $Q_x$ sui fotoni di controllo. Quanto può sapere Eve?</p>
+<div class="intuition"><span class="lab">Intuizione</span><p>Per leggere il bit in $\mathbb Z$ bisogna disturbare $\mathbb X$, come in ogni coppia di <a href="05-unitarie.html#incompatibili">misure incompatibili</a>. L’errore in $\mathbb X$ è la firma di chi ha guardato in $\mathbb Z$. Quindi $Q_z$ dice quanto costa correggere, e $Q_x$ dice quanto ha imparato Eve.</p></div>
+<figure class="fx" data-name="Chiave segreta del BB84">
+<div class="fx-tex">\sy{r}{r}\ge\sy{uno}{1}-\sy{f}{f}\,\sy{hz}{h_2(Q_z)}-\sy{hx}{h_2(Q_x)}</div>
+<figcaption>“Un bit, meno quello che spendi per correggere, meno quello che Eve può sapere.”</figcaption>
+<dl>
+<dt data-k="r">$r$</dt><dd>bit segreti per bit setacciato. Se il conto viene negativo non c’è chiave</dd>
+<dt data-k="uno">$1$</dt><dd>ogni fotone porta un bit: con i qudit qui ci sarà $\log_2d$</dd>
+<dt data-k="f">$f$</dt><dd>efficienza del codice correttore: 1 è l’ideale di Shannon</dd>
+<dt data-k="hz">$h_2(Q_z)$</dt><dd>costo della correzione, dall’errore nella base della chiave</dd>
+<dt data-k="hx">$h_2(Q_x)$</dt><dd>costo della segretezza, dall’errore nell’altra base</dd>
+</dl></figure>
+<div class="example"><span class="lab">Con i numeri</span><p>$Q_z=Q_x=5\%$ e $f=1$: $r=1-0{,}286-0{,}286=0{,}427$. Con $f=1{,}05$ si scende a 0,413. Se invece $Q_z=1\%$ e $Q_x=8\%$: $r=1-0{,}081-0{,}402=0{,}517$. I due errori fanno mestieri diversi e non vanno mescolati.</p></div>
+<p>Se i due errori sono uguali e $f=1$, la chiave si annulla quando $1-2h_2(Q)=0$, cioè $h_2(Q)=\frac12$. Succede a $Q=11{,}0\%$. È la <mark>soglia del BB84</mark>. Con un codice reale la soglia scende: 10,6% per $f=1{,}05$, 9,5% per $f=1{,}2$.</p>
+<p>Il numero vale per l’elaborazione vista qui: uno dei due si corregge sull’altro, poi si accorcia (in inglese <em>one-way</em>). Se prima Alice e Bob si parlano nei due sensi e tengono solo i bit più affidabili, si arriva al 18,9% (Gottesman e Lo) o al 20% (Chau), ma con pochissima chiave. Il limite che nessuna procedura può superare è il 25%, dove basta <a href="12-qkd.html#spia">intercetta e rispedisci</a>.</p>
+<p>La dimostrazione usa la versione BBM92 e i quattro <span class="gl" data-g="stati-di-bell">stati di Bell</span>. Ognuno corrisponde a un tipo di errore.</p>
+<div class="table"><table>
+<thead><tr><th>Stato della coppia</th><th>Bit in $\mathbb Z$</th><th>Bit in $\mathbb X$</th><th>Tipo di errore</th></tr></thead>
+<tbody>
+<tr><td>$|\Phi^+\rangle$</td><td>uguali</td><td>uguali</td><td>nessuno</td></tr>
+<tr><td>$|\Phi^-\rangle$</td><td>uguali</td><td>diversi</td><td>di fase: si vede solo in $\mathbb X$</td></tr>
+<tr><td>$|\Psi^+\rangle$</td><td>diversi</td><td>uguali</td><td>di bit: si vede solo in $\mathbb Z$</td></tr>
+<tr><td>$|\Psi^-\rangle$</td><td>diversi</td><td>diversi</td><td>tutti e due</td></tr>
+</tbody></table></div>
+<p>Qui lo stato senza errori è $|\Phi^+\rangle$ e non il singoletto: è la stessa cosa, dopo che Bob ha ribaltato i suoi bit.</p>
+<div class="bench" data-w="c13-eve" id="p-eve"><h3>Quanto può sapere Eve?</h3>
+<p>Le quattro aree sono i pesi dei quattro stati di Bell. Alice e Bob fissano $Q_z$ (la larghezza della colonna a destra) e $Q_x$ (l’area della fascia in alto). Eve può ancora scegliere quanto i due errori capitano insieme.</p>
+<ol class="try">
+<li>Metti $Q_z=Q_x=5\%$ e muovi il peso di $|\Psi^-\rangle$. Il massimo è 0,2864 bit, a peso 0,25%.</li>
+<li>Premi “Errori indipendenti”: è proprio quel punto, e il valore è $h_2(Q_x)$.</li>
+<li>Premi “Stesso errore anche in $\mathbb Y$”: Eve scende a 0,2168 bit. È il caso dei sei stati.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: Eve non può sapere più di $h_2(Q_x)$</summary>
+<p><strong>L’idea.</strong> Diamo a Eve tutto quello che Alice e Bob non controllano. Le sue sonde registrano <em>quale</em> dei quattro casi è capitato, quindi la loro entropia è quella dei quattro pesi. Togliendo l’entropia che resta quando il bit è noto, si trova quanto ne sa.</p>
+<ol class="steps">
+<li>$$\hat\rho_{AB}=\lambda_1\ketbra{\Phi^+}{\Phi^+}+\lambda_2\ketbra{\Phi^-}{\Phi^-}+\lambda_3\ketbra{\Psi^+}{\Psi^+}+\lambda_4\ketbra{\Psi^-}{\Psi^-}$$ Alice e Bob possono applicare insieme una stessa Pauli a caso e annunciarla: gli errori osservati non cambiano e lo stato diventa questa miscela</li>
+<li>$$Q_z=\lambda_3+\lambda_4,\qquad Q_x=\lambda_2+\lambda_4$$ dalla tabella qui sopra. Resta libero solo $\lambda_4$</li>
+<li>$$|\Omega\rangle_{ABE}=\sum_i\sqrt{\lambda_i}\,|B_i\rangle_{AB}|e_i\rangle_E\ \Rightarrow\ S(\hat\rho_E)=S(\hat\rho_{AB})=H(\lambda)$$ nel caso peggiore Eve possiede tutto il resto: lo stato dei tre è puro, e le due parti di uno stato puro hanno la stessa entropia, come nella <a href="08-riconoscere.html#schmidt">decomposizione di Schmidt</a></li>
+<li>$$\text{Alice trova }a\ \Rightarrow\ S(\hat\rho_E^a)=S(\hat\rho_B^a)=h_2(Q_z)$$ dopo la misura di Alice lo stato di Bob ed Eve è ancora puro. Quello di Bob è diagonale: bit giusto con peso $1-Q_z$, sbagliato con peso $Q_z$</li>
+<li>$$\chi(A{:}E)=H(\lambda)-h_2(Q_z)$$ si sostituisce nella definizione</li>
+<li>$$H(\lambda)\le h_2(Q_z)+h_2(Q_x)$$ i quattro pesi sono la distribuzione congiunta di due domande, “errore di bit?” ed “errore di fase?”. L’entropia di una coppia non supera la somma delle entropie, e la raggiunge se le domande sono indipendenti: $\lambda_4=Q_zQ_x$</li>
+<li>$$\chi\le h_2(Q_x)\ \Rightarrow\ r\ge1-f\,h_2(Q_z)-h_2(Q_x)$$ si toglie il caso peggiore e il costo della correzione</li>
+</ol>
+<p><strong>Con i numeri.</strong> $Q_z=Q_x=5\%$: $\lambda=(0{,}9025;\,0{,}0475;\,0{,}0475;\,0{,}0025)$, $H(\lambda)=0{,}5728$, $\chi=0{,}5728-0{,}2864=0{,}2864$. Vale per gli attacchi collettivi; per il BB84 la stessa formula è stata dimostrata anche contro quelli coerenti (Shor e Preskill, 2000).</p>
+</details>
+<div class="quiz"><p class="q">In un BB84 efficiente misuri $Q_z=0{,}5\%$ e $Q_x=12\%$. Che cosa fai?</p>
+<ul>
+<li>Uso la media, che è bassa<span class="why">La media è dominata dai fotoni in $\mathbb Z$ e nasconde proprio il segnale di Eve.</span></li>
+<li>Butto tutto: 12% è sopra la soglia dell’11%<span class="why">L’11% vale quando i due errori sono uguali. Qui la correzione costa pochissimo.</span></li>
+<li data-ok>Calcolo $1-h_2(0{,}005)-h_2(0{,}12)\approx0{,}43$: c’è chiave<span class="why">$h_2(0{,}005)=0{,}045$ e $h_2(0{,}12)=0{,}529$. Restano circa 0,43 bit segreti per bit di chiave.</span></li>
+</ul></div>
+</section>
+
+<section id="rate-altri">
+<h2>Stessa formula, un pezzo cambiato</h2>
+<p>Ogni protocollo ha la stessa struttura: quanto porta un fotone, meno la correzione, meno Eve. Nel quaderno di Matteo sono tre parole: dimensione, errore, segretezza.</p>
+<h3>Sei stati</h3>
+<p>Il terzo asse misura un terzo errore, $Q_y$. Se tutti e tre valgono $Q$, i pesi sono obbligati: $\lambda_2=\lambda_3=\lambda_4=\frac Q2$. Eve non può più rendere indipendenti i due errori, e perde qualcosa.</p>
+<figure class="fx" data-name="Informazione di Eve nei sei stati">
+<div class="fx-tex">\sy{ie}{I_E}=\sy{q}{Q}+\sy{uq}{(1-Q)}\,\sy{h}{h_2\!\left(\frac{1-\frac32Q}{1-Q}\right)}</div>
+<figcaption>“Dei bit sbagliati Eve sa tutto, di quelli giusti sa poco.”</figcaption>
+<dl>
+<dt data-k="ie">$I_E$</dt><dd>informazione di Eve per bit setacciato</dd>
+<dt data-k="q">$Q$</dt><dd>la frazione di bit sbagliati: lì $|\Psi^+\rangle$ e $|\Psi^-\rangle$ sono equiprobabili, la fase è del tutto casuale ed Eve sa il bit intero</dd>
+<dt data-k="uq">$1-Q$</dt><dd>la frazione di bit giusti</dd>
+<dt data-k="h">$h_2(\dots)$</dt><dd>quello che Eve sa di un bit giusto: l’argomento è la probabilità che anche la fase sia intatta</dd>
+</dl></figure>
+<div class="example"><span class="lab">Con i numeri</span><p>$Q=5\%$: $I_E=0{,}05+0{,}95\,h_2(0{,}9737)=0{,}217$ bit, contro 0,286 del BB84. La chiave è $1-0{,}286-0{,}217=0{,}497$ invece di 0,427, e la soglia sale a 12,6%.</p></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span><p>Nel quaderno di Matteo c’è scritto che, a parità di chiave, i sei stati hanno un errore più basso. È il contrario: a parità di chiave <em>sopportano</em> un errore più alto. Nel grafico la loro curva sta a destra di quella del BB84.</p></div>
+<h3>Qudit</h3>
+<p>Con $d$ simboli il primo pezzo diventa $\log_2d$. L’entropia dell’errore diventa $h_d(Q)=h_2(Q)+Q\log_2(d-1)$: oltre a sapere <em>se</em> c’è un errore, bisogna dire <em>quale</em> degli altri $d-1$ simboli è uscito.</p>
+<figure class="fx" data-name="Chiave segreta con i qudit, due basi">
+<div class="fx-tex">\sy{r}{r}=\sy{d}{\log_2d}-\sy{ec}{f\,h_d(Q)}-\sy{ie}{h_d(Q)}</div>
+<figcaption>“Dimensione, errore, segretezza.”</figcaption>
+<dl>
+<dt data-k="r">$r$</dt><dd>bit segreti per simbolo setacciato</dd>
+<dt data-k="d">$\log_2d$</dt><dd>bit trasportati da un fotone</dd>
+<dt data-k="ec">$f\,h_d(Q)$</dt><dd>costo della correzione, uguale con due o con $d+1$ basi</dd>
+<dt data-k="ie">$h_d(Q)$</dt><dd>quello che Eve può sapere con due basi. Con $d+1$ basi diventa più piccolo</dd>
+</dl></figure>
+<div class="table"><table>
+<thead><tr><th>$d$</th><th>Bit per fotone</th><th>$r$ a $Q=5\%$, 2 basi</th><th>soglia</th><th>$r$ a $Q=5\%$, $d+1$ basi</th><th>soglia</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>1</td><td>0,427</td><td>11,0%</td><td>0,497</td><td>12,6%</td></tr>
+<tr><td>3</td><td>1,585</td><td>0,912</td><td>15,9%</td><td>1,032</td><td>19,1%</td></tr>
+<tr><td>5</td><td>2,322</td><td>1,549</td><td>21,0%</td><td>1,719</td><td>25,9%</td></tr>
+<tr><td>7</td><td>2,807</td><td>1,976</td><td>23,7%</td><td>2,172</td><td>29,5%</td></tr>
+</tbody></table></div>
+<details class="proof"><summary>Dimostrazione: $I_E$ con tutte le basi, sei stati e qudit insieme</summary>
+<p><strong>L’idea.</strong> È lo stesso conto del BB84, $\chi=H(\lambda)-h_d(Q)$. Con $d+1$ basi, tutte con lo stesso errore, i pesi $\lambda$ non lasciano più scelta a Eve.</p>
+<ol class="steps">
+<li>$$\lambda_{00}=1-\tfrac{d+1}dQ,\qquad \lambda_{jk}=\frac{Q}{d(d-1)}\ \text{per gli altri }d^2-1$$ gli stati di Bell generalizzati sono $d^2$, uno per ogni $\hat U_{jk}$. Ogni base vede l’errore di $d^2-d$ di loro: $(d^2-d)\cdot\frac{Q}{d(d-1)}=Q$</li>
+<li>$$H(\lambda)=-\lambda_{00}\log_2\lambda_{00}-\tfrac{d+1}dQ\,\log_2\frac{Q}{d(d-1)}$$ i $d^2-1$ termini uguali pesano in tutto $\frac{d^2-1}{d(d-1)}Q=\frac{d+1}dQ$</li>
+<li>$$I_E=H(\lambda)-h_d(Q)$$ come nel passo 5 del BB84</li>
+<li>$$d=2:\quad H(\lambda)=h_2(Q)+Q+(1-Q)\,h_2\!\left(\tfrac{1-\frac32Q}{1-Q}\right)$$ si raggruppano i pesi: prima “bit sbagliato?”, poi “fase sbagliata?”. Togliendo $h_2(Q)$ resta la formula dei sei stati</li>
+</ol>
+<p><strong>Con i numeri.</strong> $d=3$, $Q=5\%$: $\lambda_{00}=0{,}9333$, gli altri otto valgono $0{,}00833$. $H(\lambda)=0{,}5534$, $h_3(Q)=0{,}3364$, $I_E=0{,}2170$. Chiave: $1{,}585-0{,}336-0{,}217=1{,}032$.</p>
+</details>
+<div class="fix"><span class="lab">Correzione agli appunti</span><p>Nella slide con $I_E$ per $d+1$ basi il segno davanti a tutta l’espressione è invertito: con $d=2$ e $Q=5\%$ darebbe $-0{,}217$ bit, e un’informazione non può essere negativa. Il valore giusto è $+0{,}217$, lo stesso dei sei stati.</p></div>
+<h3>Round-robin</h3>
+<figure class="fx" data-name="Chiave segreta del round-robin">
+<div class="fx-tex">\sy{r}{r}=1-\sy{ec}{f\,h_2(Q)}-\sy{ie}{h_2\!\left(\frac{1}{L-1}\right)}</div>
+<figcaption>“Il pezzo di Eve non contiene l’errore: dipende solo da quanti impulsi ha il blocco.”</figcaption>
+<dl>
+<dt data-k="r">$r$</dt><dd>bit segreti per fotone utile</dd>
+<dt data-k="ec">$f\,h_2(Q)$</dt><dd>correzione, come sempre</dd>
+<dt data-k="ie">$h_2(\frac1{L-1})$</dt><dd>limite all’informazione di Eve: $\frac1{L-1}$ è la probabilità che il compagno estratto da Bob sia proprio l’impulso critico</dd>
+</dl></figure>
+<div class="example"><span class="lab">Con i numeri</span><p>$L=32$: $h_2(\frac1{31})=0{,}206$ bit, e la chiave resiste fino a $Q=24\%$. Con $L=128$ si arriva al 35%. Con $L=5$ invece $h_2(\frac14)=0{,}811$, e la soglia è solo il 2,9%: con blocchi corti il BB84 è meglio.</p></div>
+<details class="proof"><summary>Dimostrazione: perché basta contare gli impulsi</summary>
+<p><strong>L’idea.</strong> Immagina che Alice, invece di scegliere le fasi, le tenga in sospeso in $L$ suoi qubit. Un fotone solo può “segnarne” uno solo. Eve sa qualcosa del bit soltanto se il segno cade sull’impulso scelto a caso da Bob.</p>
+<ol class="steps">
+<li>$$\frac1{\sqrt{2^L}}\sum_{s}|s_1\dots s_L\rangle\otimes\frac1{\sqrt L}\sum_k(-1)^{s_k}|k\rangle=\frac1{\sqrt L}\sum_k|{+}\dots\underset{k}{-}\dots{+}\rangle|k\rangle$$ misurare i qubit in $\mathbb Z$ dà le fasi. Scritti in $\mathbb X$ sono tutti $|+\rangle$, tranne quello dell’impulso in cui sta il fotone</li>
+<li>$$\{i,j\}:\quad i=\text{posizione del fotone},\quad j=\text{compagno a caso tra gli altri }L-1$$ la coppia annunciata da Bob ha la stessa statistica: un fotone in $i$ può incontrare $i+r$ o $i-r$, e al variare di $r$ ogni altro impulso capita una volta sola</li>
+<li>$$b=s_i\oplus s_j\quad\text{è scritto nel qubit }j\text{ dopo una CNOT da }i\text{ a }j$$ la CNOT lascia invariato il valore in $\mathbb X$ del qubit bersaglio</li>
+<li>$$Q_x=P(\text{il qubit }j\text{ è }|-\rangle)\le\frac1{L-1}$$ il segno $|-\rangle$ è su un qubit solo, ed Eve non sa quale $j$ verrà estratto</li>
+<li>$$I_E\le h_2(Q_x)\le h_2\!\left(\frac1{L-1}\right)$$ stessa conclusione del BB84, con un errore di fase calcolato invece che misurato</li>
+</ol>
+<p><strong>Con i numeri.</strong> $L=7$: $Q_x\le16{,}7\%$, $I_E\le0{,}650$. Il ragionamento suppone un solo fotone nel blocco. Con un laser possono essercene di più: se sono al massimo $\nu$, il limite diventa $\frac\nu{L-1}$.</p>
+</details>
+<div class="bench" data-w="c13-rate" id="p-rate"><h3>Chiave contro errore</h3>
+<p>In alto le curve, in basso come si divide ogni bit all’errore scelto. Le curve finiscono dove la chiave arriva a zero.</p>
+<ol class="try">
+<li>BB84 e sei stati a $Q=12\%$: il primo non dà più chiave, il secondo ancora 0,035.</li>
+<li>Alza $f$ da 1 a 1,2: la soglia del BB84 scende da 11,0% a 9,5%.</li>
+<li>Qudit a due basi: a $Q=15\%$ resistono solo $d\ge3$.</li>
+<li>Round-robin: muovi $Q$ e guarda la parte rossa. Resta ferma.</li>
+</ol></div>
+</section>
+
+<section id="confronto">
+<h2>Il confronto finale</h2>
+<div class="table wide"><table>
+<thead><tr><th>Protocollo</th><th>Stati e misure</th><th>Fotoni tenuti</th><th>Errore massimo</th><th>Punto forte</th><th>Punto debole</th></tr></thead>
+<tbody>
+<tr><td><a href="12-qkd.html">BB84</a></td><td>4 stati, 2 basi</td><td>50%</td><td>11,0%</td><td>semplice, sicurezza dimostrata</td><td>metà dei fotoni persi</td></tr>
+<tr><td><a href="#efficiente">BB84 efficiente</a></td><td>4 stati, 2 basi sbilanciate</td><td>$p_z^2$, fino a quasi 100%</td><td>11,0%</td><td>stesso hardware, più chiave</td><td>pochi fotoni di controllo</td></tr>
+<tr><td><a href="#entangled">BBM92</a></td><td>singoletti, 2 basi</td><td>50%</td><td>11,0%</td><td>la sorgente può essere di Eve</td><td>servono coppie entangled</td></tr>
+<tr><td><a href="#entangled">E91</a></td><td>singoletti, 3 assi a testa</td><td>22%</td><td>7–8% con apparecchi non fidati</td><td>sicurezza letta dalla CHSH</td><td>rivelatori molto efficienti</td></tr>
+<tr><td><a href="#sarg04">SARG04</a></td><td>4 stati, 2 basi, annuncia il segno</td><td>25%</td><td>non calcolato qui</td><td>resiste meglio al PNS</td><td>meno bit, più errori</td></tr>
+<tr><td><a href="#b92">B92</a></td><td>2 stati, 2 basi</td><td>$\frac12\sin^2\varphi$</td><td>dipende da $\varphi$ e dalle perdite</td><td>trasmettitore minimo</td><td>fragile con le perdite</td></tr>
+<tr><td><a href="#sei-stati">Sei stati</a></td><td>6 stati, 3 basi</td><td>33%</td><td>12,6%</td><td>descrive tutto il canale</td><td>una base in più</td></tr>
+<tr><td><a href="#qudit">Qudit</a></td><td>$2d$ stati e 2 basi, o tutte le $d+1$</td><td>$\frac12$ oppure $\frac1{d+1}$</td><td>$d=3$: 15,9% e 19,1%</td><td>più bit per fotone</td><td>apparato complesso</td></tr>
+<tr><td><a href="#luce">CV</a></td><td>stati coerenti, quadrature</td><td>50% o tutti</td><td>si misura il rumore in eccesso</td><td>rivelatori comuni</td><td>distanza limitata, calcoli pesanti</td></tr>
+<tr><td><a href="#luce">DPS</a></td><td>treno con fasi 0 e π</td><td>quasi tutti</td><td>dipende dalla dimostrazione usata</td><td>un solo interferometro</td><td>sicurezza difficile da dimostrare</td></tr>
+<tr><td><a href="#luce">COW</a></td><td>impulsi pieni e vuoti</td><td>quasi tutti</td><td>si controlla la visibilità</td><td>linea dati semplicissima</td><td>non sicuro su lunghe distanze</td></tr>
+<tr><td><a href="#round-robin">Round-robin</a></td><td>1 fotone in $L$ impulsi</td><td>50%</td><td>24% con $L=32$, verso 50%</td><td>non stima Eve dagli errori</td><td>ritardo variabile e stabile</td></tr>
+</tbody></table></div>
+<p>I protocolli della tabella partono da un fotone per volta e da rivelatori fidati, tranne dove è scritto. Gli errori massimi ricavati qui valgono per l’elaborazione più semplice, quella delle formule del capitolo. Quello che succede con i laser, le fibre e i rivelatori veri è l’argomento del <a href="14-implementazioni.html">prossimo capitolo</a>.</p>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li>Un protocollo è <strong>quattro scelte</strong>: stati, misure, che cosa si annuncia e si tiene, da dove si scopre Eve.</li>
+<li>La chiave è $r=I_{AB}-I_E$. Per il BB84 vale <mark>$1-f\,h_2(Q_z)-h_2(Q_x)$</mark> e si annulla all’11,0%.</li>
+<li>$Q_z$ dice quanto costa <strong>correggere</strong>, $Q_x$ quanto sa <strong>Eve</strong>. Non si fa la media.</li>
+<li>Più basi e più dimensioni lasciano a Eve <strong>meno libertà</strong>: 12,6% con i sei stati, oltre il 29% con $d=7$ e otto basi.</li>
+<li>Il round-robin limita Eve con <strong>il numero di impulsi</strong>: $I_E\le h_2(\frac1{L-1})$.</li>
+</ul>
+<div class="quiz"><p class="q">Perché i sei stati sopportano più errore del BB84?</p>
+<ul>
+<li>Perché con tre basi gli errori si correggono meglio<span class="why">Il costo della correzione è lo stesso, $h_2(Q)$: dipende solo da quanti bit sono diversi.</span></li>
+<li data-ok>Perché il terzo asse fissa tutti i pesi degli errori, ed Eve non può più scegliere la combinazione migliore per lei<span class="why">Nel BB84 Eve rende indipendenti errori di bit e di fase, e in $\mathbb Y$ comparirebbe quasi il doppio dell’errore. Con i sei stati qualcuno guarda anche lì.</span></li>
+<li>Perché Eve indovina la base solo una volta su tre<span class="why">È vero per intercetta e rispedisci, ma la soglia del 12,6% vale contro attacchi in cui Eve non sceglie nessuna base.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Il canale ha un errore del 20%. Con le formule di questo capitolo, quale protocollo dà ancora chiave?</p>
+<ul>
+<li>I sei stati<span class="why">Con questa formula si fermano al 12,6%.</span></li>
+<li>I qutrit con quattro basi<span class="why">Ci vanno vicino, ma la soglia è il 19,1%.</span></li>
+<li data-ok>Il round-robin con $L=32$<span class="why">La soglia è il 24%. A $Q=20\%$ restano $1-0{,}722-0{,}206=0{,}072$ bit per fotone utile.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Nel COW la linea dati non mostra errori. Puoi concludere che nessuno ascolta?</p>
+<ul>
+<li>Sì, zero errori vuol dire zero Eve<span class="why">Vale per il BB84, dove la chiave si controlla in due basi. Qui i dati sono in una base sola.</span></li>
+<li data-ok>No, bisogna guardare la visibilità sulla linea di controllo<span class="why">Chi misura l’istante di arrivo legge ogni bit senza sbagliare. Però distrugge la coerenza tra impulsi vicini, e quella si vede solo con l’interferometro.</span></li>
+</ul></div>
+<p class="sources">Fonti: lezione 13, slide “QKD Lecture 2”; quaderno di Matteo, foto 55–58; appunti di Mattia. Articoli: Lo, Chau, Ardehali, <i>J. Cryptology</i> 18, 133 (2005), BB84 efficiente; Ekert, <i>PRL</i> 67, 661 (1991), E91; Bennett, Brassard, Mermin, <i>PRL</i> 68, 557 (1992), BBM92; Scarani, Acín, Ribordy, Gisin, <i>PRL</i> 92, 057901 (2004), SARG04; Bennett, <i>PRL</i> 68, 3121 (1992), B92; Bruß, <i>PRL</i> 81, 3018 (1998), sei stati; Sheridan e Scarani, <i>PRA</i> 82, 030301 (2010), qudit; Grosshans e Grangier, <i>PRL</i> 88, 057902 (2002), e Lance et al., <i>PRL</i> 95, 180503 (2005), CV; Inoue, Waks, Yamamoto, <i>PRL</i> 89, 037902 (2002), DPS; Stucki et al., <i>APL</i> 87, 194108 (2005), e González-Payo et al., <i>PRL</i> 125, 260510 (2020), COW; Sasaki, Yamamoto, Koashi, <i>Nature</i> 509, 475 (2014), round-robin; Fuchs et al., <i>PRA</i> 56, 1163 (1997), attacchi individuali; Shor e Preskill, <i>PRL</i> 85, 441 (2000), e Devetak e Winter, <i>Proc. R. Soc. A</i> 461, 207 (2005), chiave segreta; Gottesman e Lo, <i>IEEE Trans. Inf. Theory</i> 49, 457 (2003), e Chau, <i>PRA</i> 66, 060302 (2002), elaborazione nei due sensi; Acín et al., <i>PRL</i> 98, 230501 (2007), e Woodhead, Acín, Pironio, <i>Quantum</i> 5, 443 (2021), apparecchi non fidati. Per approfondire: Gisin et al., <i>RMP</i> 74, 145 (2002); Scarani et al., <i>RMP</i> 81, 1301 (2009).</p>
+</section>
+</main>
+</body>
+</html>

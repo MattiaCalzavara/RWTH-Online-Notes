@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="it" data-base="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quantum Information and Computing</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/data/course.js"></script>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="js/qm.js"></script>
+<script src="js/core.js"></script>
+<script src="js/data/glossary.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/viz.js"></script>
+<script src="js/optics.js"></script>
+<script src="js/w/home.js"></script>
+</head>
+<body data-ch="home" class="home">
+<main>
+<header class="ch-head">
+  <h1>Quantum Information and Computing</h1>
+  <p class="lead">Gli appunti del corso, ricostruiti da zero. Si parte da un fotone che ha due strade davanti e si arriva agli algoritmi di Shor e Grover, passando per due veri esperimenti di laboratorio.</p>
+</header>
+<div class="bench" data-w="home-mz" id="fotone">
+  <h3>Un fotone, due strade</h3>
+  <p>Il primo specchio semitrasparente offre al fotone due cammini, il secondo li ricongiunge. Lancia qualche fotone, poi cambia la fase e rilancia. Se riesci a spiegare perché D₂ può restare sempre al buio, hai già capito metà del corso.</p>
+</div>
+<section id="percorso">
+<h2>Il percorso</h2>
+<p>I capitoli seguono l’ordine delle lezioni. Passa sopra un titolo: si evidenziano i capitoli che conviene aver letto prima.</p>
+<div id="mappa"></div>
+</section>
+<section id="come">
+<h2>Come si usano</h2>
+<p>Ogni argomento è raccontato due volte, fianco a fianco: una volta a parole, con un’immagine da tenere in testa, e una volta con la formula rigorosa.</p>
+<figure class="fx" data-name="">
+<div class="fx-tex">\sy{P}{P(a)}=\bigl|\,\sy{bra}{\langle a|}\sy{ket}{\psi\rangle}\,\bigr|^{\sy{sq}{2}}</div>
+<figcaption>Passa sui simboli, o toccali: ognuno si spiega da solo.</figcaption>
+<dl>
+<dt data-k="P">$P(a)$</dt><dd>probabilità di ottenere il risultato $a$, un numero tra 0 e 1</dd>
+<dt data-k="bra">$\langle a|$</dt><dd>la domanda posta dalla misura: “sei nello stato $a$?”</dd>
+<dt data-k="ket">$|\psi\rangle$</dt><dd>lo stato del sistema prima della misura</dd>
+<dt data-k="sq">$|\cdot|^2$</dt><dd>modulo al quadrato: trasforma un’ampiezza in una probabilità</dd>
+</dl></figure>
+<ul>
+<li>I <strong>pannelli neri</strong> sono strumenti che funzionano davvero: i numeri che mostrano sono calcolati, non disegnati. Ognuno propone qualche prova da fare.</li>
+<li>Le <strong>dimostrazioni</strong> stanno chiuse in una tendina. Aprile quando vuoi vedere perché una cosa è vera, saltale alla prima lettura.</li>
+<li>Le parole <span class="gl" data-g="qubit">sottolineate con i puntini</span> hanno una definizione a portata di mouse.</li>
+<li>I riquadri <strong>Correzione agli appunti</strong> segnalano i punti in cui i quaderni di partenza contenevano una svista, con la versione giusta.</li>
+<li>Con il tasto <kbd>/</kbd> cerchi in tutti i capitoli.</li>
+</ul>
+<p>Non serve sapere nulla di quantistica. Se numeri complessi e matrici sono un ricordo lontano, comincia dalla <a href="capitoli/00-attrezzi.html">cassetta degli attrezzi</a>.</p>
+</section>
+<section id="esame">
+<h2>Per ripassare</h2>
+<p>Il <a href="formulario.html">formulario</a> raccoglie tutte le formule interattive del corso, il <a href="glossario.html">glossario</a> tutti i termini con la traduzione inglese, gli <a href="esercizi.html">esercizi svolti</a> riprendono gli homework passo per passo. Per sperimentare senza guida ci sono il <a href="banco-ottico.html">banco ottico</a> e i <a href="circuiti.html">circuiti</a>.</p>
+<p class="sources">Fonti: programma e slide delle lezioni di Quantum Information and Computing (Università di Padova, 2025/26), quaderni e appunti di chi ha seguito il corso, homework e guide di laboratorio. Dove le fonti erano incomplete o in disaccordo fa fede la letteratura, citata alla fine di ogni capitolo.</p>
+</section>
+</main>
+</body>
+</html>

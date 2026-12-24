@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dal calcolo classico ai circuiti quantistici | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/data/gloss-16.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/circuit.js"></script>
+<script src="../js/w/16.js"></script>
+</head>
+<body data-ch="16">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 16, lezione 16</p>
+  <h1>Dal calcolo classico ai circuiti quantistici</h1>
+  <p class="lead">Partiamo dalle porte logiche che conosci, togliamo loro la possibilità di dimenticare, e arriviamo ai circuiti quantistici. Alla fine avremo una macchina che calcola su tutti gli ingressi insieme, e una sola riga da leggere.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>costruire qualunque funzione con due soli tipi di porta, NAND e COPY;</li>
+    <li>rendere reversibile qualunque calcolo, e dire perché con i qubit è obbligatorio;</li>
+    <li>spiegare P, NP, BPP e BQP, separando ciò che è dimostrato da ciò che si crede;</li>
+    <li>leggere un circuito quantistico e calcolarne l’uscita;</li>
+    <li>dire che cosa si legge davvero dopo un calcolo in sovrapposizione.</li>
+  </ul>
+</section>
+
+<section id="calcolo">
+<h2>Un calcolo è una scatola</h2>
+<p>Dai a una macchina due numeri e ti restituisce la somma. Le dai una foto e ti dice se c’è un gatto. Tolto il contorno, in tutti e due i casi è entrata una stringa di <span class="gl" data-g="bit">bit</span> e ne è uscita un’altra. Un calcolo è una funzione da stringhe a stringhe.</p>
+<p>Per ragionare su che cosa si può calcolare, e a che prezzo, serve un modello della macchina. Il più noto è la <strong>macchina di Turing</strong> (<i>Turing machine</i>): un nastro, una testina, un elenco di regole. A noi conviene un modello altrettanto potente e più vicino all’hardware, il <strong>modello a circuiti</strong> (<i>circuit model</i>): fili che portano bit, porte che li trasformano.</p>
+<figure class="fig"><svg viewBox="0 0 680 236" role="img" aria-label="Una scatola f con n fili di ingresso, da a zero ad a n meno uno, e l fili di uscita, da b zero a b l meno uno">
+<g class="sk"><rect class="i" x="262" y="18" width="136" height="180"/><path class="b" d="M136 42H262M136 78H262M136 114H262M136 178H262"/><path class="b arr" d="M398 62H520"/><path class="b arr" d="M398 158H520"/></g>
+<text class="m c" x="330" y="118" style="font-size:32px"><tspan class="mi" style="font-size:32px">f</tspan></text>
+<text class="m e" x="126" y="48"><tspan class="mi">a</tspan>₀</text><text class="m e" x="126" y="84"><tspan class="mi">a</tspan>₁</text><text class="m e" x="126" y="120"><tspan class="mi">a</tspan>₂</text><text class="m c" x="196" y="152">⋮</text><text class="m e" x="126" y="184"><tspan class="mi">a</tspan><tspan dy="5" style="font-size:14px"><tspan class="mi" style="font-size:14px">n</tspan>−1</tspan></text>
+<text class="m" x="532" y="68"><tspan class="mi">b</tspan>₀</text><text class="m c" x="456" y="116">⋮</text><text class="m" x="532" y="164"><tspan class="mi">b</tspan><tspan dy="5" style="font-size:14px"><tspan class="mi" style="font-size:14px">l</tspan>−1</tspan></text>
+<text class="t c" x="196" y="224">entrano <tspan class="mi" style="font-size:17px">n</tspan> bit</text><text class="t c" x="456" y="224">escono <tspan class="mi" style="font-size:17px">l</tspan> bit</text></svg>
+<figcaption>Il computer classico come scatola. Dentro ci sono solo fili e porte. Ogni filo porta un valore, 0 oppure 1.</figcaption></figure>
+<p>In simboli si scrive $f:\{0,1\}^n\to\{0,1\}^l$. La scritta $\{0,1\}^n$ indica l’insieme delle stringhe di $n$ bit, e la freccia dice che cosa entra e che cosa esce. I bit di ingresso $a_k$ si leggono anche tutti insieme, come un numero.</p>
+
+<figure class="fx" data-name="Dai bit al numero">
+<div class="fx-tex">\sy{x}{x}=\sy{s}{\sum_{k=0}^{n-1}}\sy{p}{2^k}\,\sy{a}{a_k},\qquad \sy{r}{0\le x\le2^n-1}</div>
+<figcaption>“Ogni bit acceso aggiunge la sua potenza di due.”</figcaption>
+<dl>
+<dt data-k="x">$x$</dt><dd>il numero scritto dalla stringa: la stessa informazione dei bit, in un simbolo solo</dd>
+<dt data-k="s">$\sum_{k=0}^{n-1}$</dt><dd>somma su tutte le posizioni, da $k=0$ (l’ultima cifra a destra) a $k=n-1$ (la prima a sinistra)</dd>
+<dt data-k="p">$2^k$</dt><dd>quanto pesa la posizione $k$: 1, 2, 4, 8…</dd>
+<dt data-k="a">$a_k$</dt><dd>il bit in posizione $k$, che vale 0 o 1</dd>
+<dt data-k="r">$2^n-1$</dt><dd>il numero più grande che si scrive con $n$ bit, tutti accesi. In tutto le stringhe sono $2^n$</dd>
+</dl></figure>
+<div class="example"><span class="lab">Esempio</span>
+<p>La stringa 1100101 ha $n=7$ bit. Da destra: $1\cdot1+0\cdot2+1\cdot4+0\cdot8+0\cdot16+1\cdot32+1\cdot64=101$. Useremo spesso questo doppio nome, stringa e numero.</p></div>
+</section>
+
+<section id="porte">
+<h2>Le porte logiche sono piccole formule</h2>
+<p>I mattoni di un circuito guardano uno o due bit per volta. Siccome i bit sono numeri, ogni porta è anche una piccola formula aritmetica. È una traduzione che tornerà utile quando i bit diventeranno etichette di stati quantistici.</p>
+<div class="table"><table>
+<thead><tr><th>Porta</th><th>Che cosa fa</th><th>Simbolo</th><th>In aritmetica</th></tr></thead>
+<tbody>
+<tr><td>NOT</td><td>inverte</td><td>$\bar a$</td><td>$1-a=1\oplus a$</td></tr>
+<tr><td>AND</td><td>1 se sono 1 tutti e due</td><td>$a\wedge b$</td><td>$a\,b$</td></tr>
+<tr><td>OR</td><td>1 se almeno uno è 1</td><td>$a\vee b$</td><td>$a+b-a\,b$</td></tr>
+<tr><td><span class="gl" data-g="xor">XOR</span></td><td>1 se sono diversi</td><td>$a\oplus b$</td><td>$a+b-2\,a\,b$</td></tr>
+<tr><td><span class="gl" data-g="nand">NAND</span></td><td>AND, poi NOT</td><td>$\overline{a\wedge b}$</td><td>$1-a\,b$</td></tr>
+<tr><td>NOR</td><td>OR, poi NOT</td><td>$\overline{a\vee b}$</td><td>$1-a-b+a\,b$</td></tr>
+<tr><td>COPY</td><td>un filo diventa due</td><td>$a\to(a,a)$</td><td></td></tr>
+</tbody></table></div>
+<p>Il simbolo $\oplus$ è la somma in binario senza riporto: $1\oplus1=0$. L’abbiamo già usato nel <a href="12-qkd.html#cifrare">capitolo 12</a> per cifrare un messaggio. La COPY (<i>fan-out</i>) in un chip è un semplice filo che si biforca, tanto che di solito nessuno la nomina. Qui la contiamo come una porta, perché con i qubit <a href="12-qkd.html#copiare">copiare è vietato</a>.</p>
+<div class="bench" data-w="c16-porte" id="p-porte">
+<h3>Sei porte sugli stessi due bit</h3>
+<p>Scegli $a$ e $b$. Sotto ogni porta c’è la sua formula con i numeri dentro.</p>
+<ol class="try">
+<li>Metti $a=b=1$. OR e XOR danno risposte diverse: è l’unico caso in cui succede, ed è lì che la formula di XOR toglie $2ab$ invece di $ab$.</li>
+<li>Metti $a=b$, prima 0 e poi 1, e confronta NOT e NAND: con due ingressi uguali la NAND è un NOT.</li>
+</ol></div>
+</section>
+
+<section id="nand">
+<h2>NAND e COPY bastano per tutto</h2>
+<p>Quante porte diverse devi saper fabbricare per costruire qualunque circuito? La risposta sorprende la prima volta che la si sente: due.</p>
+<div class="key">Ogni funzione $f:\{0,1\}^n\to\{0,1\}^l$ si realizza con sole porte NAND e COPY.</div>
+<p>Un insieme di porte con questa proprietà si dice <strong><span class="gl" data-g="universale">universale</span></strong> (<i>universal</i>). Cominciamo dai pezzi piccoli.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 222" role="img" aria-label="NOT è una NAND con i due ingressi uniti; AND è una NAND seguita da un NOT; OR è una NAND che riceve i due ingressi già negati">
+<g class="sk">
+<path class="i" d="M44 106H100M100 106V95H136M100 106V117H136M194 106H246"/><path class="i" d="M136 84H160a24 22 0 0 1 0 44H136z"/><circle class="i" cx="189" cy="106" r="5"/><circle class="fi" cx="100" cy="106" r="4"/>
+<path class="i" d="M326 95H376M326 117H376M434 106H458M458 106V95H490M458 106V117H490M548 106H596"/><path class="i" d="M376 84H400a24 22 0 0 1 0 44H376zM490 84H514a24 22 0 0 1 0 44H490z"/><circle class="i" cx="429" cy="106" r="5"/><circle class="i" cx="543" cy="106" r="5"/><circle class="fi" cx="458" cy="106" r="4"/>
+<path class="i" d="M698 62H716M716 62V51H738M716 62V73H738M698 150H716M716 150V139H738M716 150V161H738M796 62H818V95H838M796 150H818V117H838M896 106H940"/><path class="i" d="M738 40H762a24 22 0 0 1 0 44H738zM738 128H762a24 22 0 0 1 0 44H738zM838 84H862a24 22 0 0 1 0 44H838z"/><circle class="i" cx="791" cy="62" r="5"/><circle class="i" cx="791" cy="150" r="5"/><circle class="i" cx="891" cy="106" r="5"/><circle class="fi" cx="716" cy="62" r="4"/><circle class="fi" cx="716" cy="150" r="4"/>
+</g>
+<text class="h" x="28" y="30">NOT</text><text class="m" x="26" y="112"><tspan class="mi">a</tspan></text><text class="m c" x="228" y="96"><tspan class="mi" style="text-decoration:overline">a</tspan></text>
+<text class="h" x="308" y="30">AND</text><text class="m" x="308" y="100"><tspan class="mi">a</tspan></text><text class="m" x="308" y="124"><tspan class="mi">b</tspan></text><text class="m c" x="580" y="94"><tspan class="mi">a</tspan> ∧ <tspan class="mi">b</tspan></text>
+<text class="h" x="680" y="24">OR</text><text class="m" x="680" y="68"><tspan class="mi">a</tspan></text><text class="m" x="680" y="156"><tspan class="mi">b</tspan></text><text class="m c" x="928" y="92"><tspan class="mi">a</tspan> ∨ <tspan class="mi">b</tspan></text>
+<text class="t" x="28" y="206">1 NAND e 1 COPY</text><text class="t" x="308" y="206">2 NAND e 1 COPY</text><text class="t" x="680" y="206">3 NAND e 2 COPY</text></svg>
+<figcaption>I tre mattoni classici fatti con uno solo. Il pallino pieno è una COPY, il cerchietto vuoto all’uscita di ogni porta è la negazione.</figcaption></figure>
+<p>I conti sono brevi. $\text{NAND}(a,a)=1-a\cdot a=1-a=\bar a$, perché un numero che vale 0 o 1 è uguale al suo quadrato. L’AND è una NAND negata. Per l’OR c’è la regola di De Morgan: dire “almeno uno è 1” è come dire “non è vero che sono tutti e due 0”, cioè $a\vee b=\overline{\bar a\wedge\bar b}=\text{NAND}(\bar a,\bar b)$.</p>
+
+<div class="bench" data-w="c16-nand" id="p-nand">
+<h3>Costruisci con sole NAND</h3>
+<p>Tocca un ingresso o l’uscita di una porta per prendere un filo, poi tocca un piedino a sinistra di una NAND per collegarlo. Toccando un piedino senza filo in mano lo stacchi. L’ultima porta dà il risultato, e la tabella controlla tutti gli ingressi insieme.</p>
+<ol class="try">
+<li>Comincia dal NOT: un ingresso, una porta, due piedini.</li>
+<li>Rifai AND e OR senza guardare il disegno.</li>
+<li>Prova lo XOR con quattro NAND. Un indizio: la prima porta riceve $a$ e $b$, e la sua uscita serve a tutte e due quelle centrali.</li>
+</ol></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel quaderno di Matteo si legge $\text{AND}(a,b)=\text{NOT}[\text{NAND}(0,b)]$. Con uno 0 fisso la NAND dà sempre 1 e il risultato sarebbe sempre 0. È una $a$ copiata male. Negli appunti di Mattia si trova la forma giusta, con $\text{NAND}(a,b)$ dentro la parentesi.</p></div>
+
+<h3>Dalla tabella al circuito</h3>
+<p>Resta il passo grande: una funzione qualsiasi, magari senza nessuna formula che la descriva. Di lei hai solo la tabella di verità. Ma la tabella, letta nel modo giusto, è già un circuito.</p>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Pensa alla porta di una festa con la lista degli invitati. Per ogni riga in cui $f$ vale 1 metti un “buttafuori” che riconosce quell’ingresso e nessun altro. Se qualcuno dei buttafuori alza la mano, la risposta è 1.</p></div>
+<p>Un buttafuori di questo tipo si chiama <span class="gl" data-g="mintermine">mintermine</span> (<i>minterm</i>). È un AND di tutti i bit, dove quelli che devono valere 0 vengono prima negati.</p>
+<figure class="fig"><svg viewBox="0 0 680 270" role="img" aria-label="Il mintermine che riconosce la stringa 1100101: un AND a sette ingressi con un NOT davanti ai tre bit che devono valere zero">
+<g class="sk"><path class="i" d="M38 20h44v36h-44zM118 20h44v36h-44zM198 20h44v36h-44zM278 20h44v36h-44zM358 20h44v36h-44zM438 20h44v36h-44zM518 20h44v36h-44z"/><path class="b" d="M60 56V140M140 56V140M380 56V140M540 56V140"/><path class="r" d="M220 56V122M300 56V122M460 56V122"/><circle class="r" cx="220" cy="131" r="8"/><circle class="r" cx="300" cy="131" r="8"/><circle class="r" cx="460" cy="131" r="8"/><path class="i" d="M36 140H564V160q-70 52 -264 52q-194 0 -264 -52z"/><path class="b arr" d="M300 212V248"/></g>
+<text class="m c" x="60" y="45">1</text><text class="m c" x="140" y="45">1</text><text class="m c" x="220" y="45">0</text><text class="m c" x="300" y="45">0</text><text class="m c" x="380" y="45">1</text><text class="m c" x="460" y="45">0</text><text class="m c" x="540" y="45">1</text>
+<text class="m" x="68" y="98"><tspan class="mi">a</tspan>₆</text><text class="m" x="148" y="98"><tspan class="mi">a</tspan>₅</text><text class="m" x="228" y="98"><tspan class="mi">a</tspan>₄</text><text class="m" x="308" y="98"><tspan class="mi">a</tspan>₃</text><text class="m" x="388" y="98"><tspan class="mi">a</tspan>₂</text><text class="m" x="468" y="98"><tspan class="mi">a</tspan>₁</text><text class="m" x="548" y="98"><tspan class="mi">a</tspan>₀</text>
+<text class="h c" x="300" y="182">AND</text><text class="m" x="316" y="250">1</text><text class="t" x="584" y="136">cerchietto:</text><text class="t" x="584" y="156">un NOT</text><text class="t" x="344" y="248">solo se la stringa è 1100101, cioè 101</text></svg>
+<figcaption>L’esempio della lezione. I bit che devono valere 0 passano prima da un NOT: così l’AND riceve sette 1 soltanto quando l’ingresso è quello giusto.</figcaption></figure>
+<p>Un OR raccoglie poi le risposte di tutti.</p>
+
+<figure class="fx" data-name="Una funzione come OR di mintermini">
+<div class="fx-tex">\sy{f}{f(x)}=\sy{g}{g_{(1)}(x)}\sy{o}{\vee}\,g_{(2)}(x)\vee\dots\vee\sy{K}{g_{(K)}(x)},\qquad \sy{d}{g_{(k)}(x)=1\iff x=\tilde x_k}</div>
+<figcaption>“La funzione vale 1 se l’ingresso è uno di quelli in lista.”</figcaption>
+<dl>
+<dt data-k="f">$f(x)$</dt><dd>una funzione con un solo bit di uscita</dd>
+<dt data-k="g">$g_{(1)}$</dt><dd>il primo mintermine: riconosce un solo ingresso, $\tilde x_1$</dd>
+<dt data-k="o">$\vee$</dt><dd>OR: basta che uno dei pezzi valga 1</dd>
+<dt data-k="K">$g_{(K)}$</dt><dd>l’ultimo. $K$ è il numero di righe della tabella in cui $f$ vale 1</dd>
+<dt data-k="d">$\tilde x_k$</dt><dd>il $k$-esimo ingresso della lista. Il segno $\iff$ si legge “se e solo se”</dd>
+</dl></figure>
+
+<div class="bench" data-w="c16-tabella" id="p-tabella">
+<h3>Dalla tabella di verità al circuito</h3>
+<p>Tocca un valore nella colonna $f$ per cambiarlo, oppure una stringa per metterla in ingresso. Il circuito si costruisce da solo: un AND per ogni 1 della colonna, con un cerchietto dove il bit va negato.</p>
+<ol class="try">
+<li>Parti da “solo 101”: un unico AND, che riconosce il numero 5.</li>
+<li>Passa a “parità” e scorri gli ingressi. Si accende al massimo un AND per volta: due buttafuori non riconoscono mai la stessa stringa.</li>
+<li>Guarda il conto delle NAND. Con la parità sono 28, mentre due XOR in fila ne usano 8. La ricetta funziona sempre, ma non cerca la strada più corta.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: NAND e COPY sono universali</summary>
+<p><strong>L’idea.</strong> Si smonta il problema in pezzi sempre più piccoli: una uscita alla volta, una riga della tabella alla volta, un AND alla volta. L’ultimo pezzo è una NAND.</p>
+<ol class="steps">
+<li>$$f(x)=\bigl(f_1(x),\dots,f_l(x)\bigr),\qquad f_j:\{0,1\}^n\to\{0,1\}$$ una funzione con $l$ bit di uscita è un elenco di $l$ funzioni con un bit solo. Con la COPY si dà a ciascuna la sua copia dell’ingresso, quindi basta saper costruire una $f_j$</li>
+<li>$$f_j(x)=g_{(1)}(x)\vee\dots\vee g_{(K)}(x)$$ $\tilde x_1,\dots,\tilde x_K$ sono gli ingressi in cui $f_j$ vale 1. Se $x$ è in lista, un mintermine vale 1 e l’OR dà 1. Se non c’è, sono tutti 0 e l’OR dà 0. Se la lista è vuota la funzione è la costante $0=a\wedge\bar a$</li>
+<li>$$g_{(1)}(x)=a_6\wedge a_5\wedge\bar a_4\wedge\bar a_3\wedge a_2\wedge\bar a_1\wedge a_0$$ ogni mintermine è un AND di tutti i bit, negati dove la stringa ha uno 0. Qui $\tilde x_1=1100101$</li>
+<li>$$a\wedge b\wedge c=(a\wedge b)\wedge c,\qquad a\vee b\vee c=(a\vee b)\vee c$$ AND e OR con molti ingressi sono catene di porte a due ingressi</li>
+<li>$$\bar a=\text{NAND}(a,a),\quad a\wedge b=\overline{\text{NAND}(a,b)},\quad a\vee b=\text{NAND}(\bar a,\bar b)$$ e queste tre si fanno con NAND e COPY, come nel disegno in alto. $\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> Con $x=1100100$ (il numero 100) i fattori del passo 3 sono $1,1,1,1,1,1,0$: basta l’ultimo a spegnere tutto, e $g_{(1)}(100)=0$.</p>
+</details>
+<details class="proof"><summary>Approfondimento: universale non vuol dire economico</summary>
+<p><strong>L’idea.</strong> Le funzioni sono tantissime, i circuiti piccoli sono pochi. Quindi quasi tutte le funzioni hanno bisogno di circuiti enormi. È un argomento di conteggio dovuto a Claude Shannon.</p>
+<ol class="steps">
+<li>$$\#\{f:\{0,1\}^n\to\{0,1\}\}=2^{2^n}$$ la tabella ha $2^n$ righe, e in ognuna si sceglie 0 o 1. Per $n=1,2,3,4$ le funzioni sono 4, 16, 256, 65536</li>
+<li>$$\#\{\text{circuiti con }G\text{ NAND}\}\le(n+G+2)^{2G}$$ ogni NAND ha due piedini, e ogni piedino si collega a uno degli $n$ ingressi, a una delle $G$ porte o a una costante 0 o 1</li>
+<li>$$(n+G+2)^{2G}\ge2^{2^n}\ \Rightarrow\ 2G\log_2(n+G+2)\ge2^n$$ per realizzarle tutte servono almeno tanti circuiti quante funzioni</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per $n=20$ esistono funzioni che richiedono almeno 34 754 NAND, per $n=40$ almeno 16 miliardi. Le funzioni che ci interessano, come somme e prodotti, sono eccezioni fortunate: hanno una struttura, e la struttura fa risparmiare porte.</p>
+</details>
+</section>
+
+<section id="reversibile">
+<h2>Tornare indietro</h2>
+<p>Una NAND ha dato 1. Quali erano i suoi ingressi? Potevano essere 00, 01 oppure 10: non c’è modo di saperlo. Due bit sono entrati, uno è uscito, e una parte dell’informazione è sparita. Una porta così si dice <strong>irreversibile</strong>.</p>
+<div class="bench" data-w="c16-mappa" id="p-mappa">
+<h3>Da dove vengo?</h3>
+<p>Ogni freccia porta un ingresso nella sua uscita. Tocca un’uscita per vedere tutti gli ingressi da cui potrebbe venire.</p>
+<ol class="try">
+<li>Con la NAND tocca l’uscita 1: tre ingressi possibili. In media si perdono 1,19 bit su 2 (con i quattro ingressi equiprobabili).</li>
+<li>Passa al CNOT, che ribalta il secondo bit se il primo è 1. Nessuna freccia si scontra con un’altra e non si perde niente. Rispetto allo XOR è bastato conservare il primo bit.</li>
+<li>Guarda Toffoli e Fredkin: otto ingressi, otto uscite, solo rimescolate.</li>
+</ol></div>
+<p>Una porta è <strong><span class="gl" data-g="reversibile">reversibile</span></strong> (<i>reversible</i>) se dall’uscita si risale sempre all’ingresso. Vuol dire che stringhe diverse danno uscite diverse. In particolare i fili che escono devono essere almeno quanti quelli che entrano.</p>
+<h3>Perché ci interessa</h3>
+<p>Il primo motivo è fisico. Cancellare un bit significa portare una memoria, che poteva stare in due stati, sempre nello stesso stato. La memoria diventa più ordinata, e la termodinamica pretende che il disordine finisca da qualche altra parte, sotto forma di calore.</p>
+<figure class="fig"><svg viewBox="0 0 680 232" role="img" aria-label="Una memoria a due buche: prima la pallina può essere a sinistra o a destra, dopo la cancellazione è sempre a sinistra e del calore è uscito">
+<g class="sk"><path class="i" d="M34 54C44 176 96 176 114 108C132 176 184 176 194 54"/><path class="i" d="M446 54C456 176 508 176 526 108C544 176 596 176 606 54"/><circle class="fb" cx="77" cy="142" r="12"/><circle class="b dash" cx="151" cy="142" r="12"/><circle class="fb" cx="489" cy="142" r="12"/><path class="i arr" d="M238 112H400"/><path class="r arr" d="M306 100q-10 -14 0 -26t0 -34"/><path class="r arr" d="M330 100q-10 -14 0 -26t0 -34"/></g>
+<text class="t c" x="114" y="196">0 oppure 1: due casi</text><text class="t c" x="526" y="196">sempre 0: un caso solo</text><text class="h c" x="318" y="140">cancella</text><text class="fr c" x="318" y="26">calore</text><text class="m c" x="77" y="40">0</text><text class="m c" x="151" y="40">1</text><text class="m c" x="489" y="40">0</text><text class="m c" x="563" y="40">1</text></svg>
+<figcaption>Una memoria fatta di due buche. Cancellare vuol dire portare la pallina a sinistra senza sapere dov’era. Dopo, nessuno può più ricostruire il punto di partenza guardando la memoria.</figcaption></figure>
+
+<figure class="fx" data-name="Limite di Landauer">
+<div class="fx-tex">\sy{Q}{Q}\ \sy{ge}{\ge}\ \sy{kT}{k_BT}\,\sy{ln}{\ln2}</div>
+<figcaption>“Dimenticare un bit costa almeno questo calore.”</figcaption>
+<dl>
+<dt data-k="Q">$Q$</dt><dd>calore ceduto all’ambiente quando si cancella un bit che valeva 0 o 1 con uguale probabilità</dd>
+<dt data-k="ge">$\ge$</dt><dd>è un minimo: i dispositivi veri ne spendono molto di più</dd>
+<dt data-k="kT">$k_BT$</dt><dd>energia tipica dell’agitazione termica: $k_B=1{,}38\cdot10^{-23}$ J/K è la costante di Boltzmann, $T$ la temperatura in kelvin</dd>
+<dt data-k="ln">$\ln2$</dt><dd>vale 0,693. Il 2 sono i due stati possibili prima della cancellazione</dd>
+</dl></figure>
+<p>È il <span class="gl" data-g="landauer">principio di Landauer</span>, del 1961. A 300 K il minimo è $2{,}9\cdot10^{-21}$ J, una quantità minuscola, ma misurabile: nel 2012 un esperimento con una sola particella in una doppia buca l’ha confermato. Un calcolo reversibile non cancella niente, e quindi non ha questo costo minimo. Nel 1973 Charles Bennett mostrò che ogni calcolo si può rendere reversibile.</p>
+<p>Il secondo motivo ci riguarda da vicino. Un sistema quantistico isolato evolve con un’<a href="05-unitarie.html#lunghezze">unitaria</a>, e ogni unitaria si può disfare: $\op U^\dagger\op U=\id$. Quindi <mark>una porta quantistica non può dimenticare</mark>. NAND, AND e OR, così come sono, non possono diventare porte quantistiche. Prima bisogna riscriverle in forma reversibile.</p>
+
+<h3>Rendere reversibile qualunque funzione</h3>
+<p>Il rimedio è quello suggerito dal CNOT: non buttare via l’ingresso. Al posto di $f$ si costruisce una funzione più larga, che si porta dietro $x$ e somma il risultato in un secondo <span class="gl" data-g="registro">registro</span>.</p>
+<figure class="fx" data-name="Versione reversibile di una funzione">
+<div class="fx-tex">\sy{F}{\tilde f}(\sy{x}{x},\sy{y}{y})=\bigl(\sy{x2}{x}\,,\ \sy{s}{[\,y+f(x)\,]}\ \sy{m}{\bmod2^l}\bigr),\qquad \sy{z}{\tilde f(x,0)=(x,f(x))}</div>
+<figcaption>“Conserva la domanda, e aggiungi la risposta a un foglio che hai già.”</figcaption>
+<dl>
+<dt data-k="F">$\tilde f$</dt><dd>la versione reversibile: entrano $n+l$ bit e ne escono $n+l$</dd>
+<dt data-k="x">$x$</dt><dd>l’ingresso di $f$, su $n$ bit</dd>
+<dt data-k="y">$y$</dt><dd>il registro della risposta, su $l$ bit. Di solito parte da 0</dd>
+<dt data-k="x2">$x$</dt><dd>l’ingresso esce intatto: è questo che rende possibile il ritorno</dd>
+<dt data-k="s">$y+f(x)$</dt><dd>la risposta si somma a ciò che c’era, senza cancellarlo</dd>
+<dt data-k="m">$\bmod2^l$</dt><dd>come un contachilometri con $l$ cifre binarie: arrivato in fondo riparte da zero</dd>
+<dt data-k="z">$\tilde f(x,0)$</dt><dd>con il registro a zero si legge direttamente $f(x)$</dd>
+</dl></figure>
+<div class="aula"><span class="lab">In aula</span>
+<p>Mattia annota la frase chiave con un “per ogni”: per <em>ogni</em> funzione irreversibile se ne può costruire una reversibile. Matteo aggiunge la conseguenza: si possono costruire computer classici del tutto reversibili.</p></div>
+<details class="proof"><summary>Dimostrazione: quella funzione è sempre invertibile</summary>
+<p><strong>L’idea.</strong> Chi riceve l’uscita vede $x$. Conoscendo $x$ può ricalcolare $f(x)$ per conto suo e sottrarlo.</p>
+<ol class="steps">
+<li>$$\tilde f(x,y)=(x,z),\qquad z=[\,y+f(x)\,]\bmod2^l$$ chiamiamo $z$ il secondo registro in uscita</li>
+<li>$$[\,z-f(x)\,]\bmod2^l=[\,y+f(x)-f(x)\,]\bmod2^l=y$$ $x$ si legge nell’uscita, quindi $f(x)$ si può ricalcolare. Sommare e poi sottrarre lo stesso numero, sul contachilometri, riporta al punto di partenza</li>
+<li>$$\tilde f^{-1}(x,z)=\bigl(x,\ [\,z-f(x)\,]\bmod2^l\bigr)$$ l’inversa esiste e ha questa formula. Non importa se $f$ era invertibile oppure no. $\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> $f$ conta gli 1 di una stringa di 3 bit, con $l=2$. Per $x=111$ e $y=2$ esce $z=(2+3)\bmod4=1$. Al ritorno: $(1-3)\bmod4=2$, che è la $y$ di partenza.</p>
+<p><strong>Una variante.</strong> Nei libri, e da qui in poi anche in questi appunti, al posto della somma modulo $2^l$ si usa lo XOR bit per bit: $(x,y)\to(x,\,y\oplus f(x))$. Per $l=1$ sono la stessa cosa. Lo XOR ha una comodità in più: ripetuto due volte si annulla, quindi la porta è l’inversa di se stessa.</p>
+</details>
+
+<h3>La porta di Toffoli</h3>
+<p>Applica la ricetta all’AND: $x$ sono i due bit $a,b$, il registro è un terzo bit $c$. Quello che esce è la <strong><span class="gl" data-g="toffoli">porta di Toffoli</span></strong> (<i>controlled-controlled-NOT</i>, CCNOT).</p>
+<figure class="fx" data-name="Porta di Toffoli">
+<div class="fx-tex">\sy{T}{\text{CCNOT}}:(\sy{ab}{a,b},\sy{c}{c})\ \to\ (a,b,\ c\sy{x}{\oplus}\sy{p}{a\,b})</div>
+<figcaption>“Se i primi due bit valgono 1, ribalta il terzo.”</figcaption>
+<dl>
+<dt data-k="T">CCNOT</dt><dd><i>control-control-NOT</i>: un NOT con due interruttori di sicurezza</dd>
+<dt data-k="ab">$a,b$</dt><dd>i due controlli. Escono sempre uguali a come sono entrati</dd>
+<dt data-k="c">$c$</dt><dd>il bersaglio</dd>
+<dt data-k="x">$\oplus$</dt><dd>somma senza riporto: aggiungere 1 significa ribaltare, aggiungere 0 lasciare com’è</dd>
+<dt data-k="p">$a\,b$</dt><dd>l’AND dei controlli: vale 1 solo se sono 1 tutti e due</dd>
+</dl></figure>
+<figure class="fig"><svg viewBox="0 0 680 214" role="img" aria-label="Simboli delle porte di Toffoli e di Fredkin: due controlli e un NOT la prima, un controllo e uno scambio la seconda">
+<g class="sk"><path class="i" d="M56 58H226M56 108H226M56 158H226M140 58V172"/><circle class="fi" cx="140" cy="58" r="6"/><circle class="fi" cx="140" cy="108" r="6"/><circle class="i" cx="140" cy="158" r="14"/><path class="i" d="M366 58H526M366 108H526M366 158H526M446 58V158M438 100l16 16M454 100l-16 16M438 150l16 16M454 150l-16 16"/><circle class="fi" cx="446" cy="58" r="6"/></g>
+<text class="h c" x="140" y="26">Toffoli</text><text class="m e" x="46" y="64"><tspan class="mi">a</tspan></text><text class="m e" x="46" y="114"><tspan class="mi">b</tspan></text><text class="m e" x="46" y="164"><tspan class="mi">c</tspan></text><text class="m" x="236" y="64"><tspan class="mi">a</tspan></text><text class="m" x="236" y="114"><tspan class="mi">b</tspan></text><text class="m" x="236" y="164"><tspan class="mi">c</tspan> ⊕ <tspan class="mi">ab</tspan></text>
+<text class="h c" x="446" y="26">Fredkin</text><text class="m e" x="356" y="64"><tspan class="mi">c</tspan></text><text class="m e" x="356" y="114"><tspan class="mi">x</tspan></text><text class="m e" x="356" y="164"><tspan class="mi">y</tspan></text><text class="m" x="538" y="64"><tspan class="mi">c</tspan></text><text class="t" x="538" y="113"><tspan class="mi" style="font-size:18px">x</tspan> e <tspan class="mi" style="font-size:18px">y</tspan> scambiati</text><text class="t" x="538" y="163">se <tspan class="mi" style="font-size:18px">c</tspan> = 1</text>
+<text class="t c" x="140" y="204">pallino: controllo. ⊕: ribalta</text><text class="t c" x="446" y="204">croci: scambio</text></svg>
+<figcaption>Gli stessi simboli serviranno per i circuiti quantistici. La linea verticale collega i fili che partecipano alla porta.</figcaption></figure>
+<p>Fissando qualche ingresso la Toffoli diventa le due porte universali di prima:</p>
+$$\text{CCNOT}(a,b,1)=(a,b,\,1\oplus ab)\ \text{: NAND},\qquad\text{CCNOT}(1,a,0)=(1,a,a)\ \text{: COPY}.$$
+<div class="key">Per il calcolo classico reversibile basta una sola porta, la Toffoli, più qualche bit ausiliario fissato a 0 o a 1.</div>
+<p>Non è l’unica. La porta di <span class="gl" data-g="fredkin">Fredkin</span> (non vista a lezione) scambia due bit se il controllo vale 1. Anche lei è universale, e in più conserva il numero di 1: entra un certo numero di bit accesi e ne esce lo stesso numero, come palline che cambiano solo corsia.</p>
+<div class="bench" data-w="c16-toffoli" id="p-toffoli">
+<h3>Avanti e indietro</h3>
+<p>I gettoni sono i bit sui fili, prima e dopo ogni porta. “Avanti” e “Indietro” spostano il momento in cui ti trovi. Tocca un gettone qualunque per ribaltarlo: tutti gli altri si ricalcolano, anche quelli del passato.</p>
+<ol class="try">
+<li>Vai avanti, cambia un bit in uscita, torna indietro. Esiste sempre un ingresso che dà quell’uscita, ed è uno solo.</li>
+<li>Premi NAND e cambia $a$ e $b$ in ingresso: il terzo filo segue la tabella della NAND.</li>
+<li>Con Fredkin guarda il conto degli 1: prima e dopo è uguale. Con Toffoli no.</li>
+<li>Nel circuito “AND di tre bit” il quarto filo si sporca e poi torna pulito. Il prossimo paragrafo spiega perché conviene farlo.</li>
+</ol></div>
+<h3>Pulire il banco</h3>
+<p>Un calcolo reversibile lungo riempie i fili di lavoro di risultati parziali: sono gli scarti (<i>garbage</i>). Cancellarli sarebbe irreversibile. Bennett trovò il modo di farli sparire senza cancellare: si copia il risultato, poi si esegue il calcolo al contrario.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 266" role="img" aria-label="Tre registri: si calcola f, si copia il risultato con un CNOT, si esegue il calcolo al contrario e gli scarti tornano a zero">
+<g class="sk"><path class="i" d="M106 60H236M326 60H660M750 60H900M106 120H236M326 120H660M750 120H900M106 180H900"/><rect class="b" x="236" y="36" width="90" height="108"/><rect class="b" x="660" y="36" width="90" height="108"/><path class="g" d="M492 120V194"/><circle class="fg" cx="492" cy="120" r="6"/><circle class="g" cx="492" cy="180" r="14"/><path class="i2 dash" d="M168 30V206M410 30V206M574 30V206M828 30V206"/></g>
+<text class="t e" x="96" y="65">ingresso</text><text class="t e" x="96" y="125">lavoro</text><text class="t e" x="96" y="185">risultato</text>
+<text class="h c fb" x="281" y="96">calcola</text><text class="h c fb" x="705" y="86">calcola al</text><text class="h c fb" x="705" y="106">contrario</text><text class="h c fg" x="492" y="100">copia</text>
+<text class="m c" x="168" y="234">(<tspan class="mi">x</tspan>, 0, 0)</text><text class="m c" x="410" y="234">(<tspan class="mi">x</tspan>, <tspan class="mi">f</tspan> e scarti, 0)</text><text class="m c" x="592" y="234">(<tspan class="mi">x</tspan>, <tspan class="mi">f</tspan> e scarti, <tspan class="mi">f</tspan> )</text><text class="m c" x="828" y="234">(<tspan class="mi">x</tspan>, 0, <tspan class="mi">f</tspan> )</text></svg>
+<figcaption>Calcola, copia, disfa. Alla fine restano solo la domanda e la risposta, e i fili di lavoro sono di nuovo a zero, pronti per il prossimo calcolo. Costa il doppio delle porte, più le copie.</figcaption></figure>
+<p>In un computer classico è una questione di ordine. In uno quantistico è vitale: gli scarti restano <a href="06-entanglement.html#entanglement">entangled</a> con il risultato e distruggono l’interferenza. Lo vedrai succedere nell’ultimo pannello.</p>
+<details class="proof"><summary>Approfondimento: perché servono tre bit</summary>
+<p><strong>L’idea.</strong> Con due soli bit le porte reversibili sono poche, e sanno fare soltanto XOR e NOT. Con quei due non si ottiene mai un AND.</p>
+<ol class="steps">
+<li>$$4!=24$$ una porta reversibile su due bit è un modo di riordinare le quattro stringhe 00, 01, 10, 11</li>
+<li>$$(a,b)\to(m_{11}a\oplus m_{12}b\oplus u,\ \ m_{21}a\oplus m_{22}b\oplus v)$$ questa è la forma delle porte fatte di soli XOR e NOT, dette affini. Le scelte dei quattro bit $m$ che danno una porta invertibile sono 6, quelle di $u$ e $v$ sono 4: in tutto $6\cdot4=24$, e sono tutte diverse</li>
+<li>Sono 24 in un caso e 24 nell’altro, quindi sono le stesse: ogni porta reversibile a due bit è affine. Mettendone molte in fila si ottengono ancora funzioni affini, anche con bit ausiliari</li>
+<li>$$g(0,0)\oplus g(0,1)\oplus g(1,0)\oplus g(1,1)=0\quad\text{se }g=ma\oplus m'b\oplus u$$ si sommano i valori di $g$ sui quattro ingressi: ogni termine compare un numero pari di volte e sparisce</li>
+<li>$$0\oplus0\oplus0\oplus1=1\quad\text{per l’AND}$$ l’AND non passa la prova, quindi non è affine. $\blacksquare$</li>
+</ol>
+<p>Nel mondo quantistico questo ostacolo cade: bastano porte a due qubit, perché esiste la “mezza porta” $\sqrt{\op X}$, che nel mondo dei bit non c’è. Lo trovi nel <a href="17-porte.html#due-controlli">capitolo 17</a>.</p>
+</details>
+<div class="quiz"><p class="q">Una porta ha tre fili in ingresso e due in uscita. Può essere reversibile?</p>
+<ul>
+<li>Sì, se le due uscite sono scelte bene<span class="why">Le stringhe in ingresso sono 8, quelle in uscita 4. Almeno due ingressi finiscono nella stessa uscita, qualunque sia la porta.</span></li>
+<li data-ok>No, mai<span class="why">Otto ingressi in quattro uscite: qualcuno deve scontrarsi, e da lì non si torna indietro.</span></li>
+<li>Sì, se uno dei tre ingressi è fissato<span class="why">Allora gli ingressi liberi sono due, ed è un’altra porta. Con tre ingressi liberi non si può.</span></li>
+</ul></div>
+</section>
+
+<section id="complessita">
+<h2>Facile e difficile: contare le porte</h2>
+<p>Che cosa vuol dire che un problema è difficile? Cronometrare non basta, perché il tempo dipende dalla macchina. Si conta invece quante porte servono, e soprattutto <em>come cresce</em> quel numero quando l’ingresso si allunga. Negli appunti di Mattia la parola è “scaling”: numero di NAND in funzione del numero di ingressi.</p>
+<p>Chiama $n$ il numero di bit dell’ingresso. Per sommare due numeri di $n$ bit in colonna servono 9 NAND per cifra, quindi circa $9n$: con 64 bit sono 576. Si scrive $O(n)$ e si legge “dell’ordine di $n$”: per ingressi lunghi, al massimo una costante per $n$. La costante si ignora di proposito, perché una macchina migliore cambia la costante ma non il modo di crescere. A ogni $n$ corrisponde un circuito diverso, $C_n$, e si chiede che a disegnarli tutti sia un unico algoritmo veloce: altrimenti la fatica potrebbe nascondersi nel progetto.</p>
+<div class="table"><table>
+<thead><tr><th>Problema, con numeri di $n$ bit</th><th>Porte</th><th>Se $n$ raddoppia</th></tr></thead>
+<tbody>
+<tr><td>Somma</td><td>$O(n)$</td><td>raddoppiano</td></tr>
+<tr><td>Moltiplicazione</td><td>$O(n\log n\,\log\log n)$</td><td>poco più che raddoppiano</td></tr>
+<tr><td>Fattorizzazione, miglior algoritmo classico noto</td><td>$\exp\bigl[O(n^{1/3}\log^{2/3}n)\bigr]$</td><td>da 1024 a 2048 bit, per un miliardo</td></tr>
+</tbody></table></div>
+<p>Un costo che cresce come un polinomio, per esempio $n$, $n^2$ o $n^3$, si dice <strong>polinomiale</strong>. Se cresce più in fretta di qualunque polinomio è <strong>superpolinomiale</strong>. È la linea di confine tra “facile” e “difficile” nel linguaggio della teoria.</p>
+
+<figure class="fx" data-name="Costo della fattorizzazione classica">
+<div class="fx-tex">\sy{C}{C_n}=\sy{e}{\exp}\bigl[\sy{O}{O}\bigl(\sy{n}{n^{1/3}}\,\sy{l}{\log^{2/3}n}\bigr)\bigr]</div>
+<figcaption>“Cresce più di ogni polinomio, ma meno di $2^n$.”</figcaption>
+<dl>
+<dt data-k="C">$C_n$</dt><dd>numero di porte del circuito che scompone un numero di $n$ bit</dd>
+<dt data-k="e">$\exp$</dt><dd>esponenziale: $\exp[y]=e^y$</dd>
+<dt data-k="O">$O$</dt><dd>“al più dell’ordine di”: nasconde una costante, che qui sta all’esponente</dd>
+<dt data-k="n">$n^{1/3}$</dt><dd>radice cubica. Se fosse $n$ la crescita sarebbe esponenziale piena, se fosse $\log n$ sarebbe polinomiale: siamo in mezzo</dd>
+<dt data-k="l">$\log^{2/3}n$</dt><dd>il logaritmo di $n$, elevato a $\frac23$: una correzione che cresce lentamente</dd>
+</dl></figure>
+
+<div class="bench" data-w="c16-gara" id="p-gara">
+<h3>Gara di crescita</h3>
+<p>In verticale il numero di operazioni, dove ogni tacca vale dieci miliardi di volte la precedente. Le linee tratteggiate orizzontali traducono le operazioni in tempo. Le costanti sono ignorate, quindi contano gli ordini di grandezza.</p>
+<ol class="try">
+<li>Porta $n$ a 2048, la lunghezza di molte chiavi RSA. Moltiplicare richiede meno di un millisecondo, scomporre molte volte l’età dell’universo.</li>
+<li>Passa al supercomputer, un miliardo di volte più veloce. Il numero di operazioni non cambia, si spostano solo le linee del tempo, e a 2048 bit la fattorizzazione resta fuori portata.</li>
+<li>Guarda l’ultima colonna mentre muovi $n$. Per i costi polinomiali il fattore resta quasi fermo, per gli altri cresce insieme a $n$.</li>
+</ol></div>
+<details class="proof"><summary>Approfondimento: perché la somma costa 9 NAND per cifra</summary>
+<p><strong>L’idea.</strong> È la somma in colonna delle elementari. In ogni colonna entrano le due cifre $a,b$ e il riporto $r$, ed escono la cifra della somma $s$ e il nuovo riporto $r'$.</p>
+<figure class="fig"><svg viewBox="0 0 680 176" role="img" aria-label="Quattro sommatori in fila, il riporto passa dall’uno all’altro da destra a sinistra">
+<g class="sk"><path class="i" d="M90 56h88v56h-88zM236 56h88v56h-88zM382 56h88v56h-88zM528 56h88v56h-88z"/><path class="b arr" d="M528 84H474"/><path class="b arr" d="M382 84H328"/><path class="b arr" d="M236 84H182"/><path class="b arr" d="M90 84H40"/><path class="b arr" d="M664 84H620"/><path class="i arr" d="M114 26V52"/><path class="i arr" d="M154 26V52"/><path class="i arr" d="M260 26V52"/><path class="i arr" d="M300 26V52"/><path class="i arr" d="M406 26V52"/><path class="i arr" d="M446 26V52"/><path class="i arr" d="M552 26V52"/><path class="i arr" d="M592 26V52"/><path class="i arr" d="M134 112V144"/><path class="i arr" d="M280 112V144"/><path class="i arr" d="M426 112V144"/><path class="i arr" d="M572 112V144"/></g>
+<text class="c" x="134" y="90">9 NAND</text><text class="c" x="280" y="90">9 NAND</text><text class="c" x="426" y="90">9 NAND</text><text class="c" x="572" y="90">9 NAND</text><text class="m c" x="552" y="20"><tspan class="mi">a</tspan>₀</text><text class="m c" x="592" y="20"><tspan class="mi">b</tspan>₀</text><text class="m c" x="406" y="20"><tspan class="mi">a</tspan>₁</text><text class="m c" x="446" y="20"><tspan class="mi">b</tspan>₁</text><text class="m c" x="260" y="20"><tspan class="mi">a</tspan>₂</text><text class="m c" x="300" y="20"><tspan class="mi">b</tspan>₂</text><text class="m c" x="114" y="20"><tspan class="mi">a</tspan>₃</text><text class="m c" x="154" y="20"><tspan class="mi">b</tspan>₃</text><text class="m c" x="572" y="166"><tspan class="mi">s</tspan>₀</text><text class="m c" x="426" y="166"><tspan class="mi">s</tspan>₁</text><text class="m c" x="280" y="166"><tspan class="mi">s</tspan>₂</text><text class="m c" x="134" y="166"><tspan class="mi">s</tspan>₃</text></svg>
+<figcaption>Un modulo per cifra, collegati dal riporto. Raddoppiare le cifre raddoppia i moduli.</figcaption></figure>
+<ol class="steps">
+<li>$$p=a\oplus b,\qquad t=\overline{ab}$$ lo XOR costa 4 NAND (è quello del pannello), e la prima delle quattro calcola proprio $t$</li>
+<li>$$s=p\oplus r,\qquad u=\overline{p\,r}$$ altre 4 NAND, con lo stesso regalo</li>
+<li>$$r'=ab\vee p\,r=\text{NAND}(t,u)$$ c’è riporto se $a$ e $b$ sono 1, oppure se uno solo lo è e arriva un riporto. È la nona NAND</li>
+</ol>
+<p><strong>Con i numeri.</strong> $a=1$, $b=0$, $r=1$: $p=1$, $t=1$, $s=0$, $u=0$, e il riporto è $r'=\text{NAND}(1,0)$, cioè 1. Infatti $1+0+1=2$, che in binario si scrive 10.</p>
+</details>
+<p>Tre avvertenze. Il $\log\log n$ della moltiplicazione è dell’algoritmo di Schönhage e Strassen (1971); dal 2021 ne esiste uno con $O(n\log n)$. Il costo della fattorizzazione è quello del <em>miglior metodo conosciuto</em>, non un limite dimostrato: nessuno ha provato che non ne esista uno veloce. E la formula dice come cresce il costo, non quanto vale. Per scomporre RSA-250, un numero di 829 bit, nel 2020 sono serviti circa 2700 anni di lavoro di un singolo processore, molto meno di quanto darebbe la curva.</p>
+
+<h3>Trovare e controllare</h3>
+<p>Un sudoku compilato si controlla in un minuto. Compilarlo può richiedere una serata. Molti problemi hanno questa asimmetria: la soluzione è faticosa da trovare e, una volta in mano, facile da verificare. La fattorizzazione è l’esempio perfetto.</p>
+<div class="bench" data-w="c16-fattori" id="p-fattori">
+<h3>Trova il fattore, poi controllalo</h3>
+<p>Il numero è il prodotto di due primi. Cerca un divisore a mano, oppure lascia fare al computer il metodo più ingenuo. Il grafico raccoglie le tue prove.</p>
+<ol class="try">
+<li>Con 14 bit prova qualche divisore. Ogni tentativo fallito ti dice pochissimo su dove sia quello giusto.</li>
+<li>Fai lavorare il computer a 24, 34 e 44 bit: ogni 10 bit in più le divisioni diventano circa 32 volte tante.</li>
+<li>Per controllare una risposta basta sempre una divisione.</li>
+</ol></div>
+<p>Su questa asimmetria si costruiscono le <strong><span class="gl" data-g="complessita">classi di complessità</span></strong> (<i>complexity classes</i>). Raccolgono problemi con risposta sì o no, per esempio: esiste un fattore di $N$ più piccolo di un numero $k$ dato?</p>
+<div class="table"><table>
+<thead><tr><th>Classe</th><th>In parole</th><th>Esempio</th></tr></thead>
+<tbody>
+<tr><td>P</td><td>si <em>risolve</em> in tempo polinomiale</td><td>questo numero è primo?</td></tr>
+<tr><td><span class="gl" data-g="np">NP</span></td><td>se la risposta è sì, esiste una prova che si <em>controlla</em> in tempo polinomiale</td><td>$N$ ha un fattore minore di $k$? La prova è il fattore</td></tr>
+<tr><td>NP-completi</td><td>i più difficili di NP: risolverne uno in fretta li risolverebbe tutti</td><td>SAT: si può dare 0 o 1 a ogni variabile in modo che questa formula di AND, OR e NOT valga 1?</td></tr>
+<tr><td>BPP</td><td>come P, ma con il permesso di lanciare monete e sbagliare al massimo una volta su tre</td><td>molti metodi di simulazione casuale</td></tr>
+<tr><td><span class="gl" data-g="bqp">BQP</span></td><td>come BPP, ma con un circuito quantistico</td><td>la fattorizzazione, con l’algoritmo di <a href="18-shor.html">Shor</a></td></tr>
+</tbody></table></div>
+<p>L’errore di una volta su tre non deve spaventare. Si ripete il calcolo e si va a maggioranza, e l’errore scende in fretta quanto si vuole.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel quaderno di Matteo NP raccoglie i problemi la cui soluzione si può <em>determinare</em> in modo semplice, ma è difficile da trovare: così la frase si contraddice. La parola giusta è <em>verificare</em>, e infatti Mattia scrive “simple check of solution”. Anche P va detto bene: si risolve in <em>tempo</em> polinomiale. NP sta per <i>nondeterministic polynomial</i>, non per “non polinomiale”, e non contiene solo problemi difficili: ogni problema di P sta anche in NP.</p></div>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 424" role="img" aria-label="A sinistra le inclusioni dimostrate: P in BPP in BQP in PSPACE, e P in NP in PSPACE. A destra il quadro ritenuto vero: NP e BQP si sovrappongono, P sta nell’intersezione, la fattorizzazione nell’intersezione fuori da P, i problemi NP-completi in NP fuori da BQP">
+<g class="sk"><path class="i arr" d="M178 338L112 286"/><path class="i arr" d="M92 238V186"/><path class="i arr" d="M108 142L176 90"/><path class="i arr" d="M222 338L302 238"/><path class="i arr" d="M302 190L224 90"/><path class="r dash" d="M124 172L286 206"/><path class="r dash" d="M124 254L286 222"/>
+<path class="i2" d="M430 30V366"/>
+<ellipse class="i" cx="700" cy="216" rx="236" ry="166"/><ellipse class="b" cx="630" cy="222" rx="148" ry="104"/><ellipse class="g" cx="786" cy="236" rx="132" ry="92"/><ellipse class="i" cx="712" cy="256" rx="42" ry="34"/><path class="i2" d="M884 52L718 188"/><circle class="fr" cx="714" cy="191" r="5"/><circle class="fr" cx="548" cy="258" r="5"/></g>
+<text class="h c" x="200" y="26">Dimostrato</text><text class="m c" x="200" y="364">P</text><text class="m c" x="92" y="270">BPP</text><text class="m c" x="92" y="172">BQP</text><text class="m c" x="314" y="222">NP</text><text class="m c" x="200" y="76">PSPACE</text><text class="fr c" x="206" y="180">?</text><text class="fr c" x="206" y="262">?</text>
+<text class="t c" x="200" y="394">freccia: “è contenuto in”</text><text class="t c" x="200" y="414">punto di domanda: non si sa</text>
+<text class="h c" x="700" y="26">Ritenuto vero, ma non dimostrato</text><text class="m c" x="700" y="82">PSPACE</text><text class="m c fb" x="560" y="184">NP</text><text class="m c fg" x="860" y="208">BQP</text><text class="m c" x="712" y="263">P</text><text class="fr c" x="560" y="284">NP-completi</text><text class="fr" x="844" y="42">fattorizzare</text></svg>
+<figcaption>PSPACE raccoglie i problemi risolvibili con una memoria polinomiale, senza limiti di tempo. A sinistra nessuna freccia è dimostrata stretta: in teoria tutte queste classi potrebbero coincidere. A destra le aree non sono in proporzione. BPP non compare perché si pensa che coincida con P.</figcaption></figure>
+<p>Le inclusioni di sinistra hanno spiegazioni brevi. P sta in NP perché chi sa risolvere non ha bisogno della prova. P sta in BPP perché le monete si possono ignorare. BPP sta in BQP perché ogni circuito classico si riscrive con porte di Toffoli, che sono porte quantistiche, e una moneta si ottiene misurando $|+\rangle$: <mark>un computer quantistico sa fare almeno tutto quello che fa uno classico</mark>, con un costo simile.</p>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">I computer quantistici risolvono in fretta i problemi NP-completi.</span> Nessuno conosce un algoritmo che lo faccia, e si ritiene che non esista. Per cercare tra $N$ possibilità senza altri indizi il guadagno massimo è da $N$ a circa $\sqrt N$ passi (<a href="19-grover.html">capitolo 19</a>). La fattorizzazione fa eccezione perché ha una struttura da sfruttare, e infatti non la si crede NP-completa.</p></div>
+<div class="quiz"><p class="q">Che cosa sappiamo <em>per certo</em> del rapporto tra P e NP?</p>
+<ul>
+<li>Sono diversi, perché certi problemi di NP sono difficilissimi<span class="why">Sono difficili <em>per noi</em>, con gli algoritmi che conosciamo. Che non esista un algoritmo veloce lo si crede, ma nessuno l’ha dimostrato.</span></li>
+<li data-ok>P è contenuto in NP, e non si sa se i due coincidono<span class="why">Restano aperte due possibilità: $\text{P}\subset\text{NP}$ oppure $\text{P}=\text{NP}$. È uno dei problemi matematici con un premio da un milione di dollari.</span></li>
+<li>Non hanno problemi in comune<span class="why">Tutto P sta dentro NP: se sai risolvere un problema in fretta, sai anche controllarne la soluzione.</span></li>
+</ul></div>
+</section>
+
+<section id="registro">
+<h2>Un registro di qubit</h2>
+<p>Ora mettiamo sui fili dei <span class="gl" data-g="qubit">qubit</span>. Con un bit per filo, $n$ fili contengono una stringa, cioè un numero $x$. Con un qubit per filo le stringhe diventano gli stati di base, e lo spazio è il <a href="06-entanglement.html#tensore">prodotto tensore</a> di $n$ copie di $\{|0\rangle,|1\rangle\}$:</p>
+$$|x\rangle\equiv|x_{n-1}\rangle\otimes|x_{n-2}\rangle\otimes\cdots\otimes|x_1\rangle\otimes|x_0\rangle,\qquad x=\sum_{k=0}^{n-1}2^kx_k .$$
+<p>È lo stesso doppio nome di prima: $|101\rangle$ e $|5\rangle$ sono lo stesso stato di tre qubit. Questa si chiama <strong><span class="gl" data-g="base-computazionale">base computazionale</span></strong>, e ha $2^n$ elementi. Un registro può stare in uno qualsiasi di questi stati, come un registro classico. Oppure in una loro sovrapposizione.</p>
+
+<figure class="fx" data-name="Stato di un registro di n qubit">
+<div class="fx-tex">\sy{psi}{|\psi\rangle}=\sy{s}{\sum_{x=0}^{2^n-1}}\sy{a}{\psi_x}\,\sy{k}{|x\rangle},\qquad \sy{n}{\sum_x|\psi_x|^2=1}</div>
+<figcaption>“Un numero complesso per ogni stringa possibile.”</figcaption>
+<dl>
+<dt data-k="psi">$|\psi\rangle$</dt><dd>lo stato di tutto il registro, che in generale non si spezza in stati dei singoli qubit</dd>
+<dt data-k="s">$\sum_{x=0}^{2^n-1}$</dt><dd>somma su tutte le stringhe di $n$ bit, contate come numeri. Equivale a $n$ somme, una per ogni bit</dd>
+<dt data-k="a">$\psi_x$</dt><dd>l’ampiezza della stringa $x$. Il suo modulo al quadrato è la probabilità di leggere $x$ alla fine</dd>
+<dt data-k="k">$|x\rangle$</dt><dd>lo stato di base etichettato dal numero $x$</dd>
+<dt data-k="n">$\sum_x|\psi_x|^2$</dt><dd>qualche stringa deve pur uscire: le probabilità sommano a 1</dd>
+</dl></figure>
+<p>Mattia, accanto a questa somma, annota “huge Hilbert space”. Il numero di ampiezze è $2^n$: nel <a href="06-entanglement.html#n-sistemi">capitolo 6</a> le abbiamo viste riempire una tavola. Qui le guardiamo con gli occhi di chi vuole <em>simulare</em> un computer quantistico con un computer normale, tenendo in memoria tutte le $\psi_x$.</p>
+<div class="bench" data-w="c16-memoria" id="p-memoria">
+<h3>Quanta memoria serve per simulare n qubit</h3>
+<p>La barra gialla è la memoria che occupa lo stato, le altre sono termini di paragone. La scala è logaritmica. Una barra diventa rossa quando la memoria richiesta la supera.</p>
+<ol class="try">
+<li>Con 30 qubit un portatile da 16 GB è già pieno. Con 50 non bastano 9 PiB di Frontier.</li>
+<li>Scegli 2 byte per ampiezza e 50 qubit: 2 PiB. È la simulazione riuscita a Jülich nel 2025. Chi l’ha fatta la presenta come la prima di un computer quantistico universale a 50 qubit.</li>
+<li>Con 300 qubit le ampiezze sono più degli atomi dell’universo osservabile. Ora accendi “Solo stati prodotto”: bastano meno di 10 KiB.</li>
+</ol></div>
+<p>La terza prova dice dove sta la difficoltà. Se ogni qubit ha un suo stato, bastano $2n$ numeri e il computer classico segue tutto senza fatica. È l’entanglement a richiedere una lista esponenziale. Attenzione però a non leggere $2^n$ come una legge di natura: è il costo del metodo più diretto. Per circuiti particolari esistono scorciatoie, e simulazioni che nel 2019 sembravano impossibili sono state fatte pochi anni dopo.</p>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">In $n$ qubit si possono immagazzinare $2^n$ numeri.</span> Descrivere lo stato ne richiede $2^n$, ma leggerli è un’altra cosa. Da $n$ qubit una misura estrae al massimo $n$ bit: è il <a href="11-shannon.html#holevo">limite di Holevo</a>.</p></div>
+</section>
+
+<section id="circuito">
+<h2>Il modello a circuiti quantistico</h2>
+<p>Un calcolo quantistico ha sempre tre tempi: si <strong>prepara</strong> uno stato, si applica un’<strong>unitaria</strong>, si <strong>misura</strong>. A lezione il disegno è questo.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 306" role="img" aria-label="Un circuito quantistico: n qubit nello stato zero, una scatola U in che prepara lo stato di ingresso, una scatola U f che è l’algoritmo, uno strumento di misura per ogni filo e in uscita n bit">
+<g class="sk"><path class="i" d="M76 58H140M76 108H140M76 158H140M76 228H140M246 58H378M246 108H378M246 158H378M246 228H378M560 58H650M560 108H650M560 158H650M560 228H650"/><rect class="i" x="140" y="32" width="106" height="222"/><rect class="b" x="378" y="32" width="182" height="222"/>
+<path class="i" d="M650 40h48v36h-48zM650 90h48v36h-48zM650 140h48v36h-48zM650 210h48v36h-48z"/><path class="i2" d="M660 68a14 14 0 0 1 28 0M674 68l10 -18M660 118a14 14 0 0 1 28 0M674 118l10 -18M660 168a14 14 0 0 1 28 0M674 168l10 -18M660 238a14 14 0 0 1 28 0M674 238l10 -18"/><path class="i2" d="M698 55H756M698 61H756M698 105H756M698 111H756M698 155H756M698 161H756M698 225H756M698 231H756"/><path class="i2 dash" d="M312 26V262M604 26V262"/></g>
+<text class="m e" x="68" y="64">|0⟩</text><text class="m e" x="68" y="114">|0⟩</text><text class="m e" x="68" y="164">|0⟩</text><text class="m c" x="54" y="200">⋮</text><text class="m e" x="68" y="234">|0⟩</text>
+<text class="m c" x="190" y="150" style="font-size:26px"><tspan class="mi" style="font-size:26px">Û</tspan><tspan dy="7" style="font-size:15px">in</tspan></text><text class="m c" x="468" y="150" style="font-size:30px"><tspan class="mi" style="font-size:30px">Û</tspan><tspan dy="8" class="mi" style="font-size:17px">f</tspan></text>
+<text class="m c" x="312" y="20">|<tspan class="mi">ψ</tspan><tspan dy="5" style="font-size:13px">in</tspan><tspan dy="-5">⟩</tspan></text><text class="m c" x="604" y="20">|<tspan class="mi">ψ</tspan><tspan dy="5" style="font-size:13px">out</tspan><tspan dy="-5">⟩</tspan></text>
+<text class="h c" x="193" y="288">preparazione</text><text class="h c" x="468" y="288">algoritmo</text><text class="h c" x="674" y="288">misura</text>
+<text class="t" x="774" y="112">esce una stringa</text><text class="t" x="774" y="132">di <tspan class="mi" style="font-size:17px">n</tspan> bit: è <tspan class="mi" style="font-size:17px">x</tspan></text><text class="t" x="774" y="152">con probabilità</text><text class="t" x="774" y="172">|⟨<tspan class="mi" style="font-size:17px">x</tspan>|<tspan class="mi" style="font-size:17px">ψ</tspan><tspan dy="4" style="font-size:12px">out</tspan><tspan dy="-4">⟩|²</tspan></text></svg>
+<figcaption>Preparazione, algoritmo, misura. La doppia linea dopo lo strumento indica che lì passa un bit classico, non più un qubit.</figcaption></figure>
+<p>Due semplificazioni, annotate da Mattia. Si può sempre partire da tutti $|0\rangle$, perché lo stato di ingresso si ottiene con una prima unitaria: $|\psi_\text{in}\rangle=\op U_\text{in}|0\cdots0\rangle$. E allora preparazione e algoritmo si fondono in un’unica unitaria $\op U_f\op U_\text{in}$. Tutto il programma sta lì dentro.</p>
+<p>L’ingresso più usato è la sovrapposizione di tutte le stringhe, con lo stesso peso. Sembra complicato da preparare, e invece basta una porta di <span class="gl" data-g="hadamard">Hadamard</span> per qubit.</p>
+<figure class="fx" data-name="Sovrapposizione uniforme">
+<div class="fx-tex">\sy{H}{\op H^{\otimes n}}\,\sy{z}{|0\cdots0\rangle}=\sy{c}{\frac{1}{\sqrt{2^n}}}\ \sy{s}{\sum_{x=0}^{2^n-1}|x\rangle}</div>
+<figcaption>“Una Hadamard per filo, e compaiono tutti gli ingressi classici.”</figcaption>
+<dl>
+<dt data-k="H">$\op H^{\otimes n}$</dt><dd>una porta $\op H$ su ognuno degli $n$ qubit. Ricorda che $\op H|0\rangle=|+\rangle=\frac{1}{\sqrt2}(|0\rangle+|1\rangle)$</dd>
+<dt data-k="z">$|0\cdots0\rangle$</dt><dd>lo stato di partenza: $n$ qubit a zero</dd>
+<dt data-k="c">$\frac{1}{\sqrt{2^n}}$</dt><dd>ampiezza di ogni termine. Il suo quadrato, $\frac{1}{2^n}$, è la probabilità di ogni stringa</dd>
+<dt data-k="s">$\sum_x|x\rangle$</dt><dd>tutte le $2^n$ stringhe, ciascuna una volta</dd>
+</dl></figure>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel quaderno di Matteo davanti alla somma c’è $\frac{1}{\sqrt2}$, che va bene solo per $n=1$. Con $2^n$ termini uguali la normalizzazione è $\frac{1}{\sqrt{2^n}}$, come negli appunti di Mattia.</p></div>
+<details class="proof"><summary>Dimostrazione: n Hadamard danno tutte le stringhe</summary>
+<p><strong>L’idea.</strong> È come sviluppare un prodotto di parentesi. Da ogni parentesi si pesca uno 0 o un 1, e tutte le pesche possibili sono tutte le stringhe.</p>
+<ol class="steps">
+<li>$$\op H^{\otimes n}|0\cdots0\rangle=\op H|0\rangle\otimes\cdots\otimes\op H|0\rangle$$ ogni porta agisce sul suo filo</li>
+<li>$$=\frac{1}{\sqrt2}(|0\rangle+|1\rangle)\otimes\cdots\otimes\frac{1}{\sqrt2}(|0\rangle+|1\rangle)$$ si usa $\op H|0\rangle=|+\rangle$</li>
+<li>$$=\Bigl(\frac{1}{\sqrt2}\Bigr)^n\sum_{x_{n-1}=0}^{1}\cdots\sum_{x_0=0}^{1}|x_{n-1}\rangle\otimes\cdots\otimes|x_0\rangle$$ il prodotto tensore si distribuisce sulle somme: da ogni parentesi si sceglie un termine</li>
+<li>$$=\frac{1}{\sqrt{2^n}}\sum_{x=0}^{2^n-1}|x\rangle$$ scorrere tutti i bit è come scorrere tutti i numeri da 0 a $2^n-1$. $\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per $n=3$ gli stati sono 8 e l’ampiezza è $0{,}354$. Con $n=50$ bastano 50 porte per uno stato con più di un milione di miliardi di termini. È uno stato prodotto, però: da solo non ha ancora niente di difficile.</p>
+</details>
+
+<h3>Come si legge un diagramma</h3>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 330" role="img" aria-label="Diagramma con tre qubit: Hadamard sul primo, CNOT dal primo al secondo, Toffoli dai primi due al terzo, poi le misure; le etichette spiegano ogni simbolo">
+<g class="sk"><path class="i" d="M96 92H172M212 92H706M96 158H706M96 224H706"/><rect class="b" x="172" y="72" width="40" height="40"/><path class="i" d="M342 92V172M524 92V238"/><circle class="fi" cx="342" cy="92" r="6"/><circle class="i" cx="342" cy="158" r="14"/><path class="i" d="M328 158H356"/><circle class="fi" cx="524" cy="92" r="6"/><circle class="fi" cx="524" cy="158" r="6"/><circle class="i" cx="524" cy="224" r="14"/><path class="i" d="M706 74h48v36h-48zM706 140h48v36h-48zM706 206h48v36h-48z"/><path class="i2" d="M716 102a14 14 0 0 1 28 0M730 102l10 -18M716 168a14 14 0 0 1 28 0M730 168l10 -18M716 234a14 14 0 0 1 28 0M730 234l10 -18M754 89H824M754 95H824M754 155H824M754 161H824M754 221H824M754 227H824"/>
+<path class="i2 arr" d="M192 40V66"/><path class="i2 arr" d="M342 40V78"/><path class="i2 arr" d="M730 40V68"/><path class="i2 arr" d="M342 268V178"/><path class="i2 arr" d="M524 268V244"/><path class="i2 arr" d="M866 126L830 98"/><path class="b arr" d="M96 312H650"/></g>
+<text class="m e" x="88" y="98">|0⟩</text><text class="m e" x="88" y="164">|0⟩</text><text class="m e" x="88" y="230">|0⟩</text><text class="h c" x="192" y="98">H</text>
+<text class="t c" x="192" y="30">porta su un qubit</text><text class="t c" x="342" y="30">controllo</text><text class="t c" x="730" y="30">misura</text><text class="t c" x="342" y="286">bersaglio del CNOT</text><text class="t c" x="534" y="286">Toffoli: due controlli</text><text class="t" x="836" y="146">doppia linea:</text><text class="t" x="836" y="166">un bit</text><text class="t" x="664" y="317">tempo</text></svg>
+<figcaption>Una riga è un qubit che aspetta, non per forza un filo vero: può essere lo stesso ione, fermo, colpito da impulsi in momenti diversi. In questi appunti la riga in alto è il bit più a sinistra del ket.</figcaption></figure>
+<p>Tre regole bastano. Il tempo scorre da sinistra a destra. Porte nella stessa colonna, su righe diverse, si combinano con il prodotto tensore. Porte in fila si moltiplicano, ma <em>in ordine inverso</em>: l’operatore che agisce per primo è il più vicino al ket, cioè il più a destra. Il disegno qui sopra, misura esclusa, è $\text{CCNOT}\cdot(\text{CNOT}\otimes\id)\cdot(\op H\otimes\id\otimes\id)\,|000\rangle$.</p>
+<div class="example"><span class="lab">Esempio: seguire lo stato</span>
+<p>$|000\rangle$ diventa $\frac{1}{\sqrt2}(|000\rangle+|100\rangle)$ dopo la $\op H$, poi $\frac{1}{\sqrt2}(|000\rangle+|110\rangle)$ dopo il <span class="gl" data-g="cnot">CNOT</span>, infine $\frac{1}{\sqrt2}(|000\rangle+|111\rangle)$ dopo la Toffoli. È lo stato <span class="gl" data-g="ghz">GHZ</span>. Il metodo è sempre questo: una porta alla volta, termine per termine.</p></div>
+<div class="bench" data-w="c16-circuito" id="p-circuito">
+<h3>Un piccolo computer quantistico</h3>
+<p>Tre qubit simulati senza approssimazioni. Carica un circuito, sposta il cursore per fermarti a metà strada, aggiungi porte. Per toglierne una toccala e premi “Togli la porta”. I dischi sono le ampiezze: il raggio è il modulo, la lancetta è la fase.</p>
+<ol class="try">
+<li>“H su tutti”: otto ampiezze uguali con tre porte. Misura 100 volte e vedrai uscire stringhe a caso.</li>
+<li>“H due volte”: a metà strada lo stato è sparso, alla fine è di nuovo $|000\rangle$ con certezza. Le ampiezze di segno opposto si sono cancellate: è <span class="gl" data-g="interferenza">interferenza</span>.</li>
+<li>“AND in sovrapposizione”: compaiono solo $|000\rangle,|010\rangle,|100\rangle,|111\rangle$, le quattro righe della tabella dell’AND.</li>
+<li>Costruisci il circuito del disegno (H, CNOT, Toffoli) partendo da vuoto: devi trovare $\frac{1}{\sqrt2}(|000\rangle+|111\rangle)$.</li>
+</ol></div>
+<p>Per provare con più qubit e altre porte c’è la pagina dei <a href="../circuiti.html">circuiti liberi</a>. Quali porte bastano per costruire <em>ogni</em> unitaria è la domanda del <a href="17-porte.html">prossimo capitolo</a>.</p>
+<div class="quiz"><p class="q">In un circuito a un qubit, da sinistra a destra, ci sono prima $\op X$ e poi $\op H$. Partendo da $|0\rangle$, qual è lo stato finale?</p>
+<ul>
+<li>$\op X\op H|0\rangle=|+\rangle$<span class="why">Qui agisce per prima la $\op H$, che è la più vicina al ket. Nel disegno la prima è la $\op X$.</span></li>
+<li data-ok>$\op H\op X|0\rangle=|-\rangle$<span class="why">La prima porta del disegno va scritta più a destra. $\op X|0\rangle=|1\rangle$, poi $\op H|1\rangle=|-\rangle$.</span></li>
+<li>L’ordine non conta<span class="why">Conta: $|+\rangle$ e $|-\rangle$ sono ortogonali, cioè diversi quanto possono esserlo.</span></li>
+</ul></div>
+</section>
+
+<section id="basi">
+<h2>Misurare in un’altra base senza cambiare strumento</h2>
+<p>Nei disegni lo strumento finale chiede sempre “0 o 1?”. E se volessi misurare in una base diversa $\{|\phi\rangle,|\phi^\perp\rangle\}$, dove $|\phi^\perp\rangle$ è lo stato ortogonale a $|\phi\rangle$? Non serve uno strumento nuovo. Basta ruotare lo stato prima di misurare.</p>
+<figure class="fig"><svg viewBox="0 0 680 172" role="img" aria-label="Misurare nella base phi, phi ortogonale equivale ad applicare U zero e poi misurare nella base zero uno">
+<g class="sk"><path class="i" d="M30 92H104M104 68h64v48h-64z"/><path class="i2" d="M118 106a18 18 0 0 1 36 0M136 106l13 -24"/><path class="i" d="M350 92H398M398 68h54v48h-54zM452 92H520M520 68h64v48h-64z"/><path class="i2" d="M534 106a18 18 0 0 1 36 0M552 106l13 -24"/></g>
+<text class="m c" x="136" y="50">{|<tspan class="mi">ϕ</tspan>⟩, |<tspan class="mi">ϕ</tspan><tspan dy="-6" style="font-size:14px">⊥</tspan><tspan dy="6">⟩}</tspan></text><text class="m c" x="262" y="102" style="font-size:30px">≡</text><text class="m c" x="425" y="99"><tspan class="mi">Û</tspan>₀</text><text class="m c" x="552" y="50">{|0⟩, |1⟩}</text>
+<text class="t c" x="110" y="150">strumento obliquo</text><text class="t c" x="470" y="150">rotazione, poi strumento di sempre</text></svg>
+<figcaption>L’equivalenza della lezione. Le probabilità degli esiti sono identiche, per qualunque stato in ingresso.</figcaption></figure>
+<figure class="fx" data-name="Cambiare base prima di misurare">
+<div class="fx-tex">\sy{U}{\op U_0}\sy{f}{|\phi\rangle}=|0\rangle,\quad\op U_0\sy{fp}{|\phi^\perp\rangle}=|1\rangle\quad\Rightarrow\quad \sy{a}{\alpha}|\phi\rangle+\sy{b}{\beta}|\phi^\perp\rangle\ \xrightarrow{\ \op U_0\ }\ \sy{o}{\alpha|0\rangle+\beta|1\rangle}</div>
+<figcaption>“Porta la domanda dove lo strumento sa farla.”</figcaption>
+<dl>
+<dt data-k="U">$\op U_0$</dt><dd>l’unitaria che porta la base che vuoi nella base che hai: $\op U_0=|0\rangle\langle\phi|+|1\rangle\langle\phi^\perp|$</dd>
+<dt data-k="f">$|\phi\rangle$</dt><dd>lo stato a cui vuoi associare il primo esito</dd>
+<dt data-k="fp">$|\phi^\perp\rangle$</dt><dd>lo stato ortogonale, per il secondo esito</dd>
+<dt data-k="a">$\alpha$</dt><dd>ampiezza del primo esito: $|\alpha|^2$ è la sua probabilità</dd>
+<dt data-k="b">$\beta$</dt><dd>ampiezza del secondo</dd>
+<dt data-k="o">$\alpha|0\rangle+\beta|1\rangle$</dt><dd>stesse ampiezze, altra base: misurando 0 o 1 si ottengono le stesse probabilità</dd>
+</dl></figure>
+<div class="bench" data-w="c16-base" id="p-base">
+<h3>Ruotare stato e strumento insieme</h3>
+<p>La freccia gialla è lo stato, trascinabile. L’asse azzurro è la base dello strumento. Il cursore applica $\op U_0$ un po’ alla volta a tutta la sfera.</p>
+<ol class="try">
+<li>Porta il cursore da 0 a 100%: l’asse azzurro si raddrizza e la freccia lo segue. L’angolo tra i due non cambia, e nemmeno le probabilità.</li>
+<li>Misura 100 copie per parte: due esperimenti diversi, statistiche compatibili.</li>
+<li>Scegli la base $|\pm\rangle$ e porta lo stato su $|+\rangle$: esito certo in tutti e due i modi.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: le probabilità sono le stesse</summary>
+<p><strong>L’idea.</strong> Un’unitaria conserva i prodotti scalari, e le probabilità sono prodotti scalari al quadrato.</p>
+<ol class="steps">
+<li>$$P(\phi)=|\langle\phi|\psi\rangle|^2$$ regola di Born nella base obliqua</li>
+<li>$$\langle\phi|\psi\rangle=\langle\phi|\op U_0^\dagger\op U_0|\psi\rangle$$ si infila $\op U_0^\dagger\op U_0=\id$, che non cambia niente</li>
+<li>$$\langle\phi|\op U_0^\dagger=(\op U_0|\phi\rangle)^\dagger=\langle0|$$ per come è stata scelta $\op U_0$</li>
+<li>$$P(\phi)=|\langle0|\op U_0\psi\rangle|^2$$ è la probabilità di leggere 0 dopo la rotazione. Per $|\phi^\perp\rangle$ e 1 il conto è uguale. $\blacksquare$</li>
+</ol>
+<p><strong>Quali rotazioni.</strong> Per la base $|\pm\rangle$ va bene $\op U_0=\op H$. Per la base $|{\pm i}\rangle$ si applica prima $\op S^\dagger$ e poi $\op H$, cioè $\op U_0=\op H\op S^\dagger$, dove $\op S$ aggiunge una fase $i$ a $|1\rangle$.</p>
+<p><strong>Con i numeri.</strong> $|\psi\rangle=0{,}6|0\rangle+0{,}8|1\rangle$ nella base $|\pm\rangle$: $\langle+|\psi\rangle=\frac{1{,}4}{\sqrt2}=0{,}990$, quindi $P(+)=0{,}98$. Con la porta: $\op H|\psi\rangle=0{,}990|0\rangle-0{,}141|1\rangle$, e di nuovo $P(0)=0{,}98$.</p>
+</details>
+<p>Dopo la misura il qubit si trova in $|0\rangle$ o $|1\rangle$, non in $|\phi\rangle$ o $|\phi^\perp\rangle$. Se lo stato serve ancora, si torna indietro con $\op U_0^\dagger$. In laboratorio è la routine: le <a href="05-unitarie.html#lamine">lamine</a> davanti al separatore di polarizzazione sono $\op U_0$, il separatore è lo strumento di sempre.</p>
+</section>
+
+<section id="parallelismo">
+<h2>Calcolare in sovrapposizione: che cosa si legge davvero</h2>
+<p>Mettiamo insieme i pezzi. Prendi una funzione classica $f$. Rendila reversibile, con lo XOR: è una permutazione delle stringhe, si costruisce con porte di Toffoli, e quindi è un’unitaria.</p>
+<figure class="fx" data-name="Una funzione come unitaria">
+<div class="fx-tex">\sy{U}{\op U_f}\,\sy{x}{|x\rangle}\sy{y}{|y\rangle}=|x\rangle\,\sy{r}{|y\oplus f(x)\rangle}</div>
+<figcaption>“Lascia stare la domanda, scrivi la risposta sul secondo registro.”</figcaption>
+<dl>
+<dt data-k="U">$\op U_f$</dt><dd>l’unitaria che calcola $f$. Agisce così sugli stati di base, e su ogni sovrapposizione per linearità</dd>
+<dt data-k="x">$|x\rangle$</dt><dd>registro della domanda, $n$ qubit</dd>
+<dt data-k="y">$|y\rangle$</dt><dd>registro della risposta, $l$ qubit. Se parte da $|0\rangle$ alla fine contiene $f(x)$</dd>
+<dt data-k="r">$y\oplus f(x)$</dt><dd>XOR bit per bit tra ciò che c’era e la risposta</dd>
+</dl></figure>
+<details class="proof"><summary>Dimostrazione: è davvero un’unitaria</summary>
+<p><strong>L’idea.</strong> $\op U_f$ non fa altro che rinominare gli stati di base, senza mandarne mai due nello stesso posto.</p>
+<ol class="steps">
+<li>$$(x,y)\neq(x',y')\ \Rightarrow\ (x,\,y\oplus f(x))\neq(x',\,y'\oplus f(x'))$$ se $x\neq x'$ i primi registri sono diversi. Se $x=x'$ allora $y\neq y'$, e sommare a tutti e due lo stesso $f(x)$ li lascia diversi</li>
+<li>$$\op U_f:\ \text{base ortonormale}\to\text{la stessa base, in altro ordine}$$ ingressi diversi danno uscite diverse, e gli stati di base sono in numero finito: vengono solo rimescolati</li>
+<li>$$\op U_f^\dagger\op U_f=\id$$ un operatore lineare che manda una base ortonormale in una base ortonormale conserva tutti i prodotti scalari, cioè è unitario (<a href="05-unitarie.html#lunghezze">capitolo 5</a>). $\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per $n=l=1$ e $f(x)=x$: $|00\rangle\to|00\rangle$, $|01\rangle\to|01\rangle$, $|10\rangle\to|11\rangle$, $|11\rangle\to|10\rangle$. È il CNOT.</p>
+</details>
+<p>Adesso, invece di un ingresso solo, dalle la sovrapposizione di tutti. Per linearità:</p>
+$$\op U_f\ \frac{1}{\sqrt{2^n}}\sum_x|x\rangle|0\rangle=\frac{1}{\sqrt{2^n}}\sum_x|x\rangle|f(x)\rangle .$$
+<p>La funzione è stata chiamata <em>una volta</em>, e nello stato compaiono tutti i suoi valori. Mattia lo annota così: il computer quantistico può calcolare in sovrapposizione, quindi in parallelo. Si chiama <strong>parallelismo quantistico</strong> (<i>quantum parallelism</i>). È vero, e da solo non serve a niente. Prova a leggere il risultato.</p>
+<div class="bench" data-w="c16-parallelo" id="p-parallelo">
+<h3>Tutta la tabella nello stato, una riga nella mano</h3>
+<p>Ogni colonna è un ingresso $x$, le due righe sono i valori possibili del registro della risposta. Applica $\op U_f$ e misura.</p>
+<ol class="try">
+<li>Accendi $\op U_f$: ogni disco scivola sulla riga del suo valore. Cambia $f$ e guardalo spostarsi.</li>
+<li>“Prepara e misura”: resta un solo disco. Hai speso una chiamata e hai letto una riga, scelta dal caso.</li>
+<li>Continua finché le hai viste tutte: servono in media 21,7 chiamate, perché molte righe si ripetono. A un computer classico, che sceglie quale riga chiedere, ne bastano 8.</li>
+</ol></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Il computer quantistico prova tutte le soluzioni in parallelo e legge quella giusta.</span> Le calcola tutte in uno stato solo, ma la misura ne consegna <em>una a caso</em>, e le altre vanno perse. Usato così è peggio di un computer classico.</p></div>
+<p>Per ottenere un vantaggio serve un passo in più, tra il calcolo e la misura.</p>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Le ampiezze, a differenza delle probabilità, possono cancellarsi. Un algoritmo quantistico è un modo di farle interferire perché le risposte inutili si annullino e quella che cerchi resti.</p></div>
+<p>Funziona solo quando la domanda riguarda la funzione <em>nel suo insieme</em>, non un valore singolo, e trovare l’interferenza adatta è la parte difficile. Ecco l’esempio più piccolo che esista.</p>
+</section>
+
+<section id="deutsch">
+<h2>Un esempio completo: l’algoritmo di Deutsch</h2>
+<p>Questo esempio non è stato fatto a lezione. È breve, usa solo cose già viste, e contiene in miniatura l’idea di <a href="18-shor.html">Shor</a> e <a href="19-grover.html">Grover</a>.</p>
+<p>C’è una scatola chiusa che calcola una funzione da un bit a un bit. Ne esistono quattro: sempre 0, sempre 1, uguale all’ingresso, contraria all’ingresso. La domanda è: <em>$f(0)$ e $f(1)$ sono uguali o diversi?</em> Con una scatola classica devi usarla due volte, perché un solo valore non dice niente sull’altro. Con $\op U_f$ basta una volta, usando l’<strong><span class="gl" data-g="deutsch">algoritmo di Deutsch</span></strong>.</p>
+<figure class="fig"><svg viewBox="0 0 680 206" role="img" aria-label="Circuito di Deutsch: il secondo qubit passa per X, poi H su entrambi, la scatola U f, una H sul primo qubit e la sua misura">
+<g class="sk"><path class="i" d="M62 62H166M206 62H292M372 62H434M474 62H540M62 132H96M136 132H166M206 132H292M372 132H590"/><path class="b" d="M166 42h40v40h-40zM96 112h40v40h-40zM166 112h40v40h-40zM434 42h40v40h-40z"/><rect class="i" x="292" y="36" width="80" height="122"/><path class="i" d="M540 44h48v36h-48z"/><path class="i2" d="M550 72a14 14 0 0 1 28 0M564 72l10 -18M588 59H632M588 65H632"/><path class="i2 dash" d="M248 26V170M404 26V170M508 26V170"/></g>
+<text class="m e" x="54" y="68">|0⟩</text><text class="m e" x="54" y="138">|0⟩</text><text class="h c" x="186" y="68">H</text><text class="h c" x="116" y="138">X</text><text class="h c" x="186" y="138">H</text><text class="h c" x="454" y="68">H</text><text class="m c" x="332" y="104"><tspan class="mi" style="font-size:24px">Û</tspan><tspan dy="6" class="mi" style="font-size:15px">f</tspan></text><text class="t c" x="248" y="192">1</text><text class="t c" x="404" y="192">2</text><text class="t c" x="508" y="192">3</text><text class="t e" x="674" y="100"><tspan class="mi" style="font-size:17px">f</tspan>(0) ⊕ <tspan class="mi" style="font-size:17px">f</tspan>(1)</text></svg>
+<figcaption>Una sola chiamata a $\op U_f$, tra i momenti 1 e 2. Il secondo qubit serve solo a trasformare il valore di $f$ in un segno, e non viene misurato.</figcaption></figure>
+<p>Il trucco sta nel secondo qubit, preparato in $|-\rangle=\frac{1}{\sqrt2}(|0\rangle-|1\rangle)$. Se $f(x)=0$ non succede niente. Se $f(x)=1$, lo XOR scambia $|0\rangle$ e $|1\rangle$, e scambiandoli $|-\rangle$ cambia segno.</p>
+<figure class="fx" data-name="Il valore di f diventa un segno">
+<div class="fx-tex">\op U_f\,\sy{x}{|x\rangle}\sy{m}{|-\rangle}=\sy{s}{(-1)^{f(x)}}\,|x\rangle|-\rangle</div>
+<figcaption>“La risposta non finisce nel secondo registro: diventa il segno del primo.”</figcaption>
+<dl>
+<dt data-k="x">$|x\rangle$</dt><dd>il registro della domanda</dd>
+<dt data-k="m">$|-\rangle$</dt><dd>il secondo qubit. Esce uguale a come è entrato, quindi non resta entangled con il primo</dd>
+<dt data-k="s">$(-1)^{f(x)}$</dt><dd>vale $+1$ se $f(x)=0$ e $-1$ se $f(x)=1$. Con una sovrapposizione di $x$ diventa una <a href="02-qubit.html#fase">fase relativa</a>, quindi si può vedere</dd>
+</dl></figure>
+<div class="bench" data-w="c16-deutsch" id="p-deutsch">
+<h3>Una chiamata sola</h3>
+<p>Scegli che cosa c’è nella scatola e avanza un passo alla volta. La barra gialla segna dove sei arrivato.</p>
+<ol class="try">
+<li>Con 0, 1 arriva in fondo: il primo qubit dà 1 con certezza, cioè “diversi”. Con 1, 1 dà 0, cioè “uguali”.</li>
+<li>Confronta 0, 0 con 1, 1: l’esito è lo stesso. Non hai scoperto quanto vale $f(0)$: hai letto soltanto $f(0)\oplus f(1)$.</li>
+<li>Accendi “La scatola lascia uno scarto”: una copia di $x$ resta in un terzo qubit. Le due strade non interferiscono più, e l’esito diventa 50 e 50. Ecco perché bisogna pulire il banco.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: il conto passo per passo</summary>
+<p><strong>L’idea.</strong> I due valori di $f$ diventano due segni davanti a $|0\rangle$ e $|1\rangle$. Se i segni sono uguali lo stato è $|+\rangle$, se sono opposti è $|-\rangle$, e questi due si distinguono con certezza.</p>
+<ol class="steps">
+<li>$$|+\rangle|-\rangle=\tfrac{1}{\sqrt2}\bigl(|0\rangle+|1\rangle\bigr)|-\rangle$$ momento 1. Il primo qubit è passato da una $\op H$, il secondo da $\op X$ e $\op H$</li>
+<li>$$|x\rangle\,\tfrac{1}{\sqrt2}\bigl(|0\oplus f(x)\rangle-|1\oplus f(x)\rangle\bigr)=(-1)^{f(x)}|x\rangle|-\rangle$$ l’azione di $\op U_f$ su un singolo $x$: per $f(x)=0$ la parentesi non cambia, per $f(x)=1$ diventa $|1\rangle-|0\rangle$, cioè cambia segno</li>
+<li>$$\tfrac{1}{\sqrt2}\bigl((-1)^{f(0)}|0\rangle+(-1)^{f(1)}|1\rangle\bigr)|-\rangle$$ momento 2, per linearità</li>
+<li>$$(-1)^{f(0)}\,\tfrac{1}{\sqrt2}\bigl(|0\rangle+(-1)^{f(0)\oplus f(1)}|1\rangle\bigr)|-\rangle$$ si raccoglie il primo segno, che è una fase globale e non si vede. Resta il segno relativo, positivo se i due valori sono uguali</li>
+<li>$$\pm\,|\,f(0)\oplus f(1)\,\rangle\,|-\rangle$$ momento 3: la $\op H$ porta $|+\rangle$ in $|0\rangle$ e $|-\rangle$ in $|1\rangle$. La misura del primo qubit dà $f(0)\oplus f(1)$ con probabilità 1. $\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> $f(0)=1$, $f(1)=0$. Al momento 2 il primo qubit è $\frac{1}{\sqrt2}(-|0\rangle+|1\rangle)=-|-\rangle$. Dopo la $\op H$ è $-|1\rangle$, e si legge 1: diversi.</p>
+<p><strong>Se resta uno scarto</strong> lo stato al momento 2 è $\frac{1}{\sqrt2}(\pm|0\rangle|0\rangle_s\pm|1\rangle|1\rangle_s)$, dove $s$ è il filo sporco. Dopo la $\op H$ l’ampiezza di ogni stringa è $\pm\frac12$ e nessun termine può cancellarne un altro, perché i valori di $s$ sono diversi. Le probabilità di 0 e 1 sono $\frac14+\frac14=\frac12$.</p>
+</details>
+<p>Il guadagno è di una chiamata su due, ed è poca cosa. Conta il meccanismo, che ritroverai identico negli algoritmi grandi: <em>sovrapposizione</em> per interrogare tutti gli ingressi, <em>fase</em> per registrare le risposte, <em>interferenza</em> per leggere una proprietà globale.</p>
+<div class="quiz"><p class="q">Applichi $\op U_f$ a 300 qubit in sovrapposizione uniforme e poi misuri subito. Che cosa ottieni?</p>
+<ul>
+<li>Tutti i valori di $f$, più degli atomi dell’universo<span class="why">Compaiono tutti nello stato, ma la misura restituisce una sola stringa.</span></li>
+<li data-ok>Un ingresso scelto a caso e il suo valore<span class="why">Lo stesso risultato che avresti tirando a sorte $x$ e calcolando $f(x)$ con un computer classico.</span></li>
+<li>La media dei valori di $f$<span class="why">La media si può stimare ripetendo molte volte. Una singola misura dà un solo $x$ e un solo $f(x)$.</span></li>
+</ul></div>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li>Un calcolo classico è una funzione $f:\{0,1\}^n\to\{0,1\}^l$. Con <strong>NAND e COPY</strong> si costruisce qualunque $f$: un AND per ogni riga che vale 1, un OR per raccoglierle. Il numero di porte, però, può essere enorme.</li>
+<li>Ogni funzione si rende <strong>reversibile</strong> conservando l’ingresso: $(x,y)\to(x,\,y\oplus f(x))$. La <strong>Toffoli</strong> da sola basta. Per le porte quantistiche la reversibilità è obbligatoria, perché le unitarie si possono sempre disfare.</li>
+<li><strong>P</strong>: si risolve in fretta. <strong>NP</strong>: si controlla in fretta. <strong>BQP</strong>: si risolve in fretta con un computer quantistico. $\text{P}\subseteq\text{BPP}\subseteq\text{BQP}$ è dimostrato. Che P sia diverso da NP e da BQP lo si crede, ma nessuno l’ha provato.</li>
+<li>Un circuito quantistico è preparazione, unitaria, misura. Lo stato ha $2^n$ ampiezze, la misura dà $n$ bit.</li>
+<li>Misurare in un’altra base è <strong>ruotare e poi misurare</strong> in $|0\rangle,|1\rangle$.</li>
+<li>Calcolare in sovrapposizione non basta: serve l’<strong>interferenza</strong> per far emergere una proprietà globale di $f$.</li>
+</ul>
+<div class="quiz"><p class="q">Con $b=0$ il CNOT manda $(a,0)$ in $(a,a)$: è una COPY. Allora copia anche i qubit?</p>
+<ul>
+<li>Sì, basta mettere il qubit da copiare sul controllo<span class="why">Con $\alpha|0\rangle+\beta|1\rangle$ sul controllo esce $\alpha|00\rangle+\beta|11\rangle$. Due copie sarebbero $(\alpha|0\rangle+\beta|1\rangle)\otimes(\alpha|0\rangle+\beta|1\rangle)$, che contiene anche $|01\rangle$ e $|10\rangle$.</span></li>
+<li data-ok>No, copia solo $|0\rangle$ e $|1\rangle$<span class="why">Su una sovrapposizione produce entanglement, non una copia. È il <a href="12-qkd.html#copiare">teorema di no-cloning</a>.</span></li>
+<li>No, perché il CNOT non è reversibile<span class="why">Lo è, ed è l’inverso di se stesso. L’ostacolo è un altro: è lineare, e copiare non lo è.</span></li>
+</ul></div>
+<p>Resta una domanda aperta. Nel mondo classico bastano NAND e COPY, in quello reversibile basta la Toffoli. E per costruire qualunque unitaria? La risposta è nel <a href="17-porte.html">prossimo capitolo</a>.</p>
+<p class="sources">Fonti: lezione 16 del 30 aprile 2026; quaderno di Matteo, foto 68–72; appunti di Mattia, pagina 14. Non fanno parte della lezione la porta di Fredkin, il principio di Landauer, le classi BPP e BQP, la pulizia degli scarti e l’algoritmo di Deutsch. Per approfondire: Nielsen e Chuang, <i>Quantum Computation and Quantum Information</i>, §1.4, §3.1–3.2 e §4.2–4.6. Articoli citati: R. Landauer, IBM J. Res. Dev. 5, 183 (1961); C. H. Bennett, IBM J. Res. Dev. 17, 525 (1973); E. Fredkin e T. Toffoli, <i>Conservative logic</i>, Int. J. Theor. Phys. 21, 219 (1982); A. Bérut e altri, Nature 483, 187 (2012); D. Harvey e J. van der Hoeven, Ann. Math. 193, 563 (2021); H. De Raedt e altri, arXiv:2511.03359 (2025), per la simulazione di 50 qubit; F. Pan, K. Chen e P. Zhang, Phys. Rev. Lett. 129, 090502 (2022); D. Deutsch, Proc. R. Soc. Lond. A 400, 97 (1985), e R. Cleve e altri, Proc. R. Soc. Lond. A 454, 339 (1998), per l’algoritmo nella forma usata qui.</p>
+</section>
+</main>
+</body>
+</html>

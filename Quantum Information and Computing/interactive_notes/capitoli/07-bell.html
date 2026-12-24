@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Torte entangled, EPR e Bell | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/data/gloss-07.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/w/07.js"></script>
+</head>
+<body data-ch="07">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 7, lezione 7</p>
+  <h1>Torte entangled, EPR e Bell</h1>
+  <p class="lead">Due torte cotte insieme e assaggiate lontano danno quattro risultati, ognuno innocuo. Messi in fila si contraddicono, a meno di rinunciare a un’idea sul mondo che sembrava scontata.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>calcolare le correlazioni delle torte entangled e dire perché nessuna ricetta scritta in anticipo le riproduce;</li>
+    <li>descrivere che cosa succede a una coppia quando se ne misura una parte sola, e perché con questo non si mandano messaggi;</li>
+    <li>ricostruire l’argomento di Einstein, Podolsky e Rosen e dire dove Bell lo ha reso verificabile;</li>
+    <li>dimostrare che ogni teoria locale dà $|S|\le2$ e che la meccanica quantistica arriva a $2\sqrt2$, non oltre;</li>
+    <li>dire con precisione che cosa hanno escluso gli esperimenti e che cosa no.</li>
+  </ul>
+</section>
+
+<section id="pasticceria">
+<h2>Due torte e quattro fatti</h2>
+<p>Una pasticceria cuoce torte a coppie. Le mette in due forni chiusi, che partono su due nastri in direzioni opposte. Alla fine di un nastro c’è Alice, alla fine dell’altro Bob. (È l’articolo di Paul Kwiat e Lucien Hardy del 2000 mostrato a lezione. Lì chi assaggia si chiama Lucy e Ricardo: nei disegni delle slide è rimasta una R sulla maglietta.)</p>
+<p>Per la propria torta ciascuno può scegliere <strong>una sola</strong> verifica:</p>
+<ul>
+<li>aprire il forno a metà strada e guardare se la torta è <em>lievitata</em> ($R$, <i>risen</i>) o <em>non lievitata</em> ($N$, <i>not risen</i>);</li>
+<li>aspettare la fine e assaggiarla: <em>buona</em> ($G$, <i>good</i>) o <em>cattiva</em> ($B$, <i>bad</i>).</li>
+</ul>
+<p>Tutte e due no: la torta è un soufflé, e se apri il forno a metà cottura si sgonfia. Dopo, il gusto non dice più niente su come sarebbe venuta. È la versione da cucina di due osservabili <span class="gl" data-g="incompatibili">incompatibili</span>.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 262" role="img" aria-label="Una pasticceria al centro, due nastri che portano forni chiusi: Alice in fondo al nastro assaggia, Bob apre il forno a metà strada">
+<g class="sk"><rect class="i" x="424" y="120" width="112" height="92"/><path class="i" d="M412 120L480 66L548 120L412 120"/><path class="i" d="M506 87V62H520V98"/><path class="i2" d="M513 56q-9 -9 0 -17q9 -8 0 -16"/><rect class="i2" x="468" y="178" width="24" height="34"/><path class="i" d="M424 212L36 212"/><path class="i" d="M536 212L924 212"/><circle class="i2" cx="52" cy="221" r="7"/><circle class="i2" cx="98" cy="221" r="7"/><circle class="i2" cx="144" cy="221" r="7"/><circle class="i2" cx="190" cy="221" r="7"/><circle class="i2" cx="236" cy="221" r="7"/><circle class="i2" cx="282" cy="221" r="7"/><circle class="i2" cx="328" cy="221" r="7"/><circle class="i2" cx="374" cy="221" r="7"/><circle class="i2" cx="552" cy="221" r="7"/><circle class="i2" cx="598" cy="221" r="7"/><circle class="i2" cx="644" cy="221" r="7"/><circle class="i2" cx="690" cy="221" r="7"/><circle class="i2" cx="736" cy="221" r="7"/><circle class="i2" cx="782" cy="221" r="7"/><circle class="i2" cx="828" cy="221" r="7"/><circle class="i2" cx="874" cy="221" r="7"/><rect class="i" x="292" y="160" width="52" height="52"/><rect class="i2" x="300.3" y="171.4" width="35.4" height="21.8"/><circle class="fi" cx="333.6" cy="203.7" r="2.4"/><rect class="i" x="616" y="160" width="52" height="52"/><path class="i" d="M616 160L592 168L592 216L616 212"/><path class="i" d="M628.8 196.4L632.3 207L651.7 207L655.2 196.4Z"/><path class="r" d="M630.1 195.6C626.2 166.5 657.8 166.5 653.9 195.6"/><circle class="g" cx="580" cy="140" r="10"/><path class="g" d="M580 150L566 184"/><path class="g" d="M566 184L557 212"/><path class="g" d="M566 184L575 212"/><path class="g" d="M576.1 160L590 172"/><path class="g" d="M576.1 160L600 150"/><rect class="i" x="846" y="160" width="52" height="52"/><rect class="i2" x="854.3" y="171.4" width="35.4" height="21.8"/><circle class="fi" cx="887.6" cy="203.7" r="2.4"/><path class="i2" d="M94 212L94 186L150 186L150 212"/><circle class="b" cx="66" cy="140" r="10"/><path class="b" d="M66 150L64 184"/><path class="b" d="M64 184L55 212"/><path class="b" d="M64 184L73 212"/><path class="b" d="M65.4 160L96 154"/><path class="b" d="M65.4 160L94 162"/><path class="i" d="M101.8 159.8L104.5 168L119.5 168L122.2 159.8Z"/><path class="r" d="M102.8 159.2C99.8 140.8 124.2 140.8 121.2 159.2"/></g>
+<text class="c" x="480" y="150">Q. Cakes</text><text class="t c" x="480" y="252">una coppia alla volta</text><text class="h c fb" x="104" y="26">Alice (Lucy)</text><text class="fb" x="30" y="50">aspetta la fine e assaggia</text><text class="t" x="30" y="72">buona (G) o cattiva (B)?</text><text class="h c fg" x="668" y="26">Bob (Ricardo)</text><text class="c fg" x="668" y="50">apre il forno a metà strada</text><text class="t c" x="668" y="72">lievitata (R) o non lievitata (N)?</text><text class="t c" x="318" y="252">oppure apre qui</text><text class="t c" x="872" y="252">oppure assaggia qui</text>
+</svg><figcaption>Lo stesso schema del disegno di Kwiat e Hardy. Per ogni torta si può fare una sola delle due verifiche: chi apre il forno a metà strada rovina la cottura.</figcaption></figure>
+<p>Alice e Bob ripetono l’esperimento con moltissime coppie, scegliendo ogni volta a caso che cosa fare. Poi si incontrano e confrontano i quaderni.</p>
+<div class="table"><table>
+<thead><tr><th></th><th>Alice</th><th>Bob</th><th>Che cosa si osserva</th></tr></thead>
+<tbody>
+<tr><td>Fatto 1</td><td>apre il forno</td><td>apre il forno</td><td>nel 9% dei casi le torte sono lievitate <em>tutte e due</em></td></tr>
+<tr><td>Fatto 2</td><td>apre il forno</td><td>assaggia</td><td>ogni volta che la torta di Alice è lievitata, quella di Bob è buona</td></tr>
+<tr><td>Fatto 3</td><td>assaggia</td><td>apre il forno</td><td>ogni volta che la torta di Bob è lievitata, quella di Alice è buona</td></tr>
+<tr><td>Fatto 4</td><td>assaggia</td><td>assaggia</td><td>quante volte sono buone <em>tutte e due</em>?</td></tr>
+</tbody></table></div>
+<p>Prima di andare avanti scrivi su un foglio la tua risposta all’ultima riga: almeno quante volte su cento? Poi raccogli i dati.</p>
+
+<div class="bench" data-w="c07-pasticceria" id="p-pasticceria">
+<h3>La pasticceria quantistica</h3>
+<p>Scegli che cosa fanno Alice e Bob (puoi anche toccare i posti sul nastro) e fai partire le torte. La tabella raccoglie le frequenze di tutte le combinazioni.</p>
+<ol class="try">
+<li>Lascia tutti e due ad aprire il forno e fai partire qualche coppia. Trovarle lievitate insieme è raro, ma capita: circa 9 volte su 100.</li>
+<li>Ora Alice apre e Bob assaggia. Ogni volta che la torta di Alice è lievitata, quella di Bob è buona. La casella 2 resta vuota.</li>
+<li>Premi “1000 coppie per ognuna delle quattro scelte” e guarda il fatto 4. Era la tua previsione?</li>
+<li>Accendi la previsione e somma le righe: la torta di Alice è lievitata nel 22,5% dei casi, sia che Bob apra (9 + 13,5) sia che assaggi (22,5 + 0).</li>
+</ol></div>
+
+<div class="aula"><span class="lab">In aula</span>
+<p>Le slide presentano la storia così: <i>How to challenge your beliefs in logic</i>, come mettere in crisi la tua fiducia nella logica. E si chiudono con <i>Try to understand how this is possible</i>. Il resto del capitolo è il tentativo.</p></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Negli appunti di Mattia, accanto al 9%, c’è <i>91%, not raised</i>. Il 91% raccoglie due casi diversi: nel 27% è lievitata una torta sola, nel 64% nessuna. Nelle ultime due slide, invece, le righe centrali della tabella sono scambiate tra loro: “quando $R_A$ allora $G_B$” può comparire solo dove Alice apre il forno, come nella tabella qui sopra.</p></div>
+</section>
+
+<section id="ricette">
+<h2>Il ragionamento ovvio, e perché non regge</h2>
+<p>La risposta che viene spontanea è: almeno il 9%. Il ragionamento è questo.</p>
+<ol>
+<li>Prendi le coppie in cui, aprendo i forni, si troverebbero due torte lievitate. Sono il 9%.</li>
+<li>In quelle coppie la torta di Alice è di quelle che lievitano. Per il fatto 2, quella di Bob è buona.</li>
+<li>Nelle stesse coppie anche la torta di Bob è di quelle che lievitano. Per il fatto 3, quella di Alice è buona.</li>
+<li>Quindi almeno nel 9% dei casi sono buone tutte e due.</li>
+</ol>
+<p>I dati dicono zero. Non poche: nessuna, mai.</p>
+<figure class="fig"><svg viewBox="0 0 680 300" role="img" aria-label="Quattro caselle: le due lievitate insieme nel nove per cento dei casi, ciascuna implica che la torta altrui è buona, ma le due buone non capitano mai insieme">
+<g class="sk"><rect class="b" x="40" y="36" width="176" height="52"/><rect class="g" x="464" y="36" width="176" height="52"/><rect class="g" x="40" y="206" width="176" height="52"/><rect class="b" x="464" y="206" width="176" height="52"/><path class="i" d="M222 62L458 62"/><path class="i arr" d="M128 92L128 200"/><path class="i arr" d="M552 92L552 200"/><path class="r dash" d="M222 232L458 232"/><path class="r" d="M328 218L352 246"/><path class="r" d="M352 218L328 246"/></g>
+<text class="c fb" x="128" y="68">Alice: lievitata</text><text class="c fg" x="552" y="68">Bob: lievitata</text><text class="c fg" x="128" y="238">Bob: buona</text><text class="c fb" x="552" y="238">Alice: buona</text><text class="h c" x="340" y="30">1</text><text class="t c" x="340" y="48">insieme nel 9% dei casi</text><text class="h" x="152" y="142">2</text><text class="t" x="152" y="162">sempre</text><text class="h e" x="528" y="142">3</text><text class="t e" x="528" y="162">sempre</text><text class="h c fr" x="340" y="268">4</text><text class="t c" x="340" y="288">mai insieme</text>
+</svg><figcaption>I quattro fatti in un disegno. Se parti dall’alto e segui le due frecce arrivi in basso con due torte buone, cioè nell’unico posto dove i dati dicono “mai”.</figcaption></figure>
+<p>Ogni passo sembra innocente. Cerchiamo allora l’ipotesi nascosta. Al punto 1 diciamo “le coppie in cui si <em>troverebbero</em>”, e parliamo di torte che poi qualcuno ha assaggiato, senza aprire il forno. Stiamo supponendo che ogni torta abbia già una risposta pronta per <em>entrambe</em> le domande, anche per quella che nessuno le ha fatto (è un ragionamento <span class="gl" data-g="controfattuale">controfattuale</span>). E stiamo supponendo che la risposta di una torta non dipenda da che cosa si decide di fare all’altra, dall’altra parte del nastro.</p>
+<p>La prima ipotesi si chiama <strong><span class="gl" data-g="realismo">realismo</span></strong> (<i>realism</i>), la seconda <strong><span class="gl" data-g="localita">località</span></strong> (<i>locality</i>). Insieme dicono che il comportamento di ogni coppia è scritto su due cartellini, due <em>ricette</em>, compilati in pasticceria prima della partenza.</p>
+
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Una ricetta è un foglietto con due righe: “se mi aprono a metà, sono lievitata oppure no” e “se mi assaggiano, sono buona oppure cattiva”. Quattro foglietti possibili per la torta di Alice, quattro per quella di Bob, sedici coppie in tutto. La pasticceria può mescolarle nelle proporzioni che vuole. Se nessuna mescolanza funziona, il problema è l’idea stessa del foglietto.</p></div>
+
+<div class="bench" data-w="c07-ricette" id="p-ricette">
+<h3>Scrivi tu le ricette</h3>
+<p>Hai 100 coppie di torte. Tocca una casella per scegliere una ricetta, poi decidi con il cursore a quante coppie darla. Le coppie che avanzano prendono la ricetta in basso a destra. L’obiettivo: 9 lievitate insieme e nessuna violazione.</p>
+<ol class="try">
+<li>Si parte dal ragionamento ovvio: 9 coppie con due torte che lievitano e sono buone. Il fatto 1 torna, il fatto 4 no.</li>
+<li>Prova a nascondere il problema scrivendo “cattiva” su una delle due. Il fatto 4 si aggiusta e se ne rompe un altro.</li>
+<li>Usa solo le cinque ricette ammesse, in qualunque proporzione: le violazioni vanno a zero, e le lievitate insieme pure.</li>
+</ol></div>
+
+<div class="table"><table>
+<thead><tr><th>Ricetta ammessa</th><th>Torta di Alice</th><th>Torta di Bob</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>lievita, è cattiva</td><td>non lievita, è buona</td></tr>
+<tr><td>2</td><td>non lievita, è buona</td><td>lievita, è cattiva</td></tr>
+<tr><td>3</td><td>non lievita, è buona</td><td>non lievita, è cattiva</td></tr>
+<tr><td>4</td><td>non lievita, è cattiva</td><td>non lievita, è buona</td></tr>
+<tr><td>5</td><td>non lievita, è cattiva</td><td>non lievita, è cattiva</td></tr>
+</tbody></table></div>
+<p>Sono le sole cinque, su sedici, che rispettano i fatti 2, 3 e 4. In nessuna lievitano tutte e due. Una sola coppia di torte lievitate insieme basta quindi a smentire l’intero catalogo.</p>
+
+<details class="proof"><summary>Dimostrazione: con le ricette le violazioni sono almeno quante le coppie lievitate insieme</summary>
+<p><strong>L’idea.</strong> Una coppia che lievita insieme deve pur avere un gusto scritto sul foglietto. Qualunque gusto tu scriva, rompi almeno una regola.</p>
+<ol class="steps">
+<li>$$R_A\ \text{e}\ R_B$$ prendi una ricetta in cui entrambe le torte lievitano</li>
+<li>$$B_B\ \Rightarrow\ \text{violazione del fatto 2}$$ se la torta di Bob è cattiva, abbiamo una torta di Alice lievitata con quella di Bob cattiva</li>
+<li>$$B_A\ \Rightarrow\ \text{violazione del fatto 3}$$ se è cattiva quella di Alice, succede lo stesso a ruoli scambiati</li>
+<li>$$G_A\ \text{e}\ G_B\ \Rightarrow\ \text{violazione del fatto 4}$$ se nessuna delle due è cattiva, sono buone entrambe. I casi sono finiti</li>
+<li>$$P(R_A,R_B)\le P(R_A,B_B)+P(B_A,R_B)+P(G_A,G_B)$$ ogni ricetta contata a sinistra compare almeno una volta a destra, quindi la disuguaglianza vale per qualunque mescolanza</li>
+</ol>
+<p><strong>Con i numeri.</strong> Nove coppie su cento con “lievita, è buona” su tutti e due i foglietti: a sinistra 9%, a destra $0+0+9\%$. I dati invece sono 9% a sinistra e $0+0+0$ a destra.</p>
+</details>
+
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Il 9% è piccolo, sarà un caso raro o un errore di misura.</span> La previsione delle ricette, se i fatti 2, 3 e 4 valgono senza eccezioni, non è “poco”: è zero. E anche ammettendo qualche errore, la disuguaglianza dice quanti ne servirebbero: almeno 9 violazioni ogni 100 coppie.</p></div>
+
+<div class="quiz"><p class="q">Su 10 000 coppie in cui Alice e Bob aprono il forno ne trovi 900 lievitate insieme. Negli altri tre esperimenti nessuna violazione. Quante delle 900 si possono spiegare con delle ricette?</p>
+<ul>
+<li>Tutte, scegliendo bene le proporzioni<span class="why">Le proporzioni non aiutano: nessuna delle cinque ricette ammesse fa lievitare tutte e due le torte, quindi nemmeno una loro mescolanza.</span></li>
+<li>La maggior parte: qualche eccezione può capitare<span class="why">Le ricette con due torte lievitate portano per forza una violazione altrove. Se violazioni non se ne vedono, quelle ricette non ci sono.</span></li>
+<li data-ok>Nessuna<span class="why">Con le ricette $P(R_A,R_B)$ non può superare la somma delle tre violazioni, che qui è zero.</span></li>
+</ul></div>
+</section>
+
+<section id="stato">
+<h2>Lo stato che ci riesce</h2>
+<p>Traduciamo la storia in qubit. Ogni torta è un qubit. L’assaggio è la misura nella base $|G\rangle=|0\rangle$, $|B\rangle=|1\rangle$. (A lezione le stesse frecce sono scritte $|{\uparrow}\rangle$ e $|{\downarrow}\rangle$.) Aprire il forno è la misura in un’altra base, ruotata:</p>
+$$|R\rangle=\sqrt{\tfrac25}\,|G\rangle+\sqrt{\tfrac35}\,|B\rangle,\qquad|N\rangle=\sqrt{\tfrac25}\,|B\rangle-\sqrt{\tfrac35}\,|G\rangle .$$
+<p>Sono perpendicolari, come devono essere due risposte alternative: $\langle R|N\rangle=-\sqrt{\frac25}\sqrt{\frac35}+\sqrt{\frac35}\sqrt{\frac25}=0$.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel quaderno di Matteo $|N\rangle$ ha il segno più. Con il più si avrebbe $\langle R|N\rangle=\frac{2\sqrt6}{5}\approx0{,}98$: “lievitata” e “non lievitata” sarebbero quasi lo stesso stato. Negli appunti di Mattia e nelle slide il segno è giusto.</p></div>
+<figure class="fig"><svg viewBox="0 0 680 330" role="img" aria-label="A sinistra le quattro direzioni sulla sfera di Bloch con angolo di 101,5 gradi tra buona e lievitata, a destra gli stessi quattro stati come direzioni di polarizzazione a 50,8 gradi">
+<g class="sk"><circle class="i2" cx="168" cy="152" r="96"/><path class="b arr" d="M168 152L168 56"/><path class="b arr" d="M168 152L168 248"/><path class="r arr" d="M168 152L262.1 171.2"/><path class="r arr" d="M168 152L73.9 132.8"/><path class="g" d="M168 118A34 34 0 0 1 201.3 158.8"/><path class="b" d="M388 190L612 190"/><path class="b" d="M500 302L500 78"/><path class="r" d="M429.2 276.8L570.8 103.2"/><path class="r" d="M413.2 119.2L586.8 260.8"/><path class="g" d="M540 190A40 40 0 0 0 525.3 159"/></g>
+<text class="c fb" x="168" y="42">G, buona</text><text class="c fb" x="168" y="272">B, cattiva</text><text class="m fr" x="277.3" y="179.5">R</text><text class="m e fr" x="59.7" y="136.3">N</text><text class="fg" x="204" y="120">101,5°</text><text class="t c" x="168" y="298">sulla sfera di Bloch</text><text class="fb" x="622" y="196">G (H)</text><text class="c fb" x="500" y="66">B (V)</text><text class="m fr" x="584" y="94">R</text><text class="m fr" x="604.6" y="282.2">N</text><text class="fg" x="548" y="172">50,8°</text><text class="t c" x="500" y="322">polarizzatori sul tavolo</text>
+</svg><figcaption>Le due verifiche sono due assi diversi. Sulla sfera di Bloch “lievitata” sta appena sotto l’orizzontale, a 101,5° da “buona”. Con fotoni polarizzati l’angolo in laboratorio è la metà.</figcaption></figure>
+<p>La pasticceria prepara le due torte in questo stato <span class="gl" data-g="entanglement">entangled</span>.</p>
+
+<figure class="fx" data-name="Stato delle torte entangled">
+<div class="fx-tex">\sy{psi}{|\psi\rangle_{AB}}=\sy{c1}{\tfrac12}\,\sy{bb}{|B\rangle_A|B\rangle_B}\sy{meno}{-}\sy{c2}{\sqrt{\tfrac38}}\,\Bigl(\sy{gb}{|G\rangle_A|B\rangle_B}+\sy{bg}{|B\rangle_A|G\rangle_B}\Bigr)</div>
+<figcaption>“O sono cattive tutte e due, o è buona una sola. Il termine ‘buone tutte e due’ manca, e il segno meno farà il resto.”</figcaption>
+<dl>
+<dt data-k="psi">$|\psi\rangle_{AB}$</dt><dd>lo stato della coppia. È uno solo per le due torte: nessuna delle due ha un ket tutto suo</dd>
+<dt data-k="c1">$\frac12$</dt><dd>ampiezza di “cattive tutte e due”: probabilità $\frac14$</dd>
+<dt data-k="bb">$|B\rangle_A|B\rangle_B$</dt><dd>cattiva quella di Alice e cattiva quella di Bob</dd>
+<dt data-k="meno">$-$</dt><dd>fase relativa di 180° rispetto al primo termine. È ciò che permette le cancellazioni</dd>
+<dt data-k="c2">$\sqrt{\frac38}$</dt><dd>ampiezza di ciascuno dei due termini tra parentesi: probabilità $\frac38$ l’uno. In totale $\frac14+\frac38+\frac38=1$</dd>
+<dt data-k="gb">$|G\rangle_A|B\rangle_B$</dt><dd>buona quella di Alice, cattiva quella di Bob</dd>
+<dt data-k="bg">$|B\rangle_A|G\rangle_B$</dt><dd>cattiva quella di Alice, buona quella di Bob</dd>
+</dl></figure>
+
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nelle ultime tre slide lo stato ha le frecce su e giù scambiate, mentre “buona” resta in alto nel disegno. Con quella combinazione verrebbe $P(G_A,G_B)=\frac14$ e il mistero sparirebbe. La versione giusta è quella della slide 11, uguale a questa.</p></div>
+
+<p>La probabilità di una coppia di risultati è la <span class="gl" data-g="born">regola di Born</span> applicata a due sistemi: un bra per ciascuno.</p>
+
+<figure class="fx" data-name="Probabilità congiunta">
+<div class="fx-tex">\sy{P}{P(x_A,y_B)}=\Bigl|\ \sy{a}{{}_A\langle x|}\ \sy{b}{{}_B\langle y|}\ \sy{psi}{\psi\rangle_{AB}}\ \Bigr|^{\sy{q}{2}}</div>
+<figcaption>“Prima si sommano le ampiezze di tutti i modi di ottenere $x$ e $y$ insieme, poi si fa il quadrato.”</figcaption>
+<dl>
+<dt data-k="P">$P(x_A,y_B)$</dt><dd>probabilità che Alice trovi $x$ <em>e</em> Bob trovi $y$. Al posto di $x$ e $y$ si mette $R$, $N$, $G$ o $B$, secondo la verifica scelta da ciascuno</dd>
+<dt data-k="a">${}_A\langle x|$</dt><dd>la domanda di Alice: agisce solo sul ket della sua torta</dd>
+<dt data-k="b">${}_B\langle y|$</dt><dd>la domanda di Bob, sulla torta di Bob</dd>
+<dt data-k="psi">$|\psi\rangle_{AB}$</dt><dd>lo stato preparato dalla pasticceria</dd>
+<dt data-k="q">$|\cdot|^2$</dt><dd>modulo al quadrato: da ampiezza a probabilità</dd>
+</dl></figure>
+
+<details class="proof"><summary>I conti dei quattro fatti, passo per passo</summary>
+<p><strong>L’idea.</strong> Lo stato ha tre termini, quindi ogni coppia di risultati si raggiunge per tre strade. Si sommano le tre ampiezze, che hanno segni diversi, e solo alla fine si fa il quadrato.</p>
+<ol class="steps">
+<li>$${}_A\langle x|{}_B\langle y|\psi\rangle=\tfrac12\,x_B\,y_B-\sqrt{\tfrac38}\,\bigl(x_G\,y_B+x_B\,y_G\bigr)$$ $x_G=\langle x|G\rangle$ e $x_B=\langle x|B\rangle$ sono le componenti della risposta di Alice, $y_G$ e $y_B$ quelle di Bob. Sono numeri reali. Per la risposta $R$: $x_G=\sqrt{\frac25}$, $x_B=\sqrt{\frac35}$</li>
+<li>$$R_A,R_B:\quad\tfrac12\cdot\tfrac35-2\sqrt{\tfrac38}\sqrt{\tfrac25}\sqrt{\tfrac35}=0{,}3-0{,}6=-0{,}3$$ perché $\sqrt{\frac38\cdot\frac25\cdot\frac35}=\sqrt{\frac{18}{200}}=0{,}3$. Il quadrato è $P(R_A,R_B)=0{,}09$: il fatto 1</li>
+<li>$$R_A,B_B:\quad\tfrac12\sqrt{\tfrac35}\cdot1-\sqrt{\tfrac38}\Bigl(\sqrt{\tfrac25}\cdot1+\sqrt{\tfrac35}\cdot0\Bigr)=\sqrt{\tfrac{3}{20}}-\sqrt{\tfrac{3}{20}}=0$$ qui $y_G=0$ e $y_B=1$. Le due strade rimaste hanno ampiezze opposte: è il fatto 2</li>
+<li>$$B_A,R_B:\quad0$$ lo stato non cambia se si scambiano Alice e Bob: il conto è lo stesso, ed è il fatto 3</li>
+<li>$$G_A,G_B:\quad\tfrac12\cdot0-\sqrt{\tfrac38}\,(1\cdot0+0\cdot1)=0$$ con $x_G=y_G=1$ e $x_B=y_B=0$ non resta nessun termine: è il fatto 4</li>
+</ol>
+<p><strong>Prova tu.</strong> Per $N_A,N_B$ usa $x_G=-\sqrt{\frac35}$ e $x_B=\sqrt{\frac25}$: viene $0{,}2+0{,}6=0{,}8$, cioè il 64%. Con $R_A,N_B$ viene $0{,}367$, cioè il 13,5%. Le quattro probabilità sommano a $9+13{,}5+13{,}5+64=100\%$.</p>
+</details>
+
+<div class="bench" data-w="c07-ampiezze" id="p-ampiezze">
+<h3>Tre strade per ogni risultato</h3>
+<p>Ogni freccia bianca è l’ampiezza di una strada, cioè di uno dei tre termini dello stato. Le frecce si mettono in fila, quella gialla è la somma. Il quadrato giallo costruito sulla somma ha per area la probabilità.</p>
+<ol class="try">
+<li>Lievitata e lievitata: $+0{,}3$, poi $-0{,}3$ e $-0{,}3$. Somma $-0{,}3$, area 9%.</li>
+<li>Lievitata per Alice, cattiva per Bob: due frecce uguali e opposte. La casella 2 della pasticceria è vuota per questo.</li>
+<li>Confronta le due letture sotto il disegno. Senza interferenza, elevando prima al quadrato, le torte lievitate insieme sarebbero il 27% e il fatto 2 avrebbe un’eccezione nel 30% delle coppie.</li>
+<li>Sposta il peso $p$: il massimo è 9,02%, a $p\approx0{,}236$. Agli estremi il paradosso sparisce, sia con torte indipendenti ($p=1$) sia con uno stato di Bell ($p=0$).</li>
+</ol></div>
+<p>Il pasticcere con le ricette lavora con probabilità, che sono positive e possono solo accumularsi. La pasticceria quantistica lavora con ampiezze, che possono anche cancellarsi. <mark>I tre zeri del racconto sono strade che mancano o che si annullano a vicenda. Le ricette possono rispettare i tre zeri oppure dare il 9%, non le due cose insieme.</mark></p>
+
+<details class="proof"><summary>Dimostrazione: perché proprio il 9%, e perché di più quasi non si può</summary>
+<p><strong>L’idea.</strong> Lasciamo libero il peso $p$ di $|B\rangle|B\rangle$, scegliamo $|R\rangle$ in modo che i fatti 2 e 3 valgano sempre, e guardiamo quanto può crescere il fatto 1. (È la famiglia di stati simmetrici a cui appartengono le torte. Che valga come massimo per due qubit qualsiasi è un risultato di Hardy.)</p>
+<ol class="steps">
+<li>$$|\psi_p\rangle=\sqrt p\,|BB\rangle-q\,\bigl(|GB\rangle+|BG\rangle\bigr),\qquad q=\sqrt{\tfrac{1-p}2}$$ normalizzato: $p+2q^2=1$. Il termine $|GG\rangle$ manca, quindi il fatto 4 è a posto</li>
+<li>$$\sqrt p\,r_B-q\,r_G=0\ \Rightarrow\ (r_G,r_B)=\frac{(\sqrt p,\ q)}{\sqrt{p+q^2}}$$ è la richiesta $\langle R|\langle B|\psi_p\rangle=0$, con $r_G$ e $r_B$ componenti di $|R\rangle$. La radice serve a normalizzare, e $p+q^2=\frac{1+p}2$</li>
+<li>$$\langle R|\langle R|\psi_p\rangle=\sqrt p\,r_B^2-2q\,r_Gr_B=\frac{\sqrt p\,q^2-2\sqrt p\,q^2}{(1+p)/2}=-\sqrt p\,\frac{1-p}{1+p}$$ si sostituiscono $r_G$ e $r_B$, poi $q^2=\frac{1-p}2$</li>
+<li>$$P(R_A,R_B)=p\left(\frac{1-p}{1+p}\right)^2$$ per $p=\frac14$: $\frac14\cdot\left(\frac{0{,}75}{1{,}25}\right)^2=\frac14\cdot0{,}36=0{,}09$</li>
+<li>$$\frac1p-\frac{2}{1-p}-\frac{2}{1+p}=0\ \Rightarrow\ p^2+4p-1=0\ \Rightarrow\ p=\sqrt5-2$$ nel massimo si annulla la derivata del logaritmo. Il valore è $\frac{5\sqrt5-11}{2}\approx0{,}0902$</li>
+</ol>
+<p>A lezione si usa $p=\frac14$, che dà un 9% tondo, a due decimillesimi dal massimo.</p>
+</details>
+</section>
+
+<section id="collasso">
+<h2>Misurare una torta sola</h2>
+<p>Alice assaggia la sua torta, Bob non ha ancora fatto niente. In che stato è la coppia adesso? Nel <a href="02-qubit.html#collasso">capitolo 2</a> il <span class="gl" data-g="collasso">collasso</span> sostituiva lo stato con l’esito. Qui l’esito riguarda solo metà del sistema, quindi serve una versione più attenta: con un <span class="gl" data-g="proiettore">proiettore</span> si tiene la parte dello stato compatibile con ciò che Alice ha visto, e la si riporta a lunghezza 1.</p>
+
+<figure class="fx" data-name="Collasso di una sola parte">
+<div class="fx-tex">|\psi\rangle_{AB}\ \xrightarrow{\ \text{Alice trova }\lambda\ }\ \sy{s}{\simeq}\ \frac{\bigl(\sy{pi}{|\lambda\rangle_A\langle\lambda|}\sy{t}{\otimes}\sy{id}{\id_B}\bigr)|\psi\rangle_{AB}}{\sy{n}{\sqrt{P_\lambda}}}</div>
+<figcaption>“Proietta sulla risposta ottenuta, lascia stare l’altra metà, poi rinormalizza.”</figcaption>
+<dl>
+<dt data-k="s">$\simeq$</dt><dd>uguale a meno di una fase globale, che non ha effetti osservabili</dd>
+<dt data-k="pi">$|\lambda\rangle_A\langle\lambda|$</dt><dd>il proiettore sul risultato $\lambda$ trovato da Alice: cancella tutto ciò che è incompatibile con quella risposta. (Qui $\lambda$ è un risultato, più avanti la stessa lettera indicherà una variabile nascosta: sono i simboli usati a lezione.)</dd>
+<dt data-k="t">$\otimes$</dt><dd>un operatore per ciascun sistema</dd>
+<dt data-k="id">$\id_B$</dt><dd>identità sulla parte di Bob: là nessuno ha fatto niente</dd>
+<dt data-k="n">$\sqrt{P_\lambda}$</dt><dd>radice della probabilità di quell’esito. Riporta la lunghezza a 1</dd>
+</dl></figure>
+
+<div class="example"><span class="lab">Esempio: Alice assaggia</span>
+<p><strong>È buona</strong>, con probabilità $P_G=\frac38$. L’unico termine con $|G\rangle_A$ è il secondo:</p>
+$$\frac{|G\rangle_A}{\sqrt{3/8}}\Bigl(-\sqrt{\tfrac38}\Bigr)|B\rangle_B=-|G\rangle_A|B\rangle_B\simeq|G\rangle_A|B\rangle_B .$$
+<p><strong>È cattiva</strong>, con probabilità $P_B=\frac14+\frac38=\frac58$. Restano due termini:</p>
+$$\frac{|B\rangle_A}{\sqrt{5/8}}\Bigl(\tfrac12|B\rangle_B-\sqrt{\tfrac38}|G\rangle_B\Bigr)=|B\rangle_A\Bigl(\sqrt{\tfrac25}|B\rangle_B-\sqrt{\tfrac35}|G\rangle_B\Bigr)=|B\rangle_A|N\rangle_B .$$</div>
+<p>Il secondo caso merita un’occhiata: lo stato rimasto a Bob è <em>esattamente</em> $|N\rangle$. Ecco il fatto 3 visto da un’altra parte. Se la torta di Alice è cattiva, quella di Bob non può più risultare lievitata.</p>
+<figure class="fig"><svg viewBox="0 0 680 284" role="img" aria-label="Per ognuna delle due scelte di Alice, i due risultati possibili con la probabilità e lo stato in cui si trova dopo la torta di Bob">
+<g class="sk"><rect class="b" x="24" y="56" width="136" height="48"/><path class="i arr" d="M162 80L214 52"/><path class="i2 arr" d="M408 52L452 52"/><rect class="g" x="460" y="32" width="52" height="40"/><path class="i arr" d="M162 80L214 108"/><path class="i2 arr" d="M408 108L452 108"/><rect class="g" x="460" y="88" width="52" height="40"/><rect class="b" x="24" y="190" width="136" height="48"/><path class="i arr" d="M162 214L214 186"/><path class="i2 arr" d="M408 186L452 186"/><rect class="g" x="460" y="166" width="52" height="40"/><path class="i arr" d="M162 214L214 242"/><path class="i2 arr" d="M408 242L452 242"/><rect class="g" x="460" y="222" width="52" height="40"/></g>
+<text class="c fb" x="92" y="86">assaggia</text><text class="" x="226" y="58">buona</text><text class="e" x="398" y="58">37,5%</text><text class="m c fg" x="486" y="59">|B⟩</text><text class="t" x="526" y="58">cattiva di sicuro</text><text class="" x="226" y="114">cattiva</text><text class="e" x="398" y="114">62,5%</text><text class="m c fg" x="486" y="115">|N⟩</text><text class="t" x="526" y="114">non lievitata di sicuro</text><text class="c fb" x="92" y="220">apre il forno</text><text class="" x="226" y="192">lievitata</text><text class="e" x="398" y="192">22,5%</text><text class="m c fg" x="486" y="193">|G⟩</text><text class="t" x="526" y="192">buona di sicuro</text><text class="" x="226" y="248">non lievitata</text><text class="e" x="398" y="248">77,5%</text><text class="m c fg" x="486" y="249">|χ⟩</text><text class="t" x="526" y="248">niente di sicuro</text><text class="h c fb" x="92" y="18">Alice</text><text class="t" x="224" y="18">che cosa trova</text><text class="h fg c" x="486" y="18">la torta di Bob</text>
+</svg><figcaption>Dopo ogni risultato di Alice la torta di Bob ha uno stato preciso. In tre casi su quattro è uno stato per cui una delle due verifiche di Bob ha esito sicuro.</figcaption></figure>
+<p>Lo stato $|\chi\rangle$ dell’ultima riga è $\sqrt{\frac{25}{31}}|B\rangle-\sqrt{\frac{6}{31}}|G\rangle\approx0{,}898\,|B\rangle-0{,}440\,|G\rangle$, un caso senza certezze.</p>
+
+<h3>Subito, ma senza messaggi</h3>
+<p>Nelle formule lo stato di Bob cambia nell’istante in cui Alice guarda, a qualunque distanza. Sembra un telefono più veloce della luce. Non lo è, per due ragioni che stanno insieme:</p>
+<ul>
+<li>Alice sceglie la <em>domanda</em>, non la <em>risposta</em>. Non può decidere di far diventare cattiva la torta di Bob.</li>
+<li>Bob non sa quale risposta sia uscita. Per lui conta la media sulle possibilità, e la media non dipende dalla domanda.</li>
+</ul>
+<p>La seconda frase è un teorema, che si chiama <strong><span class="gl" data-g="no-signalling">impossibilità di segnalare</span></strong> (<i>no-signalling</i>). L’abbiamo incontrato nel <a href="06-entanglement.html#segnale">capitolo 6</a> per gli stati puri. Qui sotto c’è la versione generale.</p>
+
+<details class="proof"><summary>Dimostrazione: nessuna misura di Alice cambia ciò che vede Bob</summary>
+<p><strong>L’idea.</strong> Se nessuno dice a Bob che cosa è uscito, la sua descrizione è la media dei casi, pesati con le loro probabilità. Sommando su tutte le risposte possibili, i proiettori di Alice si ricompongono nell’identità e la sua scelta scompare.</p>
+<ol class="steps">
+<li>$$\op\rho_B'=\sum_a\Tr_A\Bigl[(\op\Pi_a\otimes\id)\,\op\rho_{AB}\,(\op\Pi_a\otimes\id)\Bigr]$$ $\op\Pi_a=|a\rangle\langle a|$ è il proiettore sull’esito $a$. Ogni addendo è lo stato dopo l’esito $a$, già moltiplicato per la sua probabilità. La traccia su $A$ dice che guardiamo solo Bob</li>
+<li>$$=\sum_a\Tr_A\Bigl[(\op\Pi_a^2\otimes\id)\,\op\rho_{AB}\Bigr]$$ dentro $\Tr_A$ un operatore che agisce solo su Alice si può spostare dall’ultimo posto al primo, come nella traccia ordinaria</li>
+<li>$$=\Tr_A\Bigl[\Bigl(\sum_a\op\Pi_a\otimes\id\Bigr)\op\rho_{AB}\Bigr]$$ perché $\op\Pi_a^2=\op\Pi_a$, poi la somma entra nella traccia</li>
+<li>$$=\Tr_A[\op\rho_{AB}]=\op\rho_B$$ per completezza $\sum_a\op\Pi_a=\id$, in qualunque base. La scelta di Alice non compare più</li>
+</ol>
+<p><strong>Con le torte.</strong> Se Alice assaggia, Bob ha $\frac38|B\rangle\langle B|+\frac58|N\rangle\langle N|$. Se apre il forno, ha $0{,}225\,|G\rangle\langle G|+0{,}775\,|\chi\rangle\langle\chi|$. Sono due miscele diverse con la stessa matrice, scritta nella base $\{G,B\}$:</p>
+$$\op\rho_B=\frac18\begin{pmatrix}3&-\sqrt6\\-\sqrt6&5\end{pmatrix}.$$
+<p>Controllo sul primo elemento: $\frac58\cdot\frac35=\frac38$ nel primo caso, $0{,}225+0{,}775\cdot\frac{6}{31}=0{,}375$ nel secondo.</p>
+</details>
+
+<div class="bench" data-w="c07-collasso" id="p-collasso">
+<h3>Alice chiede, la torta di Bob risponde</h3>
+<p>La freccia è la domanda di Alice: il risultato 1 sta in punta, il 2 dalla parte opposta. Sull’altro cerchio, la sfera di Bloch della torta di Bob vista di fronte, i dischi 1 e 2 sono gli stati in cui la torta può finire. Il punto giallo è la loro media.</p>
+<ol class="try">
+<li>Alice assaggia: i dischi 1 e 2 cadono sui punti $B$ e $N$. Sono i due zeri della tabella, letti sul disegno.</li>
+<li>Alice apre il forno: ora cadono su $G$ e su un punto senza nome. Il fatto 2 è il disco sopra $G$.</li>
+<li>Trascina la freccia di Alice dappertutto: i due dischi corrono lungo il cerchio, il punto giallo resta fermo e Bob trova sempre “buona” nel 37,5% e “lievitata” nel 22,5% dei casi.</li>
+</ol></div>
+
+<div class="aula"><span class="lab">In aula</span>
+<p>Il riassunto è in due frasi, annotate in inglese nel quaderno di Matteo: <i>to check entanglement we need correlation, to get correlation, we need communication</i>. Le correlazioni si vedono solo mettendo a fianco i due quaderni, e i quaderni viaggiano al più alla velocità della luce.</p></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel quaderno di Matteo il collasso è istantaneo e <i>propagate faster than light</i>, negli appunti di Mattia è <i>faster than light</i>. È una scorciatoia: non si propaga niente di osservabile. Cambia ciò che si può prevedere conoscendo il risultato di Alice. Inoltre $\op\rho_B=\frac12\id$, scritto da Mattia accanto alle torte, vale per gli stati di Bell. Per le torte la matrice è quella della dimostrazione. L’impossibilità di segnalare vale comunque.</p></div>
+<div class="quiz"><p class="q">Alice misura per prima e trova “cattiva”. Che cosa è cambiato, in quel momento, per Bob?</p>
+<ul>
+<li>Le frequenze dei suoi risultati<span class="why">Le sue frequenze sono fissate da $\op\rho_B$, che è la stessa con e senza la misura di Alice.</span></li>
+<li>Può accorgersi che Alice ha misurato<span class="why">Con che cosa? Le sue torte risultano buone il 37,5% delle volte prima e dopo.</span></li>
+<li data-ok>Niente che lui possa notare. Chi conosce il risultato di Alice, però, sa che la torta di Bob non è lievitata<span class="why">Il collasso aggiorna la previsione di chi conosce l’esito. Per usarla, Bob deve ricevere la notizia per vie normali.</span></li>
+</ul></div>
+</section>
+
+<section id="epr">
+<h2>Einstein, Podolsky e Rosen: un argomento serio</h2>
+<p>Nel 1935 Albert Einstein, Boris Podolsky e Nathan Rosen pubblicano quattro pagine con una domanda nel titolo: la descrizione quantistica della realtà si può considerare completa? Le loro correlazioni sono quelle tra posizione e quantità di moto. Seguiamo la versione con gli spin, che è di David Bohm ed è quella vista a lezione. Servono tre parole.</p>
+<dl>
+<dt><strong><span class="gl" data-g="elemento-realta">Elemento di realtà</span></strong> (<i>element of reality</i>)</dt>
+<dd>Se posso prevedere con certezza il valore di una grandezza <em>senza disturbare in alcun modo</em> il sistema, allora nel sistema c’è qualcosa di reale che corrisponde a quel valore.</dd>
+<dt><strong>Località</strong> (<i>locality</i>)</dt>
+<dd>Quello che faccio qui non ha effetti immediati su ciò che sta lontano da qui.</dd>
+<dt><strong>Completezza</strong> (<i>completeness</i>)</dt>
+<dd>Una teoria è completa se ogni elemento di realtà ha un posto nella sua descrizione.</dd>
+</dl>
+<p>Alice e Bob hanno uno spin a testa, preparati nel <span class="gl" data-g="singoletto">singoletto</span> del <a href="06-entanglement.html#singoletto">capitolo 6</a>:</p>
+$$|\Psi^-\rangle=\tfrac{1}{\sqrt2}\bigl(|01\rangle_{AB}-|10\rangle_{AB}\bigr).$$
+<p>La sua proprietà: se misurano lungo lo <em>stesso</em> asse, qualunque sia, trovano sempre risultati opposti.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 240" role="img" aria-label="Alice misura lungo z oppure lungo x e in entrambi i casi prevede con certezza il risultato di Bob, senza toccarlo">
+<g class="sk"><circle class="b" cx="112" cy="82" r="38"/><path class="b arr" d="M112 108.6L112 55.4"/><path class="i2 dash" d="M290 82L610 82"/><rect class="g" x="636" y="54" width="128" height="56"/><circle class="b" cx="112" cy="190" r="38"/><path class="b arr" d="M85.4 190L138.6 190"/><path class="i2 dash" d="M290 190L610 190"/><rect class="g" x="636" y="162" width="128" height="56"/><circle class="i" cx="480" cy="136" r="7"/><path class="i" d="M778 60q18 0 18 24v24q0 24 14 28q-14 4 -14 28v24q0 24 -18 24"/></g>
+<text class="h c fb" x="112" y="24">Alice misura</text><text class="t c" x="232" y="24">trova</text><text class="t c" x="480" y="24">lontano, senza toccare niente</text><text class="h c fg" x="700" y="24">Bob: previsione sicura</text><text class="e" x="62" y="88">lungo <tspan class="mi">z</tspan></text><text class="m c fb" x="232" y="91" style="font-size:28px">↑</text><text class="c fg" x="700" y="89">lungo <tspan class="mi">z</tspan>: <tspan style="font-size:22px">↓</tspan></text><text class="e" x="62" y="196">lungo <tspan class="mi">x</tspan></text><text class="m c fb" x="232" y="199" style="font-size:28px">→</text><text class="c fg" x="700" y="197">lungo <tspan class="mi">x</tspan>: <tspan style="font-size:22px">←</tspan></text><text class="t c" x="480" y="166">sorgente</text><text class="" x="822" y="120">Bob aveva già</text><text class="" x="822" y="142">tutte e due</text><text class="" x="822" y="164">le risposte?</text>
+</svg><figcaption>Alice può scegliere all’ultimo istante quale delle due previsioni fare. Se la sua scelta non raggiunge Bob, dicono Einstein, Podolsky e Rosen, le risposte dovevano esserci tutte e due.</figcaption></figure>
+<ol>
+<li>Alice misura $\op\sigma_z$ e trova “su”. Da quel momento sa con certezza che Bob, lungo z, troverà “giù”.</li>
+<li>Lo sa senza aver toccato lo spin di Bob. Quindi il valore di $\op\sigma_z$ dello spin di Bob è un elemento di realtà.</li>
+<li>Per la località la misura di Alice non può averlo creato: c’era già prima.</li>
+<li>Alice avrebbe potuto misurare $\op\sigma_x$. Anche lungo x i risultati sono opposti, e il ragionamento si ripete: anche il valore di $\op\sigma_x$ c’era già.</li>
+<li>Ma $\op\sigma_x$ e $\op\sigma_z$ non <span class="gl" data-g="commutatore">commutano</span>. Nessuno stato quantistico assegna un valore certo a entrambe.</li>
+<li>Esistono quindi elementi di realtà che la meccanica quantistica non descrive. La teoria è <strong>incompleta</strong>.</li>
+</ol>
+<div class="key">$$\text{realismo}+\text{località}\ \Longrightarrow\ \text{la meccanica quantistica è incompleta}$$</div>
+<p>È un buon ragionamento, e vale la pena di provare a contestarlo prima di leggere oltre. L’idea che un risultato previsto con certezza, da lontano e senza toccare nulla, fosse già lì è la stessa che usiamo per i guanti in due scatole. L’argomento non contiene errori di logica: l’implicazione è corretta. Resta da vedere se le premesse sono vere, e nel 1935 nessuno aveva idea di come controllarlo.</p>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Einstein non aveva capito la meccanica quantistica.</span> Fu lui, con Podolsky e Rosen, a mettere a fuoco il punto in cui la teoria chiede di cambiare idea sul mondo. La nozione di entanglement comincia da lì: Schrödinger le diede un nome pochi mesi dopo, discutendo proprio EPR.</p></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Tre precisazioni. L’anno è il 1935, non il 1939 come negli appunti di Mattia. Il limite alla velocità dei segnali viene dalla relatività <em>ristretta</em>, non da quella generale. E nel quaderno di Matteo c’è scritto <i>Q.M. is wrong</i>: EPR concludono che la teoria è incompleta, non sbagliata. Alla pagina seguente lo stesso quaderno lo scrive bene.</p></div>
+</section>
+
+<section id="nascoste">
+<h2>Variabili nascoste: il cartellino in tasca</h2>
+<p>Se la descrizione è incompleta, completiamola. L’ipotesi più naturale è che ogni sistema porti con sé un’informazione che non conosciamo, chiamiamola $\lambda$, e che $\lambda$ decida il risultato di ogni misura attraverso una <span class="gl" data-g="funzione-risposta">funzione di risposta</span>. La casualità quantistica sarebbe ignoranza, come nel lancio di una moneta. È la ricetta del pasticcere con un nome più tecnico: <strong><span class="gl" data-g="variabili-nascoste">variabile nascosta</span></strong> (<i>hidden variable</i>).</p>
+
+<figure class="fx" data-name="Media con una variabile nascosta">
+<div class="fx-tex">\sy{m}{\avg{\op A}}=\sy{i}{\int_\Lambda \dd\lambda}\ \ \sy{mu}{\mu_{|\psi\rangle}(\lambda)}\ \ \sy{A}{A(\lambda)}</div>
+<figcaption>“La media osservata è la media delle risposte già scritte, pesata con la frequenza di ogni cartellino.”</figcaption>
+<dl>
+<dt data-k="m">$\avg{\op A}$</dt><dd>valor medio dei risultati $\pm1$ su molte ripetizioni</dd>
+<dt data-k="i">$\int_\Lambda \dd\lambda$</dt><dd>somma su tutti i valori possibili di $\lambda$. $\Lambda$ (lambda maiuscola) è l’insieme di questi valori</dd>
+<dt data-k="mu">$\mu_{|\psi\rangle}(\lambda)$</dt><dd>quanto spesso esce ogni $\lambda$ quando si prepara lo stato $|\psi\rangle$. È una distribuzione di probabilità: mai negativa, con somma 1</dd>
+<dt data-k="A">$A(\lambda)$</dt><dd>funzione di risposta (<i>response function</i>): il risultato, $+1$ o $-1$, che esce se il cartellino porta scritto $\lambda$</dd>
+</dl></figure>
+
+<p>Per un qubit solo l’idea funziona. Prendi lo stato $|0\rangle$ e misura lo spin lungo una direzione $\vec n$ inclinata di $\theta$. La media quantistica è $\cos\theta$. Ecco un cartellino che la riproduce: $\lambda$ è un numero estratto a caso tra $-1$ e $1$, e la risposta è $+1$ quando $\lambda\lt\cos\theta$, $-1$ altrimenti.</p>
+<figure class="fig"><svg viewBox="0 0 680 186" role="img" aria-label="Un numero lambda estratto a caso tra meno uno e uno, con una soglia in coseno di theta che decide la risposta"><rect x="260" y="84" width="285.0" height="40" style="fill:var(--blue);opacity:.14"/><rect x="545.0" y="84" width="95.0" height="40" style="fill:var(--red);opacity:.12"/>
+<g class="sk"><circle class="i2" cx="104" cy="104" r="66"/><path class="b arr" d="M104 104L104 42"/><path class="r arr" d="M104 104L161.2 71"/><path class="g" d="M104 78A26 26 0 0 1 126.5 91"/><rect class="i" x="260" y="84" width="380" height="40"/><path class="r" d="M545 72L545 136"/><path class="i arr" d="M383.5 58L383.5 82"/></g>
+<text class="m c" x="104" y="26">|<tspan class="mi">ψ</tspan>⟩</text><text class="m fr" x="175.2" y="69">n</text><text class="m fg" x="124" y="72">θ</text><text class="c" x="402.5" y="110">risposta +1</text><text class="c" x="592.5" y="110">risposta −1</text><text class="t c" x="260" y="148">−1</text><text class="t c" x="640" y="148">+1</text><text class="c fr" x="545" y="162">cos θ = 0,5</text><text class="c" x="383.5" y="46"><tspan class="mi">λ</tspan> estratto a caso</text>
+</svg><figcaption>Un cartellino che funziona. Con $\theta=60°$ la zona del $+1$ occupa tre quarti del segmento, come prevede la regola di Born: $\cos^2 30°=0{,}75$.</figcaption></figure>
+<details class="proof"><summary>Dimostrazione: il cartellino per un qubit dà proprio $\cos\theta$</summary>
+<p><strong>L’idea.</strong> La media di risposte $+1$ e $-1$ è la differenza tra le frazioni di segmento che danno l’una e l’altra.</p>
+<ol class="steps">
+<li>$$\mu(\lambda)=\tfrac12\quad\text{per }-1\le\lambda\le1$$ tutti i valori hanno lo stesso peso. Il segmento è lungo 2, quindi il peso è $\frac12$</li>
+<li>$$\avg{\op A}=\tfrac12\int_{-1}^{\cos\theta}(+1)\,\dd\lambda+\tfrac12\int_{\cos\theta}^{1}(-1)\,\dd\lambda$$ si spezza l’integrale dove la risposta cambia</li>
+<li>$$=\tfrac12\bigl[(\cos\theta+1)-(1-\cos\theta)\bigr]=\cos\theta$$ lunghezza della parte $+1$ meno lunghezza della parte $-1$</li>
+</ol>
+<p><strong>Con i numeri.</strong> A $\theta=60°$ i due tratti sono lunghi 1,5 e 0,5, cioè il 75% e il 25%. La media è $0{,}5=\cos60°$.</p>
+</details>
+<p>Se con un qubit non c’è contraddizione, dove si nasconde la differenza? Nelle coppie, quando al cartellino si chiede anche di essere locale.</p>
+
+<h3>Due sistemi, un cartellino, due risposte separate</h3>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 278" role="img" aria-label="La sorgente manda lo stesso lambda ai due lati. Ogni apparecchio risponde usando solo lambda e il proprio asse">
+<g class="sk"><circle class="i" cx="480" cy="122" r="40"/><path class="i arr" d="M436 122L306 122"/><path class="i arr" d="M524 122L654 122"/><rect class="i2" x="352" y="96" width="40" height="26"/><rect class="i2" x="568" y="96" width="40" height="26"/><rect class="b" x="186" y="76" width="112" height="92"/><rect class="g" x="662" y="76" width="112" height="92"/><path class="b arr" d="M242 40L242 72"/><path class="g arr" d="M718 40L718 72"/><path class="b arr" d="M184 122L120 122"/><path class="g arr" d="M776 122L840 122"/><path class="r dash arr" d="M718 196C700 236 300 236 262 182"/><path class="r" d="M468 212L492 238"/><path class="r" d="M492 212L468 238"/></g>
+<text class="c" x="480" y="118">sorgente</text><text class="m c" x="480" y="142"><tspan class="mi">λ</tspan></text><text class="m c" x="372" y="115"><tspan class="mi">λ</tspan></text><text class="m c" x="588" y="115"><tspan class="mi">λ</tspan></text><text class="m c fb" x="242" y="128">A(<tspan class="mi">a</tspan>, <tspan class="mi">λ</tspan>)</text><text class="m c fg" x="718" y="128">B(<tspan class="mi">b</tspan>, <tspan class="mi">λ</tspan>)</text><text class="c fb" x="242" y="28">Alice sceglie l’asse <tspan class="mi">a</tspan></text><text class="c fg" x="718" y="28">Bob sceglie l’asse <tspan class="mi">b</tspan></text><text class="c fb" x="74" y="128">+1 o −1</text><text class="c fg" x="888" y="128">+1 o −1</text><text class="t c" x="480" y="264">la scelta di Bob non entra nella risposta di Alice</text>
+</svg><figcaption>Che cosa vuol dire “locale”: ogni risposta dipende dal cartellino e dalla scelta fatta lì, mai da quella fatta dall’altra parte.</figcaption></figure>
+<figure class="fx" data-name="Correlazione con variabili nascoste locali">
+<div class="fx-tex">\sy{E}{E(\vec a,\vec b)}=\avg{\op A\otimes\op B}\overset{\sy{lhv}{\text{LHV}}}{=}\int_\Lambda \dd\lambda\ \sy{mu}{\mu(\lambda)}\ \sy{A}{A(\vec a,\lambda)}\ \sy{B}{B(\vec b,\lambda)}</div>
+<figcaption>“Lo stesso cartellino arriva a tutti e due, ma ciascuno risponde guardando solo il cartellino e il proprio asse.”</figcaption>
+<dl>
+<dt data-k="E">$E(\vec a,\vec b)$</dt><dd>correlazione: media del prodotto dei due risultati quando Alice usa l’asse $\vec a$ e Bob l’asse $\vec b$. Vale $+1$ se sono sempre uguali, $-1$ se sono sempre opposti</dd>
+<dt data-k="lhv">LHV</dt><dd><i>local hidden variables</i>: l’uguaglianza vale solo se l’ipotesi delle variabili nascoste locali è vera</dd>
+<dt data-k="mu">$\mu(\lambda)$</dt><dd>frequenza dei cartellini. Non dipende da $\vec a$ e $\vec b$: chi sceglie gli assi è libero, e la sorgente non sa che cosa sceglierà</dd>
+<dt data-k="A">$A(\vec a,\lambda)$</dt><dd>risposta di Alice, $\pm1$. Non contiene $\vec b$: è la località</dd>
+<dt data-k="B">$B(\vec b,\lambda)$</dt><dd>risposta di Bob, $\pm1$. Non contiene $\vec a$</dd>
+</dl></figure>
+<div class="aula"><span class="lab">In aula</span>
+<p>Nel quaderno di Matteo il prodotto è cerchiato, con accanto la nota <i>not a single response but a product of response</i>. Senza località si potrebbe scrivere un’unica funzione $AB(\lambda)$, in cui il risultato di uno dipende anche da ciò che misura l’altro. Tutta la località sta in quel “per”.</p></div>
+
+<h3>Un cartellino per il singoletto</h3>
+<p>Costruiamo un modello vero. Alla partenza la sorgente disegna su entrambi i cartellini la stessa freccia $\vec\lambda$, con direzione a caso. Alice risponde $+1$ se $\vec\lambda$ punta dalla parte del suo asse, $-1$ altrimenti. Bob fa lo stesso ma con il segno opposto. Sullo stesso asse danno sempre risultati opposti, come il singoletto. È il tipo di spiegazione che EPR avevano in mente.</p>
+<p>Ad assi diversi, però, il modello e la meccanica quantistica si separano:</p>
+$$E_\text{cartellini}=-1+\frac{2\theta}{180°},\qquad E_\text{singoletto}=-\cos\theta .$$
+
+<div class="bench" data-w="c07-curva" id="p-curva">
+<h3>La retta e il coseno</h3>
+<p>Nel cerchio, la freccia nascosta $\vec\lambda$ può puntare ovunque. Gli spicchi gialli sono le direzioni per cui Alice e Bob danno lo stesso risultato. Trascina l’asse di Bob e misura coppie dei due tipi.</p>
+<ol class="try">
+<li>A 0°, 90° e 180° le due previsioni coincidono. Con questi soli angoli nessun esperimento può decidere, ed è per questo che l’argomento EPR da solo non basta.</li>
+<li>A 45° i cartellini danno risultati uguali nel 25% dei casi, il singoletto nel 14,6%. Misura 1000 coppie e guarda da che parte vanno i punti.</li>
+<li>Misura anche a 60° e a 120°: i punti gialli restano sul coseno, quelli bianchi sulla retta.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: il modello della freccia dà una retta</summary>
+<p><strong>L’idea.</strong> Le risposte coincidono solo se $\vec\lambda$ cade tra i confini dei due emisferi. Quello spazio è uno spicchio largo quanto l’angolo tra gli assi.</p>
+<ol class="steps">
+<li>$$A=+1\ \text{se}\ \vec\lambda\cdot\vec a\gt0,\qquad B=+1\ \text{se}\ \vec\lambda\cdot\vec b\lt0$$ le regole del modello. Conta solo la proiezione di $\vec\lambda$ sul piano dei due assi, che può puntare ovunque con la stessa probabilità</li>
+<li>$$A=B\quad\text{solo se}\quad\vec\lambda\cdot\vec a\ \text{e}\ \vec\lambda\cdot\vec b\ \text{hanno segni opposti}$$ cioè se $\vec\lambda$ sta dalla parte di un asse e non dell’altro: due spicchi opposti, ciascuno largo $\theta$</li>
+<li>$$P(=)=\frac{2\theta}{360°}=\frac{\theta}{180°}$$ gli spicchi occupano $2\theta$ su un giro di 360°</li>
+<li>$$E=P(=)-P(\ne)=2P(=)-1=-1+\frac{2\theta}{180°}$$ il prodotto vale $+1$ quando i risultati sono uguali e $-1$ quando sono diversi</li>
+</ol>
+<p><strong>Con i numeri.</strong> A 45°: $P(=)=0{,}25$ ed $E=-0{,}5$. Il singoletto dà $P(=)=\sin^2 22{,}5°=0{,}146$ ed $E=-0{,}707$.</p>
+</details>
+
+<p>Forse il modello è solo ingenuo, e uno più furbo segue meglio il coseno? A passi di 45° no: nessun cartellino, per quanto elaborato, fa meglio della retta. Si può vedere con un disegno.</p>
+<figure class="fig"><svg viewBox="0 0 680 300" role="img" aria-label="Un cartellino con le risposte su cinque direzioni da zero a centottanta gradi: parte da più e finisce a meno, quindi in almeno uno dei quattro passi la risposta cambia">
+<g class="sk"><circle class="i2" cx="220" cy="150" r="104"/><path class="g arr" d="M220 150L220 46"/><path class="g arr" d="M220 150L293.5 76.5"/><path class="g arr" d="M220 150L324 150"/><path class="r arr" d="M220 150L293.5 223.5"/><path class="r arr" d="M220 150L220 254"/><path class="b" d="M224.2 102.2A48 48 0 0 1 250.9 113.2"/><path class="b" d="M256.8 119.1A48 48 0 0 1 267.8 145.8"/><path class="r" d="M267.8 154.2A48 48 0 0 1 256.8 180.9"/><path class="b" d="M250.9 186.8A48 48 0 0 1 224.2 197.8"/></g>
+<text class="h c fg" x="220" y="35.3" style="font-size:22px">+</text><text class="t" x="254" y="38">0°</text><text class="h c fg" x="314" y="71" style="font-size:22px">+</text><text class="t c" x="338.4" y="51.6">45°</text><text class="h c fg" x="349.7" y="157" style="font-size:22px">+</text><text class="t c" x="381.7" y="156">90°</text><text class="h c fr" x="314" y="243" style="font-size:22px">−</text><text class="t c" x="338.4" y="260.4">135°</text><text class="h c fr" x="220" y="278.7" style="font-size:22px">−</text><text class="t" x="254" y="276">180°</text><text class="" x="446" y="108">in cima “+”, in fondo “−”:</text><text class="" x="446" y="130">è lo stesso asse capovolto</text><text class="fr" x="446" y="182">almeno un passo su quattro</text><text class="fr" x="446" y="204">cambia risposta</text>
+</svg><figcaption>Il cartellino di Alice, letto direzione per direzione. Capovolgere l’asse scambia + e −, quindi tra 0° e 180° la risposta deve cambiare almeno una volta.</figcaption></figure>
+<details class="proof"><summary>Dimostrazione: a passi di 45° nessun cartellino scende, in media, sotto il 25%</summary>
+<p><strong>L’idea.</strong> Per andare da “su” a “giù” in quattro passi, almeno una volta bisogna cambiare risposta. Se si cambia almeno una volta su quattro, il cambio medio per passo è almeno il 25%. Il singoletto pretende di farlo con il 14,6%.</p>
+<ol class="steps">
+<li>$$B(\vec b,\lambda)=-A(\vec b,\lambda)$$ sullo stesso asse i risultati sono sempre opposti, quindi il cartellino di Bob è quello di Alice cambiato di segno. Basta guardare quello di Alice</li>
+<li>$$A(180°)=-A(0°)$$ a 180° l’asse è lo stesso, capovolto: “su” diventa “giù”</li>
+<li>$$\text{tra }0°,45°,90°,135°,180°\text{ c’è almeno un cambio}$$ una fila di cinque segni che comincia con uno e finisce con l’altro cambia da qualche parte</li>
+<li>$$P_{0,45}+P_{45,90}+P_{90,135}+P_{135,180}\ge1$$ $P_{x,y}$ è la frazione di cartellini che cambia risposta tra $x$ e $y$. Ogni cartellino contribuisce almeno a uno dei quattro termini</li>
+<li>$$P_{x,y}=P(\text{Alice su }x\text{ e Bob su }y\text{ danno risultati uguali})$$ per il passo 1: Bob risponde l’opposto di $A(y)$, quindi coincide con Alice proprio quando $A$ cambia</li>
+<li>$$4\,\sin^2 22{,}5°=0{,}586\lt1$$ è la previsione per il singoletto, che a 45° dà risultati uguali con probabilità $\sin^2\frac{45°}2$ su ogni passo. La richiesta del passo 4 è violata</li>
+</ol>
+<p>Questa è già una dimostrazione del teorema di Bell. Ha un difetto pratico: usa risultati <em>perfettamente</em> opposti sullo stesso asse, che nessun apparato reale garantisce. La disuguaglianza della prossima sezione ne fa a meno.</p>
+</details>
+</section>
+
+<section id="chsh">
+<h2>CHSH: la disuguaglianza come gioco</h2>
+<p>Nel 1964 John Bell capì che l’ipotesi delle variabili nascoste locali ha conseguenze numeriche. Nel 1969 John Clauser, Michael Horne, Abner Shimony e Richard Holt trovarono la forma che si usa in laboratorio, chiamata <strong><span class="gl" data-g="chsh">CHSH</span></strong> dalle loro iniziali. Il modo più rapido per capirla è giocarci.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 258" role="img" aria-label="L’arbitro manda una domanda ad Alice e una a Bob, che stanno in stanze separate e rispondono con più o meno">
+<g class="sk"><circle class="i" cx="480" cy="70" r="34"/><rect class="b" x="60" y="40" width="190" height="130"/><rect class="g" x="710" y="40" width="190" height="130"/><path class="i arr" d="M440 62L262 82"/><path class="i arr" d="M520 62L698 82"/><path class="b arr" d="M262 132L446 98"/><path class="g arr" d="M698 132L514 98"/><path class="i2 dash" d="M480 126L480 186"/><circle class="b" cx="118" cy="92" r="12"/><path class="b" d="M118 104L118 138"/><path class="b" d="M118 138L106 160"/><path class="b" d="M118 138L130 160"/><circle class="g" cx="842" cy="92" r="12"/><path class="g" d="M842 104L842 138"/><path class="g" d="M842 138L830 160"/><path class="g" d="M842 138L854 160"/></g>
+<text class="c" x="480" y="76">arbitro</text><text class="h c fb" x="155" y="30">Alice</text><text class="h c fg" x="805" y="30">Bob</text><text class="m c" x="192" y="100">1: +</text><text class="m c" x="192" y="132">2: −</text><text class="m c" x="768" y="100">1: +</text><text class="m c" x="768" y="132">2: +</text><text class="t c" x="346" y="52">domanda 1 o 2</text><text class="t c" x="614" y="52">domanda 1 o 2</text><text class="t c" x="346" y="142">risposta</text><text class="t c" x="614" y="142">risposta</text><text class="t e" x="900" y="206">nessun contatto</text><text class="t e" x="900" y="228">durante la partita</text><text class="" x="60" y="206">Vincono con risposte uguali.</text><text class="t" x="60" y="228">Se la domanda è 2 per tutti e due, devono essere diverse.</text>
+</svg><figcaption>Prima di separarsi Alice e Bob possono accordarsi come vogliono, qui con un cartellino a testa. Dopo, ciascuno vede solo la propria domanda.</figcaption></figure>
+<p>Un arbitro manda ad Alice una domanda, 1 oppure 2, scelta a caso. Fa lo stesso con Bob. Ciascuno risponde $+$ o $-$ senza sapere che cosa è stato chiesto all’altro. Vincono la partita se le risposte sono <em>uguali</em>, con un’eccezione: quando ricevono tutti e due la domanda 2 le risposte devono essere <em>diverse</em>.</p>
+<p>Un accordo preso in anticipo è un cartellino con quattro segni: $A_1$ e $A_2$, le risposte di Alice alle due domande, $B_1$ e $B_2$, quelle di Bob. Le strategie possibili sono $2^4=16$. La più semplice, “rispondi sempre $+$”, vince in tre casi su quattro e perde quando la domanda è 2 per entrambi. Si può fare meglio?</p>
+
+<div class="bench" data-w="c07-gioco" id="p-gioco">
+<h3>Il gioco CHSH</h3>
+<p>Tocca i cartellini per cambiare le risposte di Alice e Bob. Ogni casella è una coppia di domande, il verde è la probabilità di vincere. Poi gioca molte partite e guarda dove si assesta la frazione di vittorie.</p>
+<ol class="try">
+<li>Prova a vincere in tutte e quattro le caselle. Ogni volta che ne aggiusti una se ne guasta un’altra: il massimo è 75%.</li>
+<li>Passa alle coppie entangled e gioca 1000 partite: la curva si stabilizza attorno all’85,4%, sopra la linea dei cartellini.</li>
+<li>Con le monete la frazione tende a 50%. Per vincere spesso serve una correlazione, e quella quantistica è più forte di qualunque accordo.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: nessun cartellino vince in tutte e quattro le caselle</summary>
+<p><strong>L’idea.</strong> Si scrivono le quattro richieste come prodotti e si moltiplicano tra loro. Ogni segno compare due volte, quindi si cancella, e resta un’uguaglianza impossibile.</p>
+<ol class="steps">
+<li>$$A_1B_1=+1,\quad A_1B_2=+1,\quad A_2B_1=+1,\quad A_2B_2=-1$$ il prodotto di due segni è $+1$ se sono uguali, $-1$ se sono diversi. Sono le regole del gioco</li>
+<li>$$(A_1B_1)(A_1B_2)(A_2B_1)(A_2B_2)=A_1^2\,A_2^2\,B_1^2\,B_2^2=+1$$ ogni segno appare due volte e il quadrato di $\pm1$ è 1</li>
+<li>$$(+1)(+1)(+1)(-1)=-1$$ ma il prodotto dei secondi membri è $-1$. Le quattro richieste insieme sono incompatibili</li>
+</ol>
+<p><strong>E con una strategia mista?</strong> Alice e Bob possono lanciare un dado prima di separarsi e scegliere ogni volta un cartellino diverso. La vittoria media è la media di numeri che non superano 75%, quindi non lo supera nemmeno lei.</p>
+</details>
+
+<h3>Dalle vittorie al numero S</h3>
+<p>In laboratorio le domande sono gli assi di misura, le risposte i risultati $\pm1$. Per ogni coppia di assi si misura la correlazione $E$. Le quattro correlazioni si combinano in un solo numero, il <strong><span class="gl" data-g="parametro-bell">parametro di Bell</span></strong>.</p>
+
+<figure class="fx" data-name="Parametro di Bell e disuguaglianza CHSH">
+<div class="fx-tex">\sy{S}{\avg{\op S}}=\sy{e11}{\avg{\op A_1\otimes\op B_1}}+\sy{e12}{\avg{\op A_1\otimes\op B_2}}+\sy{e21}{\avg{\op A_2\otimes\op B_1}}\sy{meno}{-}\sy{e22}{\avg{\op A_2\otimes\op B_2}},\qquad\sy{lim}{\bigl|\avg{\op S}\bigr|\overset{\text{LHV}}{\le}2}</div>
+<figcaption>“Somma le tre correlazioni che dovrebbero essere d’accordo, sottrai quella che dovrebbe discordare. Con i cartellini non si supera mai 2.”</figcaption>
+<dl>
+<dt data-k="S">$\avg{\op S}$</dt><dd>parametro di Bell, spesso scritto solo $S$. È una somma di quattro medie misurate separatamente</dd>
+<dt data-k="e11">$\avg{\op A_1\otimes\op B_1}$</dt><dd>correlazione $E_{11}$: Alice usa il suo primo asse, Bob il suo primo</dd>
+<dt data-k="e12">$\avg{\op A_1\otimes\op B_2}$</dt><dd>correlazione $E_{12}$: primo asse di Alice, secondo di Bob</dd>
+<dt data-k="e21">$\avg{\op A_2\otimes\op B_1}$</dt><dd>correlazione $E_{21}$: secondo asse di Alice, primo di Bob</dd>
+<dt data-k="meno">$-$</dt><dd>l’eccezione del gioco: in questa coppia le risposte devono essere diverse</dd>
+<dt data-k="e22">$\avg{\op A_2\otimes\op B_2}$</dt><dd>correlazione $E_{22}$: secondo asse per entrambi</dd>
+<dt data-k="lim">$\overset{\text{LHV}}{\le}2$</dt><dd>limite valido per ogni teoria a variabili nascoste locali (<i>local hidden variables</i>). In generale quattro correlazioni tra $-1$ e $1$ potrebbero dare fino a 4</dd>
+</dl></figure>
+
+<p>Gioco e parametro sono la stessa cosa scritta in due modi. Con domande equiprobabili:</p>
+<div class="key">$$P_\text{vittoria}=\frac12+\frac{S}{8}$$</div>
+<p>$S=2$ corrisponde al 75% e $S=0$ al 50% delle monete. Per vincere sempre servirebbe $S=4$.</p>
+<details class="proof"><summary>Dimostrazione: $P_\text{vittoria}=\frac12+\frac S8$</summary>
+<p><strong>L’idea.</strong> Una correlazione è “quante volte uguali” meno “quante volte diversi”. Conoscerla equivale a conoscere la probabilità di avere risposte uguali.</p>
+<ol class="steps">
+<li>$$E=P(=)-P(\ne)=2P(=)-1$$ il prodotto dei risultati è $+1$ o $-1$, e $P(=)+P(\ne)=1$</li>
+<li>$$P(=)=\frac{1+E}2,\qquad P(\ne)=\frac{1-E}2$$ si ricavano le due probabilità</li>
+<li>$$P_\text{vittoria}=\frac14\left[\frac{1+E_{11}}2+\frac{1+E_{12}}2+\frac{1+E_{21}}2+\frac{1-E_{22}}2\right]$$ quattro casi equiprobabili. Nei primi tre si vince con risposte uguali, nell’ultimo con risposte diverse</li>
+<li>$$=\frac14\left[2+\frac S2\right]=\frac12+\frac S8$$ si raccolgono i quattro $\frac12$ e la combinazione $S$</li>
+</ol>
+<p><strong>Con i numeri.</strong> Rispondendo sempre $+$: $E=1$ in tutti i casi, $S=1+1+1-1=2$, vittorie $\frac12+\frac28=75\%$.</p>
+</details>
+
+<h3>Perché proprio 2</h3>
+<p>Il limite non viene dalla fisica. È l’aritmetica di quattro numeri che possono valere solo $+1$ o $-1$. Raccogliendo $A_1$ e $A_2$:</p>
+$$S=A_1\,(B_1+B_2)+A_2\,(B_1-B_2).$$
+<p>Se $B_1$ e $B_2$ sono uguali, la seconda parentesi è 0. Se sono opposti, è 0 la prima. L’altra vale sempre $\pm2$.</p>
+<div class="bench" data-w="c07-quattro" id="p-quattro">
+<h3>Quattro numeri già scritti</h3>
+<p>Tocca un numero per cambiargli segno. Le sedici caselle in basso ricordano le combinazioni già provate e il valore di $S$ che hanno dato.</p>
+<ol class="try">
+<li>Cerca una combinazione che dia 0, 3 o 4. Tieni d’occhio le due parentesi: una è sempre zero.</li>
+<li>Prova tutte e 16: otto volte $+2$, otto volte $-2$, nient’altro.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: $|S|\le2$ per ogni teoria a variabili nascoste locali</summary>
+<p><strong>L’idea.</strong> Per ogni singolo cartellino $S$ vale $+2$ o $-2$. Quello che si misura è una media su molti cartellini, e una media non esce dall’intervallo dei valori che media.</p>
+<ol class="steps">
+<li>$$\avg{\op S}=\int_\Lambda\dd\lambda\,\mu(\lambda)\,\bigl[A_1B_1+A_1B_2+A_2B_1-A_2B_2\bigr]$$ ciascuna delle quattro medie è un integrale. Si possono unire perché $\mu(\lambda)$ è lo stesso in tutti: la distribuzione dei cartellini non dipende dagli assi scelti. $A_1$ sta per $A(\vec a_1,\lambda)$, e così gli altri</li>
+<li>$$=\int_\Lambda\dd\lambda\,\mu(\lambda)\,\bigl[A_1(B_1+B_2)+A_2(B_1-B_2)\bigr]$$ si raccolgono $A_1$ e $A_2$. È lecito perché $A_1$ è lo stesso numero nei primi due termini, qualunque cosa misuri Bob: qui si usa la località</li>
+<li>$$B_1=B_2:\ \ |A_1\cdot(\pm2)+A_2\cdot0|=2;\qquad B_1=-B_2:\ \ |A_1\cdot0+A_2\cdot(\pm2)|=2$$ non ci sono altri casi, perché $B_1,B_2=\pm1$</li>
+<li>$$\bigl|\avg{\op S}\bigr|\le\int_\Lambda\dd\lambda\,\mu(\lambda)\,\bigl|A_1(B_1+B_2)+A_2(B_1-B_2)\bigr|=\int_\Lambda\dd\lambda\,\mu(\lambda)\cdot2=2$$ il modulo di una media non supera la media dei moduli, e i pesi $\mu$ sommano a 1</li>
+</ol>
+<p><strong>E se le risposte fossero casuali?</strong> Se dal cartellino si ricavano solo delle probabilità, al posto di $A_1$ c’è la media locale $\bar A_1(\lambda)$, un numero tra $-1$ e $1$. Allora $|\bar A_1(\bar B_1+\bar B_2)+\bar A_2(\bar B_1-\bar B_2)|\le|\bar B_1+\bar B_2|+|\bar B_1-\bar B_2|$, che è uguale al doppio del più grande tra $|\bar B_1|$ e $|\bar B_2|$, quindi al massimo 2. Il determinismo non serve: basta la località.</p>
+<p><strong>Con i numeri.</strong> Metà coppie con $(+,+,+,+)$, che dà $+2$, e metà con $(+,+,-,-)$, che dà $-2$ (i segni sono nell’ordine $A_1,A_2,B_1,B_2$): in media $S=0$. Per arrivare a 2 bisogna usare solo cartellini da $+2$.</p>
+</details>
+<p>Il segno meno può stare su uno qualunque dei quattro termini. Se Alice scambia i nomi dei suoi due assi il meno passa da $E_{22}$ a $E_{12}$, e i cartellini si fermano ancora a 2. Le disuguaglianze sono quindi quattro, una per ogni posto del meno. Se anche una sola non vale, i cartellini sono esclusi. Se valgono tutte, quelle quattro correlazioni si ottengono anche con dei cartellini (Fine, 1982).</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel quaderno di Matteo la dimostrazione si interrompe prima di “$\le2$”, e la conclusione parla di <i>local deterministic theory</i>. Come hai visto, sono escluse anche quelle locali con risposte casuali.</p></div>
+
+<h3>Le torte avevano già superato il limite</h3>
+<p>Assegniamo dei numeri alle torte: aprire il forno è la domanda 1, con lievitata $=+1$ e non lievitata $=-1$. Assaggiare è la domanda 2, con buona $=+1$ e cattiva $=-1$. Dalla tabella della pasticceria si leggono $E_{11}=0{,}46$, $E_{12}=E_{21}=0{,}70$, $E_{22}=-0{,}50$. Quindi</p>
+$$S=0{,}46+0{,}70+0{,}70+0{,}50=2{,}36\gt2 .$$
+<details class="proof"><summary>Dimostrazione: il ragionamento del pasticcere è la disuguaglianza CHSH</summary>
+<p><strong>L’idea.</strong> Si riscrive ogni correlazione con le probabilità di avere due $+1$. Le probabilità dei singoli si semplificano, e resta la stessa combinazione della dimostrazione sulle ricette.</p>
+<ol class="steps">
+<li>$$E_{xy}=4P(x_A^+,y_B^+)-2P(x_A^+)-2P(y_B^+)+1$$ $x^+$ e $y^+$ indicano il risultato $+1$ alla domanda $x$ o $y$. Si ottiene scrivendo ogni risultato come $2u-1$, con $u=1$ se è $+1$ e $u=0$ altrimenti, e moltiplicando i due</li>
+<li>$$\begin{aligned}S=2+4\bigl[&P(R_A,R_B)+P(R_A,G_B)+P(G_A,R_B)\\&-P(G_A,G_B)-P(R_A)-P(R_B)\bigr]\end{aligned}$$ si sommano i primi tre e si sottrae il quarto: i termini con $P(G_A)$ e $P(G_B)$ si cancellano. Si usa il fatto che $P(R_A)$ è la stessa qualunque cosa faccia Bob: è l’impossibilità di segnalare</li>
+<li>$$P(R_A)-P(R_A,G_B)=P(R_A,B_B),\qquad P(R_B)-P(G_A,R_B)=P(B_A,R_B)$$ se la torta dell’altro non è buona, è cattiva</li>
+<li>$$S=2+4\bigl[P(R_A,R_B)-P(R_A,B_B)-P(B_A,R_B)-P(G_A,G_B)\bigr]$$ $S\le2$ equivale quindi a $P(R_A,R_B)\le$ somma delle tre violazioni</li>
+</ol>
+<p><strong>Con i numeri.</strong> $S=2+4\,(0{,}09-0-0-0)=2{,}36$. Il 9% di torte lievitate insieme vale una violazione di 0,36.</p>
+</details>
+<div class="quiz"><p class="q">Alice e Bob, prima di separarsi, condividono una lunga lista di numeri casuali e la usano per scegliere un cartellino diverso a ogni partita. Possono superare $S=2$?</p>
+<ul>
+<li>Sì, la casualità condivisa è una risorsa in più<span class="why">È una risorsa, ma è proprio la variabile nascosta $\lambda$: il teorema la include già.</span></li>
+<li data-ok>No, perché $S$ diventa una media di valori $\pm2$<span class="why">Ogni partita segue un cartellino, e ogni cartellino dà $+2$ o $-2$. La media resta tra $-2$ e $2$.</span></li>
+<li>Sì, se la lista è abbastanza lunga<span class="why">La lunghezza non entra nella dimostrazione. Conta solo che la lista sia decisa prima delle domande.</span></li>
+</ul></div>
+</section>
+
+<section id="violazione">
+<h2>La meccanica quantistica arriva a 2√2</h2>
+<p>Torniamo al singoletto. Alice e Bob misurano lo spin lungo due direzioni $\vec a$ e $\vec b$, e la correlazione dipende solo dall’angolo $\theta_{ab}$ tra loro (la dimostrazione è nel <a href="06-entanglement.html#singoletto">capitolo 6</a>).</p>
+
+<figure class="fx" data-name="Correlazione del singoletto nella CHSH">
+<div class="fx-tex">\bigl\langle\Psi^-\bigr|\,\sy{a}{(\vec a\cdot\op{\vec\sigma})_A}\otimes\sy{b}{(\vec b\cdot\op{\vec\sigma})_B}\,\bigl|\Psi^-\bigr\rangle=\sy{m}{-}\,\sy{ab}{\vec a\cdot\vec b}=-\cos\sy{t}{\theta_{ab}}</div>
+<figcaption>“Assi vicini, risultati quasi sempre opposti. Assi lontani, risultati quasi sempre uguali.”</figcaption>
+<dl>
+<dt data-k="a">$(\vec a\cdot\op{\vec\sigma})_A$</dt><dd>osservabile “spin di Alice lungo $\vec a$”, con risultati $\pm1$. $\op{\vec\sigma}$ raccoglie le tre matrici di Pauli</dd>
+<dt data-k="b">$(\vec b\cdot\op{\vec\sigma})_B$</dt><dd>osservabile “spin di Bob lungo $\vec b$”</dd>
+<dt data-k="m">$-$</dt><dd>nel singoletto, sullo stesso asse, i risultati sono opposti</dd>
+<dt data-k="ab">$\vec a\cdot\vec b$</dt><dd>prodotto scalare delle due direzioni, lunghe 1: è il coseno dell’angolo tra loro</dd>
+<dt data-k="t">$\theta_{ab}$</dt><dd>angolo tra gli assi, da $0$ a $180°$</dd>
+</dl></figure>
+
+<p>Ora gli assi. Alice ne sceglie due perpendicolari, Bob le loro bisettrici. In coordinate, con $\hat x$ e $\hat z$ versori degli assi x e z:</p>
+$$\vec a_1=\hat z,\qquad\vec a_2=\hat x,\qquad\vec b_1=\frac{\hat z+\hat x}{\sqrt2},\qquad\vec b_2=\frac{\hat z-\hat x}{\sqrt2}.$$
+<figure class="fig"><svg viewBox="0 0 680 232" role="img" aria-label="Quattro direzioni: a1 verticale, b1 a 45 gradi, a2 orizzontale, b2 a meno 45 gradi. Tre coppie formano 45 gradi, la coppia a2 b2 ne forma 135">
+<g class="sk"><path class="b arr" d="M300 196L300 50"/><path class="g arr" d="M300 196L403.2 92.8"/><path class="b arr" d="M300 196L446 196"/><path class="g arr" d="M300 196L196.8 92.8"/><path class="i2" d="M264.5 158A52 52 0 0 1 298.2 144"/><path class="i2" d="M301.8 144A52 52 0 0 1 335.5 158"/><path class="i2" d="M338 160.5A52 52 0 0 1 352 194.2"/><path class="r" d="M240 131.6A88 88 0 0 1 387.9 192.9"/></g>
+<text class="m c fb" x="300" y="37"><tspan class="mi">a</tspan><tspan dy="5" style="font-size:14px">1</tspan></text><text class="m c fg" x="416.7" y="85.3"><tspan class="mi">b</tspan><tspan dy="5" style="font-size:14px">1</tspan></text><text class="m c fb" x="465" y="202"><tspan class="mi">a</tspan><tspan dy="5" style="font-size:14px">2</tspan></text><text class="m c fg" x="183.3" y="85.3"><tspan class="mi">b</tspan><tspan dy="5" style="font-size:14px">2</tspan></text><text class="t c" x="274.8" y="138.7">45°</text><text class="t c" x="325.2" y="138.7">45°</text><text class="t c" x="361.8" y="174.8">45°</text><text class="c fr" x="348.8" y="102">135°</text><text class="m fb" x="496" y="84">Alice: <tspan class="mi">a</tspan><tspan dy="5" style="font-size:14px">1</tspan><tspan dy="-5"> e </tspan><tspan class="mi">a</tspan><tspan dy="5" style="font-size:14px">2</tspan></text><text class="m fg" x="496" y="114">Bob: <tspan class="mi">b</tspan><tspan dy="5" style="font-size:14px">1</tspan><tspan dy="-5"> e </tspan><tspan class="mi">b</tspan><tspan dy="5" style="font-size:14px">2</tspan></text><text class="t" x="496" y="150">tre coppie a 45°,</text><text class="t" x="496" y="170">una a 135°</text>
+</svg><figcaption>Gli assi migliori, sul piano $xz$ della sfera di Bloch: quelli di Bob sono le bisettrici di quelli di Alice. La coppia $\vec a_2,\vec b_2$ è l’unica a 135°, ed è l’unica con il segno meno in $S$.</figcaption></figure>
+<div class="table"><table>
+<thead><tr><th>Coppia di assi</th><th>Angolo</th><th>Prodotto scalare</th><th>Correlazione $E$</th><th>Contributo a $S$</th></tr></thead>
+<tbody>
+<tr><td>$\vec a_1,\vec b_1$</td><td>45°</td><td>$+\frac{1}{\sqrt2}$</td><td>$-0{,}707$</td><td>$-0{,}707$</td></tr>
+<tr><td>$\vec a_1,\vec b_2$</td><td>45°</td><td>$+\frac{1}{\sqrt2}$</td><td>$-0{,}707$</td><td>$-0{,}707$</td></tr>
+<tr><td>$\vec a_2,\vec b_1$</td><td>45°</td><td>$+\frac{1}{\sqrt2}$</td><td>$-0{,}707$</td><td>$-0{,}707$</td></tr>
+<tr><td>$\vec a_2,\vec b_2$</td><td>135°</td><td>$-\frac{1}{\sqrt2}$</td><td>$+0{,}707$</td><td>$-0{,}707$, per il segno meno di $S$</td></tr>
+</tbody></table></div>
+<p>I quattro contributi hanno lo stesso segno e si sommano:</p>
+$$\avg{\op S}=-\vec a_1\cdot\vec b_1-\vec a_1\cdot\vec b_2-\vec a_2\cdot\vec b_1+\vec a_2\cdot\vec b_2=-\frac{4}{\sqrt2}=-2\sqrt2 .$$
+<div class="key">$$\bigl|\avg{\op S}\bigr|=2\sqrt2\approx2{,}83\gt2$$</div>
+<p>I cartellini, con gli stessi assi, si fermano a 2: tre correlazioni da $-0{,}5$ e una da $+0{,}5$, cioè la retta al posto del coseno. A 45° il singoletto è “più opposto” dei cartellini, a 135° “più uguale”. Il fattore in più, $\sqrt2$, viene tutto da lì.</p>
+<p>Nel gioco basta un ritocco: il singoletto dà risultati opposti, quindi Bob risponde sempre il contrario di ciò che misura. $S$ cambia segno e la probabilità di vincere diventa $\frac12+\frac{2\sqrt2}{8}=\cos^2 22{,}5°\approx85{,}4\%$, in ognuna delle quattro caselle.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Negli appunti di Mattia la riga con i numeri ha cinque addendi $\frac1{\sqrt2}$: devono essere quattro, uno per ogni prodotto scalare. Alcuni pedici si leggono male: il terzo termine è $-\vec a_2\cdot\vec b_1$, e nel disegno la freccia in alto a sinistra è $\vec b_2$. Il risultato $-2\sqrt2$ è giusto.</p></div>
+
+<div class="bench" data-w="c07-analizzatori" id="p-analizzatori">
+<h3>Quattro assi e un numero</h3>
+<p>Trascina gli assi di Alice (azzurri) e di Bob (magenta). Le barre gialle sono le correlazioni del singoletto, le tacche bianche quelle del modello a cartellini con gli stessi assi. In basso, $S$: nella fascia gialla nessuna teoria locale può entrare.</p>
+<ol class="try">
+<li>Si parte da $S=0$, ma leggi il messaggio: con il segno meno su un altro termine si arriva a 2,563. Un valore piccolo di $S$ non basta a salvare i cartellini. Ora gira un asse alla volta, cominciando da $\vec b_2$, finché il triangolo giallo esce dalla fascia centrale. Poi premi “Angoli migliori”: $-2{,}828$.</li>
+<li>Osserva il triangolo bianco: può arrivare al bordo, a 2, ma non oltre, comunque tu giri gli assi.</li>
+<li>Dai ad Alice un solo asse. Puoi girare tutto il resto quanto vuoi: $|S|$ non supera 2.</li>
+<li>Rimetti gli angoli migliori e abbassa la visibilità, cioè la qualità della sorgente. La violazione sparisce sotto 0,71: è la soglia $\frac{1}{\sqrt2}$ con cui si fanno i conti in laboratorio.</li>
+</ol></div>
+
+<div class="example"><span class="lab">Esempio: gli angoli con i fotoni</span>
+<p>Con la polarizzazione gli angoli si dimezzano, come per le torte. Per lo stato $|\Phi^+\rangle$ del laboratorio la correlazione è $E=\cos2(\alpha-\beta)$, con $\alpha$ e $\beta$ angoli dei polarizzatori. Alice usa $0°$ e $45°$, Bob $22{,}5°$ e $-22{,}5°$. Allora $E_{11}=E_{12}=E_{21}=\cos45°$ ed $E_{22}=\cos135°$, quindi $S=+2\sqrt2$. Come si realizzano con le lamine è raccontato nel <a href="22-lab-bell.html">capitolo 22</a>.</p></div>
+
+<div class="quiz"><p class="q">Alice, per comodità, usa sempre lo stesso asse: $\vec a_1=\vec a_2$. Quanto può valere al massimo $|S|$ con il singoletto?</p>
+<ul>
+<li>$2\sqrt2$, basta che Bob scelga bene i suoi<span class="why">Con $\vec a_1=\vec a_2$ i due termini con $\vec b_2$ si cancellano: $S=2E(\vec a_1,\vec b_1)$, qualunque cosa faccia Bob.</span></li>
+<li data-ok>2<span class="why">$S=E_{11}+E_{12}+E_{11}-E_{12}=2E_{11}$, che in modulo arriva a 2. Senza due misure incompatibili dalla stessa parte non c’è violazione.</span></li>
+<li>4<span class="why">4 è il massimo di quattro numeri indipendenti tra $-1$ e $1$. Qui due sono uguali e gli altri due si cancellano.</span></li>
+</ul></div>
+</section>
+
+<section id="tsirelson">
+<h2>Perché 2,83 e non 4</h2>
+<p>Quattro correlazioni tra $-1$ e $1$ potrebbero dare $S=4$. La meccanica quantistica si ferma prima, a $2\sqrt2$, per qualunque stato e qualunque scelta di assi. È il <strong><span class="gl" data-g="tsirelson">limite di Tsirelson</span></strong> (<i>Tsirelson bound</i>, 1980). Negli appunti della lezione non c’è, ma la dimostrazione è breve e dice da dove nasce la violazione.</p>
+
+<figure class="fx" data-name="Quadrato dell’operatore di Bell">
+<div class="fx-tex">\sy{s2}{\op S^2}=\sy{q}{4\,\id}\,\sy{m}{-}\,\sy{ca}{[\op A_1,\op A_2]}\otimes\sy{cb}{[\op B_1,\op B_2]}</div>
+<figcaption>“Senza incompatibilità, da una parte e dall’altra, resta solo il 4 e $S$ non supera 2.”</figcaption>
+<dl>
+<dt data-k="s2">$\op S^2$</dt><dd>quadrato dell’operatore $\op S=\op A_1\otimes\op B_1+\op A_1\otimes\op B_2+\op A_2\otimes\op B_1-\op A_2\otimes\op B_2$. Se nessun valore di $\op S^2$ supera 8, nessun valore di $\op S$ supera $\sqrt8=2\sqrt2$</dd>
+<dt data-k="q">$4\,\id$</dt><dd>la parte classica: da sola darebbe $|S|=2$</dd>
+<dt data-k="m">$-$</dt><dd>il segno segue dalla scelta di mettere il meno sul termine $\op A_2\op B_2$</dd>
+<dt data-k="ca">$[\op A_1,\op A_2]$</dt><dd>commutatore delle due misure di Alice, $\op A_1\op A_2-\op A_2\op A_1$. È zero se sono compatibili</dd>
+<dt data-k="cb">$[\op B_1,\op B_2]$</dt><dd>commutatore delle due misure di Bob</dd>
+</dl></figure>
+
+<details class="proof"><summary>Dimostrazione: $|\avg{\op S}|\le2\sqrt2$ in meccanica quantistica</summary>
+<p><strong>L’idea.</strong> Un quadrato non è mai negativo. Basta scrivere $2\sqrt2-\op S$ come somma di quadrati.</p>
+<ol class="steps">
+<li>$$\op A_i^2=\op B_j^2=\id,\qquad\op A_i\op B_j=\op B_j\op A_i$$ i risultati sono $\pm1$, quindi il quadrato di ogni osservabile è l’identità. Gli operatori di Alice e quelli di Bob commutano, perché agiscono su sistemi diversi. Per brevità omettiamo $\otimes$</li>
+<li>$$\op X=\op A_1-\frac{\op B_1+\op B_2}{\sqrt2},\qquad\op Y=\op A_2-\frac{\op B_1-\op B_2}{\sqrt2}$$ due operatori hermitiani scelti apposta</li>
+<li>$$\op X^2=\id+\tfrac12(\op B_1+\op B_2)^2-\sqrt2\,\op A_1(\op B_1+\op B_2)$$ si sviluppa il quadrato. I due doppi prodotti sono uguali perché $\op A_1$ commuta con $\op B_1$ e $\op B_2$</li>
+<li>$$\op Y^2=\id+\tfrac12(\op B_1-\op B_2)^2-\sqrt2\,\op A_2(\op B_1-\op B_2)$$ allo stesso modo</li>
+<li>$$(\op B_1+\op B_2)^2+(\op B_1-\op B_2)^2=2\op B_1^2+2\op B_2^2=4\,\id$$ i termini misti $\op B_1\op B_2$ e $\op B_2\op B_1$ si cancellano</li>
+<li>$$\op X^2+\op Y^2=2\,\id+2\,\id-\sqrt2\,\op S$$ si riconosce $\op S=\op A_1(\op B_1+\op B_2)+\op A_2(\op B_1-\op B_2)$</li>
+<li>$$0\le\avg{\op X^2}+\avg{\op Y^2}=4-\sqrt2\,\avg{\op S}\ \Rightarrow\ \avg{\op S}\le\frac{4}{\sqrt2}=2\sqrt2$$ $\avg{\op X^2}=\langle\psi|\op X\op X|\psi\rangle$ è la lunghezza al quadrato del vettore $\op X|\psi\rangle$, quindi non è negativa. Vale su ogni stato puro e, facendo la media, su ogni miscela</li>
+<li>$$\avg{\op S}\ge-2\sqrt2$$ si ripete tutto scambiando i nomi dei risultati di Alice, cioè $\op A_i\to-\op A_i$</li>
+</ol>
+<p><strong>Quando si tocca il limite?</strong> Quando $\op X|\psi\rangle$ e $\op Y|\psi\rangle$ sono nulli: misurare $\op A_1$ deve equivalere a misurare la combinazione $\frac{1}{\sqrt2}(\op B_1+\op B_2)$. Con uno stato di Bell significa assi di Bob a 45° da quelli di Alice. Gli angoli della sezione precedente sono quindi i migliori possibili.</p>
+</details>
+
+<details class="proof"><summary>Dimostrazione: la formula per $\op S^2$ e quanto si può violare con assi dati</summary>
+<p><strong>L’idea.</strong> Si sviluppa il quadrato facendo attenzione all’ordine. Tutto ciò che commuta si semplifica, restano solo i commutatori.</p>
+<ol class="steps">
+<li>$$\op S^2=\bigl[\op A_1(\op B_1+\op B_2)+\op A_2(\op B_1-\op B_2)\bigr]^2$$ definizione, dopo aver raccolto</li>
+<li>$$\begin{aligned}={}&(\op B_1+\op B_2)^2+(\op B_1-\op B_2)^2\\&+\op A_1\op A_2(\op B_1+\op B_2)(\op B_1-\op B_2)\\&+\op A_2\op A_1(\op B_1-\op B_2)(\op B_1+\op B_2)\end{aligned}$$ si è usato $\op A_i^2=\id$ e il fatto che Alice e Bob commutano</li>
+<li>$$(\op B_1+\op B_2)(\op B_1-\op B_2)=\id-\op B_1\op B_2+\op B_2\op B_1-\id=-[\op B_1,\op B_2]$$ nell’altro ordine viene $+[\op B_1,\op B_2]$</li>
+<li>$$\op S^2=4\,\id-\op A_1\op A_2[\op B_1,\op B_2]+\op A_2\op A_1[\op B_1,\op B_2]=4\,\id-[\op A_1,\op A_2]\,[\op B_1,\op B_2]$$ i primi due termini fanno 4, come nella dimostrazione precedente</li>
+<li>$$[\vec a_1\cdot\op{\vec\sigma},\,\vec a_2\cdot\op{\vec\sigma}]=2i\,(\vec a_1\times\vec a_2)\cdot\op{\vec\sigma}$$ per due spin, dal <a href="05-unitarie.html#incompatibili">capitolo 5</a>. Il vettore $\vec a_1\times\vec a_2$ è lungo $\sin\alpha$, con $\alpha$ angolo tra gli assi di Alice. Per Bob vale lo stesso con l’angolo $\beta$</li>
+<li>$$S_\text{max}(\alpha,\beta)=\sqrt{4+4\sin\alpha\sin\beta}=2\sqrt{1+\sin\alpha\,\sin\beta}$$ i due fattori $2i$ danno $-4$, che con il meno diventa $+4$. Uno spin lungo una direzione vale al massimo 1</li>
+</ol>
+<p><strong>Con i numeri.</strong> Assi perpendicolari da entrambe le parti: $2\sqrt{1+1}=2{,}83$. Assi a 30° per Alice e 90° per Bob: $2\sqrt{1{,}5}=2{,}45$. Un solo asse per Alice, $\alpha=0$: esattamente 2.</p>
+</details>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 192" role="img" aria-label="Scala dei valori di S da zero a quattro: fino a due le teorie locali, fino a due virgola ottantatré la quantistica, oltre niente è mai stato osservato"><rect x="60" y="96" width="420" height="36" style="fill:var(--green);opacity:.16"/><rect x="480" y="96" width="174" height="36" style="fill:var(--blue);opacity:.16"/>
+<g class="sk"><rect class="i" x="60" y="96" width="840" height="36"/><path class="i" d="M480 88L480 140"/><path class="i" d="M654 88L654 140"/><path class="i2" d="M694 132L670 96"/><path class="i2" d="M716 132L692 96"/><path class="i2" d="M738 132L714 96"/><path class="i2" d="M760 132L736 96"/><path class="i2" d="M782 132L758 96"/><path class="i2" d="M804 132L780 96"/><path class="i2" d="M826 132L802 96"/><path class="i2" d="M848 132L824 96"/><path class="i2" d="M870 132L846 96"/><path class="i2" d="M892 132L868 96"/><circle class="fr" cx="555.6" cy="114" r="4.5"/><path class="r" d="M555.6 106L555.6 76"/><circle class="fr" cx="594.4" cy="114" r="4.5"/><path class="r" d="M594.4 122L590.4 158"/><circle class="fr" cx="626.4" cy="114" r="4.5"/><path class="r" d="M626.4 106L626.4 76"/></g>
+<text class="c" x="270" y="120">teorie locali</text><text class="c" x="778.2" y="120" style="paint-order:stroke;stroke:var(--paper);stroke-width:7px">mai osservato</text><text class="t c" x="60" y="158">0</text><text class="h c" x="480" y="160">2</text><text class="h" x="660" y="160">2√2 = 2,83</text><text class="t c" x="900" y="158">4</text><text class="c fr" x="541.6" y="66">torte 2,36</text><text class="c fr" x="644.4" y="66">Aspect 2,70</text><text class="c fr" x="586.4" y="180">laboratorio 2,54</text><text class="t" x="60" y="66">valori di |<tspan class="mi">S</tspan>|</text>
+</svg><figcaption>Tre territori. Le teorie locali si fermano a 2, la meccanica quantistica a $2\sqrt2$, l’aritmetica a 4. In rosso il valore delle torte di Kwiat e Hardy, quello di uno dei gruppi del laboratorio del corso e quello di Aspect.</figcaption></figure>
+<p>Per violare la disuguaglianza servono quindi due ingredienti: uno stato entangled e misure incompatibili <em>da entrambe le parti</em>. Tra 2,83 e 4 si possono inventare correlazioni che rispettano comunque l’impossibilità di segnalare (le “scatole” di Popescu e Rohrlich, 1994). In natura nessuno le ha mai viste, e perché manchino proprio quelle è una domanda aperta.</p>
+<p>Non vale il viceversa: uno stato può essere entangled e non superare mai 2. Succede con gli stati misti, e se ne parla nel <a href="08-riconoscere.html">capitolo 8</a>. Per le torte, che sono uno stato puro, le due verifiche del racconto danno 2,36, e con assi scelti meglio si arriva a 2,5.</p>
+</section>
+
+<section id="abbandonare">
+<h2>Che cosa bisogna lasciare andare</h2>
+<p>Conviene tenere separati due livelli. Il primo è <em>teorico</em>: la meccanica quantistica prevede $2\sqrt2$, le teorie locali al massimo 2, quindi non possono essere vere entrambe. Il secondo è <em>sperimentale</em>: in laboratorio si misura $|S|\gt2$. È la natura, prima ancora della meccanica quantistica, a non stare nei cartellini. Se un giorno la teoria venisse sostituita, questo risultato resterebbe.</p>
+<figure class="fig"><svg viewBox="0 0 680 316" role="img" aria-label="Tre ipotesi, realismo, località e libera scelta, portano a S minore o uguale a due. Gli esperimenti trovano di più, quindi almeno una ipotesi è falsa">
+<g class="sk"><rect class="b" x="12" y="22" width="200" height="62"/><path class="i arr" d="M112 86L288 142"/><rect class="b" x="240" y="22" width="200" height="62"/><path class="i arr" d="M340 86L340 142"/><rect class="b" x="468" y="22" width="200" height="62"/><path class="i arr" d="M568 86L392 142"/><rect class="i" x="240" y="150" width="200" height="46"/><path class="i arr" d="M340 198L340 246"/><rect class="r" x="150" y="254" width="380" height="46"/><path class="r arr" d="M520 173L452 173"/></g>
+<text class="h c fb" x="112" y="48">realismo</text><text class="t c" x="112" y="70">le risposte ci sono già</text><text class="h c fb" x="340" y="48">località</text><text class="t c" x="340" y="70">niente influenze a distanza</text><text class="h c fb" x="568" y="48">libera scelta</text><text class="t c" x="568" y="70">gli assi non sono previsti</text><text class="m c" x="340" y="180">|<tspan class="mi">S</tspan>| ≤ 2</text><text class="fr" x="532" y="170">negli esperimenti</text><text class="m fr" x="532" y="192">|<tspan class="mi">S</tspan>| &gt; 2</text><text class="c fr" x="340" y="283">almeno una delle tre ipotesi è falsa</text>
+</svg><figcaption>Il teorema di Bell non dice quale ipotesi lasciare. Dice che tenerle tutte e tre è impossibile.</figcaption></figure>
+<p><mark>La violazione esclude l’insieme delle ipotesi, non dice quale sia quella falsa.</mark> Le uscite possibili sono state percorse tutte.</p>
+<ul>
+<li><strong>Rinunciare alle risposte già scritte.</strong> I risultati nascono con la misura, e chiedere “che cosa sarebbe uscito” lungo un altro asse non ha senso. È la lettura più comune nei libri di testo.</li>
+<li><strong>Rinunciare alla località.</strong> La meccanica di Bohm (1952) ha variabili nascoste e riproduce tutte le previsioni quantistiche, ma nelle sue equazioni ciò che accade a una particella dipende da dove si trova l’altra. Nemmeno lei permette di mandare messaggi.</li>
+<li><strong>Rinunciare alla <span class="gl" data-g="libera-scelta">libera scelta</span></strong>, cioè supporre che gli assi scelti e i cartellini abbiano una causa comune nel passato. È coerente, ma per quasi tutti il prezzo è troppo alto: qualunque esperimento casuale perderebbe significato.</li>
+</ul>
+<p>Le ipotesi, poi, non sono del tutto separate. Bell stesso faceva notare che le risposte già scritte sono la <em>conclusione</em> dell’argomento EPR, che parte dalla località e dalle correlazioni perfette. Su come distribuire la colpa si discute ancora, sui numeri no.</p>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Bell ha dimostrato che qualcosa viaggia più veloce della luce.</span> Il teorema dice che i risultati non si spiegano con istruzioni locali. Non dice che si possa trasmettere qualcosa, e il conto della sezione sul collasso dimostra il contrario: con il singoletto Alice e Bob, ciascuno per conto proprio, vedono sempre 50 e 50, qualunque asse scelga l’altro.</p></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Bell ha escluso le variabili nascoste.</span> Ha escluso quelle <em>locali</em>. Per un qubit solo ne abbiamo costruita una che funziona, e quella di Bohm funziona sempre, al prezzo della località.</p></div>
+</section>
+
+<section id="esperimenti">
+<h2>Dalla lavagna al laboratorio</h2>
+<p>Le correlazioni si ricavano contando. Per ogni coppia di assi si registrano molte coppie di particelle e si guarda quante volte è uscita ciascuna delle quattro combinazioni.</p>
+<figure class="fx" data-name="Correlazione dai conteggi">
+<div class="fx-tex">\sy{E}{E(\vec a,\vec b)}=\frac{\sy{s}{N_{++}+N_{--}}\,\sy{m}{-}\,\sy{d}{N_{+-}-N_{-+}}}{\sy{n}{N_{++}+N_{--}+N_{+-}+N_{-+}}}</div>
+<figcaption>“Uguali meno diversi, diviso il totale.”</figcaption>
+<dl>
+<dt data-k="E">$E(\vec a,\vec b)$</dt><dd>stima della correlazione per una coppia di assi. Ne servono quattro per avere $S$</dd>
+<dt data-k="s">$N_{++}+N_{--}$</dt><dd>numero di coppie con risultati uguali. Il primo segno è di Alice, il secondo di Bob</dd>
+<dt data-k="m">$-$</dt><dd>le coppie con risultati diversi contano $-1$ nel prodotto. Il segno vale per entrambi i conteggi $N_{+-}$ e $N_{-+}$</dd>
+<dt data-k="d">$N_{+-},\,N_{-+}$</dt><dd>numero di coppie con risultati diversi</dd>
+<dt data-k="n">denominatore</dt><dd>totale delle coppie <em>rivelate</em>. Quelle perse non compaiono: è un’ipotesi in più, ne parliamo tra poco</dd>
+</dl></figure>
+<div class="example"><span class="lab">Esempio</span>
+<p>Su 1000 coppie a 45° potresti contare $N_{++}=76$, $N_{--}=72$, $N_{+-}=428$, $N_{-+}=424$. Allora $E=\frac{148-852}{1000}=-0{,}704$. L’incertezza statistica è $\sqrt{(1-E^2)/N}\approx0{,}022$, e su $S$, che somma quattro termini, circa $0{,}045$. Con 1000 coppie per termine un valore vicino a 2,83 sta già a più di 18 incertezze da 2.</p></div>
+<div class="table"><table>
+<thead><tr><th>Anno</th><th>Chi</th><th>Che cosa aggiunge</th></tr></thead>
+<tbody>
+<tr><td>1972</td><td>Freedman e Clauser, Berkeley</td><td>prima violazione, con coppie di fotoni emesse da atomi di calcio</td></tr>
+<tr><td>1982</td><td>Aspect, Grangier e Roger, Orsay</td><td>CHSH con analizzatori a due uscite: $S=2{,}697\pm0{,}015$. Pochi mesi dopo, con Dalibard, assi cambiati mentre i fotoni sono in volo</td></tr>
+<tr><td>1998</td><td>Weihs e altri, Innsbruck</td><td>400 metri di distanza e assi scelti da generatori casuali</td></tr>
+<tr><td>2015</td><td>Hensen e altri, Delft</td><td>primo test senza le due scappatoie principali: $S=2{,}42\pm0{,}20$ con 245 coppie a 1,3 km. Poco dopo Giustina e altri a Vienna e Shalm e altri al NIST, con fotoni</td></tr>
+<tr><td>2022</td><td>Aspect, Clauser e Zeilinger</td><td>premio Nobel per la fisica</td></tr>
+</tbody></table></div>
+<p>Una <strong><span class="gl" data-g="loophole">scappatoia</span></strong> (<i>loophole</i>) è un’ipotesi in più che un esperimento reale deve fare e a cui una teoria locale potrebbe aggrapparsi. Le due principali si capiscono bene con le torte.</p>
+<ul>
+<li><strong>Località.</strong> Se i forni sono nella stessa stanza, il rumore di uno sportello che si apre può avvertire l’altra torta. Rimedio: scegliere gli assi a caso e chiudere la misura prima che un segnale, anche alla velocità della luce, faccia in tempo ad arrivare.</li>
+<li><strong>Rivelazione</strong> (<i>detection</i> o <i>fair sampling</i>). Se metà delle torte si perde per strada, forse quelle perse non erano come le altre. Rimedio: rivelatori che ne perdano pochissime.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 680 316" role="img" aria-label="Diagramma spazio tempo: le misure di Alice e di Bob durano 4,18 microsecondi, la luce ne impiega 4,27 per andare dall’uno all’altra">
+<g class="sk"><path class="i2 arr" d="M104 276L104 29"/><path class="i2 arr" d="M104 276L530 276"/><rect class="b" x="141" y="58.6" width="18" height="217.4"/><path class="i" d="M141 251L159 251"/><rect class="g" x="461" y="58.6" width="18" height="217.4"/><path class="i" d="M461 251L479 251"/><path class="r dash" d="M150 276L470 54"/><path class="r dash" d="M470 276L150 54"/></g>
+<text class="h c fb" x="150" y="302">Alice</text><text class="h c fg" x="470" y="302">Bob</text><text class="t c" x="310" y="302">1280 m</text><text class="t e" x="96" y="33">tempo</text><text class="fr" x="490" y="52">4,27 µs</text><text class="t" x="490" y="80.6">4,18 µs, fine lettura</text><text class="t" x="490" y="256">0,48 µs, scelta fatta</text><text class="c fr" x="310" y="120">luce</text>
+</svg><figcaption>L’esperimento di Delft del 2015, in scala. Ogni lato sceglie l’asse e finisce la lettura prima che un segnale alla velocità della luce, partito dall’altro lato all’inizio della scelta, possa arrivare.</figcaption></figure>
+<p>Nel 2015 le due scappatoie sono state chiuse nello stesso esperimento. Resta un margine sulla libera scelta, che nessun esperimento può azzerare del tutto. Anche le torte sono state realizzate, con coppie di fotoni al posto dei soufflé: lo raccontano Kwiat e Hardy nell’articolo.</p>
+<p>E nel laboratorio di Padova? Le due relazioni che abbiamo, quasi certamente due analisi degli stessi dati, danno $S=2{,}545\pm0{,}019$ e $S=2{,}520\pm0{,}025$. Le scappatoie lì restano aperte: i due apparati stanno sullo stesso tavolo, e molti fotoni si perdono per strada. La violazione però è netta. Come ci si arriva, lamina per lamina, è nel <a href="22-lab-bell.html">capitolo 22</a>.</p>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li>Le <strong>torte entangled</strong>: lievitate insieme nel 9% dei casi, ognuna lievitata garantisce l’altra buona, mai buone tutte e due. Nessuna mescolanza di 16 ricette ci riesce, perché $P(R_A,R_B)\le P(R_A,B_B)+P(B_A,R_B)+P(G_A,G_B)$.</li>
+<li>Lo stato $\frac12|BB\rangle-\sqrt{\frac38}(|GB\rangle+|BG\rangle)$ ci riesce per <strong>interferenza</strong>: $(0{,}3-0{,}6)^2=9\%$.</li>
+<li>Misurare una parte <strong>collassa</strong> la coppia intera, ma $\op\rho_B$ non cambia: nessun messaggio.</li>
+<li><strong>EPR</strong>: se valgono realismo e località, la meccanica quantistica è incompleta. <strong>Bell</strong>: quelle ipotesi si possono verificare.</li>
+<li>Variabili nascoste locali: $|S|\le2$, cioè 75% nel gioco. Meccanica quantistica: fino a $2\sqrt2\approx2{,}83$, cioè 85,4%, con assi a 45°.</li>
+<li>Gli esperimenti superano 2, dal 2015 anche senza le due scappatoie principali. Almeno una tra realismo, località e libera scelta è falsa.</li>
+</ul>
+<div class="quiz"><p class="q">Che cosa concludono Einstein, Podolsky e Rosen?</p>
+<ul>
+<li>Che i calcoli della meccanica quantistica sono sbagliati<span class="why">Li usano come punto di partenza: le correlazioni perfette dell’argomento sono previsioni quantistiche.</span></li>
+<li data-ok>Che la descrizione quantistica è incompleta, se il mondo è reale e locale<span class="why">È un’implicazione valida. Bell ha mostrato che la premessa ha conseguenze misurabili, e gli esperimenti l’hanno smentita.</span></li>
+<li>Che le misure di Alice modificano lo spin di Bob<span class="why">È quello che escludono per ipotesi, chiedendo la località.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Un esperimento trova $S=2{,}55\pm0{,}02$. Quale conclusione è corretta?</p>
+<ul>
+<li>L’informazione tra i due lati ha superato la velocità della luce<span class="why">Ciascun lato, da solo, vede risultati casuali che non dipendono dalle scelte dell’altro. Nessuna informazione è passata.</span></li>
+<li>La meccanica quantistica è dimostrata<span class="why">Il valore è compatibile con la meccanica quantistica, che permette fino a 2,83. Un esperimento può escludere una teoria, non dimostrarne una.</span></li>
+<li data-ok>I dati non si spiegano con risposte decise in anticipo e locali, se non ci sono scappatoie<span class="why">È quello che il teorema permette di dire. Le scappatoie vanno discusse esperimento per esperimento.</span></li>
+</ul></div>
+<p class="sources">Fonti: lezione 7 del 19 marzo 2026; quaderno di Matteo, foto 29–33; appunti di Mattia, pagine 4 e 5; slide “The quantum cakes”. Articoli: P. G. Kwiat e L. Hardy, <i>The mystery of the quantum cakes</i>, Am. J. Phys. 68, 33 (2000); L. Hardy, Phys. Rev. Lett. 71, 1665 (1993); A. Einstein, B. Podolsky e N. Rosen, Phys. Rev. 47, 777 (1935); D. Bohm, <i>Quantum Theory</i> (1951); J. S. Bell, Physics 1, 195 (1964); J. F. Clauser, M. A. Horne, A. Shimony e R. A. Holt, Phys. Rev. Lett. 23, 880 (1969); A. Fine, Phys. Rev. Lett. 48, 291 (1982); B. S. Cirel’son, Lett. Math. Phys. 4, 93 (1980); S. Popescu e D. Rohrlich, Found. Phys. 24, 379 (1994). Esperimenti: S. J. Freedman e J. F. Clauser, Phys. Rev. Lett. 28, 938 (1972); A. Aspect, P. Grangier e G. Roger, Phys. Rev. Lett. 49, 91 (1982); A. Aspect, J. Dalibard e G. Roger, Phys. Rev. Lett. 49, 1804 (1982); G. Weihs e altri, Phys. Rev. Lett. 81, 5039 (1998); B. Hensen e altri, Nature 526, 682 (2015); M. Giustina e altri, Phys. Rev. Lett. 115, 250401 (2015); L. K. Shalm e altri, Phys. Rev. Lett. 115, 250402 (2015). Per approfondire: Nielsen e Chuang, <i>Quantum Computation and Quantum Information</i>, §2.4.3, §2.6 e problema 2.3.</p>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teoria quantistica dell’informazione | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/data/gloss-11.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/w/11.js"></script>
+</head>
+<body data-ch="11">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 11, lezione 11</p>
+  <h1>Teoria quantistica dell’informazione</h1>
+  <p class="lead">Un qubit può trovarsi in infiniti stati diversi. Quanta informazione ci puoi scrivere, e quanta ne puoi rileggere? Per rispondere servono una misura più flessibile, un modo di contare i bit e un teorema che mette un tetto.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>riconoscere una POVM e calcolare le probabilità dei suoi esiti;</li>
+    <li>distinguere due stati non ortogonali senza sbagliare mai, e dire che prezzo si paga;</li>
+    <li>calcolare entropia, entropia condizionata e informazione mutua, e spiegare che cosa contano;</li>
+    <li>calcolare l’entropia di uno stato quantistico e usarla per riconoscere l’entanglement;</li>
+    <li>svolgere l’esercizio del corso sui tre stati: tetto di 1 bit, informazione leggibile 0,585.</li>
+  </ul>
+</section>
+
+<section id="quanti-bit">
+<h2>Quanti bit stanno in un qubit?</h2>
+<p>Alice ha un’idea. La polarizzazione di un fotone è un angolo, e un angolo ha infinite cifre decimali. Prende il testo di un’enciclopedia, lo trasforma in una lunga fila di cifre, regola il polarizzatore su quell’angolo e spedisce a Bob un solo fotone. In linea di principio l’enciclopedia è lì dentro. Bob riesce a leggerla?</p>
+<p>Dal <a href="02-qubit.html#collasso">capitolo 2</a> sappiamo che Bob ha una copia sola, fa una misura e ottiene un esito. “Una copia, un bit”, dicevamo. Ma era una frase, non un teorema. Restano aperte tre domande: esistono misure più furbe di quelle viste finora? Che cosa vuol dire, con precisione, che un esito “vale” un certo numero di bit? E c’è un massimo che nessuna misura può superare? La lezione 11 risponde nell’ordine.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 222" role="img" aria-label="Alice sceglie x e prepara uno stato, il canale lo disturba, Bob misura con una POVM e legge y">
+<g class="sk"><rect class="i" x="20" y="58" width="150" height="76" rx="6"/><rect class="r" x="330" y="58" width="150" height="76" rx="6"/><rect class="i" x="640" y="58" width="170" height="76" rx="6"/><path class="b arr" d="M174 96L322 96"/><path class="b arr" d="M484 96L632 96"/><path class="g arr" d="M814 96L900 96"/><path class="i2" d="M95 158V176H725V158"/></g>
+<text class="h c" x="95" y="40">Alice</text><text class="t c" x="95" y="90">sceglie</text><text class="m c" x="95" y="116"><tspan class="mi">x</tspan> con prob. <tspan class="mi">p</tspan><tspan class="mi" dy="5" style="font-size:14px">x</tspan></text><text class="m c" x="248" y="82"><tspan class="mi">ρ</tspan><tspan class="mi" dy="5" style="font-size:14px">x</tspan></text><text class="t c" x="248" y="122">prepara uno stato</text><text class="h c" x="405" y="40">Canale</text><text class="t c" x="405" y="90">rumore</text><text class="m c" x="405" y="118">ℰ</text><text class="m c" x="558" y="82">ℰ(<tspan class="mi">ρ</tspan><tspan class="mi" dy="5" style="font-size:14px">x</tspan><tspan dy="-5">)</tspan></text><text class="t c" x="558" y="122">arriva questo</text><text class="h c" x="725" y="40">Bob</text><text class="t c" x="725" y="90">misura con</text><text class="m c" x="725" y="118">{<tspan class="mi">F</tspan><tspan class="mi" dy="5" style="font-size:14px">y</tspan><tspan dy="-5">}</tspan></text><text class="m fg" x="916" y="103"><tspan class="mi">y</tspan></text><text class="m c" x="410" y="204">visto da fuori: entra <tspan class="mi">x</tspan>, esce <tspan class="mi">y</tspan>, con probabilità <tspan class="mi">p</tspan>(<tspan class="mi">y</tspan>|<tspan class="mi">x</tspan>)</text>
+</svg><figcaption>Lo schema di tutto il capitolo. In mezzo c’è la meccanica quantistica, ma agli estremi entra un simbolo classico $x$ ed esce un simbolo classico $y$.</figcaption></figure>
+</section>
+
+<section id="povm">
+<h2>POVM: quando conta solo l’esito</h2>
+<p>Nel <a href="10-canali.html#misura">capitolo 10</a> la misura più generale è un elenco di operatori $\op M_k$, uno per ogni esito $k$, con $\sum_k\op M_k^\dagger\op M_k=\id$. Se lo stato è $\hat\rho$, l’esito $k$ esce con probabilità $\Tr[\op M_k^\dagger\op M_k\hat\rho]$, e lo stato che resta dopo è $\op M_k\hat\rho\op M_k^\dagger$ diviso per quella probabilità.</p>
+<p>Spesso però dopo la misura non resta niente: un fotone rivelato è un fotone assorbito. Allora interessa soltanto la probabilità, e nella probabilità $\op M_k$ compare sempre nella stessa combinazione. Le diamo un nome.</p>
+
+<figure class="fx" data-name="Probabilità con una POVM">
+<div class="fx-tex">\sy{p}{p_k}=\sy{tr}{\Tr}\bigl[\sy{F}{\op F_{k}}\,\sy{r}{\hat\rho}\bigr],\qquad \op F_k=\sy{M}{\op M_k^\dagger\op M_k},\qquad\sy{s}{\sum_k\op F_k=\id}</div>
+<figcaption>“A ogni esito una domanda, e la probabilità dell’esito è quanto lo stato risponde sì a quella domanda.”</figcaption>
+<dl>
+<dt data-k="p">$p_k$</dt><dd>probabilità dell’esito $k$. L’indice $k$ numera gli esiti possibili</dd>
+<dt data-k="tr">$\Tr$</dt><dd>traccia: la somma dei numeri sulla diagonale</dd>
+<dt data-k="F">$\op F_k$</dt><dd>l’operatore associato all’esito $k$. Non è uno stato e non è un risultato numerico: è la domanda</dd>
+<dt data-k="r">$\hat\rho$</dt><dd>matrice densità del sistema prima della misura. Se lo stato è puro, $p_k=\langle\psi|\op F_k|\psi\rangle$</dd>
+<dt data-k="M">$\op M_k^\dagger\op M_k$</dt><dd>quello che sopravvive dell’operatore di misura quando non ci chiediamo dove finisce lo stato</dd>
+<dt data-k="s">$\sum_k\op F_k=\id$</dt><dd>completezza: un esito qualunque esce per forza, quindi le probabilità sommano a 1 per ogni stato</dd>
+</dl></figure>
+
+<p>Un elenco così si chiama <strong><span class="gl" data-g="povm">POVM</span></strong>, da <i>positive operator-valued measure</i>. (Nel materiale del corso la M sta per <i>measurement</i>: è la stessa cosa.) “Positive” ricorda la proprietà decisiva. Ogni $\op F_k$ è un operatore hermitiano con autovalori mai negativi, che si scrive $\op F_k\ge0$: se non fosse così, qualche stato avrebbe una probabilità negativa.</p>
+
+<details class="proof"><summary>Dimostrazione: le tre proprietà di una POVM, e perché bastano</summary>
+<p><strong>L’idea.</strong> Le tre proprietà traducono in operatori le tre regole delle probabilità: sono numeri reali, non sono negative, sommano a 1. Al contrario, da qualunque elenco che le rispetti si può costruire una misura vera prendendo la radice quadrata.</p>
+<ol class="steps">
+<li>$$\op F_k^\dagger=(\op M_k^\dagger\op M_k)^\dagger=\op M_k^\dagger\op M_k=\op F_k$$ il dagger inverte l’ordine del prodotto, e due dagger si annullano: $\op F_k$ è hermitiano</li>
+<li>$$\langle v|\op F_k|v\rangle=\langle v|\op M_k^\dagger\op M_k|v\rangle=\norm{\op M_k|v\rangle}^2\ge0$$ per ogni vettore $|v\rangle$ si ottiene una lunghezza al quadrato: $\op F_k\ge0$</li>
+<li>$$\sum_k p_k=\Tr\Bigl[\sum_k\op F_k\,\hat\rho\Bigr]=\Tr[\hat\rho]=1$$ linearità della traccia e completezza</li>
+<li>$$\op M_k=\sqrt{\op F_k}\quad\Rightarrow\quad\op M_k^\dagger\op M_k=\op F_k$$ viceversa: $\sqrt{\op F_k}$ ha gli stessi autovettori di $\op F_k$ e per autovalori le radici, che esistono perché gli autovalori sono $\ge0$. Quindi ogni elenco di operatori positivi che somma a $\id$ è una misura realizzabile</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\op F=\frac23\ketbra11$ ha autovalori 0 e $\frac23$. La radice è $\sqrt{\frac23}\,\ketbra11$, e il suo quadrato ridà $\frac23\ketbra11$. Sullo stato $|+\rangle$ la probabilità è $\frac23\cdot\frac12=\frac13$.</p>
+</details>
+
+<p>Nel passaggio da $\op M_k$ a $\op F_k$ qualcosa si perde. Se $\op V$ è una qualunque trasformazione unitaria, $\op M_k$ e $\op V\op M_k$ danno la stessa $\op F_k$, ma lasciano il sistema in stati diversi. Per questo nel quaderno di Matteo c’è una freccia sbarrata: dagli $\op M_k$ si ricavano gli $\op F_k$, non il contrario.</p>
+<div class="table"><table>
+<thead><tr><th></th><th>Misura proiettiva</th><th>POVM</th></tr></thead>
+<tbody>
+<tr><td>Operatori</td><td>proiettori su stati a due a due ortogonali</td><td>operatori positivi qualsiasi che sommano a $\id$</td></tr>
+<tr><td>Numero di esiti</td><td>al massimo $d$, la dimensione (2 per un qubit)</td><td>quanti ne vuoi, anche “non so”</td></tr>
+<tr><td>Se la ripeti subito</td><td>ridà lo stesso esito</td><td>può cambiare risposta</td></tr>
+<tr><td>Stato dopo la misura</td><td>fissato dall’esito</td><td>non specificato</td></tr>
+</tbody></table></div>
+
+<h3>Le POVM di un qubit sono mazzetti di frecce</h3>
+<p>Per un qubit c’è un disegno che dice tutto. Consideriamo operatori della forma $\op F_k=w_k\ketbra{n_k}{n_k}$: un proiettore sullo stato che sta nel punto $\vec n_k$ della sfera di Bloch, moltiplicato per un peso $w_k$ tra 0 e 1. Dal <a href="04-stati-misti.html#palla">capitolo 4</a>, $\ketbra{n_k}{n_k}=\frac12(\id+\vec n_k\cdot\vec\sigma)$. Sommando, la completezza diventa due condizioni:</p>
+<div class="key">$$\sum_kw_k=2,\qquad\sum_kw_k\,\vec n_k=0$$</div>
+<p>La prima viene dai termini con $\id$, la seconda da quelli con le matrici di Pauli, che devono sparire. In parole: se disegni ogni esito come una freccia lunga $w_k$, le frecce si devono bilanciare. Una misura proiettiva è il caso con due frecce opposte.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 282" role="img" aria-label="Tre POVM di un qubit disegnate come frecce pesate dentro la sfera di Bloch: messe in fila formano sempre un giro chiuso">
+<g class="sk"><circle class="i" cx="120" cy="140" r="92"/><path class="i2 dash" d="M28 140L212 140"/><path class="i2 dash" d="M120 48L120 232"/><path class="b arr" d="M120 140L120 48"/><path class="r arr" d="M120 140L120 232"/><path class="b arr" d="M246 186L246 94"/><path class="r arr" d="M260 94L260 186"/><circle class="i" cx="430" cy="140" r="92"/><path class="i2 dash" d="M338 140L522 140"/><path class="i2 dash" d="M430 48L430 232"/><path class="b arr" d="M430 140L430 78.7"/><path class="r arr" d="M430 140L483.1 170.7"/><path class="g arr" d="M430 140L376.9 170.7"/><path class="b arr" d="M556 170.7L556 109.3"/><path class="r arr" d="M556 109.3L609.1 140"/><path class="g arr" d="M609.1 140L556 170.7"/><circle class="i" cx="750" cy="140" r="92"/><path class="i2 dash" d="M658 140L842 140"/><path class="i2 dash" d="M750 48L750 232"/><path class="b arr" d="M750 140L750 54.6"/><path class="r arr" d="M750 140L774.7 182.7"/><path class="g arr" d="M750 140L725.3 182.7"/><path class="b arr" d="M876 182.7L876 97.3"/><path class="r arr" d="M876 97.3L900.7 140"/><path class="g arr" d="M900.7 140L876 182.7"/></g>
+<text class="h c" x="120" y="26">2 esiti: proiettiva</text><text class="t c" x="120" y="262">pesi 1 e 1</text><text class="h c" x="430" y="26">3 esiti, simmetrica</text><text class="t c" x="430" y="262">pesi ⅔, ⅔, ⅔</text><text class="h c" x="750" y="26">3 esiti, sbilanciata</text><text class="t c" x="750" y="262">pesi 0,93, 0,54, 0,54</text>
+</svg><figcaption>Una POVM di un qubit è un mazzetto di frecce lunghe quanto il loro peso. Accanto a ogni cerchio le stesse frecce, una in coda all’altra: tornano sempre al punto di partenza.</figcaption></figure>
+<p>La probabilità segue dalla regola di Born sulla sfera. Se lo stato ha vettore di Bloch $\vec r$,</p>
+<figure class="fx" data-name="POVM di un qubit sulla sfera di Bloch">
+<div class="fx-tex">\sy{p}{p_k}=\sy{w}{w_k}\;\frac{1+\sy{n}{\vec n_k}\cdot\sy{r}{\vec r}}{2}</div>
+<figcaption>“La vecchia regola della proiezione, moltiplicata per il peso della freccia.”</figcaption>
+<dl>
+<dt data-k="p">$p_k$</dt><dd>probabilità dell’esito $k$</dd>
+<dt data-k="w">$w_k$</dt><dd>peso dell’esito: 1 in una misura proiettiva, meno di 1 quando gli esiti sono di più</dd>
+<dt data-k="n">$\vec n_k$</dt><dd>direzione associata all’esito, una freccia lunga 1</dd>
+<dt data-k="r">$\vec r$</dt><dd>vettore di Bloch dello stato. Se punta esattamente contro $\vec n_k$ il prodotto scalare vale $-1$ e l’esito non esce mai</dd>
+</dl></figure>
+
+<div class="bench" data-w="c11-povm" id="p-povm">
+<h3>Una misura con tre risposte</h3>
+<p>Le frecce colorate sono gli esiti, la gialla è lo stato: trascinala. Trascinando altrove giri la sfera.</p>
+<ol class="try">
+<li>Con 3 esiti e apertura 120° metti lo stato sul polo nord (freccia in su della tastiera, oppure trascina): $\op F_0$ esce con probabilità ⅔, le altre due con ⅙.</li>
+<li>Premi “Stato opposto a una freccia”: un esito ha probabilità zero. È l’osservazione su cui si regge tutto il resto del capitolo.</li>
+<li>Porta l’apertura verso 90° e poi verso 180°. In un caso il peso di $\op F_0$ si annulla e resta la misura lungo $x$, nell’altro si torna alla misura lungo $z$. In mezzo ci sono misure che prima non avevi.</li>
+</ol></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Se esce l’esito $k$, il qubit finisce nello stato $|n_k\rangle$.</span> Una POVM non dice dove finisce il qubit. Potrebbe essere stato assorbito, o ruotato, o avere effettivamente quello stato: dipende da come è costruito l’apparecchio.</p></div>
+<div class="quiz"><p class="q">Quale di questi elenchi è una POVM per un qubit?</p>
+<ul>
+<li>$\{\ketbra00,\ \ketbra{+}{+}\}$<span class="why">Entrambi positivi, ma la somma è $\begin{pmatrix}1{,}5&amp;0{,}5\\0{,}5&amp;0{,}5\end{pmatrix}$, non l’identità. Lo stato $|0\rangle$ avrebbe probabilità $1+\frac12$.</span></li>
+<li data-ok>$\{\frac12\ketbra00,\ \frac12\ketbra11,\ \frac12\id\}$<span class="why">Tre operatori positivi con somma $\frac12\id+\frac12\id=\id$. È un rivelatore che metà delle volte non scatta: il terzo esito vuol dire “niente”.</span></li>
+<li>$\{2\ketbra00,\ \ketbra11-\ketbra00\}$<span class="why">La somma è l’identità, ma il secondo operatore ha autovalore $-1$: sullo stato $|0\rangle$ darebbe probabilità $-1$.</span></li>
+</ul></div>
+</section>
+
+<section id="ancilla">
+<h2>Una misura normale, vista da uno spazio più piccolo</h2>
+<p>Un qubit ha due dimensioni e una misura proiettiva ha al massimo due esiti. Il terzo da dove viene? Da un sistema in più. Si prende un’<span class="gl" data-g="ancilla">ancilla</span> in uno stato noto, la si fa interagire con il qubit, e si fa una normalissima misura proiettiva sull’insieme. È il contenuto dell’enunciato ufficiale: <em>misure proiettive, trasformazioni unitarie e qubit ausiliari, insieme, realizzano ogni misura generalizzata</em>. Il risultato porta il nome di <span class="gl" data-g="naimark">Naimark</span>.</p>
+<figure class="fig"><svg viewBox="0 0 680 288" role="img" aria-label="Tre spigoli di un cubo, perpendicolari tra loro, visti lungo la diagonale appaiono come una stella a 120 gradi">
+<g class="sk"><path class="i2" d="M257.7 255.9L260.8 252.7L263.1 249.4L264.8 246.1L265.8 242.7L266 239.3L265.5 235.9L264.2 232.5L262.3 229.2L259.6 226L256.3 222.9L252.3 219.9L247.7 217L242.5 214.4L236.7 211.9L230.4 209.7L223.7 207.6L216.5 205.8L209 204.3L201.3 203.1L193.2 202.1L185 201.4L176.7 201L168.3 201L160 201.2L151.7 201.7L143.5 202.5L135.6 203.5L127.9 204.9L120.6 206.5L113.6 208.4L107 210.5L100.9 212.9L95.4 215.4L90.4 218.2L86 221.1L82.3 224.1L79.2 227.3L76.9 230.6L75.2 233.9L74.2 237.3L74 240.7L74.5 244.1L75.8 247.5L77.7 250.8L80.4 254L83.7 257.1L87.7 260.1L92.3 263L97.5 265.6L103.3 268.1L109.6 270.3L116.3 272.4L123.5 274.2L131 275.7L138.7 276.9L146.8 277.9L155 278.6L163.3 279L171.7 279L180 278.8L188.3 278.3L196.5 277.5L204.4 276.5L212.1 275.1L219.4 273.5L226.4 271.6L233 269.5L239.1 267.1L244.6 264.6L249.6 261.8L254 258.9L257.7 255.9"/><path class="i2 dash" d="M201.9 160.2L248 135.4"/><path class="i2 dash" d="M201.9 160.2L123.9 112.9"/><path class="i2 dash" d="M216.1 215.2L248 135.4"/><path class="i2 dash" d="M216.1 215.2L138.1 167.9"/><path class="i2 dash" d="M248 135.4L170 88.1"/><path class="i2 dash" d="M92 192.7L123.9 112.9"/><path class="i2 dash" d="M92 192.7L138.1 167.9"/><path class="i2 dash" d="M123.9 112.9L170 88.1"/><path class="i2 dash" d="M138.1 167.9L170 88.1"/><path class="i2 dash" d="M201.9 160.2L201.9 210.9"/><path class="b" style="stroke-width:5;opacity:.4" d="M170 240L201.9 210.9"/><path class="b arr" d="M170 240L201.9 160.2"/><path class="i2 dash" d="M216.1 215.2L216.1 265.8"/><path class="r" style="stroke-width:5;opacity:.4" d="M170 240L216.1 265.8"/><path class="r arr" d="M170 240L216.1 215.2"/><path class="i2 dash" d="M92 192.7L92 243.3"/><path class="g" style="stroke-width:5;opacity:.4" d="M170 240L92 243.3"/><path class="g arr" d="M170 240L92 192.7"/><path class="i2" d="M596 170L595.6 161.6L594.5 153.3L592.7 145.2L590.2 137.2L587 129.4L583.1 122L578.6 114.9L573.5 108.3L567.9 102.1L561.7 96.5L555.1 91.4L548 86.9L540.6 83L532.8 79.8L524.8 77.3L516.7 75.5L508.4 74.4L500 74L491.6 74.4L483.3 75.5L475.2 77.3L467.2 79.8L459.4 83L452 86.9L444.9 91.4L438.3 96.5L432.1 102.1L426.5 108.3L421.4 114.9L416.9 122L413 129.4L409.8 137.2L407.3 145.2L405.5 153.3L404.4 161.6L404 170L404.4 178.4L405.5 186.7L407.3 194.8L409.8 202.8L413 210.6L416.9 218L421.4 225.1L426.5 231.7L432.1 237.9L438.3 243.5L444.9 248.6L452 253.1L459.4 257L467.2 260.2L475.2 262.7L483.3 264.5L491.6 265.6L500 266L508.4 265.6L516.7 264.5L524.8 262.7L532.8 260.2L540.6 257L548 253.1L555.1 248.6L561.7 243.5L567.9 237.9L573.5 231.7L578.6 225.1L583.1 218L587 210.6L590.2 202.8L592.7 194.8L594.5 186.7L595.6 178.4L596 170"/><path class="i2 dash" d="M500 91.6L567.9 130.8"/><path class="i2 dash" d="M500 91.6L432.1 130.8"/><path class="i2 dash" d="M567.9 209.2L567.9 130.8"/><path class="i2 dash" d="M567.9 209.2L500 248.4"/><path class="i2 dash" d="M567.9 130.8L500 170"/><path class="i2 dash" d="M432.1 209.2L432.1 130.8"/><path class="i2 dash" d="M432.1 209.2L500 248.4"/><path class="i2 dash" d="M432.1 130.8L500 170"/><path class="i2 dash" d="M500 248.4L500 170"/><path class="b arr" d="M500 170L500 91.6"/><path class="r arr" d="M500 170L567.9 209.2"/><path class="g arr" d="M500 170L432.1 209.2"/></g>
+<text class="m c" x="207" y="153.5"><tspan class="mi">u</tspan>₀</text><text class="m c" x="235.4" y="212.2"><tspan class="mi">u</tspan>₁</text><text class="m c" x="79.6" y="191.1"><tspan class="mi">u</tspan>₂</text><text class="m c" x="500" y="63.1"><tspan class="mi">u</tspan>₀</text><text class="m c" x="597.8" y="232.4"><tspan class="mi">u</tspan>₁</text><text class="m c" x="402.2" y="232.4"><tspan class="mi">u</tspan>₂</text><text class="h c" x="170" y="24">Di lato: tre spigoli a 90°</text><text class="h c" x="500" y="24">Dall’alto: tre frecce a 120°</text><text class="t c" x="36" y="214">piano</text><text class="t c" x="36" y="232">del qubit</text>
+</svg><figcaption>Tre assi perpendicolari in uno spazio a tre dimensioni. Le ombre sul piano del qubit (tratti larghi) formano una stella a 120°, e sono lunghe $\sqrt{2/3}$: sono i tre esiti della POVM simmetrica.</figcaption></figure>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Un cubo ha gli spigoli ad angolo retto. Eppure, guardandolo lungo la diagonale, i tre spigoli che escono dal vertice più vicino sembrano aprirsi a 120°. Non è cambiato il cubo: è cambiato lo spazio da cui lo guardi. Una POVM è una misura con assi perpendicolari in uno spazio grande, di cui vediamo solo la proiezione sul nostro qubit.</p></div>
+<div class="bench" data-w="c11-naimark" id="p-naimark">
+<h3>La stella nascosta nel cubo</h3>
+<p>Il disco è il piano del qubit, $u_0$, $u_1$, $u_2$ sono tre assi perpendicolari. La freccia gialla è lo stato, che non esce mai dal piano. Le probabilità sono i quadrati delle sue proiezioni sui tre assi, come in ogni misura proiettiva.</p>
+<ol class="try">
+<li>Premi “Guarda dall’alto”: le ombre dei tre assi diventano la stella a 120°.</li>
+<li>Scegli $|\phi_0\rangle$, $|\phi_1\rangle$, $|\phi_2\rangle$, tre stati a 60° l’uno dall’altro nel piano (il terzo punta in verso opposto, ma il segno non conta). Ognuno è perpendicolare a un asse, e quell’esito non esce. Li ritroverai <a href="#trine">in fondo al capitolo</a>.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: ogni POVM è l’ombra di una misura proiettiva (Naimark)</summary>
+<p><strong>L’idea.</strong> Che un’ancilla basti sempre l’abbiamo dimostrato nel <a href="10-canali.html#misura">capitolo 10</a>. Qui mostriamo da dove vengono gli assi perpendicolari del disegno. Si scrivono gli esiti in una tabella, una riga ciascuno, e si aggiungono le colonne che mancano.</p>
+<ol class="steps">
+<li>$$\op F_k=\ketbra{v_k}{v_k},\qquad|v_k\rangle=\sqrt{w_k}\,|n_k\rangle$$ ogni esito è una freccia. Un operatore positivo qualunque si spezza in pezzi così, uno per autovettore, e i pezzi si contano come esiti separati</li>
+<li>$$V_{ka}=\langle v_k|a\rangle$$ tabella con $m$ righe, una per esito, e $d$ colonne, una per stato di base $|a\rangle$. Per la stella è $3\times2$</li>
+<li>$$\sum_kV_{ka}^*V_{kb}=\sum_k\langle a|v_k\rangle\langle v_k|b\rangle=\langle a|\Bigl(\sum_k\op F_k\Bigr)|b\rangle=\langle a|b\rangle$$ la completezza dice proprio questo: le $d$ colonne sono perpendicolari tra loro e lunghe 1</li>
+<li>$$V\ \longrightarrow\ U\quad(m\times m)$$ si aggiungono $m-d$ colonne perpendicolari alle altre, e la tabella diventa quadrata. Una matrice quadrata con colonne ortonormali è unitaria, quindi ha ortonormali anche le <em>righe</em></li>
+<li>$$|\langle u_k|\psi\rangle|^2=|\langle v_k|\psi\rangle|^2=\langle\psi|\op F_k|\psi\rangle$$ le righe sono gli assi $u_k$: le prime $d$ componenti formano la freccia $v_k$, le altre sono nuove. Lo stato del qubit ha zero nelle componenti nuove, quindi le probabilità sono quelle della POVM</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per la stella: $u_0=\bigl(0,\sqrt{\frac23},\sqrt{\frac13}\bigr)$, $u_1=\bigl(\sqrt{\frac12},-\sqrt{\frac16},\sqrt{\frac13}\bigr)$, $u_2=\bigl(-\sqrt{\frac12},-\sqrt{\frac16},\sqrt{\frac13}\bigr)$. La colonna aggiunta è l’ultima. Sono perpendicolari: $u_0\cdot u_1=-\sqrt{\frac23\cdot\frac16}+\frac13=0$ e $u_1\cdot u_2=-\frac12+\frac16+\frac13=0$. Ogni ombra è lunga $\sqrt{\frac23}$ e al quadrato dà il peso, ⅔. Tre dimensioni non si fanno con un qubit, ma due qubit ne hanno quattro: una resta inutilizzata.</p>
+</details>
+</section>
+
+<section id="senza-errori">
+<h2>Distinguere due stati senza sbagliare mai</h2>
+<p>A che serve un terzo esito? A tacere quando non si è sicuri. Alice lancia una moneta e manda un fotone in uno di questi due stati, metà e metà:</p>
+$$|\theta_0\rangle=\cos\tfrac\theta2|0\rangle+\sin\tfrac\theta2|1\rangle,\qquad|\theta_1\rangle=\cos\tfrac\theta2|0\rangle-\sin\tfrac\theta2|1\rangle .$$
+<p>Sono due polarizzazioni inclinate di $\pm\frac\theta2$ rispetto all’orizzontale, quindi separate di un angolo $\theta$ (tra 0 e 90°). La loro sovrapposizione è $s=\langle\theta_0|\theta_1\rangle=\cos^2\frac\theta2-\sin^2\frac\theta2=\cos\theta$. Se $s=0$ sono ortogonali e un polarizzatore li separa. Se $s\neq0$, nessuna misura li riconosce tutti e due con certezza, ogni volta.</p>
+<details class="proof"><summary>Dimostrazione: due stati non ortogonali non si distinguono con certezza</summary>
+<p><strong>L’idea.</strong> Supponiamo che esista l’esito perfetto, che scatta sempre su uno stato e mai sull’altro. Allora i due stati devono essere ortogonali.</p>
+<ol class="steps">
+<li>$$\langle\theta_0|\op F_0|\theta_0\rangle=1,\qquad\langle\theta_1|\op F_0|\theta_1\rangle=0$$ è l’ipotesi: $\op F_0$ scatta sempre con $|\theta_0\rangle$ e mai con $|\theta_1\rangle$</li>
+<li>$$\op F_0|\theta_1\rangle=0$$ perché $\langle\theta_1|\op F_0|\theta_1\rangle=\norm{\sqrt{\op F_0}|\theta_1\rangle}^2$: se la lunghezza è zero lo è anche il vettore</li>
+<li>$$(\id-\op F_0)|\theta_0\rangle=0\ \Rightarrow\ \op F_0|\theta_0\rangle=|\theta_0\rangle$$ stesso argomento per $\id-\op F_0$, che è la somma degli altri operatori e quindi è positivo</li>
+<li>$$\langle\theta_1|\theta_0\rangle=\langle\theta_1|\op F_0|\theta_0\rangle=0$$ si usa il passo 3, poi il passo 2 letto da destra a sinistra. Quindi gli stati erano ortogonali</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per $\theta=60°$ vale $s=\frac12$, che non è zero: una misura infallibile e sempre loquace non esiste.</p>
+</details>
+<p>Bob può scegliere quale difetto accettare. La prima possibilità è <strong>rispondere sempre</strong>, sbagliando il meno possibile: la misura migliore è lungo $x$, e l’errore minimo $\frac12(1-\sin\theta)$ si chiama <span class="gl" data-g="helstrom">limite di Helstrom</span>. La seconda è <strong>non sbagliare mai</strong>, e ogni tanto dire “non so”. Qui serve la POVM.</p>
+<details class="proof"><summary>Dimostrazione: il limite di Helstrom per questi due stati</summary>
+<p><strong>L’idea.</strong> Chi risponde sempre ha di fatto due soli operatori, quindi una sola scelta libera. La probabilità di indovinare diventa un solo valore medio, facile da rendere massimo.</p>
+<ol class="steps">
+<li>$$P=\tfrac12\Tr[\op F_0\hat\rho_0]+\tfrac12\Tr[\op F_1\hat\rho_1],\qquad\op F_1=\id-\op F_0$$ $\hat\rho_0$ e $\hat\rho_1$ sono i due stati come matrici densità. Se gli esiti sono più di due, Bob assegna a ognuno una risposta e somma gli operatori con la stessa risposta</li>
+<li>$$P=\tfrac12+\tfrac12\Tr[\op F_0(\hat\rho_0-\hat\rho_1)]$$ si sostituisce $\op F_1$ e si usa $\Tr\hat\rho_1=1$</li>
+<li>$$\hat\rho_0-\hat\rho_1=\sin\theta\;\op\sigma_x$$ i vettori di Bloch sono $(\pm\sin\theta,0,\cos\theta)$. Sottraendo resta solo la componente $x$</li>
+<li>$$\Tr[\op F_0\op\sigma_x]=\langle+|\op F_0|+\rangle-\langle-|\op F_0|-\rangle\le1$$ traccia nella base degli autovettori di $\op\sigma_x$. I due numeri sono probabilità, tra 0 e 1</li>
+<li>$$P\le\tfrac12(1+\sin\theta)$$ l’uguale si ha con $\op F_0=\ketbra{+}{+}$, cioè misurando lungo $x$. L’errore minimo è $1-P$</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\theta=60°$: $P=\frac12(1+0{,}866)=0{,}933$, errore 6,7%.</p>
+</details>
+<p>L’idea è porre la domanda giusta. Chiamiamo $|\theta_1^\perp\rangle$ lo stato perpendicolare a $|\theta_1\rangle$. Un rivelatore puntato su $|\theta_1^\perp\rangle$ non può scattare se è arrivato $|\theta_1\rangle$. Quindi, se scatta, era $|\theta_0\rangle$: certezza assoluta, ottenuta interrogando lo stato <em>sbagliato</em>.</p>
+<figure class="fig"><svg viewBox="0 0 680 318" role="img" aria-label="Due stati a sessanta gradi e le due direzioni perpendicolari usate per non sbagliare mai">
+<g class="sk"><path class="b arr" d="M250 176L364.3 110"/><path class="r arr" d="M250 176L364.3 242"/><path class="b dash arr" d="M250 176L312.7 67.4"/><path class="r dash arr" d="M250 176L312.7 284.6"/><path class="i2" d="M259 160.4L274.6 169.4L265.6 185"/><path class="i2" d="M276 161L291 187L265 202"/><path class="i2 dash" d="M190 176L404 176"/></g>
+<text class="m" x="374.3" y="114">|<tspan class="mi">θ</tspan><tspan dy="5" style="font-size:14px">0</tspan><tspan dy="-5">⟩</tspan></text><text class="m" x="374.3" y="254">|<tspan class="mi">θ</tspan><tspan dy="5" style="font-size:14px">1</tspan><tspan dy="-5">⟩</tspan></text><text class="m" x="322" y="59.7">|<tspan class="mi">θ</tspan><tspan dy="5" style="font-size:14px">1</tspan><tspan dy="-5">⟩</tspan><tspan dy="-7" style="font-size:14px">⊥</tspan></text><text class="m" x="322" y="306.3">|<tspan class="mi">θ</tspan><tspan dy="5" style="font-size:14px">0</tspan><tspan dy="-5">⟩</tspan><tspan dy="-7" style="font-size:14px">⊥</tspan></text><text class="m e" x="184" y="182">|0⟩</text><text class="fb" x="452" y="66">scatta la domanda blu:</text><text class="t" x="452" y="88">non era θ₁, quindi era θ₀</text><text class="fr" x="452" y="262">scatta la domanda rossa:</text><text class="t" x="452" y="284">non era θ₀, quindi era θ₁</text><text class="" x="452" y="165">non scatta nessuna:</text><text class="t" x="452" y="187">non so</text>
+</svg><figcaption>Piano delle ampiezze reali, con $\theta=60°$. Le due domande (tratteggiate) sono scelte perpendicolari allo stato <em>sbagliato</em>: quella blu è a 90° da $|\theta_1\rangle$, quella rossa a 90° da $|\theta_0\rangle$.</figcaption></figure>
+<p>Le due domande però non sono perpendicolari tra loro, e non possono stare insieme in una misura proiettiva. In una POVM sì, purché si abbassino i pesi finché ciò che avanza è ancora un operatore positivo.</p>
+<figure class="fx" data-name="Discriminazione senza errori">
+<div class="fx-tex">\sy{f0}{\op F_0}=\frac{\sy{t1}{\ketbra{\theta_1^\perp}{\theta_1^\perp}}}{\sy{d}{1+s}},\qquad\sy{f1}{\op F_1}=\frac{\sy{t0}{\ketbra{\theta_0^\perp}{\theta_0^\perp}}}{1+s},\qquad\sy{q}{\op F_?}=\id-\op F_0-\op F_1</div>
+<figcaption>“Dico 0 solo se escludo 1, dico 1 solo se escludo 0. Altrimenti ammetto di non sapere.”</figcaption>
+<dl>
+<dt data-k="f0">$\op F_0$</dt><dd>esito “era $|\theta_0\rangle$”. Non può scattare per $|\theta_1\rangle$</dd>
+<dt data-k="t1">$|\theta_1^\perp\rangle$</dt><dd>lo stato perpendicolare a $|\theta_1\rangle$. Il proiettore su questo stato vale zero su $|\theta_1\rangle$</dd>
+<dt data-k="d">$1+s$</dt><dd>dove $s=\cos\theta$ è la sovrapposizione. È il divisore più piccolo che lascia $\op F_?$ positivo</dd>
+<dt data-k="f1">$\op F_1$</dt><dd>esito “era $|\theta_1\rangle$”</dd>
+<dt data-k="t0">$|\theta_0^\perp\rangle$</dt><dd>lo stato perpendicolare a $|\theta_0\rangle$</dd>
+<dt data-k="q">$\op F_?$</dt><dd>esito “non so”: tutto ciò che resta per arrivare all’identità</dd>
+</dl></figure>
+<p>Con questa scelta Bob dà la risposta giusta con probabilità $1-s$ e tace con probabilità $s$. Più gli stati si somigliano, più spesso tace. Le tre frecce sono quelle del <a href="#p-povm">primo pannello</a>, con apertura $180°-\theta$.</p>
+<details class="proof"><summary>Dimostrazione: il peso giusto è 1/(1+s), e nessuno fa meglio di 1−s</summary>
+<p><strong>L’idea.</strong> Chi non vuole sbagliare ha pochissima libertà: può scegliere solo due pesi. Li si alza finché l’autovalore più piccolo di $\op F_?$ tocca lo zero.</p>
+<ol class="steps">
+<li>$$\op F_0|\theta_1\rangle=0\ \Rightarrow\ \op F_0=a\,\ketbra{\theta_1^\perp}{\theta_1^\perp},\qquad\op F_1=b\,\ketbra{\theta_0^\perp}{\theta_0^\perp}$$ un operatore hermitiano su due dimensioni che annulla $|\theta_1\rangle$ ha come unico altro autovettore il perpendicolare. Restano da scegliere $a,b\ge0$</li>
+<li>$$P=\tfrac12\langle\theta_0|\op F_0|\theta_0\rangle+\tfrac12\langle\theta_1|\op F_1|\theta_1\rangle=\tfrac{a+b}2(1-s^2)$$ probabilità di risposta giusta, con $|\langle\theta_1^\perp|\theta_0\rangle|^2=1-|\langle\theta_1|\theta_0\rangle|^2=1-s^2$</li>
+<li>$$\det(\op F_?)=1-(a+b)+ab(1-s^2)\ge0$$ il prodotto dei due autovalori di $\op F_?$ non può essere negativo. (Per $\op F_0+\op F_1$ la traccia è $a+b$, il determinante è $ab(1-s^2)$, e $\det(\id-\op X)=1-\Tr\op X+\det\op X$)</li>
+<li>$$c=\tfrac{a+b}2,\quad ab\le c^2\ \Rightarrow\ (1-c)^2\ge c^2s^2$$ il prodotto di due numeri con somma fissata è massimo quando sono uguali. Sostituendo nel passo 3: $1-2c+c^2(1-s^2)\ge0$</li>
+<li>$$1-c\ge cs\ \Rightarrow\ c\le\frac1{1+s}$$ si prende la radice. Vale $c\le1$, perché $\Tr\op F_?=2-2c\ge0$, quindi $1-c$ non è negativo</li>
+<li>$$P=c\,(1-s^2)\le\frac{(1-s)(1+s)}{1+s}=1-s$$ e il massimo si raggiunge con $a=b=\frac1{1+s}$</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per $\theta=60°$: $s=\frac12$, pesi $\frac23$, risposta giusta una volta su due. Se invece Bob scegliesse a caso una delle due domande in modo proiettivo, avrebbe successo $\frac12(1-s^2)=0{,}375$. La POVM fa meglio.</p>
+<p>Lo strumento a tre posizioni del <a href="10-canali.html#p-lancetta">capitolo 10</a> faceva lo stesso mestiere con $|0\rangle$ e $|-\rangle$, che hanno $s=\frac1{\sqrt2}$. Rispondeva una volta su quattro. Il massimo è $1-\frac1{\sqrt2}=0{,}293$: ci andava vicino, ma non era lo strumento migliore.</p>
+</details>
+<div class="bench" data-w="c11-idp" id="p-idp">
+<h3>Sbagliare poco o tacere spesso</h3>
+<p>I tratteggi sono i due stati di Alice, le frecce piene la misura di Bob. La tabella dà la probabilità di ogni risposta, il verde segna quelle giuste.</p>
+<ol class="try">
+<li>“Non sbagliare mai” con 60°: manda 1000 fotoni. Le due caselle delle risposte sbagliate restano a zero esatto, metà delle volte Bob tace.</li>
+<li>Passa a “Rispondere sempre”: niente silenzi, ma circa 67 errori su 1000.</li>
+<li>Con 45° (gli stati $|0\rangle$ e $|+\rangle$, ruotati) la POVM risponde solo il 29,3% delle volte. Con 90° le due strategie coincidono.</li>
+</ol></div>
+<p>La differenza conta in pratica. Chi intercetta una chiave crittografica può preferire una misura che ogni tanto fallisce ma che, quando riesce, non lascia dubbi. E un protocollo intero, il B92, si basa su due soli stati non ortogonali: è nel <a href="13-protocolli.html#b92">capitolo 13</a>.</p>
+</section>
+
+<section id="domande">
+<h2>L’entropia è un numero di domande</h2>
+<p>Lasciamo per un po’ i qubit. Una sorgente emette un simbolo, tu devi scoprirlo con domande a cui si risponde sì o no. Nella <a href="00-attrezzi.html#logaritmi">cassetta degli attrezzi</a> le possibilità erano tutte ugualmente probabili, e otto numeri costavano tre domande. Ora no: A esce metà delle volte, B un quarto, C e D un ottavo ciascuna.</p>
+<p>Con quattro simboli bastano due domande. Ma c’è una strategia migliore: chiedi subito “è A?”. Metà delle volte hai finito con una domanda sola.</p>
+<figure class="fig"><svg viewBox="0 0 680 304" role="img" aria-label="Albero delle domande per quattro simboli con probabilità un mezzo, un quarto, un ottavo, un ottavo">
+<g class="sk"><path class="b" d="M250 40L130 96"/><path class="i" d="M250 40L360 112"/><path class="b" d="M360 112L240 168"/><path class="i" d="M360 112L470 184"/><path class="b" d="M470 184L360 240"/><path class="i" d="M470 184L580 240"/><rect class="i2" x="112" y="96" width="36" height="32" rx="4"/><rect class="i2" x="222" y="168" width="36" height="32" rx="4"/><rect class="i2" x="342" y="240" width="36" height="32" rx="4"/><rect class="i2" x="562" y="240" width="36" height="32" rx="4"/></g>
+<circle class="fi" cx="250" cy="40" r="5"/><circle class="fi" cx="360" cy="112" r="5"/><circle class="fi" cx="470" cy="184" r="5"/><text class="" x="264" y="34">È A?</text><text class="" x="374" y="106">È B?</text><text class="" x="484" y="178">È C?</text><text class="h c" x="130" y="119">A</text><text class="m e" x="102" y="119">½</text><text class="t c" x="130" y="148">1 domanda</text><text class="h c" x="240" y="191">B</text><text class="m e" x="212" y="191">¼</text><text class="t c" x="240" y="220">2 domande</text><text class="h c" x="360" y="263">C</text><text class="m e" x="332" y="263">⅛</text><text class="t c" x="360" y="292">3 domande</text><text class="h c" x="580" y="263">D</text><text class="m e" x="552" y="263">⅛</text><text class="t c" x="580" y="292">3 domande</text><text class="t c fb" x="172" y="68">sì</text><text class="t c" x="317" y="72">no</text><text class="t c fb" x="282" y="140">sì</text><text class="t c" x="427" y="144">no</text><text class="t c fb" x="397" y="212">sì</text><text class="t c" x="543" y="208">no</text><text class="m c" x="538" y="58">½·1 + ¼·2 + ⅛·3 + ⅛·3</text><text class="m c" x="538" y="86">= 1,75 domande in media</text>
+</svg><figcaption>Ogni domanda taglia a metà la <em>probabilità</em>, non il numero di simboli. Chi è raro sta in fondo e costa di più, ma capita di rado.</figcaption></figure>
+<p>Guarda quanto costa ogni simbolo: A, probabilità ½, una domanda. B, ¼, due. C e D, ⅛, tre. Il costo è sempre $\log_2\frac1p=-\log_2p$. Questo numero si chiama <span class="gl" data-g="sorpresa">sorpresa</span> (<i>surprisal</i>) dell’esito: zero per un evento certo, grande per uno raro. L’entropia è la sorpresa media.</p>
+
+<figure class="fx" data-name="Entropia di Shannon">
+<div class="fx-tex">\sy{H}{H(\sy{X}{X})}=\sy{s}{\sum_{x}}\,\sy{p}{p_x}\,\sy{l}{\bigl(-\log_2p_x\bigr)}</div>
+<figcaption>“Quanto mi sorprende ogni esito, pesato con quanto spesso capita.”</figcaption>
+<dl>
+<dt data-k="H">$H$</dt><dd>entropia di Shannon, in bit. Si scrive anche $H(\{p_x\})$, perché dipende solo dalle probabilità</dd>
+<dt data-k="X">$X$</dt><dd>la variabile casuale, cioè “il simbolo che uscirà”. La lettera minuscola $x$ indica un valore preciso</dd>
+<dt data-k="s">$\sum_x$</dt><dd>somma su tutti i simboli possibili. Se $p_x=0$ quel termine vale 0</dd>
+<dt data-k="p">$p_x$</dt><dd>probabilità che esca $x$</dd>
+<dt data-k="l">$-\log_2p_x$</dt><dd>sorpresa dell’esito $x$, in bit: le domande che servono per isolarlo. Il segno meno la rende positiva, perché il logaritmo di un numero minore di 1 è negativo</dd>
+</dl></figure>
+
+<p>L’<strong><span class="gl" data-g="entropia-shannon">entropia di Shannon</span></strong> (<i>Shannon entropy</i>) del nostro esempio è 1,75 bit, contro i 2 bit di quattro simboli equiprobabili. Da ricordare è il significato: <mark>l’entropia è il numero medio di domande sì/no per simbolo, giocando al meglio su tanti simboli insieme</mark>. Nessuna strategia può scendere sotto $H$. Se si indovina un simbolo alla volta la migliore può costare un po’ di più, ma sempre meno di $H+1$.</p>
+
+<div class="bench" data-w="c11-domande" id="p-domande">
+<h3>Il gioco delle domande</h3>
+<p>Il pannello estrae un simbolo e lo cerca facendo domande. In basso confronti le domande spese in media con l’entropia della sorgente.</p>
+<ol class="try">
+<li>Sorgente ½ ¼ ⅛ ⅛: passa da “dimezza i simboli” a “dimezza la probabilità”. La media scende da 2 a 1,75, cioè all’entropia.</li>
+<li>Sorgente 0,7 0,1 0,1 0,1: l’albero migliore costa 1,5 domande, un po’ più di $H=1{,}357$. Non tutte le probabilità si dimezzano bene.</li>
+<li>Una moneta che dà 0 il 90% delle volte. Un lancio per volta costa una domanda. Indovinando 2 lanci insieme spendi 0,645 domande a lancio, con 3 lanci 0,533. L’entropia è 0,469: ci si avvicina lavorando a blocchi.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: la disuguaglianza di Gibbs, che serve più volte in questo capitolo</summary>
+<p><strong>L’idea.</strong> La retta $t-1$ sta sempre sopra la curva $\ln t$ e la tocca solo in $t=1$. Da questa sola osservazione vengono quasi tutte le disuguaglianze del capitolo.</p>
+<ol class="steps">
+<li>$$\ln t\le t-1\quad\text{per ogni }t\gt0$$ la differenza $t-1-\ln t$ ha derivata $1-\frac1t$: decresce prima di 1, cresce dopo, quindi il minimo è in $t=1$, dove vale 0</li>
+<li>$$\sum_xp_x\ln\frac{q_x}{p_x}\le\sum_xp_x\Bigl(\frac{q_x}{p_x}-1\Bigr)=\sum_xq_x-\sum_xp_x$$ si applica il passo 1 con $t=\frac{q_x}{p_x}$, per ogni $x$ con $p_x\gt0$</li>
+<li>$$\sum_xp_x\log_2\frac{q_x}{p_x}\le0\qquad\text{se }\sum_xq_x\le1$$ perché $\sum_xp_x=1$. Dividere per $\ln2$ passa alla base 2 senza cambiare il segno. L’uguale vale solo se $q_x=p_x$ per ogni $x$</li>
+</ol>
+<p><strong>Primo uso: l’entropia massima.</strong> Con $d$ simboli e $q_x=\frac1d$ il passo 3 dice $H(X)-\log_2d\le0$. L’entropia non supera $\log_2d$, e lo raggiunge solo se i simboli sono equiprobabili. Con i numeri: $1{,}75\le2$.</p>
+</details>
+<details class="proof"><summary>Dimostrazione: nessuna strategia di domande batte l’entropia</summary>
+<p><strong>L’idea.</strong> Una strategia è un albero. Scendi dall’albero tirando una moneta equa a ogni bivio: la probabilità di finire su una foglia a profondità $\ell$ è $2^{-\ell}$. Le probabilità delle foglie sommano al massimo a 1, e questo limita quanto le foglie possono stare in alto.</p>
+<ol class="steps">
+<li>$$\sum_x2^{-\ell_x}\le1$$ dove $\ell_x$ è il numero di domande che servono per il simbolo $x$. È la disuguaglianza di Kraft, e l’argomento della moneta la dimostra</li>
+<li>$$H-\bar\ell=\sum_xp_x\Bigl(\log_2\frac1{p_x}-\ell_x\Bigr)=\sum_xp_x\log_2\frac{2^{-\ell_x}}{p_x}$$ $\bar\ell=\sum_xp_x\ell_x$ è la media di domande. Si è usato $-\ell_x=\log_22^{-\ell_x}$</li>
+<li>$$H-\bar\ell\le0$$ è Gibbs con $q_x=2^{-\ell_x}$. L’uguale vale quando $p_x=2^{-\ell_x}$, cioè quando le probabilità sono ½, ¼, ⅛ e così via</li>
+<li>$$\ell_x=\Bigl\lceil\log_2\tfrac1{p_x}\Bigr\rceil\ \Rightarrow\ \bar\ell\lt H+1$$ arrotondando la sorpresa all’intero sopra, $\sum_x2^{-\ell_x}\le\sum_xp_x=1$. Un albero con queste profondità esiste: si sistemano le foglie dalla più alta alla più bassa, e finché la somma è sotto 1 resta un ramo libero</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per 0,7 0,1 0,1 0,1 le profondità migliori sono 1, 2, 3, 3: media $0{,}7+0{,}2+0{,}3+0{,}3=1{,}5$, tra $H=1{,}357$ e $2{,}357$. Su un blocco di $n$ simboli il “+1” si divide per $n$ e diventa trascurabile.</p>
+</details>
+
+<h3>Due soli simboli: l’entropia binaria</h3>
+<p>Quando i simboli sono due, con probabilità $p$ e $1-p$, resta una funzione di un solo numero. Compare così spesso che ha un nome suo, <strong><span class="gl" data-g="entropia-binaria">entropia binaria</span></strong> (<i>binary entropy</i>):</p>
+<div class="key">$$h_2(p)=-p\log_2p-(1-p)\log_2(1-p)$$</div>
+<div class="bench" data-w="c11-h2" id="p-h2">
+<h3>Quanto è imprevedibile una moneta</h3>
+<p>Trascina il punto sulla curva. A destra 48 lanci: ogni barra è alta quanto la sorpresa di quell’esito.</p>
+<ol class="try">
+<li>Con $p=0{,}50$ ogni lancio sorprende 1 bit, né più né meno.</li>
+<li>Con $p=0{,}05$ gli 1 sono sorprese alte più di 4 bit, ma rare. La media è 0,286.</li>
+<li>Con $p=0{,}11$ l’entropia è 0,500. Tieni a mente l’undici per cento: tornerà come errore massimo tollerabile nella <a href="12-qkd.html#post">crittografia quantistica</a>.</li>
+</ol></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Un messaggio con molta entropia contiene cose più importanti.</span> L’entropia non sa niente del significato. Una pagina di lettere a caso ha più entropia di una pagina di Dante, perché è meno prevedibile.</p></div>
+</section>
+
+<section id="comprimere">
+<h2>Comprimere: le sequenze tipiche</h2>
+<p>Un file è una sequenza di $N$ simboli. Se ogni simbolo è uno tra $d$, il modo ingenuo di scriverlo usa $N\log_2d$ bit. Shannon ha mostrato che ne bastano circa $NH$. Il motivo: quando $N$ è grande, in una sequenza ogni simbolo $x$ compare quasi esattamente $p_xN$ volte. Le sequenze con questa composizione si chiamano <span class="gl" data-g="sequenze-tipiche">tipiche</span>, e sono poche rispetto a tutte.</p>
+<figure class="fig"><svg viewBox="0 0 680 262" role="img" aria-label="Nell’insieme di tutte le sequenze, quelle tipiche sono una macchia piccola che raccoglie quasi tutta la probabilità">
+<g class="sk"><path class="i" d="M60 120C50 40 180 18 300 26C430 34 500 70 492 134C486 204 380 226 260 220C140 214 66 190 60 120z"/><path class="b" style="stroke-width:3" d="M322 104C334 84 398 82 412 104C424 128 396 150 366 148C334 146 312 126 322 104z"/><path class="b arr" d="M560 96L420 112"/></g>
+<circle class="fi2" cx="174" cy="130.7" r="1.8"/><circle class="fi2" cx="226.1" cy="140.4" r="1.8"/><circle class="fi2" cx="327.2" cy="52.7" r="1.8"/><circle class="fi2" cx="182.4" cy="80.2" r="1.8"/><circle class="fi2" cx="332.4" cy="66.6" r="1.8"/><circle class="fi2" cx="330.8" cy="183.5" r="1.8"/><circle class="fi2" cx="286.7" cy="162.8" r="1.8"/><circle class="fi2" cx="345.2" cy="52.4" r="1.8"/><circle class="fi2" cx="199" cy="47.1" r="1.8"/><circle class="fi2" cx="363.9" cy="185.2" r="1.8"/><circle class="fi2" cx="362.1" cy="192.1" r="1.8"/><circle class="fi2" cx="236" cy="172.5" r="1.8"/><circle class="fi2" cx="255.6" cy="194.5" r="1.8"/><circle class="fi2" cx="133.7" cy="77.4" r="1.8"/><circle class="fi2" cx="461.4" cy="113.1" r="1.8"/><circle class="fi2" cx="280.4" cy="104.9" r="1.8"/><circle class="fi2" cx="218.6" cy="137.4" r="1.8"/><circle class="fi2" cx="310.8" cy="189.4" r="1.8"/><circle class="fi2" cx="349.4" cy="193.4" r="1.8"/><circle class="fi2" cx="345.2" cy="68.6" r="1.8"/><circle class="fi2" cx="437.4" cy="134.8" r="1.8"/><circle class="fi2" cx="192.6" cy="52.3" r="1.8"/><circle class="fi2" cx="242.1" cy="66.6" r="1.8"/><circle class="fi2" cx="196.1" cy="167.3" r="1.8"/><circle class="fi2" cx="322.7" cy="49.3" r="1.8"/><circle class="fi2" cx="279.6" cy="204.8" r="1.8"/><circle class="fi2" cx="202.3" cy="54.5" r="1.8"/><circle class="fi2" cx="316.9" cy="47.1" r="1.8"/><circle class="fi2" cx="158" cy="108.5" r="1.8"/><circle class="fi2" cx="321.1" cy="67.5" r="1.8"/><circle class="fi2" cx="204" cy="198.3" r="1.8"/><circle class="fi2" cx="434.2" cy="103.6" r="1.8"/><circle class="fi2" cx="261.9" cy="126.8" r="1.8"/><circle class="fi2" cx="451.5" cy="124.6" r="1.8"/><circle class="fi2" cx="250.3" cy="159.4" r="1.8"/><circle class="fi2" cx="173.9" cy="91.1" r="1.8"/><circle class="fi2" cx="466.2" cy="126.9" r="1.8"/><circle class="fi2" cx="296.6" cy="43.9" r="1.8"/><circle class="fi2" cx="244" cy="136.5" r="1.8"/><circle class="fi2" cx="87.9" cy="142.4" r="1.8"/><circle class="fi2" cx="329.7" cy="51.8" r="1.8"/><circle class="fi2" cx="359.2" cy="162.3" r="1.8"/><circle class="fi2" cx="347" cy="199" r="1.8"/><circle class="fi2" cx="179.2" cy="116.4" r="1.8"/><circle class="fi2" cx="223.8" cy="93" r="1.8"/><circle class="fi2" cx="225.8" cy="139.1" r="1.8"/><circle class="fi2" cx="198.7" cy="103.5" r="1.8"/><circle class="fi2" cx="304.9" cy="161.8" r="1.8"/><circle class="fi2" cx="202.5" cy="78.3" r="1.8"/><circle class="fi2" cx="154" cy="112.9" r="1.8"/><circle class="fi2" cx="355.7" cy="58.6" r="1.8"/><circle class="fi2" cx="207.2" cy="96.4" r="1.8"/><circle class="fi2" cx="417.9" cy="69.6" r="1.8"/><circle class="fi2" cx="213" cy="148" r="1.8"/><circle class="fi2" cx="168.9" cy="61.7" r="1.8"/><circle class="fi2" cx="289.2" cy="73.1" r="1.8"/><circle class="fi2" cx="398.7" cy="178.7" r="1.8"/><circle class="fi2" cx="152.5" cy="87.4" r="1.8"/><circle class="fi2" cx="131.2" cy="89.6" r="1.8"/><circle class="fi2" cx="216.8" cy="110" r="1.8"/><circle class="fi2" cx="245.8" cy="108.8" r="1.8"/><circle class="fi2" cx="251.6" cy="196.9" r="1.8"/><circle class="fi2" cx="374.5" cy="178.4" r="1.8"/><circle class="fi2" cx="194.2" cy="97.6" r="1.8"/><circle class="fi2" cx="169.8" cy="53.1" r="1.8"/><circle class="fi2" cx="436.9" cy="155.1" r="1.8"/><circle class="fi2" cx="435.4" cy="136" r="1.8"/><circle class="fi2" cx="147.9" cy="90.9" r="1.8"/><circle class="fi2" cx="243.4" cy="195.1" r="1.8"/><circle class="fi2" cx="179.7" cy="182.5" r="1.8"/><circle class="fb" cx="338" cy="102" r="3"/><circle class="fb" cx="351" cy="102" r="3"/><circle class="fb" cx="364" cy="102" r="3"/><circle class="fb" cx="377" cy="102" r="3"/><circle class="fb" cx="390" cy="102" r="3"/><circle class="fb" cx="403" cy="102" r="3"/><circle class="fb" cx="344" cy="115" r="3"/><circle class="fb" cx="357" cy="115" r="3"/><circle class="fb" cx="370" cy="115" r="3"/><circle class="fb" cx="383" cy="115" r="3"/><circle class="fb" cx="396" cy="115" r="3"/><circle class="fb" cx="338" cy="128" r="3"/><circle class="fb" cx="351" cy="128" r="3"/><circle class="fb" cx="364" cy="128" r="3"/><circle class="fb" cx="377" cy="128" r="3"/><circle class="fb" cx="390" cy="128" r="3"/><circle class="fb" cx="403" cy="128" r="3"/><text class="m c" x="276" y="246">tutte le sequenze di <tspan class="mi">N</tspan> simboli: <tspan class="mi">d</tspan><tspan class="mi" dy="-7" style="font-size:14px">N</tspan></text><text class="h" x="566" y="84">tipiche:</text><text class="m" x="566" y="108">circa 2<tspan class="mi" dy="-7" style="font-size:14px">NH</tspan></text><text class="t" x="566" y="132">quasi tutta</text><text class="t" x="566" y="150">la probabilità</text>
+</svg><figcaption>Il trucco della compressione: le sequenze possibili sono tantissime, quelle che escono davvero sono poche. Si dà un numero solo a quelle.</figcaption></figure>
+<div class="key">$$\text{numero di sequenze tipiche}\ \approx\ 2^{N\,H(X)}$$</div>
+<p>Per dare un numero a ciascuna servono $NH$ bit, cioè $H$ bit a simbolo. È il <strong><span class="gl" data-g="codifica-senza-rumore">teorema della codifica senza rumore</span></strong> (<i>noiseless coding theorem</i>, Shannon 1948): con più di $H$ bit a simbolo si può comprimere con probabilità di errore che va a zero al crescere di $N$; con meno di $H$ l’errore tende a diventare certo.</p>
+<div class="bench" data-w="c11-tipiche" id="p-tipiche">
+<h3>Quante sono e quanto capitano</h3>
+<p>In azzurro, per ogni frazione di 1, quante sequenze la realizzano (in bit per simbolo). In giallo, quanto è probabile vedere quella frazione.</p>
+<ol class="try">
+<li>Con $p=0{,}10$ aumenta $N$: la campana gialla si stringe attorno a 0,1. Il valore lì sale da 0,332 a 0,440, 0,464, 0,468, verso $h_2=0{,}469$.</li>
+<li>La curva azzurra ha il massimo a metà: le sequenze più <em>numerose</em> sono quelle bilanciate, ma questa sorgente non le produce quasi mai.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: il conto delle sequenze tipiche</summary>
+<p><strong>L’idea.</strong> Contare gli anagrammi. Una sequenza tipica è un anagramma di una parola in cui il simbolo $x$ compare $N_x=p_xN$ volte.</p>
+<ol class="steps">
+<li>$$\#=\frac{N!}{N_0!\,N_1!\cdots N_{d-1}!}$$ si permutano tutte le $N$ posizioni e si divide per gli scambi tra simboli uguali, che non cambiano la parola</li>
+<li>$$N!\approx N^N\e^{-N}$$ formula di Stirling. Trascura un fattore $\sqrt{2\pi N}$, che nell’esponente pesa solo come $\log N$</li>
+<li>$$\#\approx\frac{N^N\e^{-N}}{\prod_xN_x^{N_x}\;\e^{-(N_0+N_1+\dots)}}=\frac{N^N}{\prod_x(p_xN)^{p_xN}}$$ gli esponenziali si semplificano, perché $N_0+N_1+\dots=N$</li>
+<li>$$=\prod_xp_x^{-p_xN}$$ anche $N^N$ si semplifica con $\prod_xN^{p_xN}=N^{N\sum_xp_x}=N^N$</li>
+<li>$$=2^{-N\sum_xp_x\log_2p_x}=2^{NH(X)}$$ si riscrive $p_x$ come $2^{\log_2p_x}$</li>
+</ol>
+<p><strong>Con i numeri.</strong> $p=0{,}1$ e $N=100$: gli anagrammi con dieci 1 sono $\binom{100}{10}\approx1{,}73\cdot10^{13}=2^{43{,}98}$, contro la stima $2^{46{,}9}$. A simbolo, 0,440 contro 0,469. Con $N=10\,000$ si arriva a 0,468.</p>
+</details>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>In tutti e due i quaderni l’esponente al denominatore è scritto come prodotto, $e^{-N_0N_1\cdots N_{d-1}}$. Deve essere una somma: solo così gli esponenziali si cancellano. E dove nel quaderno di Matteo si legge “I need $\log_2d$ <em>symbols</em>” va inteso $\log_2d$ <em>bit</em> per simbolo.</p></div>
+</section>
+
+<section id="due-variabili">
+<h2>Due variabili: quanto so dell’una guardando l’altra</h2>
+<p>Alice manda un simbolo $X$, Bob riceve un simbolo $Y$ che può essere stato rovinato lungo la strada. Il canale è descritto da una tabella $p_{y|x}$: la probabilità che esca $y$ quando è entrato $x$. La barretta si legge “sapendo che”. La probabilità che succedano insieme le due cose è</p>
+$$p_{x,y}=p_{y|x}\,p_x .$$
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel quaderno di Matteo a sinistra dell’uguale c’è $p_{x|y}$. Il prodotto $p_{y|x}\,p_x$ è la probabilità <em>congiunta</em>. Per la condizionata inversa bisogna ancora dividere (è la regola di Bayes): $p_{x|y}=p_{y|x}\,p_x/p_y$, con $p_y=\sum_xp_{x,y}$.</p></div>
+<p>Giochiamo alle domande con la coppia. Scoprire tutto, $X$ e $Y$, costa $H(X,Y)$ domande: è l’entropia della tabella $p_{x,y}$. Se qualcuno mi regala $Y$, ne risparmio $H(Y)$. Quelle che restano sono l’<strong><span class="gl" data-g="entropia-condizionata">entropia condizionata</span></strong> (<i>conditional entropy</i>):</p>
+<div class="key">$$H(X|Y)=H(X,Y)-H(Y)$$</div>
+<p>È l’ignoranza che mi rimane su $X$ quando conosco $Y$. E quanto mi ha aiutato conoscere $Y$? La differenza tra l’ignoranza di prima e quella di dopo.</p>
+<figure class="fx" data-name="Informazione mutua">
+<div class="fx-tex">\sy{I}{I(X\mathord{:}Y)}=\sy{h}{H(X)}-\sy{c}{H(X|Y)}=H(X)+\sy{y}{H(Y)}-\sy{xy}{H(X,Y)}</div>
+<figcaption>“Le domande che mi sono risparmiato su $X$ perché ho visto $Y$.”</figcaption>
+<dl>
+<dt data-k="I">$I(X{:}Y)$</dt><dd>informazione mutua, in bit. È simmetrica: $Y$ dice di $X$ tanto quanto $X$ dice di $Y$</dd>
+<dt data-k="h">$H(X)$</dt><dd>domande che servono per scoprire $X$ partendo da zero</dd>
+<dt data-k="c">$H(X|Y)$</dt><dd>domande che servono ancora dopo aver visto $Y$</dd>
+<dt data-k="y">$H(Y)$</dt><dd>entropia di ciò che riceve Bob</dd>
+<dt data-k="xy">$H(X,Y)$</dt><dd>domande che servono per scoprire tutto insieme</dd>
+</dl></figure>
+<figure class="fig"><svg viewBox="0 0 680 308" role="img" aria-label="Due cerchi sovrapposti: le due entropie, la parte comune è l’informazione mutua, gli spicchi sono le entropie condizionate">
+<g class="sk"><path d="M294 64.7A96 96 0 0 1 294 235.3A96 96 0 0 1 294 64.7z" class="fm"/><circle class="b" cx="250" cy="150" r="96"/><circle class="r" cx="338" cy="150" r="96"/><path class="i2" d="M154 262V272H434V262"/></g>
+<text class="m c fb" x="196" y="36"><tspan class="mi">H</tspan>(<tspan class="mi">X</tspan>)</text><text class="m c fr" x="392" y="36"><tspan class="mi">H</tspan>(<tspan class="mi">Y</tspan>)</text><text class="m c" x="202" y="156"><tspan class="mi">H</tspan>(<tspan class="mi">X</tspan>|<tspan class="mi">Y</tspan>)</text><text class="m c" x="386" y="156"><tspan class="mi">H</tspan>(<tspan class="mi">Y</tspan>|<tspan class="mi">X</tspan>)</text><text class="m c" x="294" y="156"><tspan class="mi">I</tspan>(<tspan class="mi">X</tspan>:<tspan class="mi">Y</tspan>)</text><text class="m c" x="294" y="296">tutto insieme: <tspan class="mi">H</tspan>(<tspan class="mi">X</tspan>,<tspan class="mi">Y</tspan>)</text><text class="t" x="470" y="86">spicchio sinistro: quanto</text><text class="t" x="470" y="105">mi resta da chiedere su X</text><text class="t" x="470" y="150">parte comune: quanto</text><text class="t" x="470" y="169">mi sono risparmiato</text>
+</svg><figcaption>Le aree sono bit. Da questo disegno si leggono tutte le formule: per esempio $I=H(X)+H(Y)-H(X,Y)$, perché sommando i due cerchi la parte comune si conta due volte.</figcaption></figure>
+<details class="proof"><summary>Dimostrazione: H(X|Y) non è mai negativa, e nemmeno I(X:Y)</summary>
+<p><strong>L’idea.</strong> L’entropia condizionata è una media di entropie normali, che sono positive. L’informazione mutua si riduce alla disuguaglianza di Gibbs.</p>
+<ol class="steps">
+<li>$$H(X,Y)=-\sum_{x,y}p_{x,y}\log_2(p_y\,p_{x|y})=H(Y)-\sum_{x,y}p_{x,y}\log_2p_{x|y}$$ si scrive $p_{x,y}=p_yp_{x|y}$ e si separa il logaritmo del prodotto</li>
+<li>$$H(X|Y)=\sum_yp_y\Bigl(-\sum_xp_{x|y}\log_2p_{x|y}\Bigr)=\sum_yp_y\,H(X|Y{=}y)\ge0$$ per ogni valore $y$ c’è una distribuzione aggiornata su $x$, con la sua entropia. Si fa la media</li>
+<li>$$H(X,Y)=H(Y)+H(X|Y)\ge H(Y)$$ conseguenza da ricordare: classicamente il tutto non ha mai meno entropia di una parte</li>
+<li>$$-I(X{:}Y)=\sum_{x,y}p_{x,y}\log_2\frac{p_x\,p_y}{p_{x,y}}\le0$$ è la forma che trovi nel testo ufficiale. È Gibbs con $q_{x,y}=p_xp_y$, che somma a 1. L’uguale vale solo se $p_{x,y}=p_xp_y$: variabili indipendenti</li>
+</ol>
+<p><strong>Con i numeri.</strong> Un canale inverte il bit una volta su quattro e Alice manda 0 e 1 alla pari. La tabella $p_{x,y}$ ha due caselle da $\frac38$ e due da $\frac18$: $H(X,Y)=1{,}811$, $H(X)=H(Y)=1$. Quindi $H(X|Y)=0{,}811$ e $I=0{,}189$.</p>
+</details>
+</section>
+
+<section id="canale">
+<h2>Il canale rumoroso e la sua capacità</h2>
+<p>Con un canale che inverte un bit su quattro, quanti bit si riescono a mandare senza errori? Si potrebbe ripetere: ogni bit tre volte e poi a maggioranza. L’errore scende da 0,25 a 0,156, ma la velocità è già scesa a un terzo. Per errori sempre più piccoli sembra che la velocità debba andare a zero. Shannon ha dimostrato che non è così.</p>
+<p>Alice sceglie parole lunghissime. Ogni parola arriva a Bob rovinata in uno dei $2^{NH(Y|X)}$ modi tipici: una nuvola. Le uscite tipiche in tutto sono $2^{NH(Y)}$. Se le parole di Alice sono scelte in modo che le nuvole quasi non si tocchino, Bob capisce sempre. Quante nuvole ci stanno?</p>
+<figure class="fig"><svg viewBox="0 0 680 276" role="img" aria-label="Ogni messaggio inviato diventa una nuvola di uscite possibili: se le nuvole non si sovrappongono Bob capisce quale messaggio era">
+<g class="sk"><ellipse class="i" cx="500" cy="130" rx="150" ry="106"/><circle class="g" cx="452" cy="82" r="38"/><path class="b" style="stroke-width:1.3" d="M100 52L422 58"/><path class="b" style="stroke-width:1.3" d="M100 52L414 82"/><path class="b" style="stroke-width:1.3" d="M100 52L422 106"/><circle class="g" cx="556" cy="122" r="38"/><path class="b" style="stroke-width:1.3" d="M100 130L526 98"/><path class="b" style="stroke-width:1.3" d="M100 130L518 122"/><path class="b" style="stroke-width:1.3" d="M100 130L526 146"/><circle class="g" cx="462" cy="182" r="38"/><path class="b" style="stroke-width:1.3" d="M100 208L432 158"/><path class="b" style="stroke-width:1.3" d="M100 208L424 182"/><path class="b" style="stroke-width:1.3" d="M100 208L432 206"/></g>
+<circle class="fb" cx="90" cy="52" r="6"/><circle class="fg" cx="472" cy="82" r="2.6"/><circle class="fg" cx="462" cy="99.3" r="2.6"/><circle class="fg" cx="442" cy="99.3" r="2.6"/><circle class="fg" cx="432" cy="82" r="2.6"/><circle class="fg" cx="442" cy="64.7" r="2.6"/><circle class="fg" cx="462" cy="64.7" r="2.6"/><circle class="fg" cx="452" cy="82" r="2.6"/><circle class="fb" cx="90" cy="130" r="6"/><circle class="fg" cx="576" cy="122" r="2.6"/><circle class="fg" cx="566" cy="139.3" r="2.6"/><circle class="fg" cx="546" cy="139.3" r="2.6"/><circle class="fg" cx="536" cy="122" r="2.6"/><circle class="fg" cx="546" cy="104.7" r="2.6"/><circle class="fg" cx="566" cy="104.7" r="2.6"/><circle class="fg" cx="556" cy="122" r="2.6"/><circle class="fb" cx="90" cy="208" r="6"/><circle class="fg" cx="482" cy="182" r="2.6"/><circle class="fg" cx="472" cy="199.3" r="2.6"/><circle class="fg" cx="452" cy="199.3" r="2.6"/><circle class="fg" cx="442" cy="182" r="2.6"/><circle class="fg" cx="452" cy="164.7" r="2.6"/><circle class="fg" cx="472" cy="164.7" r="2.6"/><circle class="fg" cx="462" cy="182" r="2.6"/><text class="t c" x="90" y="250">messaggi di Alice</text><text class="m c" x="500" y="258">uscite tipiche di Bob: circa 2<tspan class="mi" dy="-7" style="font-size:14px">NH</tspan><tspan style="font-size:14px">(</tspan><tspan class="mi" style="font-size:14px">Y</tspan><tspan style="font-size:14px">)</tspan></text><text class="t c" x="218" y="18">ogni messaggio si allarga</text><text class="t c" x="218" y="37">in una nuvola</text>
+</svg><figcaption>Il teorema del canale rumoroso in un disegno. Bob sbaglia solo se due nuvole si toccano: conta quante ce ne stanno senza sovrapporsi.</figcaption></figure>
+$$\frac{2^{NH(Y)}}{2^{NH(Y|X)}}=2^{N\,I(X:Y)}$$
+<p>Quindi l’informazione mutua è un numero di bit per simbolo che passano davvero. Alice può ancora scegliere con che frequenza usare i vari simboli, e prende la scelta migliore.</p>
+<figure class="fx" data-name="Capacità di un canale classico">
+<div class="fx-tex">\sy{C}{C}=\sy{m}{\max_{\{p_x\}}}\;\sy{I}{I(X\mathord{:}Y)}</div>
+<figcaption>“La velocità massima a cui si può parlare facendosi capire.”</figcaption>
+<dl>
+<dt data-k="C">$C$</dt><dd><span class="gl" data-g="capacita">capacità</span> del canale (<i>channel capacity</i>), in bit per ogni uso</dd>
+<dt data-k="m">$\max_{\{p_x\}}$</dt><dd>si prova ogni modo di distribuire i simboli in ingresso e si tiene il migliore. Dopo questa scelta $C$ dipende soltanto da $p_{y|x}$, cioè dal canale</dd>
+<dt data-k="I">$I(X{:}Y)$</dt><dd>informazione mutua tra ciò che entra e ciò che esce</dd>
+</dl></figure>
+<p>È il <strong>teorema della codifica con rumore</strong> (<i>noisy channel coding theorem</i>): si può comunicare a velocità $R=I(X{:}Y)-\varepsilon$, con $\varepsilon$ piccolo a piacere, e con errore che va a zero. Sopra la capacità, no. L’argomento delle nuvole spiega da dove viene la formula, non è una dimostrazione. Quella vera mostra che, tra i codici lunghi scelti a caso, quasi tutti funzionano: è nei libri citati in fondo.</p>
+<div class="bench" data-w="c11-canale" id="p-canale">
+<h3>Quanto passa in un canale rumoroso</h3>
+<p>Le aree dei cerchi sono proprio le entropie, la parte gialla è l’informazione mutua. Il grafico mostra come cambia quando Alice varia la frequenza degli 1.</p>
+<ol class="try">
+<li>Errore 0,25 e ingresso 0,50: devi leggere 0,811, 0,189, 0,811.</li>
+<li>Porta l’errore a 0,50: i cerchi si staccano, l’uscita non sa più niente dell’ingresso. Poi vai a 1: di nuovo tutto. Un canale che sbaglia sempre è affidabile quanto uno che non sbaglia mai.</li>
+<li>Togli “Stesso errore nei due versi”, metti 0 e 0,50: solo gli 1 si rovinano. Ad Alice conviene mandarne meno, circa il 40%, e la capacità è 0,322.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: la capacità del canale che inverte il bit</summary>
+<p><strong>L’idea.</strong> Il rumore aggiunge sempre la stessa incertezza, qualunque cosa mandi Alice. Resta da rendere l’uscita più varia possibile.</p>
+<ol class="steps">
+<li>$$H(Y|X)=\sum_xp_xH(Y|X{=}x)=h_2(f)$$ $f$ è la probabilità di inversione. Per entrambi gli ingressi l’uscita è una moneta con probabilità $f$ e $1-f$</li>
+<li>$$I(X{:}Y)=H(Y)-h_2(f)\le1-h_2(f)$$ l’uscita ha due valori, quindi $H(Y)\le1$</li>
+<li>$$C=1-h_2(f)$$ l’uguale si ottiene con ingresso uniforme, che rende uniforme anche l’uscita</li>
+</ol>
+<p><strong>Con i numeri.</strong> $f=0{,}01$: $C=0{,}919$. $f=0{,}05$: $0{,}714$. $f=0{,}11$: $0{,}500$. $f=0{,}25$: $0{,}189$. $f=0{,}5$: zero.</p>
+</details>
+</section>
+
+<section id="ponte">
+<h2>Mandare qubit invece di bit</h2>
+<p>Torniamo alla catena del primo disegno. Alice sceglie $x$ e prepara lo stato $\hat\rho_x$. Il canale quantistico $\mathcal E$ del capitolo 10 lo trasforma in $\mathcal E(\hat\rho_x)$. Bob misura con una POVM $\{\op F_y\}$ e legge $y$. Tutta la fisica finisce in una sola tabella di probabilità:</p>
+<figure class="fx" data-name="Dal canale quantistico al canale classico">
+<div class="fx-tex">\sy{p}{p_{y|x}}=\Tr\bigl[\,\sy{F}{\op F_y}\;\sy{E}{\mathcal E}(\sy{r}{\hat\rho_x})\,\bigr]</div>
+<figcaption>“La probabilità che Bob legga $y$ se Alice ha scelto $x$.”</figcaption>
+<dl>
+<dt data-k="p">$p_{y|x}$</dt><dd>la tabella di un canale classico, a cui si applica tutto ciò che ha detto Shannon</dd>
+<dt data-k="F">$\op F_y$</dt><dd>operatore della POVM di Bob per l’esito $y$: la scelta di chi riceve</dd>
+<dt data-k="E">$\mathcal E$</dt><dd>il canale quantistico, cioè l’effetto dell’ambiente durante il viaggio. Senza rumore $\mathcal E(\hat\rho)=\hat\rho$</dd>
+<dt data-k="r">$\hat\rho_x$</dt><dd>lo stato con cui Alice scrive il simbolo $x$: la scelta di chi trasmette</dd>
+</dl></figure>
+<p>La novità rispetto a Shannon è una sola, ma pesa. Il canale classico era dato una volta per tutte. Qui Bob <em>sceglie</em> la misura, quindi sceglie il canale. Domanda naturale: qual è il canale migliore che può costruirsi?</p>
+<p><strong>Un esempio.</strong> Alice manda $|0\rangle$ o $|1\rangle$ attraverso il <a href="10-canali.html#depolarizzante">canale depolarizzante</a> del capitolo 10, che con probabilità $\frac p3$ ciascuna applica $\op\sigma_x$, $\op\sigma_y$ o $\op\sigma_z$. Bob misura lungo $z$. Le prime due invertono il bit, la terza no: è un canale binario con errore $f=\frac{2p}3$. Con $p=0{,}1$ passano $1-h_2(0{,}067)=0{,}647$ bit.</p>
+</section>
+
+<section id="von-neumann">
+<h2>L’entropia di von Neumann</h2>
+<p>Prima di cercare la misura migliore ci serve l’entropia di uno stato quantistico. La sorgente di Alice emette $\hat\rho_x$ con probabilità $p_x$, e chi non conosce $x$ vede la miscela $\hat\rho=\sum_xp_x\hat\rho_x$. Quanto è incerta?</p>
+<p>Verrebbe da rispondere $H(\{p_x\})$. Ma dal <a href="04-stati-misti.html#ricette">capitolo 4</a> sappiamo che la stessa $\hat\rho$ si ottiene con ricette diverse, e nessuna misura le distingue: un numero che dipende dalla ricetta non può descrivere lo stato. Ciò che non dipende dalla ricetta sono gli autovalori. Nella loro base $\hat\rho$ è una comune miscela di stati ortogonali, perfettamente distinguibili, e lì Shannon funziona.</p>
+<figure class="fx" data-name="Entropia di von Neumann">
+<div class="fx-tex">\sy{S}{S(\hat\rho)}=\sy{t}{-\Tr\bigl[\hat\rho\,\sy{lg}{\log_2\hat\rho}\bigr]}=-\sum_{\sy{k}{k}}\sy{l}{\lambda_k}\log_2\lambda_k</div>
+<figcaption>“L’entropia di Shannon degli autovalori.”</figcaption>
+<dl>
+<dt data-k="S">$S(\hat\rho)$</dt><dd>entropia di von Neumann, in bit. Dipende solo dallo stato, non da come è stato preparato</dd>
+<dt data-k="t">$-\Tr[\hat\rho\log_2\hat\rho]$</dt><dd>la stessa formula scritta senza scegliere una base</dd>
+<dt data-k="lg">$\log_2\hat\rho$</dt><dd>logaritmo di una matrice: stessi autovettori di $\hat\rho$, e per autovalori i logaritmi $\log_2\lambda_k$. Non si fa casella per casella</dd>
+<dt data-k="k">$k$</dt><dd>indice che scorre sugli autovettori, da 0 a $d-1$</dd>
+<dt data-k="l">$\lambda_k$</dt><dd>autovalore: la probabilità di trovare il sistema nell’autovettore $k$</dd>
+</dl></figure>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Ogni misura proiettiva trasforma lo stato in un gioco di domande, con una sua entropia di Shannon. L’<span class="gl" data-g="entropia-von-neumann">entropia di von Neumann</span> è il gioco meno incerto tra tutti: quello che fai se conosci $\hat\rho$ e scegli la base migliore, che è la base dei suoi autovettori.</p></div>
+<div class="example"><span class="lab">Esempio</span>
+<p>Alice manda $|0\rangle$ o $|+\rangle$, metà e metà. Scegliere le costa 1 bit: $H(\{p_x\})=1$. La miscela ha vettore di Bloch $(\frac12,0,\frac12)$, lungo $\frac1{\sqrt2}$, quindi autovalori $\frac12(1\pm\frac1{\sqrt2})=0{,}854$ e $0{,}146$. L’entropia è $S=0{,}601$ bit. I due stati si somigliano, e parte della scelta di Alice non lascia traccia.</p></div>
+<p>Per un qubit gli autovalori sono $\frac{1\pm r}2$, con $r$ lunghezza del vettore di Bloch, quindi $S=h_2\bigl(\frac{1+r}2\bigr)$. Zero sulla superficie, 1 bit al centro.</p>
+<div class="bench" data-w="c11-bloch" id="p-bloch">
+<h3>L’entropia dentro la palla di Bloch</h3>
+<p>Trascina la punta gialla, anche verso l’interno. Sotto confronti l’entropia dello stato con l’incertezza degli esiti lungo due assi.</p>
+<ol class="try">
+<li>Muovi lo stato e cerca un caso in cui gli esiti lungo $z$ o $x$ sono meno incerti di $S$. Non c’è. L’uguaglianza arriva solo quando la freccia sta sull’asse.</li>
+<li>“$|0\rangle$ e $|+\rangle$, ½ e ½”: $S=0{,}601$. Con $|0\rangle$ e $|1\rangle$ torna 1 bit.</li>
+<li>“Ruota a caso”: la freccia cambia direzione, l’entropia no.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: S è la minima incertezza, e per stati puri non supera H({p})</summary>
+<p><strong>L’idea.</strong> Misurare in una base diversa da quella degli autovettori mescola gli autovalori tra loro, e mescolare aumenta l’entropia.</p>
+<ol class="steps">
+<li>$$q_j=\langle j|\hat\rho|j\rangle=\sum_kP_{jk}\,\lambda_k,\qquad P_{jk}=|\langle j|\lambda_k\rangle|^2$$ probabilità degli esiti in una base qualunque $\{|j\rangle\}$. Le righe e le colonne della tabella $P_{jk}$ sommano a 1</li>
+<li>$$S(\hat\rho)-H(\{q_j\})=\sum_{j,k}P_{jk}\,\lambda_k\,\log_2\frac{q_j}{\lambda_k}$$ si inserisce $\sum_jP_{jk}=1$ nella prima entropia e $q_j=\sum_kP_{jk}\lambda_k$ nella seconda</li>
+<li>$$\le\frac1{\ln2}\sum_{j,k}P_{jk}(q_j-\lambda_k)=\frac1{\ln2}\Bigl(\sum_jq_j-\sum_k\lambda_k\Bigr)=0$$ ancora $\ln t\le t-1$. Quindi $S(\hat\rho)\le H(\{q_j\})$ in ogni base</li>
+<li>$$|\Psi\rangle=\sum_x\sqrt{p_x}\,|x\rangle_R|\phi_x\rangle_Q$$ per il secondo enunciato, si immagina un registro $R$ che ricorda la scelta. Tracciando su $R$, la parte $Q$ è $\sum_xp_x\ketbra{\phi_x}{\phi_x}=\hat\rho$. Lo stato totale è puro, quindi $R$ ha gli stessi autovalori di $Q$ (Schmidt, <a href="08-riconoscere.html#schmidt">capitolo 8</a>)</li>
+<li>$$S(\hat\rho)=S(R)\le H(\{p_x\})$$ sulla diagonale della matrice di $R$ ci sono proprio i $p_x$: è il passo 3 applicato a $R$. L’uguale vale se fuori diagonale ci sono solo zeri, cioè se gli stati $|\phi_x\rangle$ sono ortogonali</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per $|0\rangle$ e $|+\rangle$: $0{,}601\le1$. Il secondo enunciato vale per stati <em>puri</em>. Se la sorgente emette sempre lo stato misto $\frac12\id$, non c’è scelta ($H=0$) eppure $S=1$.</p>
+</details>
+</section>
+
+<section id="proprieta">
+<h2>Le parti e il tutto</h2>
+<p>Le proprietà dell’entropia di von Neumann somigliano a quelle di Shannon, finché non si arriva all’ultima. Scriviamo $S(A)$, $S(B)$ e $S(AB)$ per le entropie di $\hat\rho_A$, $\hat\rho_B$ e $\hat\rho_{AB}$, cioè delle due parti e del sistema composto.</p>
+<div class="table"><table>
+<thead><tr><th>Proprietà</th><th>In parole</th></tr></thead>
+<tbody>
+<tr><td>$S(\hat\rho)=0$ se e solo se $\hat\rho$ è puro</td><td>di uno stato puro si sa tutto ciò che c’è da sapere</td></tr>
+<tr><td>$0\le S(\hat\rho)\le\log_2d$</td><td>massimo per $\id/d$, dove $d$ è la dimensione</td></tr>
+<tr><td>$S(\op U\hat\rho\,\op U^\dagger)=S(\hat\rho)$</td><td>un’evoluzione unitaria non crea e non distrugge incertezza</td></tr>
+<tr><td>$S(AB)\le S(A)+S(B)$</td><td>subadditività (<i>subadditivity</i>): guardando le parti separate si perdono le correlazioni</td></tr>
+<tr><td>$S(AB)\ge|S(A)-S(B)|$</td><td>disuguaglianza triangolare, o di Araki e Lieb</td></tr>
+</tbody></table></div>
+<details class="proof"><summary>Dimostrazione: le prime tre proprietà</summary>
+<p><strong>L’idea.</strong> $S$ è una funzione dei soli autovalori, che sono probabilità.</p>
+<ol class="steps">
+<li>$$S=\sum_k\lambda_k(-\log_2\lambda_k)\ge0$$ ogni termine è $\ge0$ perché $0\le\lambda_k\le1$. La somma è zero solo se ogni $\lambda_k$ è 0 o 1. Dato che sommano a 1, uno solo vale 1: $\hat\rho$ è un proiettore, cioè uno stato puro</li>
+<li>$$S\le\log_2d$$ è la disuguaglianza di Gibbs con $q_k=\frac1d$, come per Shannon</li>
+<li>$$\hat\rho|\lambda_k\rangle=\lambda_k|\lambda_k\rangle\ \Rightarrow\ (\op U\hat\rho\,\op U^\dagger)\,\op U|\lambda_k\rangle=\lambda_k\,\op U|\lambda_k\rangle$$ si inserisce $\op U^\dagger\op U=\id$. Gli autovettori ruotano, gli autovalori restano</li>
+</ol>
+</details>
+<details class="proof"><summary>Dimostrazione: la subadditività</summary>
+<p><strong>L’idea.</strong> La versione quantistica della disuguaglianza di Gibbs confronta due matrici densità. La si applica allo stato vero e al prodotto delle sue parti.</p>
+<ol class="steps">
+<li>$$\Tr[\hat\rho\log_2\hat\rho]-\Tr[\hat\rho\log_2\hat\sigma]\ge0$$ disuguaglianza di Klein, per due stati qualunque $\hat\rho$ e $\hat\sigma$. La dimostriamo nei passi 2 e 3</li>
+<li>$$\Tr[\hat\rho\log_2\hat\sigma]=\sum_{k,j}\lambda_kP_{jk}\log_2s_j$$ $\lambda_k$ autovalori di $\hat\rho$, $s_j$ di $\hat\sigma$, $P_{jk}=|\langle s_j|\lambda_k\rangle|^2$. Righe e colonne di $P$ sommano a 1</li>
+<li>$$\sum_{k,j}\lambda_kP_{jk}\log_2\frac{s_j}{\lambda_k}\le\frac1{\ln2}\sum_{k,j}P_{jk}(s_j-\lambda_k)=\frac{1-1}{\ln2}=0$$ di nuovo $\ln t\le t-1$: è il passo 1 cambiato di segno</li>
+<li>$$\hat\sigma=\hat\rho_A\otimes\hat\rho_B\ \Rightarrow\ \log_2\hat\sigma=\log_2\hat\rho_A\otimes\id+\id\otimes\log_2\hat\rho_B$$ gli autovalori di un prodotto tensore sono prodotti, e il logaritmo li trasforma in somme</li>
+<li>$$\Tr[\hat\rho_{AB}\log_2\hat\sigma]=\Tr[\hat\rho_A\log_2\hat\rho_A]+\Tr[\hat\rho_B\log_2\hat\rho_B]=-S(A)-S(B)$$ un operatore che agisce solo su $A$ vede solo $\hat\rho_A$ (capitolo 6)</li>
+<li>$$-S(AB)+S(A)+S(B)\ge0$$ si mette tutto nel passo 1. L’uguale vale solo se $\hat\rho_{AB}$ è proprio il prodotto delle parti</li>
+</ol>
+</details>
+<details class="proof"><summary>Dimostrazione: la disuguaglianza triangolare</summary>
+<p><strong>L’idea.</strong> Si aggiunge un terzo sistema che rende puro l’insieme, e si usa la subadditività su una coppia diversa.</p>
+<ol class="steps">
+<li>$$\hat\rho_{AB}=\sum_k\lambda_k\ketbra kk\ \Rightarrow\ |\Psi\rangle_{ABR}=\sum_k\sqrt{\lambda_k}\,|k\rangle_{AB}|k\rangle_R$$ è una <span class="gl" data-g="purificazione">purificazione</span>: tracciando via $R$ si ritrova $\hat\rho_{AB}$</li>
+<li>$$S(R)=S(AB),\qquad S(AR)=S(B)$$ in uno stato puro le due metà di una divisione qualunque hanno gli stessi autovalori (Schmidt): prima si divide in $R$ e $AB$, poi in $B$ e $AR$</li>
+<li>$$S(B)=S(AR)\le S(A)+S(R)=S(A)+S(AB)$$ subadditività per la coppia $AR$, quindi $S(AB)\ge S(B)-S(A)$</li>
+<li>$$S(AB)\ge S(A)-S(B)$$ lo stesso, scambiando $A$ e $B$. Le due insieme danno il valore assoluto</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per la coppia di Bell $S(AB)=0$ e $|1-1|=0$: uguaglianza. Stavolta il tutto può scendere sotto le parti, fino al limite consentito da questa formula.</p>
+</details>
+<p>Prendi una coppia di Bell. È in uno stato puro, quindi $S(AB)=0$. Ma ogni metà, da sola, è $\frac12\id$, quindi $S(A)=S(B)=1$. Per due variabili classiche abbiamo dimostrato che il tutto non ha mai meno entropia di una parte. Qui sì: <em>dell’insieme so tutto, delle parti niente</em>.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 246" role="img" aria-label="Entropie delle parti e del tutto per una coppia di Bell, una coppia di guanti e due monete indipendenti">
+<g class="sk"><path class="i2" d="M50 176L280 176"/><path class="i2" d="M360 176L590 176"/><path class="i2" d="M670 176L900 176"/></g>
+<rect class="fb" x="70" y="118" width="46" height="58" rx="3"/><text class="m c" x="93" y="110">1</text><text class="m c" x="93" y="200"><tspan class="mi">S</tspan>(A)</text><rect class="fr" x="140" y="118" width="46" height="58" rx="3"/><text class="m c" x="163" y="110">1</text><text class="m c" x="163" y="200"><tspan class="mi">S</tspan>(B)</text><text class="m c" x="233" y="168">0</text><text class="m c" x="233" y="200"><tspan class="mi">S</tspan>(AB)</text><text class="h c" x="165" y="24">Coppia di Bell</text><text class="m c" x="165" y="232"><tspan class="mi">S</tspan>(A|B) = −1</text><rect class="fb" x="380" y="118" width="46" height="58" rx="3"/><text class="m c" x="403" y="110">1</text><text class="m c" x="403" y="200"><tspan class="mi">S</tspan>(A)</text><rect class="fr" x="450" y="118" width="46" height="58" rx="3"/><text class="m c" x="473" y="110">1</text><text class="m c" x="473" y="200"><tspan class="mi">S</tspan>(B)</text><rect class="fg" x="520" y="118" width="46" height="58" rx="3"/><text class="m c" x="543" y="110">1</text><text class="m c" x="543" y="200"><tspan class="mi">S</tspan>(AB)</text><text class="h c" x="475" y="24">Guanti</text><text class="m c" x="475" y="232"><tspan class="mi">S</tspan>(A|B) = 0</text><rect class="fb" x="690" y="118" width="46" height="58" rx="3"/><text class="m c" x="713" y="110">1</text><text class="m c" x="713" y="200"><tspan class="mi">S</tspan>(A)</text><rect class="fr" x="760" y="118" width="46" height="58" rx="3"/><text class="m c" x="783" y="110">1</text><text class="m c" x="783" y="200"><tspan class="mi">S</tspan>(B)</text><rect class="fg" x="830" y="60" width="46" height="116" rx="3"/><text class="m c" x="853" y="52">2</text><text class="m c" x="853" y="200"><tspan class="mi">S</tspan>(AB)</text><text class="h c" x="785" y="24">Due monete</text><text class="m c" x="785" y="232"><tspan class="mi">S</tspan>(A|B) = 1</text>
+</svg><figcaption>Le parti sono identiche nei tre casi: metà e metà, un bit ciascuna. Cambia il tutto. Nella coppia di Bell il tutto ha <em>meno</em> entropia di una sua parte, cosa impossibile con oggetti classici.</figcaption></figure>
+<p>In generale, se la coppia è in uno stato puro, la decomposizione di Schmidt dà $S(A)=S(B)$, e questo numero misura l’entanglement: zero per uno stato prodotto, 1 bit per una coppia di Bell. Si chiama <em>entropia di entanglement</em>.</p>
+<p>Se copiamo le definizioni di Shannon, l’entropia condizionata quantistica può diventare negativa:</p>
+<figure class="fx" data-name="Entropia condizionata e informazione mutua quantistiche">
+<div class="fx-tex">\sy{c}{S(A|B)}=\sy{ab}{S(AB)}-\sy{b}{S(B)},\qquad\sy{i}{I(A\mathord{:}B)}=\sy{a}{S(A)}+S(B)-S(AB)</div>
+<figcaption>“Le stesse formule di prima, con le matrici densità al posto delle tabelle.”</figcaption>
+<dl>
+<dt data-k="c">$S(A|B)$</dt><dd>entropia condizionata. Se è negativa, la coppia è entangled. Non è una media di entropie come nel caso classico, perché “lo stato di $A$ dato $B$” non esiste finché $B$ non viene misurato</dd>
+<dt data-k="ab">$S(AB)$</dt><dd>entropia della coppia intera: 0 per una coppia di Bell</dd>
+<dt data-k="b">$S(B)$</dt><dd>entropia della parte di Bob: 1 per una coppia di Bell</dd>
+<dt data-k="i">$I(A{:}B)$</dt><dd>informazione mutua quantistica: quanto le due parti sono correlate. Non è mai negativa, per la subadditività</dd>
+<dt data-k="a">$S(A)$</dt><dd>entropia della parte di Alice</dd>
+</dl></figure>
+<div class="bench" data-w="c11-coppia" id="p-coppia">
+<h3>Quando il tutto è più ordinato delle parti</h3>
+<p>Barre con segno: a sinistra dello zero ci arriva solo l’entropia condizionata, e solo grazie all’entanglement. “Guanti” è la coppia $\frac12(\ketbra{00}{00}+\ketbra{11}{11})$, correlata ma classica.</p>
+<ol class="try">
+<li>Bell senza rumore: $S(A|B)=-1$ e informazione mutua 2 bit, il doppio dei guanti.</li>
+<li>Aumenta il rumore. A 0,20 l’entropia condizionata è ancora $-0{,}152$, e cambia segno poco dopo 0,25.</li>
+<li>Continua fino a 0,66: la coppia resta entangled. Il segno negativo è una prova, la sua assenza non dimostra niente.</li>
+</ol></div>
+<details class="proof"><summary>Approfondimento: perché una coppia separabile non ha mai S(A|B) negativa</summary>
+<p><strong>L’idea.</strong> Una coppia separabile si prepara con un dado, $\hat\rho_{AB}=\sum_ip_i\,\hat\rho^A_i\otimes\hat\rho^B_i$. Se Bob conoscesse il risultato $i$ del dado saprebbe ancora di più, e l’incertezza su $A$ sarebbe una media di entropie vere.</p>
+<ol class="steps">
+<li>$$S(A|BX)=\sum_ip_iS(\hat\rho^A_i)\ge0$$ $X$ è un registro con scritto $i$. Dato $i$, $A$ e $B$ sono indipendenti e resta l’entropia di $A$</li>
+<li>$$S(A|B)\ge S(A|BX)$$ sapere di più non aumenta l’incertezza. È la <em>subadditività forte</em>, un teorema di Lieb e Ruskai (1973) che qui usiamo senza dimostrarlo</li>
+</ol>
+</details>
+<div class="quiz"><p class="q">Una coppia di qubit è in uno stato puro e $S(A)=0{,}6$. Quanto valgono $S(B)$ e $S(A|B)$?</p>
+<ul>
+<li data-ok>$S(B)=0{,}6$ e $S(A|B)=-0{,}6$<span class="why">Stato puro: $S(AB)=0$ e, per Schmidt, $S(B)=S(A)$. Quindi $S(A|B)=0-0{,}6$. Negativa: la coppia è entangled.</span></li>
+<li>$S(B)=0{,}4$ e $S(A|B)=0{,}6$<span class="why">Le entropie delle parti non devono sommare a 1. Per uno stato puro sono uguali.</span></li>
+<li>$S(B)=0{,}6$ e $S(A|B)=0$<span class="why">Zero è $S(AB)$. Per la condizionata bisogna ancora togliere $S(B)$.</span></li>
+</ul></div>
+</section>
+
+<section id="holevo">
+<h2>Informazione accessibile e limite di Holevo</h2>
+<p>Ora la domanda dell’inizio ha una forma precisa. Alice usa gli stati $\hat\rho_x$ con probabilità $p_x$, e per ora supponiamo che arrivino intatti. Bob prova tutte le POVM possibili e tiene quella che gli dà più informazione mutua. Il risultato è l’<strong><span class="gl" data-g="info-accessibile">informazione accessibile</span></strong> (<i>accessible information</i>):</p>
+$$I_{\mathrm{acc}}=\max_{\{\op F_y\}}I(X{:}Y)=\max_{\{\op F_y\}}\,[H(Y)-H(Y|X)] .$$
+<p>Provarle tutte non è pensabile. Per fortuna c’è un tetto che si calcola senza conoscere nessuna misura.</p>
+<figure class="fx" data-name="Limite di Holevo">
+<div class="fx-tex">\sy{I}{I_{\mathrm{acc}}}\le\sy{c}{\chi}=\sy{S}{S(\hat\rho)}-\sy{m}{\sum_xp_x\,S(\hat\rho_x)}\le\sy{d}{\log_2d}</div>
+<figcaption>“Tutta l’incertezza che Bob vede, meno quella che avrebbe anche sapendo già il messaggio.”</figcaption>
+<dl>
+<dt data-k="I">$I_{\mathrm{acc}}$</dt><dd>i bit che Bob può davvero leggere, con la misura migliore</dd>
+<dt data-k="c">$\chi$</dt><dd>quantità di Holevo (si legge “chi”). Dipende dall’intero elenco $\{p_x,\hat\rho_x\}$, non dalla sola miscela</dd>
+<dt data-k="S">$S(\hat\rho)$</dt><dd>entropia della miscela $\hat\rho=\sum_xp_x\hat\rho_x$, lo stato per chi non conosce $x$</dd>
+<dt data-k="m">$\sum_xp_xS(\hat\rho_x)$</dt><dd>entropia media dei singoli stati: incertezza che non c’entra con il messaggio. È zero se Alice usa stati puri</dd>
+<dt data-k="d">$\log_2d$</dt><dd>$d$ è la dimensione del sistema spedito: 2 per un qubit, $2^n$ per $n$ qubit</dd>
+</dl></figure>
+<p>È il <strong><span class="gl" data-g="holevo">limite di Holevo</span></strong> (<i>Holevo bound</i>, 1973). La forma è la stessa di $H(Y)-H(Y|X)$. Per un qubit $\log_2d=1$: <mark>un qubit trasporta al massimo un bit</mark>. Per $n$ qubit il tetto è $n$ bit. L’enciclopedia di Alice è lì dentro, ma Bob non ne leggerà mai più di un bit.</p>
+<p>Se il viaggio è rumoroso, nella formula vanno messi gli stati che <em>arrivano</em> a Bob, cioè $\mathcal E(\hat\rho_x)$ al posto di $\hat\rho_x$. Con gli stati spediti il tetto resta vero, ma in genere è più largo: nell’<a href="#ponte">esempio del canale depolarizzante</a> con $p=0{,}1$ darebbe 1 bit invece di 0,647.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 244" role="img" aria-label="Alice sceglie tra infiniti stati, Bob misura e legge al più un bit">
+<g class="sk"><circle class="i" cx="150" cy="118" r="82"/><path class="i2 dash" d="M68 118a82 23 0 0 1 164 0"/><path class="i2" d="M68 118a82 23 0 0 0 164 0"/><path class="b arr" d="M250 118L352 118"/><rect class="i" x="360" y="72" width="170" height="92" rx="6"/><path class="g arr" d="M534 118L636 118"/><circle class="g" cx="690" cy="118" r="40"/><circle class="g" cx="800" cy="118" r="40"/></g>
+<circle class="fb" cx="91.7" cy="150" r="2.3"/><circle class="fb" cx="85.3" cy="78.6" r="2.3"/><circle class="fb" cx="172.1" cy="111.6" r="2.3"/><circle class="fb" cx="142.7" cy="117.2" r="2.3"/><circle class="fb" cx="102" cy="169.6" r="2.3"/><circle class="fb" cx="86" cy="76.5" r="2.3"/><circle class="fb" cx="135.6" cy="180.7" r="2.3"/><circle class="fb" cx="131.1" cy="57.7" r="2.3"/><circle class="fb" cx="81.8" cy="136.7" r="2.3"/><circle class="fb" cx="130.8" cy="143.1" r="2.3"/><circle class="fb" cx="124.8" cy="147.8" r="2.3"/><circle class="fb" cx="149.6" cy="141.4" r="2.3"/><circle class="fb" cx="212.6" cy="130.7" r="2.3"/><circle class="fb" cx="219.6" cy="116.2" r="2.3"/><circle class="fb" cx="162.3" cy="153.7" r="2.3"/><circle class="fb" cx="209.4" cy="84.6" r="2.3"/><circle class="fb" cx="127.6" cy="177" r="2.3"/><circle class="fb" cx="93.1" cy="159.2" r="2.3"/><circle class="fb" cx="87.2" cy="147.7" r="2.3"/><circle class="fb" cx="181.5" cy="188.2" r="2.3"/><circle class="fb" cx="203.6" cy="118.6" r="2.3"/><circle class="fb" cx="102.8" cy="63.4" r="2.3"/><circle class="fb" cx="154.5" cy="119.5" r="2.3"/><circle class="fb" cx="151.2" cy="149.4" r="2.3"/><circle class="fb" cx="106.3" cy="78" r="2.3"/><circle class="fb" cx="113.6" cy="106.1" r="2.3"/><circle class="fb" cx="130.8" cy="170.2" r="2.3"/><circle class="fb" cx="133.8" cy="65.9" r="2.3"/><circle class="fb" cx="103.5" cy="159.6" r="2.3"/><circle class="fb" cx="191.2" cy="93.3" r="2.3"/><circle class="fb" cx="98.5" cy="108" r="2.3"/><circle class="fb" cx="108.1" cy="104" r="2.3"/><circle class="fb" cx="141.6" cy="105.2" r="2.3"/><circle class="fb" cx="163.8" cy="85" r="2.3"/><circle class="fb" cx="88.6" cy="121.3" r="2.3"/><circle class="fb" cx="128.2" cy="166" r="2.3"/><circle class="fb" cx="150.8" cy="150.5" r="2.3"/><circle class="fb" cx="132.3" cy="129.5" r="2.3"/><circle class="fb" cx="188" cy="94.8" r="2.3"/><circle class="fb" cx="202.4" cy="72.8" r="2.3"/><circle class="fb" cx="226.5" cy="130.5" r="2.3"/><circle class="fb" cx="140.9" cy="53" r="2.3"/><circle class="fb" cx="166.4" cy="117.6" r="2.3"/><circle class="fb" cx="145.8" cy="64.1" r="2.3"/><circle class="fb" cx="91" cy="130.6" r="2.3"/><circle class="fb" cx="142.6" cy="59.7" r="2.3"/><text class="h c" x="150" y="24">Quello che Alice può scegliere</text><text class="t c" x="150" y="228">infiniti stati</text><text class="t c" x="445" y="112">una misura</text><text class="t c" x="445" y="134">qualsiasi</text><text class="h c" x="745" y="24">Quello che Bob può leggere</text><text class="m c" x="690" y="126">0</text><text class="m c" x="800" y="126">1</text><text class="t c" x="745" y="124">o</text><text class="m c fg" x="745" y="192">al più 1 bit</text><text class="t c" x="745" y="228">con n qubit: 2ⁿ ampiezze, al più n bit</text>
+</svg><figcaption>Il contenuto del limite di Holevo. L’infinità degli stati c’è davvero, ma non è leggibile.</figcaption></figure>
+<div class="aula"><span class="lab">In aula</span>
+<p>Nel quaderno di Matteo il risultato è collegato al calcolo quantistico: un computer con $n$ qubit lavora in uno spazio di dimensione $2^n$, ma alla fine, quando si misura, escono $n$ bit. Aggiungiamo noi il seguito: un algoritmo quantistico deve far interferire le ampiezze in modo che quegli $n$ bit siano la risposta. È il tema della <a href="16-calcolo.html">parte 3</a>.</p></div>
+<details class="proof"><summary>Dimostrazione breve: con un qubit non si indovina meglio che con un bit</summary>
+<p><strong>L’idea.</strong> Prima del teorema generale, una versione che si dimostra in tre righe. Alice sceglie uno tra $M$ messaggi equiprobabili e lo scrive in un sistema di dimensione $d$. Bob vuole indovinarlo.</p>
+<ol class="steps">
+<li>$$P_{\text{giusto}}=\sum_x\frac1M\Tr[\op F_x\hat\rho_x]$$ Bob risponde $x$ quando esce l’esito $x$</li>
+<li>$$\Tr[\op F_x\hat\rho_x]\le\Tr[\op F_x]$$ una media degli autovalori di $\op F_x$ non supera il più grande, che a sua volta non supera la loro somma, perché nessuno è negativo</li>
+<li>$$P_{\text{giusto}}\le\frac1M\Tr\Bigl[\sum_x\op F_x\Bigr]=\frac1M\Tr[\id]=\frac dM$$ completezza della POVM</li>
+</ol>
+<p><strong>Con i numeri.</strong> Quattro messaggi in un qubit: al più $\frac24$. È quello che si ottiene spedendo un bit classico, che dice solo in quale metà si trova il messaggio. L’infinità degli stati non aiuta.</p>
+</details>
+<details class="proof"><summary>Dimostrazione: il limite di Holevo</summary>
+<p><strong>L’idea.</strong> Si scrive in un unico stato quantistico sia il messaggio sia il sistema spedito. La loro informazione mutua è $\chi$. Bob, misurando, può solo perderne una parte.</p>
+<ol class="steps">
+<li>$$\hat\rho_{XQ}=\sum_xp_x\ketbra xx\otimes\hat\rho_x$$ $X$ è il quaderno su cui Alice annota $x$, $Q$ il sistema spedito</li>
+<li>$$S(XQ)=H(\{p_x\})+\sum_xp_xS(\hat\rho_x)$$ la matrice è a blocchi, uno per ogni $x$, con autovalori $p_x\lambda^{(x)}_k$. Il logaritmo del prodotto si spezza in due somme</li>
+<li>$$I(X{:}Q)=S(X)+S(Q)-S(XQ)=S(\hat\rho)-\sum_xp_xS(\hat\rho_x)=\chi$$ $S(X)=H(\{p_x\})$ si cancella, e $S(Q)=S(\hat\rho)$</li>
+<li>$$I(X{:}Y)\le I(X{:}Q)=\chi$$ la misura di Bob è un’operazione su $Q$ soltanto, e un’operazione su una parte non può aumentare l’informazione mutua con l’altra. Questo passo si basa sulla subadditività forte (Lieb e Ruskai, 1973), che non dimostriamo</li>
+<li>$$\chi\le S(\hat\rho)\le\log_2d$$ si toglie una quantità $\ge0$ e si usa il massimo dell’entropia</li>
+</ol>
+<p><strong>Quando vale l’uguale.</strong> $I_{\mathrm{acc}}=\chi$ se e solo se gli stati $\hat\rho_x$ commutano tra loro, cioè se hanno una base comune di autovettori: basta misurare in quella, e il problema è classico.</p>
+</details>
+<div class="fix"><span class="lab">Due precisazioni sugli appunti</span>
+<p>Nei quaderni il tetto è scritto $\chi(\hat\rho)$, come se bastasse la miscela. Non basta: con $\hat\rho=\frac12\id$, l’elenco $\{|0\rangle,|1\rangle\}$ alla pari ha $\chi=1$, mentre il solo stato $\frac12\id$ ha $\chi=0$.</p>
+<p>Il testo della lezione dice che per stati puri il limite di Holevo “si riduce al teorema di Schumacher”. Sono due teoremi diversi in cui compare lo stesso numero. Per stati puri $\chi=S(\hat\rho)$, quindi $I_{\mathrm{acc}}\le S(\hat\rho)$. Il teorema di Schumacher (1995) dice un’altra cosa: $S(\hat\rho)$ è il numero minimo di <em>qubit</em> per simbolo in cui si può comprimere la sorgente. È la versione quantistica della codifica senza rumore.</p></div>
+<details class="proof"><summary>Approfondimento: misure collettive e codifica superdensa</summary>
+<p><strong>Il tetto serve a qualcosa?</strong> Se Bob misura un sistema alla volta, in genere non raggiunge $\chi$. Se aspetta di averne molti e li misura tutti insieme, con una misura che lavora sull’intero blocco, e Alice usa codici adatti, il tasso di $\chi$ bit per sistema si raggiunge. È il teorema di Holevo, Schumacher e Westmoreland. Un assaggio: spedendo due copie identiche di ognuno dei tre stati dell’ultimo esempio, una buona misura collettiva legge 1,369 bit, cioè 0,685 per qubit, più degli 0,585 che si ottengono da una copia sola.</p>
+<p><strong>Un’eccezione apparente.</strong> Se Alice e Bob condividono già una coppia di Bell, Alice può spedire un solo qubit e trasmettere due bit (codifica superdensa, <i>superdense coding</i>; il circuito è tra gli esempi dei <a href="../circuiti.html">circuiti liberi</a>). Non viola niente: Bob alla fine misura <em>due</em> qubit, quindi $d=4$ e il tetto è 2 bit.</p>
+</details>
+</section>
+
+<section id="due-stati">
+<h2>Primo esempio: due stati non ortogonali</h2>
+<p>Riprendiamo i due stati della <a href="#senza-errori">sezione sugli errori</a>, $|\theta_0\rangle$ e $|\theta_1\rangle$ alla pari, e facciamo il conto completo. È il primo esempio del programma ufficiale, e nei quaderni non c’è.</p>
+<p><strong>La sorgente.</strong> Due simboli equiprobabili: $H(X)=1$ bit.</p>
+<p><strong>Il tetto.</strong> Gli stati sono puri, quindi $\chi=S(\hat\rho)$. Nella miscela i termini fuori diagonale hanno segni opposti e si cancellano:</p>
+$$\hat\rho=\cos^2\tfrac\theta2\,\ketbra00+\sin^2\tfrac\theta2\,\ketbra11\quad\Rightarrow\quad\chi=h_2\bigl(\cos^2\tfrac\theta2\bigr) .$$
+<p><strong>La misura.</strong> Bob misura lungo una direzione $\vec n$, con i proiettori $\op\Pi_\pm=\frac12(\id\pm\vec n\cdot\vec\sigma)$. I vettori di Bloch dei due stati sono $(\pm\sin\theta,0,\cos\theta)$, quindi le probabilità dell’esito $+$ sono</p>
+$$p_{+|0}=\tfrac12(1+n_z\cos\theta+n_x\sin\theta),\qquad p_{+|1}=\tfrac12(1+n_z\cos\theta-n_x\sin\theta) .$$
+<p>La componente $n_z$ non distingue i due stati, $n_x$ sì. Con $\vec n=\hat x$ gli esiti sono il più diversi possibile, e quello che resta è un canale che inverte il bit con probabilità $\frac12(1-\sin\theta)$. La sua informazione la conosciamo già:</p>
+<div class="key">$$I_{\mathrm{acc}}=1-h_2\Bigl(\frac{1+\sin\theta}2\Bigr)$$</div>
+<figure class="fig"><svg viewBox="0 0 680 292" role="img" aria-label="I due stati sulla sfera, misurati lungo l’asse orizzontale, equivalgono a un canale binario simmetrico">
+<g class="sk"><circle class="i" cx="160" cy="150" r="100"/><path class="i2 dash" d="M60 150L260 150"/><path class="i2 dash" d="M160 50L160 250"/><path class="b arr" d="M160 150L246.6 100"/><path class="r arr" d="M160 150L73.4 100"/><path class="g" style="stroke-width:3" d="M46 150H274"/><path class="b dash" d="M246.6 100L246.6 150"/><path class="r dash" d="M73.4 100L73.4 150"/><path class="b arr" d="M430 90L594 90"/><path class="r arr" d="M430 210L594 210"/><path class="i2 dash arr" d="M430 90L594 204"/><path class="i2 dash arr" d="M430 210L594 96"/></g>
+<text class="m" x="254.6" y="98">|<tspan class="mi">θ</tspan><tspan dy="5" style="font-size:14px">0</tspan><tspan dy="-5">⟩</tspan></text><text class="m e" x="65.4" y="98">|<tspan class="mi">θ</tspan><tspan dy="5" style="font-size:14px">1</tspan><tspan dy="-5">⟩</tspan></text><text class="m fg" x="280" y="156">+</text><text class="m e fg" x="40" y="156">−</text><text class="m c" x="160" y="38">|0⟩</text><text class="m c" x="160" y="278">|1⟩</text><text class="m e" x="422" y="96">|<tspan class="mi">θ</tspan><tspan dy="5" style="font-size:14px">0</tspan><tspan dy="-5">⟩</tspan></text><text class="m e" x="422" y="216">|<tspan class="mi">θ</tspan><tspan dy="5" style="font-size:14px">1</tspan><tspan dy="-5">⟩</tspan></text><text class="m" x="608" y="96">+</text><text class="m" x="608" y="216">−</text><text class="m c fb" x="515" y="80">0,933</text><text class="m c fr" x="515" y="236">0,933</text><text class="t c" x="478" y="154">0,067</text><text class="h c" x="515" y="34">è un canale simmetrico</text><text class="t c" x="515" y="270">che sbaglia il 6,7% delle volte</text>
+</svg><figcaption>Il caso $\theta=60°$. Misurando lungo l’asse verde, le proiezioni dei due stati sono il più lontano possibile. Visto da fuori è un canale che ogni tanto inverte il bit.</figcaption></figure>
+<p>Che nessuna misura proiettiva faccia meglio lo vedi nel pannello. Che non faccia meglio nemmeno una POVM con più esiti è un teorema di Levitin (1994), che citiamo senza dimostrarlo.</p>
+<div class="bench" data-w="c11-due" id="p-due">
+<h3>Gira la misura</h3>
+<p>Trascina il cerchietto viola con il “+”: è l’asse di misura di Bob. I pallini sull’asse sono le proiezioni dei due stati. Più sono lontani, più Bob impara.</p>
+<ol class="try">
+<li>Con $\theta=60°$ metti l’asse in verticale: i pallini coincidono, informazione zero. Poi portalo in orizzontale: 0,645 bit, contro un tetto di 0,811.</li>
+<li>Cambia grafico: tra la curva gialla e la verde c’è informazione che esiste ma che una misura su un sistema alla volta non riesce a leggere. Si toccano solo a 0° e a 90°.</li>
+<li>Con $\theta=45°$ devi leggere 0,399 e 0,601.</li>
+</ol></div>
+<div class="example"><span class="lab">Confronto a 60°</span>
+<p>Chi risponde sempre legge 0,645 bit e sbaglia il 6,7% delle volte. Chi non sbaglia mai, con la POVM a tre esiti, legge metà delle volte un bit intero e metà niente: 0,5 bit in media. Non sbagliare mai e imparare il più possibile sono obiettivi diversi.</p></div>
+</section>
+
+<section id="trine">
+<h2>Secondo esempio: i tre stati a 120°</h2>
+<p>È l’esercizio che riassume la lezione. Alice manda, con probabilità $\frac13$ ciascuno,</p>
+$$|\phi_0\rangle=|0\rangle,\qquad|\phi_1\rangle=\tfrac12|0\rangle+\tfrac{\sqrt3}2|1\rangle,\qquad|\phi_2\rangle=\tfrac12|0\rangle-\tfrac{\sqrt3}2|1\rangle .$$
+<p>In inglese si chiamano <i>trine states</i>. Bob usa la POVM con le tre frecce opposte: $\op F_0=\frac23\ketbra11$, $\op F_1=\frac23\ketbra{\phi_1^\perp}{\phi_1^\perp}$, $\op F_2=\frac23\ketbra{\phi_2^\perp}{\phi_2^\perp}$, dove $|\phi_1^\perp\rangle=\frac{\sqrt3}2|0\rangle-\frac12|1\rangle$ e $|\phi_2^\perp\rangle=\frac{\sqrt3}2|0\rangle+\frac12|1\rangle$. Trovare il limite di Holevo e l’informazione accessibile.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 300" role="img" aria-label="I tre stati come polarizzazioni a sessanta gradi, come punti a centoventi gradi sulla sfera e le tre frecce opposte della misura di Bob">
+<g class="sk"><circle class="i2" cx="150" cy="156" r="96"/><path class="b" style="stroke-width:3" d="M54 156L246 156"/><path class="r" style="stroke-width:3" d="M102 239.1L198 72.9"/><path class="g" style="stroke-width:3" d="M102 72.9L198 239.1"/><path class="i2" d="M184 156A34 34 0 0 0 167 126.6"/><circle class="i" cx="470" cy="156" r="96"/><path class="i2 dash" d="M374 156L566 156"/><path class="i2 dash" d="M470 60L470 252"/><path class="b arr" d="M470 156L470 60"/><path class="r arr" d="M470 156L553.1 204"/><path class="g arr" d="M470 156L386.9 204"/><circle class="i" cx="790" cy="156" r="96"/><path class="i2 dash" d="M694 156L886 156"/><path class="i2 dash" d="M790 60L790 252"/><path class="b arr" d="M790 156L790 220"/><path class="r arr" d="M790 156L734.6 124"/><path class="g arr" d="M790 156L845.4 124"/></g>
+<text class="m" x="254" y="162">|<tspan class="mi">ϕ</tspan><tspan dy="5" style="font-size:14px">0</tspan><tspan dy="-5">⟩</tspan></text><text class="m" x="204" y="68.9">|<tspan class="mi">ϕ</tspan><tspan dy="5" style="font-size:14px">1</tspan><tspan dy="-5">⟩</tspan></text><text class="m" x="204" y="255.1">|<tspan class="mi">ϕ</tspan><tspan dy="5" style="font-size:14px">2</tspan><tspan dy="-5">⟩</tspan></text><text class="t" x="184" y="134">60°</text><text class="m c" x="470" y="50">|<tspan class="mi">ϕ</tspan><tspan dy="5" style="font-size:14px">0</tspan><tspan dy="-5">⟩</tspan></text><text class="m" x="561.1" y="218">|<tspan class="mi">ϕ</tspan><tspan dy="5" style="font-size:14px">1</tspan><tspan dy="-5">⟩</tspan></text><text class="m e" x="378.9" y="218">|<tspan class="mi">ϕ</tspan><tspan dy="5" style="font-size:14px">2</tspan><tspan dy="-5">⟩</tspan></text><text class="m" x="802" y="226"><tspan class="mi">F</tspan>₀</text><text class="m e" x="728.6" y="118"><tspan class="mi">F</tspan>₁</text><text class="m" x="851.4" y="118"><tspan class="mi">F</tspan>₂</text><text class="h c" x="150" y="24">Polarizzazioni</text><text class="h c" x="470" y="24">Stati sulla sfera</text><text class="h c" x="790" y="24">Misura di Bob</text><text class="t c" x="150" y="284">0°, +60°, −60° dall’orizzontale</text><text class="t c" x="470" y="284">0°, 120°, 240°: angoli raddoppiati</text><text class="t c" x="790" y="284">ognuna opposta a uno stato, peso ⅔</text>
+</svg><figcaption>Lo stesso esercizio in tre disegni. Attenzione a non mescolare i due angoli: 60° nel laboratorio, 120° sulla sfera di Bloch.</figcaption></figure>
+<div class="fix"><span class="lab">Correzione al testo della lezione</span>
+<p>Nella pagina ufficiale $|\phi_1\rangle$ e $|\phi_2\rangle$ sono scritti con $|0\rangle$ in tutti e due i termini. Il secondo ket è $|1\rangle$, come nei quaderni e nel foglio dell’esercizio: solo così gli stati sono normalizzati.</p></div>
+
+<h3>Passo 1: il tetto</h3>
+<p>Sommiamo i tre proiettori. Le coerenze di $|\phi_1\rangle$ e $|\phi_2\rangle$ sono $\pm\frac{\sqrt3}4$ e si cancellano:</p>
+$$\hat\rho=\tfrac13\begin{pmatrix}1+\frac14+\frac14&amp;0\\[4pt]0&amp;\frac34+\frac34\end{pmatrix}=\tfrac12\id .$$
+<p>Sulla sfera lo si vede subito: tre frecce uguali a 120° hanno baricentro nel centro. Gli stati sono puri, quindi $\chi=S(\frac12\id)-0=1$ bit.</p>
+<h3>Passo 2: la tabella del canale</h3>
+<p>$p_{y|x}=\langle\phi_x|\op F_y|\phi_x\rangle=\frac23|\langle\phi_y^\perp|\phi_x\rangle|^2$. Per $x=y$ i due stati sono perpendicolari e viene 0. Per $x\neq y$ la sovrapposizione al quadrato è $\frac34$, e $\frac23\cdot\frac34=\frac12$.</p>
+<div class="table"><table>
+<thead><tr><th>$p_{y|x}$</th><th>esce 0</th><th>esce 1</th><th>esce 2</th></tr></thead>
+<tbody>
+<tr><td>Alice manda $|\phi_0\rangle$</td><td>0</td><td>½</td><td>½</td></tr>
+<tr><td>Alice manda $|\phi_1\rangle$</td><td>½</td><td>0</td><td>½</td></tr>
+<tr><td>Alice manda $|\phi_2\rangle$</td><td>½</td><td>½</td><td>0</td></tr>
+</tbody></table></div>
+<p>La diagonale di zeri è il punto. L’esito $y$ non dice quale stato era: dice quale <em>non</em> era.</p>
+<h3>Passo 3: l’informazione</h3>
+<p>Le coppie possibili sono sei, tutte con probabilità $\frac13\cdot\frac12=\frac16$, quindi $H(X,Y)=\log_26=\log_23+1$. Per simmetria $p_y=\frac13$, quindi $H(X)=H(Y)=\log_23$. Allora</p>
+<div class="key">$$I=2\log_23-(\log_23+1)=\log_23-1=\log_2\tfrac32\approx0{,}585\ \text{bit}$$</div>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Tre carte coperte, una è quella buona. Bob non sa indicarla, ma ha un trucco per scoprire con certezza una carta sbagliata. Passa da tre possibilità a due, cioè da $\log_23$ a $\log_22$ domande. La differenza sono i suoi 0,585 bit.</p></div>
+
+<details class="proof"><summary>Dimostrazione: nessuna misura legge più di 0,585 bit</summary>
+<p><strong>L’idea.</strong> Dopo ogni esito, qualunque sia la misura, a Bob resta una distribuzione aggiornata sui tre stati. Mostriamo che la sua entropia non scende mai sotto 1 bit.</p>
+<ol class="steps">
+<li>$$\op F=\tfrac w2(\id+\vec v\cdot\vec\sigma),\qquad\norm{\vec v}\le1$$ è la forma di un operatore positivo qualunque su un qubit, con $w=\Tr\op F$: uno stato moltiplicato per un numero</li>
+<li>$$q_x=p(x|\text{esito})=\frac{1+\vec v\cdot\vec r_x}3$$ regola di Bayes. La probabilità dell’esito dato $x$ è $\frac w2(1+\vec v\cdot\vec r_x)$, in media vale $\frac w2$ perché $\sum_x\vec r_x=0$, e ogni stato aveva probabilità $\frac13$</li>
+<li>$$\sum_xq_x^2=\tfrac19\Bigl(3+2\,\vec v\cdot\sum_x\vec r_x+\sum_x(\vec v\cdot\vec r_x)^2\Bigr)\le\tfrac19\bigl(3+\tfrac32\bigr)=\tfrac12$$ il termine in mezzo è zero. Per l’ultimo: se $\vec v$ ha lunghezza $v$ nel piano dei tre stati e forma un angolo $\beta$ con il primo, $\sum_x\cos^2(\beta-\beta_x)=\frac32$ per tre direzioni a 120°, quindi viene $\frac32v^2\le\frac32$</li>
+<li>$$H(\{q_x\})=\sum_xq_x\log_2\tfrac1{q_x}\ge\log_2\frac1{\sum_xq_x^2}\ge\log_22=1$$ il logaritmo è una curva che piega verso il basso, quindi $\sum_xq_x\log_2q_x\le\log_2\sum_xq_x\cdot q_x$ (disuguaglianza di Jensen)</li>
+<li>$$I(X{:}Y)=\log_23-\sum_yp_yH(X|Y{=}y)\le\log_23-1$$ ogni esito lascia almeno 1 bit di incertezza, quindi anche la media. La POVM dell’esercizio raggiunge il valore: $I_{\mathrm{acc}}=0{,}585$</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per l’esito 0 dell’esercizio $\vec v=-\vec r_0$ e $q=(0,\frac12,\frac12)$: $\sum q^2=\frac12$, entropia esattamente 1. Se invece $\vec v=+\vec r_0$ si ha $q=(\frac23,\frac16,\frac16)$: uno stato è favorito, eppure l’entropia è 1,252.</p>
+</details>
+
+<div class="bench" data-w="c11-trine" id="p-trine">
+<h3>Tre carte, una misura</h3>
+<p>Frecce sottili: i tre stati di Alice. Frecce spesse: la misura di Bob, che puoi cambiare. Il termometro confronta i bit letti con il tetto.</p>
+<ol class="try">
+<li>“Dice chi non è”, 3000 partite: la diagonale resta a zero esatto e l’informazione è 0,585.</li>
+<li>“Dice chi sembra”: frecce allineate agli stati. Bob indovina più spesso, due volte su tre, ma l’informazione crolla a 0,333.</li>
+<li>“Proiettiva”: gira l’asse. Il massimo è 0,459, quando è allineato a uno dei tre stati. Con due soli esiti non si arriva a 0,585.</li>
+</ol></div>
+<div class="table"><table>
+<thead><tr><th>Misura di Bob</th><th>Informazione</th><th>Indovina</th></tr></thead>
+<tbody>
+<tr><td>POVM “dice chi non è”</td><td><strong>0,585 bit</strong></td><td>½</td></tr>
+<tr><td>Migliore proiettiva per l’informazione (asse su uno stato)</td><td>0,459 bit</td><td>0,583</td></tr>
+<tr><td>Proiettiva lungo $x$</td><td>0,430 bit</td><td>0,622</td></tr>
+<tr><td>POVM “dice chi sembra”</td><td>0,333 bit</td><td><strong>⅔</strong></td></tr>
+<tr><td>Limite di Holevo</td><td>1 bit</td><td></td></tr>
+</tbody></table></div>
+<p>Due cose da portare via. Una misura con tre esiti su un qubit può battere ogni misura proiettiva. E “imparare di più” non è “indovinare più spesso”: “dice chi sembra” indovina due volte su tre, che è proprio il massimo $\frac dM=\frac23$ della <a href="#holevo">dimostrazione breve</a>. L’esperimento è stato fatto davvero, da Clarke e colleghi nel 2001, con impulsi laser debolissimi (in media 0,1 fotoni ciascuno) e polarizzazioni a 60°: 0,491 bit misurati, sopra il limite di 0,459 delle misure proiettive.</p>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li>Una <strong>POVM</strong> è un elenco di operatori positivi con somma $\id$, e $p_k=\Tr[\op F_k\hat\rho]$. Per un qubit è un mazzetto di frecce che si bilanciano. Si realizza con un’ancilla e una misura proiettiva.</li>
+<li>Due stati con sovrapposizione $s$ si possono distinguere <strong>senza errori</strong>, al prezzo di tacere: risposta giusta con probabilità $1-s$.</li>
+<li>L’<strong>entropia</strong> $H$ è il numero medio di domande per simbolo, giocando al meglio su tanti simboli insieme. È anche il numero di bit per simbolo di un file compresso. L’<strong>informazione mutua</strong> sono le domande risparmiate. La <strong>capacità</strong> è il suo massimo sugli ingressi.</li>
+<li>L’entropia di <strong>von Neumann</strong> è Shannon sugli autovalori. Per una coppia entangled il tutto può avere meno entropia di una parte, e $S(A|B)$ può essere negativa.</li>
+<li><strong>Holevo</strong>: $I_{\mathrm{acc}}\le S(\hat\rho)-\sum_xp_xS(\hat\rho_x)\le\log_2d$. Da $n$ qubit si leggono al più $n$ bit.</li>
+<li><strong>Tre stati a 120°</strong>: tetto 1 bit, accessibile $\log_2\frac32=0{,}585$, con la misura che dice chi non è.</li>
+</ul>
+<div class="quiz"><p class="q">Alice sceglie tra otto stati puri diversi di un solo qubit, equiprobabili. Quanta informazione può leggere Bob, al massimo?</p>
+<ul>
+<li>3 bit, perché gli stati sono otto<span class="why">3 bit è $H(X)$, ciò che Alice ci ha messo. Otto stati di un qubit non possono essere tutti ortogonali, e Bob non li distingue.</span></li>
+<li>Dipende: con una POVM a otto esiti ne legge 3<span class="why">Il massimo di Holevo è già su tutte le POVM, con qualunque numero di esiti.</span></li>
+<li data-ok>1 bit o meno<span class="why">Il limite di Holevo per $d=2$ è $\log_22=1$, qualunque sia il numero di stati.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Bob misura lo stato di Alice con la POVM “dice chi non è” ed esce 1. Che cosa può affermare?</p>
+<ul>
+<li>Lo stato era $|\phi_1\rangle$, con alta probabilità<span class="why">È l’unica possibilità esclusa: $\langle\phi_1|\op F_1|\phi_1\rangle=0$.</span></li>
+<li data-ok>Era $|\phi_0\rangle$ oppure $|\phi_2\rangle$, alla pari<span class="why">Le probabilità sono ½ e ½ nella colonna “esce 1” della tabella. Gli resta 1 bit di incertezza su $\log_23=1{,}585$.</span></li>
+<li>Adesso il qubit è nello stato $|\phi_1^\perp\rangle$<span class="why">La POVM non dice nulla sullo stato dopo la misura. Dipende dall’apparecchio.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Un canale consegna a Bob un simbolo $Y$ indipendente da ciò che Alice manda. Che cosa è vero?</p>
+<ul>
+<li data-ok>$H(X|Y)=H(X)$ e la capacità è zero<span class="why">Guardare $Y$ non toglie nessuna domanda: $I(X{:}Y)=0$ per ogni scelta di Alice, quindi anche il massimo è zero.</span></li>
+<li>$H(X|Y)=0$<span class="why">Vorrebbe dire che, visto $Y$, si conosce $X$ con certezza. È il caso opposto.</span></li>
+<li>$H(Y)=0$<span class="why">$Y$ può essere del tutto casuale, con molta entropia. Solo che non riguarda $X$.</span></li>
+</ul></div>
+<p class="sources">Fonti: lezione 11 del 2 aprile 2026; quaderno di Matteo, foto 47–51; appunti di Mattia, pagine 10–11; foglio “Exercise 1: Accessible Information” (a.a. 2020/21), con soluzione. Lettura consigliata a lezione: J. Preskill, <i>Lecture Notes</i>, cap. 10, “Quantum Shannon Theory”. Per approfondire: Nielsen e Chuang, <i>Quantum Computation and Quantum Information</i>, §2.2 (POVM), cap. 11 (entropia), §12.1–12.2 (Holevo e Schumacher). Articoli: C. E. Shannon, Bell Syst. Tech. J. 27, 379 e 623 (1948); A. S. Holevo, Probl. Inf. Transm. 9, 177 (1973), e IEEE Trans. Inf. Theory 44, 269 (1998); H. Araki e E. H. Lieb, Commun. Math. Phys. 18, 160 (1970); E. H. Lieb e M. B. Ruskai, J. Math. Phys. 14, 1938 (1973); B. Schumacher, Phys. Rev. A 51, 2738 (1995). Discriminazione senza errori: I. D. Ivanovic, Phys. Lett. A 123, 257 (1987); D. Dieks, Phys. Lett. A 126, 303 (1988); A. Peres, Phys. Lett. A 128, 19 (1988). Due stati puri: L. B. Levitin, Open Syst. Inf. Dyn. 2, 319 (1994). Tre stati: A. Peres e W. K. Wootters, Phys. Rev. Lett. 66, 1119 (1991); M. Sasaki e altri, Phys. Rev. A 59, 3325 (1999); R. B. M. Clarke e altri, Phys. Rev. A 64, 012303 (2001).</p>
+</section>
+
+</main>
+</body>
+</html>

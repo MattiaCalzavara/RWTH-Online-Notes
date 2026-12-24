@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio 1: violare Bell | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/data/gloss-22.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/w/22.js"></script>
+</head>
+<body data-ch="22">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 22, lezione 22</p>
+  <h1>Laboratorio 1: violare Bell</h1>
+  <p class="lead">Un laser viola, due cristalli e due lamine da girare a mano. Si conta quante volte due fotoni rispondono allo stesso modo, e il totale supera quello che risposte già scritte potrebbero dare.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>descrivere il banco pezzo per pezzo, dal laser al file di dati;</li>
+    <li>trovare lo zero di una lamina da dieci conteggi e giudicare il fit con il $\chi^2$;</li>
+    <li>spiegare perché servono sedici file e come diventano $E$, $S$ e i loro errori;</li>
+    <li>dire perché è uscito 2,54 e non 2,83;</li>
+    <li>distinguere ciò che l’esperimento dimostra da ciò che lascia aperto.</li>
+  </ul>
+</section>
+
+<section id="domanda">
+<h2>La domanda, e il numero che risponde</h2>
+<p>Due fotoni nascono insieme e vanno in direzioni opposte, uno da Alice e uno da Bob. Ciascuno incontra un polarizzatore e dà una risposta, $+1$ se passa e $-1$ se non passa. Le risposte sono legate tra loro. Erano già scritte nei fotoni alla partenza?</p>
+<p>Nel <a href="07-bell.html#chsh">capitolo 7</a> hai visto come si decide. Alice può scegliere tra due orientazioni, Bob anche. Per ognuna delle quattro combinazioni si calcola la <span class="gl" data-g="correlazione">correlazione</span> $E$, cioè la media del prodotto delle due risposte. Poi si sommano le quattro correlazioni, una col segno cambiato.</p>
+<figure class="fx" data-name="Parametro CHSH del laboratorio">
+<div class="fx-tex">\sy{S}{S}=\sy{e0}{E_{00}}+\sy{e1}{E_{01}}+\sy{e2}{E_{10}}\,\sy{m}{-}\,\sy{e3}{E_{11}}</div>
+<figcaption>“Tre correlazioni sommate, la quarta sottratta.”</figcaption>
+<dl>
+<dt data-k="S">$S$</dt><dd>il numero da misurare. Con risposte scritte in anticipo e locali sta tra $-2$ e $2$; con coppie entangled può arrivare a $2\sqrt2\approx2{,}83$</dd>
+<dt data-k="e0">$E_{00}$</dt><dd>correlazione quando Alice usa la sua prima orientazione e Bob la sua prima. Il primo indice è di Alice, il secondo di Bob</dd>
+<dt data-k="e1">$E_{01}$</dt><dd>Alice sulla prima, Bob sulla seconda</dd>
+<dt data-k="e2">$E_{10}$</dt><dd>Alice sulla seconda, Bob sulla prima</dd>
+<dt data-k="m">$-$</dt><dd>il segno cambiato. Va davanti alla combinazione che si prevede negativa, e si decide prima di contare</dd>
+<dt data-k="e3">$E_{11}$</dt><dd>tutti e due sulla seconda orientazione</dd>
+</dl></figure>
+<p>Ogni $E$ è una media, e una media si stima contando. Il lavoro del 26 maggio 2026 si riassume così: preparare coppie entangled, sapere con precisione quale domanda si sta facendo a ogni fotone, contare sedici numeri, e dire di quanto ci si può sbagliare.</p>
+</section>
+
+<section id="apparato">
+<h2>Il banco, pezzo per pezzo</h2>
+<p>Lo schema si legge come un circuito: la luce entra dal laser in alto a sinistra ed esce come segnale elettrico a destra. I numeri sono gli stessi nella tabella e nella fotografia più sotto.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 430" role="img" aria-label="Schema del banco: il laser illumina due cristalli, le coppie di fotoni vanno su due bracci che si incrociano, e ogni braccio finisce con lamina, cubo polarizzatore, filtro, fibra e rivelatore">
+<g class="sk"><path class="b" d="M214 62L50 62"/><path class="b" d="M50 62L50 230"/><path class="b arr" d="M50 230L212 230"/><rect class="fi2" style="fill-opacity:0.17" x="214" y="42" width="110" height="40"/><rect class="i" x="214" y="42" width="110" height="40"/><path class="i" d="M170 42L170 57"/><path class="i" d="M170 67L170 82"/><path class="fb" style="fill-opacity:0.17" d="M118 43Q134 62 118 81Q102 62 118 43"/><path class="i" d="M118 43Q134 62 118 81Q102 62 118 43"/><path class="i" d="M65.6 46.4L34.4 77.6"/><path class="i2" d="M62.4 49.6L60.3 41.8"/><path class="i2" d="M56.2 55.8L54.1 48"/><path class="i2" d="M50 62L47.9 54.2"/><path class="i2" d="M43.8 68.2L41.7 60.4"/><path class="i2" d="M37.6 74.4L35.4 66.7"/><path class="i" d="M34.4 214.4L65.6 245.6"/><path class="i2" d="M37.6 217.6L29.8 219.7"/><path class="i2" d="M43.8 223.8L36 225.9"/><path class="i2" d="M50 230L42.2 232.1"/><path class="i2" d="M56.2 236.2L48.4 238.3"/><path class="i2" d="M62.4 242.4L54.7 244.6"/><path class="fb" style="fill-opacity:0.17" d="M96 210L104 210L104 250L96 250Z"/><path class="i" d="M96 210L104 210L104 250L96 250Z"/><path class="fb" style="fill-opacity:0.17" d="M147 209.6L154.7 211.6L145 250.4L137.3 248.4Z"/><path class="i" d="M147 209.6L154.7 211.6L145 250.4L137.3 248.4Z"/><path class="fg" style="fill-opacity:0.2" d="M187 207L197 207L197 253L187 253Z"/><path class="i" d="M187 207L197 207L197 253L187 253Z"/><path class="fg" style="fill-opacity:0.2" d="M198 207L208 207L208 253L198 253Z"/><path class="i" d="M198 207L208 207L208 253L198 253Z"/><path class="b dash" d="M214 230L274 230"/><rect class="fi" x="274" y="222" width="11" height="16"/><circle class="i2" cx="269" cy="24" r="12"/><circle class="i2" cx="170" cy="24" r="12"/><circle class="i2" cx="118" cy="24" r="12"/><circle class="i2" cx="84" cy="96" r="12"/><circle class="i2" cx="84" cy="196" r="12"/><circle class="i2" cx="100" cy="272" r="12"/><circle class="i2" cx="146" cy="272" r="12"/><circle class="i2" cx="197" cy="276" r="12"/><path class="r" d="M212 230L455 160L375 360L730 360"/><path class="r" d="M212 230L455 300L375 100L730 100"/><path class="fg" style="fill-opacity:0.2" d="M283.5 193.8L292.2 191.3L300.5 220.1L291.8 222.6Z"/><path class="i" d="M283.5 193.8L292.2 191.3L300.5 220.1L291.8 222.6Z"/><path class="i" d="M329.6 179.5L332.9 191"/><path class="i" d="M335.1 198.7L338.4 210.2"/><path class="fb" style="fill-opacity:0.17" d="M361.8 171.2Q378.1 182.2 370.2 200.1Q353.9 189.1 361.8 171.2"/><path class="i" d="M361.8 171.2Q378.1 182.2 370.2 200.1Q353.9 189.1 361.8 171.2"/><path class="fg" style="fill-opacity:0.2" d="M291.8 237.4L300.5 239.9L292.2 268.7L283.5 266.2Z"/><path class="i" d="M291.8 237.4L300.5 239.9L292.2 268.7L283.5 266.2Z"/><path class="i" d="M338.4 249.8L335.1 261.3"/><path class="i" d="M332.9 269L329.6 280.5"/><path class="fb" style="fill-opacity:0.17" d="M370.2 259.9Q378.1 277.8 361.8 288.8Q353.9 270.9 370.2 259.9"/><path class="i" d="M370.2 259.9Q378.1 277.8 361.8 288.8Q353.9 270.9 370.2 259.9"/><path class="i" d="M440.2 143.7L469.8 176.3"/><path class="i2" d="M443.2 146.9L445.7 139.3"/><path class="i2" d="M449.1 153.5L451.6 145.8"/><path class="i2" d="M455 160L457.5 152.3"/><path class="i2" d="M460.9 166.5L463.4 158.9"/><path class="i2" d="M466.8 173.1L469.3 165.4"/><path class="i" d="M440.2 316.3L469.8 283.7"/><path class="i2" d="M443.2 313.1L445.7 320.7"/><path class="i2" d="M449.1 306.5L451.6 314.2"/><path class="i2" d="M455 300L457.5 307.7"/><path class="i2" d="M460.9 293.5L463.4 301.1"/><path class="i2" d="M466.8 286.9L469.3 294.6"/><path class="i" d="M362.7 341.8L387.3 378.2"/><path class="i2" d="M365.1 345.4L357.1 346"/><path class="i2" d="M370.1 352.7L362 353.3"/><path class="i2" d="M375 360L367 360.6"/><path class="i2" d="M379.9 367.3L371.9 367.9"/><path class="i2" d="M384.9 374.6L376.8 375.2"/><path class="i" d="M362.7 118.2L387.3 81.8"/><path class="i2" d="M365.1 114.6L357.1 114"/><path class="i2" d="M370.1 107.3L362 106.7"/><path class="i2" d="M375 100L367 99.4"/><path class="i2" d="M379.9 92.7L371.9 92.1"/><path class="i2" d="M384.9 85.4L376.8 84.8"/><circle class="i2" cx="286" cy="176" r="12"/><circle class="i2" cx="344" cy="158" r="12"/><circle class="i2" cx="490" cy="160" r="12"/><circle class="i2" cx="490" cy="300" r="12"/><circle class="i2" cx="344" cy="100" r="12"/><circle class="i2" cx="344" cy="360" r="12"/><path class="i2 dash" d="M451 78L459 78L459 122L451 122Z"/><path class="fb" style="fill-opacity:0.17" d="M511 78L519 78L519 122L511 122Z"/><path class="i" d="M511 78L519 78L519 122L511 122Z"/><rect class="fb" style="fill-opacity:0.17" x="570" y="80" width="40" height="40"/><rect class="i" x="570" y="80" width="40" height="40"/><path class="i" d="M570 120L610 80"/><path class="fr" style="fill-opacity:0.17" d="M655 80L665 80L665 120L655 120Z"/><path class="i" d="M655 80L665 80L665 120L655 120Z"/><rect class="fi2" style="fill-opacity:0.17" x="730" y="87" width="26" height="26"/><rect class="i" x="730" y="87" width="26" height="26"/><path class="r" d="M756 100C778 100 780 74 798 74S816 104 798 104S784 90 804 88S830 100 850 100"/><path class="fi2" style="fill-opacity:0.17" d="M850 84V116H860A16 16 0 0 0 860 84Z"/><path class="i" d="M850 84V116H860A16 16 0 0 0 860 84Z"/><path class="r dash arr" d="M590 100L590 44"/><path class="i2 dash" d="M451 338L459 338L459 382L451 382Z"/><path class="fb" style="fill-opacity:0.17" d="M511 338L519 338L519 382L511 382Z"/><path class="i" d="M511 338L519 338L519 382L511 382Z"/><rect class="fb" style="fill-opacity:0.17" x="570" y="340" width="40" height="40"/><rect class="i" x="570" y="340" width="40" height="40"/><path class="i" d="M570 340L610 380"/><path class="fr" style="fill-opacity:0.17" d="M655 340L665 340L665 380L655 380Z"/><path class="i" d="M655 340L665 340L665 380L655 380Z"/><rect class="fi2" style="fill-opacity:0.17" x="730" y="347" width="26" height="26"/><rect class="i" x="730" y="347" width="26" height="26"/><path class="r" d="M756 360C778 360 780 334 798 334S816 364 798 364S784 350 804 348S830 360 850 360"/><path class="fi2" style="fill-opacity:0.17" d="M850 344V376H860A16 16 0 0 0 860 344Z"/><path class="i" d="M850 344V376H860A16 16 0 0 0 860 344Z"/><path class="r dash arr" d="M590 360L590 416"/><circle class="i2" cx="515" cy="60" r="12"/><circle class="i2" cx="630" cy="66" r="12"/><circle class="i2" cx="660" cy="64" r="12"/><circle class="i2" cx="743" cy="64" r="12"/><circle class="i2" cx="863" cy="64" r="12"/><rect class="fi2" style="fill-opacity:0.17" x="800" y="200" width="126" height="60"/><rect class="i" x="800" y="200" width="126" height="60"/><path class="i2" d="M880 100C908 130 900 160 884 200"/><path class="i2" d="M880 360C908 330 900 300 884 260"/><circle class="i2" cx="776" cy="230" r="12"/></g>
+<text class="c" x="269" y="67.5">405 nm</text><text class="h c" x="269" y="29.5">1</text><text class="h c" x="170" y="29.5">2</text><text class="h c" x="118" y="29.5">3</text><text class="h c" x="84" y="101.5">4</text><text class="h c" x="84" y="201.5">4</text><text class="h c" x="100" y="277.5">5</text><text class="h c" x="146" y="277.5">6</text><text class="h c" x="197" y="281.5">7</text><text class="t c" x="197" y="310">due cristalli</text><text class="t" x="294" y="235">blocco pompa</text><text class="h c" x="286" y="181.5">8</text><text class="h c" x="344" y="163.5">9</text><text class="h c" x="490" y="165.5">10</text><text class="h c" x="490" y="305.5">10</text><text class="h c" x="344" y="105.5">10</text><text class="h c" x="344" y="365.5">10</text><text class="h c" x="515" y="65.5">11</text><text class="h c" x="630" y="71.5">12</text><text class="h c" x="660" y="69.5">13</text><text class="h c" x="743" y="69.5">14</text><text class="h c" x="863" y="69.5">15</text><text class="m c" x="515" y="142">λ/2</text><text class="c" x="612" y="140">PBS</text><text class="t c" x="660" y="140">filtro</text><text class="t c" x="748" y="140">fibra</text><text class="t c" x="863" y="140">rivelatore</text><text class="t" x="604" y="42">V: perso</text><text class="t" x="604" y="418">V: perso</text><text class="t c" x="455" y="46">λ/4: solo</text><text class="t c" x="455" y="64">laboratorio 2</text><text class="c" x="400" y="24"></text><text class="h c fg" x="920" y="106">Bob</text><text class="h c fb" x="920" y="366">Alice</text><text class="c" x="863" y="236">time tagger</text><text class="h c" x="776" y="235.5">16</text>
+</svg><figcaption>Il banco visto dall’alto, ridisegnato dallo schema del laboratorio. In blu la pompa a 405 nm, in rosso le coppie a 810 nm. Gli angoli tra i due bracci sono molto esagerati: quelli veri sono di pochi gradi.</figcaption></figure>
+<div class="table"><table>
+<thead><tr><th>N.</th><th>Pezzo</th><th>A che cosa serve</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Laser di pompa, 405 nm</td><td>dà i fotoni viola da dividere in due. Sono 40 mW nominali, usati a 10–20</td></tr>
+<tr><td style="white-space:nowrap">2, 3</td><td>Diaframma e lente da 200 mm</td><td>puliscono il fascio e lo stringono dentro i cristalli</td></tr>
+<tr><td>4</td><td>Due specchi</td><td>portano la pompa nel punto giusto, con la direzione giusta</td></tr>
+<tr><td>5</td><td>Lamina λ/2 di pompa</td><td>decide quale cristallo lavora: uno solo, l’altro, o tutti e due</td></tr>
+<tr><td>6</td><td>Lamina di fase</td><td>regola la fase tra la storia “due H” e la storia “due V”. Sullo schema del laboratorio è siglata QC: la sigla non è spiegata, la funzione è dedotta dalla posizione</td></tr>
+<tr><td>7</td><td>Due cristalli di BBO, borato di bario</td><td>ogni tanto trasformano un fotone viola in due fotoni a 810 nm</td></tr>
+<tr><td>8</td><td>Cristalli compensatori (WO)</td><td>cancellano il ritardo che rivelerebbe il cristallo di nascita</td></tr>
+<tr><td>9</td><td>Diaframma e lente dei bracci</td><td>scelgono le coppie buone e tengono stretto il fascio</td></tr>
+<tr><td>10</td><td>Specchi incrociati</td><td>portano ogni braccio al suo analizzatore</td></tr>
+<tr><td>11</td><td>Lamina λ/2 di misura</td><td>è la manopola: sceglie l’orientazione della misura</td></tr>
+<tr><td>12</td><td><span class="gl" data-g="pbs">PBS</span>, cubo polarizzatore</td><td>lascia passare H e devia V</td></tr>
+<tr><td>13</td><td>Filtro a 810 nm, largo circa 10 nm</td><td>ferma la luce viola e quella della stanza</td></tr>
+<tr><td>14</td><td>Accoppiatore e fibra</td><td>raccolgono il fotone in un nucleo largo circa 50 µm</td></tr>
+<tr><td>15</td><td>Rivelatore di singolo fotone</td><td>un fotone, un impulso elettrico. Lavora a −30 °C e al buio</td></tr>
+<tr><td>16</td><td><span class="gl" data-g="time-tagger">Marcatore temporale</span> (<i>time tagger</i>)</td><td>scrive quando è arrivato ogni impulso e su quale canale, a passi di 81 ps</td></tr>
+</tbody></table></div>
+
+<h3>Da dove vengono le coppie</h3>
+<p>Il <a href="21-sorgente.html#due-cristalli">capitolo 21</a> racconta la sorgente nei dettagli. Qui basta questo. Ciascun cristallo, da solo, converte una sola polarizzazione della pompa: uno produce coppie $|HH\rangle$, l’altro coppie $|VV\rangle$ (<span class="gl" data-g="spdc">conversione parametrica spontanea</span>, <i>SPDC</i>). $H$ è la polarizzazione orizzontale, $V$ la verticale. Con la pompa a 45° ogni fotone viola può convertire nell’uno o nell’altro. Se nulla, nemmeno un ritardo di un decimo di picosecondo, permette di sapere in quale, le due possibilità si sommano:</p>
+$$|\Phi^+\rangle=\frac{|HH\rangle+|VV\rangle}{\sqrt2}.$$
+<p>Girando la lamina di pompa si può anche accendere <em>un cristallo solo</em>. Servirà per la calibrazione.</p>
+
+<h3>Perché sempre due specchi</h3>
+<p>Un raggio che deve entrare in un cristallo largo pochi millimetri, o in una fibra larga 50 millesimi di millimetro, va regolato in due modi: dove passa e in che direzione va. Un solo specchio cambia le due cose insieme. Nel quaderno di Matteo la regola è scritta così: uno specchio per la direzione e l’altro per la posizione.</p>
+<figure class="fig"><svg viewBox="0 0 680 236" role="img" aria-label="A sinistra si gira solo il secondo specchio e il raggio cambia direzione. A destra si girano entrambi dello stesso angolo e il raggio esce parallelo, spostato">
+<g class="sk"><path class="i2 dash" d="M20 170L100 170L100 66L310 66"/><path class="b" d="M20 170L100 170L100 66L310 29"/><path class="i" d="M83 187L117 153"/><path class="i2 dash" d="M83 83L117 49"/><path class="i" d="M84.6 84.4L115.4 47.6"/><path class="i2 dash" d="M370 170L450 170L450 66L660 66"/><path class="b" d="M370 170L450 170L434.8 84.1L660 84.1"/><path class="i2 dash" d="M433 187L467 153"/><path class="i2 dash" d="M433 83L467 49"/><path class="i" d="M434.6 188.4L465.4 151.6"/><path class="i" d="M434.6 84.4L465.4 47.6"/></g>
+<text class="t" x="138" y="176">primo</text><text class="t" x="54" y="44">secondo</text><text class="c" x="165" y="222">giri il secondo: cambia la direzione</text><text class="t" x="488" y="176">primo</text><text class="t" x="404" y="44">secondo</text><text class="c" x="515" y="222">giri tutti e due: si sposta parallelo</text>
+</svg><figcaption>Se giri solo il secondo specchio, il raggio esce storto. Se giri tutti e due dello stesso angolo, le due deviazioni si compensano: il raggio esce parallelo a prima, solo spostato.</figcaption></figure>
+
+<h3>Che cosa succede in fondo al braccio</h3>
+<p>La lamina gira la polarizzazione, il cubo lascia passare solo $H$, il rivelatore scatta. Insieme fanno una domanda precisa: “sei polarizzato lungo questa direzione?”. Il fotone deviato dal cubo si perde, perché su quell’uscita non c’è nessun rivelatore. È una scelta economica che costa tempo: per sapere anche quanti fotoni avrebbero risposto “no” bisogna girare la lamina e ripetere.</p>
+
+<div class="bench" data-w="c22-foto" id="p-foto"><h3>Il banco vero</h3>
+<p>È il tavolo fotografato dall’alto. Tocca un numero per ingrandire il pezzo. Sono segnati solo i pezzi riconoscibili con sicurezza.</p>
+<ol class="try"><li>Segui la luce con il pulsante, partendo dal laser. Ritrova ogni pezzo nello schema a penna qui sopra.</li>
+<li>Accendi il percorso della luce. Il tracciato è ricostruito dallo schema: di giorno il fascio viola non si vede, quello a 810 nm non si vede mai.</li>
+<li>Apri il foglietto degli angoli (c). “HWP” (<i>half-wave plate</i>) è la lamina λ/2, A e B sono i due bracci.</li></ol></div>
+
+<figure class="fig wide"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;align-items:start"><img src="../img/lab1-tavolo.jpg" style="aspect-ratio:1/1;object-fit:cover;object-position:50% 20%" width="1244" height="1500" loading="lazy" alt="Il laboratorio con lo schermo dei conteggi in alto, i pannelli neri attorno al banco e gli occhiali di protezione"><img src="../img/lab2-buio.jpg" style="aspect-ratio:1/1;object-fit:cover" width="972" height="1008" loading="lazy" alt="La stanza buia durante una misura, con lo schermo dei conteggi acceso e un riflesso viola sul banco"></div><figcaption>A sinistra il laboratorio con la luce accesa: lo schermo dei conteggi, i pannelli neri attorno al banco, gli occhiali verdi che bloccano la luce viola. A destra la stessa stanza durante una misura, due giorni dopo. Un rivelatore che conta fotoni uno alla volta non sopporta una lampada.</figcaption></figure>
+<figure class="fig"><img src="../img/lab1-allineamento.jpg" width="1494" height="984" loading="lazy" alt="Primo piano del banco: una mano indica il laser, in basso i cubi polarizzatori e gli accoppiatori in fibra"><figcaption>La spiegazione dal vivo, dal lato dei rivelatori. In primo piano una lamina graduata, un cubo polarizzatore e gli accoppiatori con le viti micrometriche. In fondo il laser.</figcaption></figure>
+
+<h3>La procedura, in ordine</h3>
+<ol>
+<li>Accendere un cristallo solo e trovare lo <a href="#calibrazione">zero delle lamine</a>.</li>
+<li>Riaccendere tutti e due i cristalli e controllare le correlazioni in <a href="#due-basi">due basi</a>.</li>
+<li>Impostare le lamine e registrare i <a href="#sedici">sedici file</a>, tutti della stessa durata.</li>
+<li>Fare l’istogramma dei ritardi, scegliere la <a href="#coincidenze">finestra</a> e contare le coppie.</li>
+<li>Calcolare le quattro $E$, poi $S$, con i loro <a href="#errore">errori</a>.</li>
+</ol>
+<div class="aula"><span class="lab">In aula</span>
+<p>Matteo ha annotato 200 coincidenze invece di 10 000, a causa delle perdite. Lo schermo del 26 maggio dà un’idea della perdita: in 5 secondi 168 520 clic su un canale, 48 078 sull’altro, e nei momenti migliori circa 1500 coincidenze. Quindi su cento clic del canale più affollato solo uno ha trovato il compagno, e su cento dell’altro solo tre.</p></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Tre dettagli da sistemare. Il cubo trasmette H e riflette V: negli appunti di Matteo è scritto che riflette entrambe. Il nucleo della fibra è di circa 50 <em>micro</em>metri, non nanometri come c’è scritto lì. In uno dei report si legge che i rivelatori erano su tutte e due le uscite di ogni cubo: erano solo su quella trasmessa, ed è il motivo per cui i file sono sedici.</p></div>
+</section>
+
+<section id="calibrazione">
+<h2>Trovare lo zero della lamina</h2>
+<p>La lamina è montata in una ghiera con i gradi incisi. Ma il numero che leggi è l’angolo della <em>montatura</em>. L’asse del cristallo dentro può essere storto di venti o trenta gradi rispetto a quello zero, e nessuno lo vede a occhio. Se non lo trovi, non sai che cosa stai misurando.</p>
+<p>Il trucco è usare luce di cui conosci già la polarizzazione. Si accende un cristallo solo, così tutte le coppie sono $|HH\rangle$. Su un braccio c’è soltanto il cubo, sull’altro si mette la lamina da calibrare. La si gira di 15° alla volta e si contano le coincidenze. Quando la lamina non cambia la polarizzazione $H$, il fotone passa sempre: il massimo dei conteggi segna l’asse.</p>
+
+<h3>Tre angoli da non confondere</h3>
+<p>Una lamina a mezz’onda (<span class="gl" data-g="hwp">HWP</span>) agisce sulla polarizzazione come uno specchio: la ribalta rispetto al proprio asse (<a href="05-unitarie.html#lamine">capitolo 5</a>). Se l’asse è a $\theta$ da $H$, una polarizzazione $H$ finisce a $2\theta$. Sulla sfera di <span class="gl" data-g="bloch">Bloch</span>, dove $H$ e $V$ stanno agli antipodi, lo stesso spostamento vale $4\theta$.</p>
+<figure class="fig"><svg viewBox="0 0 680 244" role="img" aria-label="La ghiera della lamina gira di teta, la polarizzazione di due teta, il vettore sulla sfera di Bloch di quattro teta">
+<g class="sk"><circle class="fb" style="fill-opacity:0.17" cx="116" cy="112" r="74"/><circle class="i" cx="116" cy="112" r="74"/><path class="i2" d="M190 112L179 112"/><path class="i2" d="M187.5 92.8L181.7 94.4"/><path class="i2" d="M180.1 75L174.9 78"/><path class="i2" d="M168.3 59.7L164.1 63.9"/><path class="i2" d="M153 47.9L150 53.1"/><path class="i2" d="M135.2 40.5L133.6 46.3"/><path class="i2" d="M116 38L116 49"/><path class="i2" d="M96.8 40.5L98.4 46.3"/><path class="i2" d="M79 47.9L82 53.1"/><path class="i2" d="M63.7 59.7L67.9 63.9"/><path class="i2" d="M51.9 75L57.1 78"/><path class="i2" d="M44.5 92.8L50.3 94.4"/><path class="i2" d="M42 112L53 112"/><path class="i2" d="M44.5 131.2L50.3 129.6"/><path class="i2" d="M51.9 149L57.1 146"/><path class="i2" d="M63.7 164.3L67.9 160.1"/><path class="i2" d="M79 176.1L82 170.9"/><path class="i2" d="M96.8 183.5L98.4 177.7"/><path class="i2" d="M116 186L116 175"/><path class="i2" d="M135.2 183.5L133.6 177.7"/><path class="i2" d="M153 176.1L150 170.9"/><path class="i2" d="M168.3 164.3L164.1 160.1"/><path class="i2" d="M180.1 149L174.9 146"/><path class="i2" d="M187.5 131.2L181.7 129.6"/><path class="i" d="M60.6 135L171.4 89"/><path class="i2 dash" d="M116 112L176 112"/><path class="g" d="M156 112A40 40 0 0 0 153 96.7"/><circle class="i2 dash" cx="340" cy="112" r="74"/><path class="i2 dash" d="M340 112L408 112"/><path class="r arr" d="M340 112L388.8 63.2"/><path class="r arr" d="M340 112L291.2 160.8"/><path class="g" d="M376 112A36 36 0 0 0 365.5 86.5"/><circle class="i" cx="564" cy="112" r="74"/><path class="i2 dash" d="M564 112L634 112"/><path class="r arr" d="M564 112L564 42"/><path class="g" d="M594 112A30 30 0 0 0 564 82"/></g>
+<text class="fg" x="164" y="106.9"><tspan class="mi">θ</tspan></text><text class="m fg" x="381.1" y="98.1">2<tspan class="mi">θ</tspan></text><text class="m" x="420" y="118">H</text><text class="m" x="398" y="54">D</text><text class="m fg" x="587.8" y="86.2">4<tspan class="mi">θ</tspan></text><text class="m" x="644" y="118">H</text><text class="m c" x="564" y="29">D</text><text class="m" x="470" y="118">V</text><text class="m c" x="564" y="206">A</text><text class="c" x="116" y="234">la ghiera: 22,5°</text><text class="c" x="340" y="234">la polarizzazione: 45°</text><text class="c" x="564" y="234">il vettore di Bloch: 90°</text>
+</svg><figcaption>Una sola rotazione, tre numeri. Con la ghiera a 22,5° la polarizzazione passa da H a D, la diagonale a 45°, e il vettore di Bloch fa un quarto di giro.</figcaption></figure>
+<figure class="fx" data-name="Legge di Malus con una lamina a mezz’onda">
+<div class="fx-tex">\sy{N}{N(\theta)}=\sy{A}{A}\,\sy{c}{\cos^2}\bigl[\sy{2}{2}\,(\sy{t}{\theta}-\sy{z}{\theta_0})\bigr]+\sy{C}{C}</div>
+<figcaption>“I conteggi salgono e scendono con il doppio dell’angolo che separa la ghiera dal suo vero zero.”</figcaption>
+<dl>
+<dt data-k="N">$N(\theta)$</dt><dd>coincidenze attese con la ghiera su $\theta$</dd>
+<dt data-k="A">$A$</dt><dd>ampiezza: quante coincidenze ci sono tra il minimo e il massimo</dd>
+<dt data-k="c">$\cos^2$</dt><dd>legge di <span class="gl" data-g="malus">Malus</span>: probabilità che un fotone inclinato di un certo angolo rispetto ad $H$ passi dal cubo</dd>
+<dt data-k="2">$2$</dt><dd>la lamina gira la polarizzazione del doppio del proprio angolo</dd>
+<dt data-k="t">$\theta$</dt><dd>angolo letto sulla ghiera</dd>
+<dt data-k="z">$\theta_0$</dt><dd>lo zero vero della lamina, il numero che si cerca</dd>
+<dt data-k="C">$C$</dt><dd>fondo: coincidenze che restano anche al minimo</dd>
+</dl></figure>
+<details class="proof"><summary>Dimostrazione: da dove viene il 2, e perché il periodo è 90°</summary>
+<p><strong>L’idea.</strong> Si applica la matrice della lamina a $H$ e si legge la probabilità di trovare ancora $H$. Il quadrato del coseno dimezza un’altra volta il periodo.</p>
+<ol class="steps">
+<li>$$\op U(\theta')=\begin{pmatrix}\cos2\theta'&amp;\sin2\theta'\\\sin2\theta'&amp;-\cos2\theta'\end{pmatrix},\qquad\theta'=\theta-\theta_0$$ è la lamina con l’asse a $\theta'$ da $H$. $\theta'$ è l’angolo vero, $\theta$ quello letto.</li>
+<li>$$\op U(\theta')|H\rangle=\cos2\theta'\,|H\rangle+\sin2\theta'\,|V\rangle$$ perché $|H\rangle$ è il vettore $(1,0)$ e il prodotto prende la prima colonna.</li>
+<li>$$P_H=\abs{\langle H|\op U(\theta')|H\rangle}^2=\cos^2 2\theta'$$ per la regola di Born: il cubo lascia passare solo $H$.</li>
+<li>$$\cos^2 2\theta'=\frac{1+\cos4\theta'}2$$ per la formula di duplicazione. Il coseno di $4\theta'$ ricomincia ogni $360°/4=90°$.</li>
+<li>$$N(\theta)=N_{\rm tot}\,P_H+C$$ perché l’altro fotone della coppia, anch’esso $H$, passa sempre: contano solo le volte in cui passa questo.</li>
+</ol>
+<p>Con $A=2189$, $\theta_0=23{,}79°$ e $C=27$, la ghiera a 75° dà $2\,(75-23{,}79)=102{,}4°$, $\cos^2=0{,}046$ e $N=128$. Il conteggio letto in laboratorio era 125.</p></details>
+
+<h3>I dieci conteggi</h3>
+<div class="table"><table>
+<thead><tr><th>Ghiera</th><th>0°</th><th>15°</th><th>30°</th><th>45°</th><th>60°</th><th>75°</th><th>90°</th><th>105°</th><th>120°</th><th>135°</th></tr></thead>
+<tbody><tr><td>Coincidenze</td><td>1026</td><td>2035</td><td>2110</td><td>1219</td><td>219</td><td>125</td><td>1037</td><td>1977</td><td>2130</td><td>1226</td></tr></tbody></table></div>
+<p>Il massimo sta tra 15° e 30°, ma dove di preciso? Nel quaderno di Matteo sono annotati tre valori: 22°, 24° e 23,8°. Per decidere serve una regola che dica quanto una curva è lontana dai punti. Cercare la curva più vicina si chiama <i>fit</i>.</p>
+<figure class="fx" data-name="Chi quadro">
+<div class="fx-tex">\sy{x}{\chi^2}=\sy{s}{\sum_{i=1}^{10}}\frac{\bigl(\sy{n}{N_i}-\sy{m}{N(\theta_i)}\bigr)^2}{\sy{v}{\sigma_i^2}}</div>
+<figcaption>“Quanto dista ogni punto dalla curva, misurato in unità del suo errore. Al quadrato, e sommato.”</figcaption>
+<dl>
+<dt data-k="x">$\chi^2$</dt><dd>“<span class="gl" data-g="chi-quadro">chi quadro</span>”: la distanza totale tra dati e modello. Il fit cerca i parametri che la rendono minima</dd>
+<dt data-k="s">$\sum_{i=1}^{10}$</dt><dd>somma sui dieci angoli misurati</dd>
+<dt data-k="n">$N_i$</dt><dd>coincidenze contate all’angolo numero $i$</dd>
+<dt data-k="m">$N(\theta_i)$</dt><dd>coincidenze che il modello prevede a quell’angolo</dd>
+<dt data-k="v">$\sigma_i^2$</dt><dd>quadrato dell’incertezza del punto. Per un conteggio vale circa $N_i$: con 1000 coincidenze l’errore è $\sqrt{1000}\approx32$, il 3%</dd>
+</dl></figure>
+
+<div class="bench" data-w="c22-calibra" id="p-calibra"><h3>Il fit fatto a mano</h3>
+<p>I punti sono i dati veri, con il loro errore $\sqrt N$. Trascina la curva: a destra e a sinistra cambi lo zero, in su e in giù l’ampiezza.</p>
+<ol class="try"><li>Porta la curva sui punti a occhio e guarda il $\chi^2$. Sotto 40 va già bene, il minimo è 1,4.</li>
+<li>Premi “Trova il minimo”: $\theta_0=23{,}76°$. Poi sposta solo lo zero di mezzo grado. Il $\chi^2$ sale di circa 10: i dati distinguono benissimo mezzo grado.</li>
+<li>Cambia modello e scegli $\cos(\theta-\theta_0)$, quello scritto a mano nei quaderni. Prova a farlo passare per i punti, poi chiedi il minimo: resta oltre 4000.</li></ol></div>
+
+<p>Al minimo $\theta_0=23{,}76°\pm0{,}16°$. Se dai a tutti i punti lo stesso peso, come fanno i due report, ottieni $23{,}79°\pm0{,}10°$: lo stesso risultato. Tra massimo e minimo la <span class="gl" data-g="visibilita">visibilità</span> è circa 0,98.</p>
+<details class="proof"><summary>Dimostrazione: trovare lo zero con carta e penna</summary>
+<p><strong>L’idea.</strong> L’angolo $\theta_0$ sta dentro un coseno, e questo sembra complicato. Ma un coseno spostato è una somma di un coseno e un seno non spostati, e allora le incognite compaiono solo come moltiplicatori.</p>
+<ol class="steps">
+<li>$$N(\theta)=a+b\cos4(\theta-\theta_0),\qquad a=\tfrac A2+C,\quad b=\tfrac A2$$ usando $\cos^2 2\theta'=\frac{1+\cos4\theta'}2$.</li>
+<li>$$b\cos4(\theta-\theta_0)=p\cos4\theta+q\sin4\theta,\quad p=b\cos4\theta_0,\ q=b\sin4\theta_0$$ per la formula del coseno di una differenza.</li>
+<li>$$a=\frac16\sum_{k=0}^5N_k,\quad p=\frac13\sum_{k=0}^5N_k\cos(60°k),\quad q=\frac13\sum_{k=0}^5N_k\sin(60°k)$$ usando solo i primi sei punti. Da 0° a 75° l’argomento $4\theta$ fa un giro intero a passi di 60°, e su un giro intero i prodotti misti di seno, coseno e costante hanno somma zero. I quadrati sommano a $6/2=3$: da qui l’$\frac13$.</li>
+<li>$$a=\frac{6734}6=1122,\quad p=\frac{-277{,}5}3=-92{,}5,\quad q=\frac{3801\cdot0{,}866}3=1097$$ con i numeri della tabella.</li>
+<li>$$4\theta_0=\arctan\frac qp=94{,}8°\ \Rightarrow\ \theta_0=23{,}7°$$ dove $p\lt0$ e $q\gt0$ dicono che l’angolo sta tra 90° e 180°.</li>
+</ol>
+<p>Sei punti e una divisione danno già 23,7°. Con tutti e dieci i punti si risolve un sistema di tre equazioni e si arriva a 23,79°.</p></details>
+
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Perché non limitarsi a leggere il punto più alto? Perché in cima la curva è piatta: tra 21° e 27° i conteggi cambiano dell’1%, meno del rumore. Lo zero si legge sui fianchi, dove un grado sposta il conteggio di decine di unità. Il fit usa i fianchi per te.</p></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nei quaderni il modello è scritto $a+b\cos(\theta-\theta_0)$, e la formula di duplicazione è trascritta come $\cos^2 2\theta=\frac{1+\cos\theta}2$ in uno e $\frac{1+\cos2\theta}2$ nell’altro. Quella giusta è $\frac{1+\cos4\theta}2$. Lo dicono anche i dati: lasciando libero il numero davanti all’angolo in $\cos^2[k(\theta-\theta_0)]$, il fit dà $k=1{,}995\pm0{,}005$.</p></div>
+<p>Un dettaglio va guardato con sospetto. Dieci punti meno tre parametri fanno sette gradi di libertà, e il $\chi^2$ di un buon modello dovrebbe uscire vicino a 7. Qui è 1,4: così piccolo capiterebbe per caso circa una volta e mezza su cento. I punti sono fin troppo vicini alla curva. Una spiegazione possibile è che i conteggi siano stati letti a mano da un numero che oscilla sullo schermo (nel quaderno di Matteo c’è “pick one at random”), e chi legge tende a scartare i valori strani.</p>
+<figure class="fig"><div style="overflow:hidden;aspect-ratio:975/594;border-radius:3px"><img src="../img/lab2-angoli.jpg" width="1500" height="1320" loading="lazy" style="width:153.8%;max-width:none;margin:-60.9% 0 0 -15.4%" alt="Foglietto scritto a mano con gli zeri delle lamine: HWPA 36 gradi, QWPA 84, HWPB 22, QWPB 38 e altri"></div><figcaption>Il foglietto con gli zeri di lavoro: HWPA 36°, HWPB 22° (corretto a penna). Il file della calibrazione si chiama “Waveplate_A”, eppure 23,79° somiglia allo zero di B. Le fonti non spiegano perché: forse una lamina rimontata, forse un’etichetta.</figcaption></figure>
+</section>
+
+<section id="due-basi">
+<h2>Prima di Bell: una base non basta</h2>
+<p>Le lamine sono calibrate e la pompa torna a 45°, con tutti e due i cristalli accesi. Prima di cercare la violazione si fa un controllo rapido. Lamine a zero: $HH$ e $VV$ danno tante coincidenze, $HV$ e $VH$ poche. I due fotoni rispondono sempre allo stesso modo.</p>
+<p>Fermarsi qui sarebbe un errore. Pensa a buste spedite a coppie: metà delle volte dentro ci sono due cartoncini H, metà delle volte due cartoncini V. Anche le buste danno risposte sempre uguali, senza niente di quantistico. Bisogna fare ai fotoni un’altra domanda, quella diagonale: $|D\rangle=\frac{|H\rangle+|V\rangle}{\sqrt2}$ oppure $|A\rangle=\frac{|H\rangle-|V\rangle}{\sqrt2}$? Si ottiene con tutte e due le lamine a 22,5°.</p>
+<div class="bench" data-w="c22-basi" id="p-basi"><h3>Buste o coppie entangled?</h3>
+<p>Il primo comando dice quanto le due storie $HH$ e $VV$ restano in sovrapposizione: 0 è una scatola di buste, 1 è lo stato $|\Phi^+\rangle$. Il secondo gira tutte e due le lamine insieme.</p>
+<ol class="try"><li>Parti dalle buste con le lamine a 0°: 50% e 50% sulle risposte uguali. Passa alle coppie entangled: le barre non si muovono.</li>
+<li>Porta le lamine a 22,5° e confronta di nuovo. Le buste danno 25% ovunque, le coppie entangled restano sempre d’accordo.</li>
+<li>Tieni 22,5° e regola la coerenza finché $S$ supera 2: succede sopra 0,41.</li></ol></div>
+<details class="proof"><summary>Dimostrazione: |Φ⁺⟩ è uguale a sé stesso in diagonale, la miscela no</summary>
+<p><strong>L’idea.</strong> Si riscrivono $H$ e $V$ usando $D$ e $A$. Nella sovrapposizione i termini misti si cancellano perché hanno segni opposti, nella miscela non c’è niente da cancellare.</p>
+<ol class="steps">
+<li>$$|H\rangle=\frac{|D\rangle+|A\rangle}{\sqrt2},\qquad|V\rangle=\frac{|D\rangle-|A\rangle}{\sqrt2}$$ sommando e sottraendo le definizioni di $D$ e $A$.</li>
+<li>$$\begin{aligned}|HH\rangle&amp;=\tfrac12\bigl(|DD\rangle+|DA\rangle+|AD\rangle+|AA\rangle\bigr)\\|VV\rangle&amp;=\tfrac12\bigl(|DD\rangle-|DA\rangle-|AD\rangle+|AA\rangle\bigr)\end{aligned}$$ svolgendo i prodotti.</li>
+<li>$$|\Phi^+\rangle=\frac{|HH\rangle+|VV\rangle}{\sqrt2}=\frac{|DD\rangle+|AA\rangle}{\sqrt2}$$ perché $DA$ e $AD$ compaiono con segno opposto e si eliminano.</li>
+<li>$$P_{DA}^{\rm miscela}=\tfrac12\abs{\langle DA|HH\rangle}^2+\tfrac12\abs{\langle DA|VV\rangle}^2=\tfrac12\cdot\tfrac14+\tfrac12\cdot\tfrac14=\tfrac14$$ perché in una miscela si sommano le probabilità, e un quadrato non ha segno.</li>
+</ol>
+<p>Su 1000 coppie misurate in diagonale: con $|\Phi^+\rangle$ circa 500 $DD$, 500 $AA$ e nessuna mista; con la miscela circa 250 per tipo.</p></details>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">$HH$ e $VV$ alti, $HV$ e $VH$ bassi: quindi le coppie sono entangled.</span> Questo esclude solo che i fotoni siano indipendenti. La prova viene dal confronto tra due basi diverse, e la CHSH è un modo di mettere quel confronto in un numero solo (<a href="08-riconoscere.html#testimoni">capitolo 8</a>).</p></div>
+</section>
+
+<section id="sedici">
+<h2>Quattro impostazioni, sedici file</h2>
+<p>La violazione è massima quando gli assi di Bob stanno a metà tra quelli di Alice. Con la polarizzazione gli assi perpendicolari sulla sfera di Bloch sono $H$ e $D$, a 45° nello spazio. Quelli di Bob cadono a $\pm22{,}5°$.</p>
+<figure class="fig"><svg viewBox="0 0 680 280" role="img" aria-label="Assi di polarizzazione: Alice a 0 e 45 gradi, Bob a più e meno 22,5 gradi">
+<g class="sk"><circle class="i2" cx="160" cy="138" r="96"/><path class="b" d="M64 138L256 138"/><path class="i2" d="M160 49L160 42"/><path class="i2" d="M160 227L160 234"/><path class="b dash" d="M92.1 205.9L227.9 70.1"/><path class="i2" d="M97.1 75.1L92.1 70.1"/><path class="i2" d="M222.9 200.9L227.9 205.9"/><circle class="i2" cx="470" cy="138" r="96"/><path class="g" d="M381.3 174.7L558.7 101.3"/><path class="i2" d="M435.9 55.8L433.3 49.3"/><path class="i2" d="M504.1 220.2L506.7 226.7"/><path class="g dash" d="M381.3 101.3L558.7 174.7"/><path class="i2" d="M504.1 55.8L506.7 49.3"/><path class="i2" d="M435.9 220.2L433.3 226.7"/><path class="b" d="M470 138L529.5 138"/><path class="b dash" d="M470 138L512.1 95.9"/><path class="i" d="M512 138A42 42 0 0 0 508.8 121.9"/><path class="i" d="M508.8 121.9A42 42 0 0 0 499.7 108.3"/><path class="i" d="M516.2 157.1A50 50 0 0 0 520 138"/></g>
+<text class="m fb" x="278" y="144"><tspan class="mi">a</tspan>₀</text><text class="m fb" x="244" y="62"><tspan class="mi">a</tspan>₁</text><text class="m fg" x="579.2" y="99.6"><tspan class="mi">b</tspan>₀</text><text class="m fg" x="579.2" y="188.4"><tspan class="mi">b</tspan>₁</text><text class="c fb" x="160" y="264">gli assi di Alice</text><text class="c fg" x="470" y="264">gli assi di Bob, a 22,5° dai vicini</text>
+</svg><figcaption>Gli assi di polarizzazione. A sinistra $a_0$ (0°) e $a_1$ (45°); a destra $b_0$ (22,5°) e $b_1$ (−22,5°), con quelli di Alice in piccolo. Ogni coppia dista 22,5°, tranne $a_1$ con $b_1$, che dista 67,5°. Da lì viene il segno meno.</figcaption></figure>
+<figure class="fx" data-name="Correlazione di |Φ⁺⟩ con due polarizzatori">
+<div class="fx-tex">\sy{E}{E(\alpha,\beta)}=\cos\bigl[\sy{2}{2}\,(\sy{a}{\alpha}-\sy{b}{\beta})\bigr]</div>
+<figcaption>“Conta solo l’angolo tra i due assi, non dove puntano.”</figcaption>
+<dl>
+<dt data-k="E">$E(\alpha,\beta)$</dt><dd>media del prodotto delle risposte: $+1$ sempre uguali, $-1$ sempre diverse, $0$ nessun legame</dd>
+<dt data-k="2">$2$</dt><dd>perché $H$ e $V$, risposte opposte, distano 90° e non 180°</dd>
+<dt data-k="a">$\alpha$</dt><dd>angolo di polarizzazione che per Alice vale “+1”, misurato da $H$</dd>
+<dt data-k="b">$\beta$</dt><dd>lo stesso per Bob</dd>
+</dl></figure>
+<details class="proof"><summary>Dimostrazione: E = cos 2(α − β)</summary>
+<p><strong>L’idea.</strong> Si calcola l’ampiezza che entrambi i fotoni passino, si fa il quadrato, e le altre tre probabilità vengono girando un asse di 90°.</p>
+<ol class="steps">
+<li>$$|\alpha\rangle=\cos\alpha|H\rangle+\sin\alpha|V\rangle,\qquad|\beta\rangle=\cos\beta|H\rangle+\sin\beta|V\rangle$$ sono le polarizzazioni che passano.</li>
+<li>$$\langle\alpha\beta|\Phi^+\rangle=\frac{\cos\alpha\cos\beta+\sin\alpha\sin\beta}{\sqrt2}=\frac{\cos(\alpha-\beta)}{\sqrt2}$$ perché $HH$ contribuisce con i coseni e $VV$ con i seni; poi formula del coseno di una differenza.</li>
+<li>$$P_{++}=\tfrac12\cos^2(\alpha-\beta)$$ per la regola di Born.</li>
+<li>$$P_{--}=\tfrac12\cos^2(\alpha-\beta),\qquad P_{+-}=P_{-+}=\tfrac12\sin^2(\alpha-\beta)$$ perché “−1” vuol dire asse girato di 90°: girandoli tutti e due la differenza non cambia, girandone uno il coseno diventa un seno.</li>
+<li>$$E=P_{++}+P_{--}-P_{+-}-P_{-+}=\cos^2(\alpha-\beta)-\sin^2(\alpha-\beta)=\cos2(\alpha-\beta)$$ per la formula del coseno dell’angolo doppio.</li>
+</ol>
+<p>A 22,5°: $P_{++}=P_{--}=0{,}427$ e $P_{+-}=P_{-+}=0{,}073$, quindi $E=0{,}854-0{,}146=0{,}707$. A 67,5° i ruoli si scambiano ed $E=-0{,}707$. Allora $S=4\cdot0{,}707=2{,}83$.</p></details>
+
+<h3>Un rivelatore per braccio, due risposte da contare</h3>
+<p>Su ogni braccio si vede solo chi passa dal cubo. Per contare i “no” si gira la lamina di altri 45°: ora passa chi era polarizzato perpendicolarmente. Ogni impostazione richiede quindi quattro acquisizioni, una per ogni coppia di segni, e quattro impostazioni ne richiedono sedici.</p>
+<figure class="fig"><svg viewBox="0 0 680 250" role="img" aria-label="Con la lamina ad h arrivano al rivelatore i fotoni polarizzati lungo alfa, con la lamina girata di altri 45 gradi quelli perpendicolari">
+<g class="sk"><path class="r" d="M20 66L232 66"/><path class="r" d="M232 66L566 66"/><path class="fb" style="fill-opacity:0.17" d="M227.5 38L236.5 38L236.5 94L227.5 94Z"/><path class="i" d="M227.5 38L236.5 38L236.5 94L227.5 94Z"/><rect class="fb" style="fill-opacity:0.17" x="347" y="41" width="50" height="50"/><rect class="i" x="347" y="41" width="50" height="50"/><path class="i" d="M347 91L397 41"/><path class="r dash arr" d="M372 66L372 12"/><path class="fi2" style="fill-opacity:0.17" d="M566 50V82H576A16 16 0 0 0 576 50Z"/><path class="i" d="M566 50V82H576A16 16 0 0 0 576 50Z"/><circle class="fp" cx="110" cy="66" r="17"/><circle class="i2" cx="110" cy="66" r="17"/><path class="r arr" d="M110 66L122.9 60.6"/><path class="r arr" d="M110 66L97.1 71.4"/><circle class="fp" cx="302" cy="66" r="17"/><circle class="i2" cx="302" cy="66" r="17"/><path class="r arr" d="M302 66L316 66"/><path class="r arr" d="M302 66L288 66"/><path class="r" d="M20 190L232 190"/><path class="r" d="M232 190L566 190"/><path class="fb" style="fill-opacity:0.17" d="M227.5 162L236.5 162L236.5 218L227.5 218Z"/><path class="i" d="M227.5 162L236.5 162L236.5 218L227.5 218Z"/><rect class="fb" style="fill-opacity:0.17" x="347" y="165" width="50" height="50"/><rect class="i" x="347" y="165" width="50" height="50"/><path class="i" d="M347 215L397 165"/><path class="r dash arr" d="M372 190L372 136"/><path class="fi2" style="fill-opacity:0.17" d="M566 174V206H576A16 16 0 0 0 576 174Z"/><path class="i" d="M566 174V206H576A16 16 0 0 0 576 174Z"/><circle class="fp" cx="110" cy="190" r="17"/><circle class="i2" cx="110" cy="190" r="17"/><path class="r arr" d="M110 190L104.6 177.1"/><path class="r arr" d="M110 190L115.4 202.9"/><circle class="fp" cx="302" cy="190" r="17"/><circle class="i2" cx="302" cy="190" r="17"/><path class="r arr" d="M302 190L316 190"/><path class="r arr" d="M302 190L288 190"/></g>
+<text class="t c" x="232" y="114">lamina a h</text><text class="t" x="384" y="28">il resto</text><text class="h fg" x="604" y="72">clic: +1</text><text class="m c" x="110" y="104">α</text><text class="m c" x="302" y="104">H</text><text class="t c" x="232" y="238">lamina a h + 45°</text><text class="t" x="384" y="152">il resto</text><text class="h fr" x="604" y="196">clic: −1</text><text class="m c" x="110" y="228">α + 90°</text><text class="m c" x="302" y="228">H</text>
+</svg><figcaption>Lo stesso rivelatore conta i “+1” con la lamina ad $h=\alpha/2$ e i “−1” con la lamina ad $h+45°$. Le due cose si misurano in momenti diversi, su coppie diverse.</figcaption></figure>
+<figure class="fx" data-name="Quanto girare la ghiera">
+<div class="fx-tex">\sy{g}{h}=\sy{z}{\theta_0}+\frac{\sy{a}{\alpha}}{\sy{2}{2}}</div>
+<figcaption>“Parti dallo zero vero e gira della metà dell’angolo che ti interessa.”</figcaption>
+<dl>
+<dt data-k="g">$h$</dt><dd>numero da leggere sulla ghiera</dd>
+<dt data-k="z">$\theta_0$</dt><dd>zero trovato con la calibrazione. Sul foglietto: 36° per A, 22° per B</dd>
+<dt data-k="a">$\alpha$</dt><dd>polarizzazione che deve arrivare al rivelatore. Per la risposta “−1” aggiungi 90°</dd>
+<dt data-k="2">$2$</dt><dd>la lamina gira la polarizzazione del doppio</dd>
+</dl></figure>
+<div class="table"><table>
+<thead><tr><th>Asse</th><th>Polarizzazione, “+1” e “−1”</th><th>Lamina dal suo zero</th><th>Ghiera (zeri 36° e 22°)</th></tr></thead>
+<tbody>
+<tr><td>$a_0$</td><td>0° e 90°</td><td>0° e 45°</td><td>36° e 81°</td></tr>
+<tr><td>$a_1$</td><td>45° e 135°</td><td>22,5° e 67,5°</td><td>58,5° e 103,5°</td></tr>
+<tr><td>$b_0$</td><td>22,5° e 112,5°</td><td>11,25° e 56,25°</td><td>33,25° e 78,25°</td></tr>
+<tr><td>$b_1$</td><td>−22,5° e 67,5°</td><td>−11,25° e 33,75°</td><td>10,75° e 55,75°</td></tr>
+</tbody></table></div>
+<p>Attenzione: questa è la tabella <em>standard</em>, ricostruita dalla teoria. Gli angoli usati davvero quel giorno non sono scritti in modo leggibile in nessuna delle fonti. Negli appunti di Mattia si trovano 22° e −22°, quasi uguali alle polarizzazioni di Bob, e la nota “precision not very important”. Tra poco vedrai perché.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 274" role="img" aria-label="I sedici file disposti in quattro riquadri: ogni riquadro dà una correlazione, le quattro correlazioni danno S">
+<g class="sk"><rect class="fm" style="fill-opacity:0.75" x="198" y="72" width="96" height="40"/><rect class="fr" style="fill-opacity:0.17" x="298" y="72" width="96" height="40"/><rect class="fm" style="fill-opacity:0.75" x="412" y="72" width="96" height="40"/><rect class="fr" style="fill-opacity:0.17" x="512" y="72" width="96" height="40"/><rect class="fr" style="fill-opacity:0.17" x="198" y="116" width="96" height="40"/><rect class="fm" style="fill-opacity:0.75" x="298" y="116" width="96" height="40"/><rect class="fr" style="fill-opacity:0.17" x="412" y="116" width="96" height="40"/><rect class="fm" style="fill-opacity:0.75" x="512" y="116" width="96" height="40"/><rect class="fm" style="fill-opacity:0.75" x="198" y="172" width="96" height="40"/><rect class="fr" style="fill-opacity:0.17" x="298" y="172" width="96" height="40"/><rect class="fm" style="fill-opacity:0.75" x="412" y="172" width="96" height="40"/><rect class="fr" style="fill-opacity:0.17" x="512" y="172" width="96" height="40"/><rect class="fr" style="fill-opacity:0.17" x="198" y="216" width="96" height="40"/><rect class="fm" style="fill-opacity:0.75" x="298" y="216" width="96" height="40"/><rect class="fr" style="fill-opacity:0.17" x="412" y="216" width="96" height="40"/><rect class="fm" style="fill-opacity:0.75" x="512" y="216" width="96" height="40"/><rect class="i" x="196" y="70" width="200" height="88"/><rect class="i" x="410" y="70" width="200" height="88"/><rect class="i" x="196" y="170" width="200" height="88"/><rect class="i" x="410" y="170" width="200" height="88"/><path class="i arr" d="M626 164L676 164"/><rect class="i" x="690" y="112" width="58" height="46"/><rect class="i" x="756" y="112" width="58" height="46"/><rect class="i" x="690" y="166" width="58" height="46"/><rect class="i" x="756" y="166" width="58" height="46"/><path class="i arr" d="M826 164L872 164"/></g>
+<text class="c" x="246" y="98">x0a0y0b0</text><text class="c" x="346" y="98">x0a0y0b1</text><text class="c" x="460" y="98">x0a0y1b0</text><text class="c" x="560" y="98">x0a0y1b1</text><text class="c" x="246" y="142">x0a1y0b0</text><text class="c" x="346" y="142">x0a1y0b1</text><text class="c" x="460" y="142">x0a1y1b0</text><text class="c" x="560" y="142">x0a1y1b1</text><text class="c" x="246" y="198">x1a0y0b0</text><text class="c" x="346" y="198">x1a0y0b1</text><text class="c" x="460" y="198">x1a0y1b0</text><text class="c" x="560" y="198">x1a0y1b1</text><text class="c" x="246" y="242">x1a1y0b0</text><text class="c" x="346" y="242">x1a1y0b1</text><text class="c" x="460" y="242">x1a1y1b0</text><text class="c" x="560" y="242">x1a1y1b1</text><text class="e fb" x="182" y="98"><tspan class="mi">a</tspan>₀, esito +</text><text class="e fb" x="182" y="142"><tspan class="mi">a</tspan>₀, esito −</text><text class="e fb" x="182" y="198"><tspan class="mi">a</tspan>₁, esito +</text><text class="e fb" x="182" y="242"><tspan class="mi">a</tspan>₁, esito −</text><text class="t c" x="246" y="58">esito +</text><text class="t c" x="346" y="58">esito −</text><text class="t c" x="460" y="58">esito +</text><text class="t c" x="560" y="58">esito −</text><text class="c fg" x="296" y="34">Bob su <tspan class="mi">b</tspan>₀</text><text class="c fg" x="510" y="34">Bob su <tspan class="mi">b</tspan>₁</text><text class="m c" x="719" y="142"><tspan class="mi">E</tspan>₀₀</text><text class="m c" x="785" y="142"><tspan class="mi">E</tspan>₀₁</text><text class="m c" x="719" y="196"><tspan class="mi">E</tspan>₁₀</text><text class="m c" x="785" y="196"><tspan class="mi">E</tspan>₁₁</text><text class="m c" x="898" y="172"><tspan class="mi">S</tspan></text><text class="t c" x="755" y="240">uguali meno diversi,</text><text class="t c" x="755" y="258">diviso il totale</text>
+</svg><figcaption>I sedici file. Il nome dice tutto: <code>x0a1y0b1</code> significa Alice sull’asse 0 con esito −1, Bob sull’asse 0 con esito −1 (nei nomi 0 sta per +1 e 1 per −1). In giallo le caselle con esiti uguali, in rosso quelle con esiti diversi.</figcaption></figure>
+<p>I sedici file devono durare lo stesso tempo, altrimenti si confrontano conteggi che non sono confrontabili: se un file è più lungo degli altri si taglia.</p>
+</section>
+
+<section id="coincidenze">
+<h2>Dal clic alla coppia</h2>
+<p>Un file è una lista lunghissima con due colonne: quando, e su quale canale. Il tempo è un numero intero di passi da 81 ps. La riga “123456789 1” (un esempio inventato) dice che il canale 1 è scattato dopo $123\,456\,789\cdot81$ ps, cioè 0,01 secondi. Nessuno ha scritto “questi due clic sono gemelli”: bisogna dedurlo dall’ora.</p>
+<figure class="fig"><svg viewBox="0 0 680 222" role="img" aria-label="Due linee del tempo: un clic di Bob entro la finestra attorno al clic di Alice è una coincidenza, un clic di Alice senza compagno no">
+<g class="sk"><path class="i2 arr" d="M70 72L652 72"/><path class="i2 arr" d="M70 150L652 150"/><rect class="fg" style="fill-opacity:0.2" x="104.9" y="22" width="161.7" height="136"/><path class="b" d="M230 72L230 38"/><path class="g" d="M187.9 150L187.9 116"/><path class="b" d="M580.8 72L580.8 38"/><rect class="fg" style="fill-opacity:0.2" x="455.7" y="22" width="161.7" height="136"/><path class="g" d="M390 150L390 116"/><path class="i2" d="M294 81L302 63"/><path class="i2" d="M302 81L310 63"/><path class="i2" d="M294 159L302 141"/><path class="i2" d="M302 159L310 141"/><path class="i2" d="M422 81L430 63"/><path class="i2" d="M430 81L438 63"/><path class="i2" d="M422 159L430 141"/><path class="i2" d="M430 159L438 141"/></g>
+<text class="e fb h" x="60" y="77">Alice</text><text class="e fg h" x="60" y="155">Bob</text><text class="t" x="238" y="58">clic</text><text class="t c" x="180" y="176">0,8 ns prima</text><text class="c" x="222" y="206">dentro la finestra: coincidenza</text><text class="c" x="520" y="206">finestra vuota: il gemello è perso</text><text class="t c" x="390" y="176">clic isolato</text>
+</svg><figcaption>Due fotoni gemelli arrivano quasi insieme. Per ogni clic di Alice si apre una finestra (in verde) e si guarda se dentro c’è un clic di Bob. Lo zero della finestra va spostato, perché il segnale di Bob arriva prima. I tratti obliqui dicono che lì in mezzo passa molto più tempo di quanto si possa disegnare.</figcaption></figure>
+<p>Quanto spostarla lo dicono i dati. Si calcola il ritardo per tutte le coppie di clic vicini e si fa un istogramma. I clic scollegati si spargono ovunque in modo uniforme, i gemelli si ammucchiano in un <strong>picco</strong>. Nel nostro caso il picco sta a −0,8 ns: è la differenza tra i due percorsi del segnale, e basterebbero 16 cm di fibra in più da un lato per spiegarla. La sua larghezza, circa mezzo nanosecondo, viene soprattutto dall’incertezza con cui i rivelatori segnano l’ora: i due fotoni nascono insieme molto meglio di così.</p>
+<div class="bench" data-w="c22-finestra" id="p-finestra"><h3>Dove mettere la finestra</h3>
+<p>È l’istogramma vero del file x0a0y0b1, riletto dalla figura del report di Mattia. Trascina i due bordi. $S$ e il suo errore sono una stima: suppongono che negli altri quindici file il picco abbia la stessa forma.</p>
+<ol class="try"><li>Parti dalla finestra centrata sullo zero, quella del secondo report: prende 355 coppie su 633.</li>
+<li>Passa a quella centrata sul picco: 598 coppie. L’errore su $S$ scende da 0,025 a 0,019, come nei due report.</li>
+<li>Sposta la finestra lontano dal picco, per esempio tra 2 e 5 ns. Quello che resta è il fondo di clic scollegati.</li></ol></div>
+<p>Anche dentro la finestra buona cade qualche coppia di sconosciuti. Sono le coincidenze <span class="gl" data-g="accidentali">accidentali</span>, e si possono prevedere.</p>
+<figure class="fx" data-name="Coincidenze accidentali">
+<div class="fx-tex">\sy{N}{N_{\rm acc}}=\sy{a}{S_1}\,\sy{b}{S_2}\,\sy{t}{\tau}\,\sy{T}{T}</div>
+<figcaption>“Più clic al secondo, più larga la finestra, più incontri per caso.”</figcaption>
+<dl>
+<dt data-k="N">$N_{\rm acc}$</dt><dd>numero medio di coincidenze dovute al caso</dd>
+<dt data-k="a">$S_1$</dt><dd>clic al secondo sul primo canale, da soli. Qui la lettera $S$ sta per <i>singles</i> e non c’entra con la CHSH</dd>
+<dt data-k="b">$S_2$</dt><dd>clic al secondo sul secondo canale</dd>
+<dt data-k="t">$\tau$</dt><dd>larghezza della <span class="gl" data-g="finestra-coincidenza">finestra di coincidenza</span></dd>
+<dt data-k="T">$T$</dt><dd>durata della misura</dd>
+</dl></figure>
+<div class="example"><span class="lab">Esempio</span>
+<p>Dallo schermo: $S_1=33\,704$ e $S_2=9616$ clic al secondo. Con $\tau=3{,}11$ ns e $T=10$ s (durata dedotta dallo schermo, dove il campo è tagliato) la formula dà circa 10 accidentali per file. L’istogramma dice la stessa cosa per un’altra strada: nei 5 ns più lontani dal picco ci sono 15 coppie, 3 per nanosecondo, quindi 9 in una finestra di 3,11 ns. Su un’impostazione, cioè quattro file, sono circa 37 coppie su 6250: lo 0,6%.</p></div>
+<figure class="fig"><img src="../img/lab1-schermo.jpg" width="1500" height="1031" loading="lazy" alt="Schermo del programma di conteggio: singoli dei due canali, coincidenze 210, andamento a gradini e istogramma dei ritardi"><figcaption>Il programma di conteggio il 26 maggio. A sinistra i clic dei due canali in 5 secondi e le coincidenze del momento, 210. I gradini del grafico, tra poche centinaia e circa 1500, vengono dalle lamine girate da una posizione all’altra.</figcaption></figure>
+</section>
+
+<section id="errore">
+<h2>Di quanto ci si può sbagliare</h2>
+<p>Ripeti lo stesso conteggio e non trovi mai lo stesso numero, anche con un apparato perfetto. Le coppie nascono a caso. Se in media ne arrivano $N$, la dispersione tipica è $\sqrt N$: è la statistica di <span class="gl" data-g="poisson">Poisson</span>. Con 100 coppie oscilli di 10, il 10%. Con 10 000 oscilli di 100, l’1%.</p>
+<p>Questa incertezza passa da $N$ a $E$ e da $E$ a $S$. La regola si chiama <span class="gl" data-g="propagazione-errori">propagazione degli errori</span>: ogni dato pesa per quanto il risultato si sposta quando quel dato si sposta.</p>
+<figure class="fx" data-name="Errore su una correlazione">
+<div class="fx-tex">\sy{s}{\sigma_E}=\sqrt{\frac{\sy{v}{1-E^2}}{\sy{N}{N}}}</div>
+<figcaption>“Più coppie, meno errore. E una correlazione quasi perfetta è più facile da misurare.”</figcaption>
+<dl>
+<dt data-k="s">$\sigma_E$</dt><dd>incertezza statistica (una deviazione standard) sulla correlazione</dd>
+<dt data-k="v">$1-E^2$</dt><dd><span class="gl" data-g="varianza">varianza</span> di una singola risposta $\pm1$ che ha media $E$. Se $E=\pm1$ è zero: esce sempre lo stesso valore</dd>
+<dt data-k="N">$N$</dt><dd>coppie contate per quell’impostazione, sommando i suoi quattro file</dd>
+</dl></figure>
+<details class="proof"><summary>Dimostrazione: dai conteggi a σ di E</summary>
+<p><strong>L’idea.</strong> Si vede quanto cambia $E$ se cambia di uno il numero di coppie uguali o di coppie diverse, e si combinano le due incertezze come i cateti di un triangolo rettangolo.</p>
+<ol class="steps">
+<li>$$E=\frac{N_s-N_d}{N_s+N_d}$$ dove $N_s=N_{++}+N_{--}$ conta gli esiti uguali (<i>same</i>) e $N_d=N_{+-}+N_{-+}$ i diversi (<i>different</i>). Sia $N=N_s+N_d$.</li>
+<li>$$\frac{\partial E}{\partial N_s}=\frac{(N_s+N_d)-(N_s-N_d)}{N^2}=\frac{2N_d}{N^2},\qquad\frac{\partial E}{\partial N_d}=-\frac{2N_s}{N^2}$$ derivando un quoziente.</li>
+<li>$$\sigma_E^2=\Bigl(\frac{2N_d}{N^2}\Bigr)^2N_s+\Bigl(\frac{2N_s}{N^2}\Bigr)^2N_d$$ perché i due conteggi sono indipendenti e per Poisson $\sigma^2_{N_s}=N_s$, $\sigma^2_{N_d}=N_d$.</li>
+<li>$$\sigma_E^2=\frac{4N_sN_d\,(N_d+N_s)}{N^4}=\frac{4N_sN_d}{N^3}$$ raccogliendo $4N_sN_d$.</li>
+<li>$$4N_sN_d=(N_s+N_d)^2-(N_s-N_d)^2=N^2(1-E^2)\ \Rightarrow\ \sigma_E^2=\frac{1-E^2}N$$ per la differenza di quadrati.</li>
+</ol>
+<p>Con $N_s=4929$ e $N_d=1179$: $E=\frac{3750}{6108}=0{,}614$ e $\sigma_E=\sqrt{\frac{1-0{,}377}{6108}}=0{,}0101$. È la prima correlazione del report di Mattia.</p></details>
+<figure class="fx" data-name="Errore su S">
+<div class="fx-tex">\sy{s}{\sigma_S}=\sqrt{\sy{a}{\sigma_{00}^2}+\sy{b}{\sigma_{01}^2}+\sy{c}{\sigma_{10}^2}\,\sy{p}{+}\,\sy{d}{\sigma_{11}^2}}</div>
+<figcaption>“Gli errori indipendenti si sommano al quadrato, e il segno meno di $S$ non li sottrae.”</figcaption>
+<dl>
+<dt data-k="s">$\sigma_S$</dt><dd>incertezza statistica su $S$</dd>
+<dt data-k="a">$\sigma_{00}^2$</dt><dd>quadrato dell’errore su $E_{00}$, dalla formula precedente</dd>
+<dt data-k="b">$\sigma_{01}^2$</dt><dd>lo stesso per $E_{01}$</dd>
+<dt data-k="c">$\sigma_{10}^2$</dt><dd>lo stesso per $E_{10}$</dd>
+<dt data-k="p">$+$</dt><dd>anche davanti all’ultimo termine: il $-1$ che moltiplica $E_{11}$, al quadrato, diventa $+1$</dd>
+<dt data-k="d">$\sigma_{11}^2$</dt><dd>lo stesso per $E_{11}$</dd>
+</dl></figure>
+<p>Tutti questi errori scendono come $1/\sqrt N$. Per dimezzare $\sigma_S$ servono quattro volte le coppie, per dividerlo per dieci ne servono cento volte tante. Per stare cinque sigma sopra 2, con questa sorgente, bastano circa 200 coppie per impostazione: meno di un secondo per file.</p>
+<div class="bench" data-w="c22-esperimento" id="p-esperimento"><h3>L’esperimento virtuale</h3>
+<p>Trascina i quattro assi, poi misura. Ogni conteggio è estratto da una distribuzione di Poisson con la media prevista dalla meccanica quantistica. Il ritmo è quello vero: circa 625 coppie rivelate al secondo per impostazione, sommando i quattro esiti. Nel grafico in basso le linee tratteggiate sono l’errore previsto, la fascia gialla quello calcolato dai conteggi.</p>
+<ol class="try"><li>Con gli angoli di Bell premi “Misura 0,1 s per file”. $S$ esce attorno a 2,5, con un errore di circa 0,20: sei a due o tre sigma da 2, troppo poco.</li>
+<li>Premi due volte “10 s per file”. L’errore scende a circa 0,014, e la fascia gialla si stringe insieme alle linee tratteggiate.</li>
+<li>Porta $b_1$ a 22,5°, sopra $b_0$. La previsione scende a 1,27: se Bob ha un asse solo non c’è violazione, e contare di più non aiuta.</li>
+<li>Torna agli angoli di Bell e gira $b_0$ di 5°: $S$ perde solo due centesimi. Vicino al massimo la precisione degli angoli conta poco, come diceva la nota presa in aula.</li></ol></div>
+<h3>Gli errori che non scendono</h3>
+<p>Contare di più non corregge uno zero sbagliato. Un <span class="gl" data-g="errore-sistematico">errore sistematico</span> si ripete uguale in ogni file e resta lì anche con infinite coppie. In questo esperimento i principali sono due: lo zero delle lamine e la sorgente che cambia intensità mentre i sedici file vengono presi uno dopo l’altro.</p>
+<details class="proof"><summary>Approfondimento: quanto pesa una sorgente che cala</summary>
+<p><strong>L’idea.</strong> Se la sorgente si indebolisce di una frazione $\varepsilon$ tra i file con esiti uguali e quelli con esiti diversi, $N_d$ risulta più piccolo del dovuto e $E$ più grande.</p>
+<ol class="steps">
+<li>$$N_d\to N_d(1-\varepsilon)$$ è l’effetto del calo.</li>
+<li>$$\delta E=\frac{\partial E}{\partial N_d}\,(-\varepsilon N_d)=\frac{2N_sN_d}{N^2}\,\varepsilon$$ con la derivata trovata sopra.</li>
+<li>$$\delta E=\frac{1-E^2}2\,\varepsilon$$ perché $4N_sN_d=N^2(1-E^2)$.</li>
+</ol>
+<p>Un calo del 5% con $E=0{,}68$ sposta $E$ di $0{,}013$: più dell’errore statistico, che è 0,009. I report non riportano un controllo della stabilità, quindi l’errore di $S$ che leggi è solo quello statistico.</p></details>
+</section>
+
+<section id="risultati">
+<h2>I risultati: due analisi a confronto</h2>
+<p>Nella cartella del corso ci sono due report, quello di Mattia e un secondo. I sedici file grezzi invece non ci sono. Le correlazioni e i loro errori qui sotto vengono quindi dai report, e non è stato possibile rifare i conteggi da zero. Si è potuta rifare l’aritmetica, che torna.</p>
+<div class="table"><table>
+<thead><tr><th></th><th>Coppie perfette</th><th>Report di Mattia</th><th>Secondo report</th></tr></thead>
+<tbody>
+<tr><td>$E_{00}$</td><td>0,707</td><td>0,6140 ± 0,0101</td><td>0,6197 ± 0,0131</td></tr>
+<tr><td>$E_{01}$</td><td>0,707</td><td>0,7994 ± 0,0076</td><td>0,7972 ± 0,0100</td></tr>
+<tr><td>$E_{10}$</td><td>0,707</td><td>0,6835 ± 0,0092</td><td>0,6734 ± 0,0120</td></tr>
+<tr><td>$E_{11}$</td><td>−0,707</td><td>−0,4479 ± 0,0112</td><td>−0,4300 ± 0,0147</td></tr>
+<tr><td>$S$</td><td>2,828</td><td><strong>2,545 ± 0,019</strong></td><td><strong>2,520 ± 0,025</strong></td></tr>
+<tr><td>Distanza da 2</td><td></td><td>28,3 σ</td><td>20,7 σ</td></tr>
+<tr><td>Finestra</td><td></td><td>da −2,4 a 0,7 ns</td><td>da −0,81 a 0,81 ns</td></tr>
+</tbody></table></div>
+<div class="example"><span class="lab">Esempio</span>
+<p>Con i numeri di Mattia: $S=0{,}6140+0{,}7994+0{,}6835-(-0{,}4479)=2{,}5448$. L’errore è $\sqrt{0{,}0101^2+0{,}0076^2+0{,}0092^2+0{,}0112^2}=0{,}0192$. La distanza dal limite, in unità di errore, è $\frac{0{,}5448}{0{,}0192}\approx28$. (Il report scrive 2,5447 perché somma valori non arrotondati.)</p></div>
+<figure class="fig"><svg viewBox="0 0 680 190" role="img" aria-label="Asse dei valori di S con il limite 2, i due risultati con il loro errore e il massimo quantistico">
+<g class="sk"><path class="i" d="M20 150L664 150"/><path class="i2" d="M80 150L80 157"/><path class="i2" d="M200 150L200 157"/><path class="i2" d="M320 150L320 157"/><path class="i2" d="M440 150L440 157"/><path class="i2" d="M560 150L560 157"/><rect class="fr" style="fill-opacity:0.17" x="20" y="30" width="60" height="120"/><path class="r" d="M80 24L80 150"/><path class="i2 dash" d="M577.1 24L577.1 150"/><path class="b" d="M395.3 78L418.3 78"/><path class="b" d="M395.3 73L395.3 83"/><path class="b" d="M418.3 73L418.3 83"/><circle class="fi" cx="406.8" cy="78" r="4.5"/><path class="g" d="M377.1 112L407.2 112"/><path class="g" d="M377.1 107L377.1 117"/><path class="g" d="M407.2 107L407.2 117"/><circle class="fi" cx="392.2" cy="112" r="4.5"/><circle class="i2" cx="422" cy="136" r="4"/></g>
+<text class="t c" x="80" y="175">2,0</text><text class="t c" x="200" y="175">2,2</text><text class="t c" x="320" y="175">2,4</text><text class="t c" x="440" y="175">2,6</text><text class="t c" x="560" y="175">2,8</text><text class="fr" x="88" y="40">2: limite delle teorie locali</text><text class="m e" x="569.1" y="40">2√2</text><text class="e fb" x="385.3" y="83">report di Mattia: 2,545 ± 0,019</text><text class="e fg" x="367.1" y="117">secondo report: 2,520 ± 0,025</text><text class="t" x="432" y="141">2,57 negli appunti</text>
+</svg><figcaption>I due risultati e il limite. Le barrette sono una deviazione standard. Negli appunti di Mattia presi in laboratorio c’è 2,57.</figcaption></figure>
+<p>I due valori non sono due conferme indipendenti. Dagli errori pubblicati si ricava quante coppie ha contato ciascuno, con $N=(1-E^2)/\sigma_E^2$: circa 6250 per impostazione nel primo, 3700 nel secondo. Il rapporto è 0,59, lo stesso che esce applicando le due finestre all’istogramma: $355/598=0{,}59$. Quasi certamente sono due analisi degli stessi sedici file, e la seconda ha tagliato via il 40% delle coppie mettendo la finestra sullo zero invece che sul picco. Il risultato cambia poco, perché il taglio colpisce tutti gli esiti allo stesso modo. L’errore invece cresce di $1/\sqrt{0{,}59}=1{,}3$ volte.</p>
+<div class="bench" data-w="c22-calcola" id="p-calcola"><h3>La somma, termine per termine</h3>
+<p>A sinistra i quattro termini si accumulano fino a $S$. Tocca un termine per dare a lui il segno meno. A destra vedi dove cadrebbe $S$ ripetendo l’esperimento.</p>
+<ol class="try"><li>Passa da un report all’altro: cambiano di poco le barre, e la campana a destra si allarga.</li>
+<li>Rifai i conteggi 4000 volte. La dispersione simulata è 0,019, uguale a quella della formula, e nessuna prova scende sotto 2.</li>
+<li>Metti il segno meno davanti a $E_{00}$: viene 0,42. Il limite vale per tutte e quattro le scelte del segno, ma questi assi ne violano una sola.</li></ol></div>
+<p>Che cosa vuol dire 28 sigma? Che se il valore vero fosse 2, una fluttuazione statistica così grande non capiterebbe mai, neanche ripetendo l’esperimento per tutta l’età dell’universo. Vuol dire solo questo. Gli errori sistematici e le <em>ipotesi</em> dell’esperimento restano fuori dal conto.</p>
+<p>Come termine di paragone, un esperimento didattico molto simile, con diodo laser viola e due cristalli, pubblicato da Dehlinger e Mitchell nel 2002, trovò $S=2{,}307\pm0{,}035$.</p>
+</section>
+
+<section id="perche-non-283">
+<h2>Perché 2,54 e non 2,83</h2>
+<p>Il massimo teorico vale per coppie perfette, assi perfetti e nessun clic estraneo. Il modo più semplice di riassumere le imperfezioni è un numero solo, la visibilità $V$: una frazione $V$ delle coppie si comporta come $|\Phi^+\rangle$, il resto dà risposte a caso.</p>
+<figure class="fx" data-name="S e visibilità">
+<div class="fx-tex">\sy{S}{S}=\sy{q}{2\sqrt2}\;\sy{V}{V}</div>
+<figcaption>“La violazione si riduce in proporzione alla qualità delle coppie.”</figcaption>
+<dl>
+<dt data-k="S">$S$</dt><dd>parametro CHSH con gli angoli migliori</dd>
+<dt data-k="q">$2\sqrt2$</dt><dd>il valore di coppie perfette, circa 2,83</dd>
+<dt data-k="V">$V$</dt><dd>visibilità, tra 0 e 1. Per superare 2 serve $V\gt1/\sqrt2\approx0{,}71$</dd>
+</dl></figure>
+<details class="proof"><summary>Dimostrazione: S = 2√2 V</summary>
+<p><strong>L’idea.</strong> Le coppie che rispondono a caso hanno correlazione zero con qualunque asse, quindi abbassano tutte le $E$ dello stesso fattore.</p>
+<ol class="steps">
+<li>$$\hat\rho=V\,\ketbra{\Phi^+}{\Phi^+}+(1-V)\,\frac{\id}4$$ è lo stato misto: con peso $1-V$ i quattro esiti sono equiprobabili. (È uno <span class="gl" data-g="werner">stato di Werner</span>; nel capitolo 8 il peso del rumore si chiama $p=1-V$.)</li>
+<li>$$E(\alpha,\beta)=V\cos2(\alpha-\beta)+(1-V)\cdot0$$ perché la media si calcola pezzo per pezzo, e quattro esiti equiprobabili danno prodotto medio nullo.</li>
+<li>$$S=V\Bigl(\tfrac1{\sqrt2}+\tfrac1{\sqrt2}+\tfrac1{\sqrt2}+\tfrac1{\sqrt2}\Bigr)=2\sqrt2\,V$$ mettendo gli angoli di Bell.</li>
+</ol>
+<p>Dal report di Mattia $V=\frac{2{,}545}{2{,}828}=0{,}90$, dal secondo $0{,}89$. Negli appunti di Mattia, accanto a 2,57, c’è “visibility 90%”.</p></details>
+<div class="bench" data-w="c22-visibilita" id="p-visibilita"><h3>Quanta visibilità serve</h3>
+<p>A sinistra le coincidenze quando Alice sta ferma a 0° e Bob gira il polarizzatore. A destra $S$. Il secondo comando cambia il numero di coppie, e quindi l’errore.</p>
+<ol class="try"><li>Con $V=0{,}9$ il minimo delle coincidenze non tocca zero. La visibilità è (massimo − minimo) diviso (massimo + minimo).</li>
+<li>Scendi a 0,70. La violazione sparisce, eppure le frange si vedono ancora benissimo: frange nette non bastano a violare Bell.</li>
+<li>Metti $V=0{,}75$ e guarda quante coppie servono per arrivare a 5 sigma: circa 4900 per impostazione, contro le 200 di prima.</li></ol></div>
+<h3>Dove si perde il 10%</h3>
+<p>Un numero solo riassume, ma non spiega. I quattro valori misurati raccontano di più: se tutto il difetto fosse rumore uniforme, le quattro correlazioni sarebbero uguali in valore assoluto. Invece vanno da 0,45 a 0,80.</p>
+<figure class="fig"><svg viewBox="0 0 680 214" role="img" aria-label="Da 2,83 a 2,58 per la correlazione più debole nella base diagonale, poi a 2,54 per gli assi fuori posto">
+<g class="sk"><path class="r" d="M91 14L91 192"/><rect class="fp" x="91" y="22" width="513.4" height="28"/><rect class="i" x="91" y="22" width="513.4" height="28"/><path class="i2 dash" d="M451.2 50L451.2 78"/><rect class="fp" x="91" y="78" width="360.2" height="28"/><rect class="b" x="91" y="78" width="360.2" height="28"/><path class="i2 dash" d="M428.9 106L428.9 134"/><rect class="fp" x="91" y="134" width="337.9" height="28"/><rect class="g" x="91" y="134" width="337.9" height="28"/></g>
+<text class="fr" x="98" y="206">2</text><text x="103" y="41.5">coppie perfette, assi perfetti</text><text class="h" x="612.4" y="42">2,83</text><text x="103" y="97.5">correlazione più debole in diagonale</text><text class="h" x="459.2" y="98">2,58</text><text x="103" y="153.5">assi di Alice fuori di circa 2° di ghiera</text><text class="h" x="436.9" y="154">2,54</text>
+</svg><figcaption>Una lettura possibile dei dati di Mattia. È un’interpretazione costruita per questo capitolo: ha tanti parametri quanti sono i dati, quindi li descrive ma non li dimostra.</figcaption></figure>
+<ul>
+<li><strong>Coincidenze accidentali.</strong> Sono lo 0,6%. Toglierle porterebbe $S$ da 2,545 a circa 2,56. Contano poco.</li>
+<li><strong>Coppie non perfette.</strong> La correlazione è quasi totale sull’asse $H/V$ e più debole sulla diagonale. È quello che succede quando il cristallo di nascita resta in parte riconoscibile (<a href="04-stati-misti.html#coerenze">capitolo 4</a>). Costa la fetta più grande.</li>
+<li><strong>Angoli.</strong> I dati si spiegano meglio supponendo che gli assi di Alice fossero spostati di circa 2,4° di ghiera. Costa poco più dell’1%.</li>
+</ul>
+<details class="proof"><summary>Approfondimento: leggere lo stato nei quattro numeri</summary>
+<p><strong>L’idea.</strong> Gli assi di Bob sono perpendicolari sulla sfera di Bloch. Allora $E_{00}$ ed $E_{01}$ sono le due componenti di una stessa freccia, quella che Alice “accende” dal lato di Bob misurando $a_0$. Lo stesso per $E_{10}$ ed $E_{11}$ con $a_1$.</p>
+<ol class="steps">
+<li>$$\abs{\vec u_0}=\sqrt{E_{00}^2+E_{01}^2}=\sqrt{0{,}614^2+0{,}799^2}=1{,}008\pm0{,}009$$ per Pitagora. Con coppie perfette sarebbe 1: sull’asse $H/V$ non si perde quasi niente.</li>
+<li>$$\abs{\vec u_1}=\sqrt{E_{10}^2+E_{11}^2}=\sqrt{0{,}684^2+0{,}448^2}=0{,}817\pm0{,}010$$ sull’asse diagonale manca quasi il 20%.</li>
+<li>$$\arctan\frac{E_{01}}{E_{00}}=52{,}5°,\qquad\arctan\frac{\abs{E_{11}}}{E_{10}}=33{,}2°$$ dovrebbero essere entrambi 45°. Gli scarti, 7,5° e 11,8°, corrispondono a rotazioni nello stesso verso: come se lo zero di Alice fosse fuori di circa 9,7° sulla sfera, cioè $9{,}7/4\approx2{,}4°$ di ghiera.</li>
+<li>$$S_{\rm assi\ giusti}=\sqrt2\,\bigl(\abs{\vec u_0}+\abs{\vec u_1}\bigr)=\sqrt2\cdot1{,}825=2{,}581$$ perché con le frecce a 45° dagli assi di Bob ogni componente vale $\abs{\vec u}/\sqrt2$.</li>
+</ol>
+<p>Dal 2,83 ideale si scende a 2,58 per lo stato e a 2,54 per gli angoli. La tomografia fatta due giorni dopo (<a href="23-lab-tomografia.html#inversione">capitolo 23</a>) trova un’asimmetria dello stesso segno: correlazione 0,94 sull’asse $H/V$ e 0,85 su quello diagonale. Nel frattempo però il banco era stato ritoccato, quindi è un indizio e non una prova.</p></details>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Perché angoli sbagliati di poco costano così poco? $S$ è al massimo, e in cima a una collina il terreno è piatto. Se Bob sbaglia di 2,5° sulla ghiera, sulla sfera sono 10° e $S$ si moltiplica per $\cos10°=0{,}985$. Il prezzo cresce con il quadrato dell’errore: 5° di ghiera costano già il 6%.</p></div>
+</section>
+
+<section id="che-cosa-dimostra">
+<h2>Che cosa dimostra, e che cosa no</h2>
+<p>Se le risposte fossero scritte in anticipo nei fotoni e ciascun lato ignorasse la scelta dell’altro, $S$ sarebbe al massimo 2. È uscita 2,54, con un errore quasi trenta volte più piccolo del distacco. Quindi, <em>date alcune ipotesi sull’apparato</em>, <mark>nessuna lista di risposte già scritte e locali spiega questi conteggi</mark>. Ne segue anche che le coppie erano entangled, perché uno stato separabile non supera mai 2.</p>
+<p>Le ipotesi sono la parte interessante. Un esperimento didattico ne fa almeno tre, e ciascuna è una <span class="gl" data-g="loophole">scappatoia</span> (<i>loophole</i>).</p>
+<figure class="fig"><svg viewBox="0 0 680 152" role="img" aria-label="Scala logaritmica dei tempi: la luce attraversa il banco in circa tre nanosecondi, la lamina si gira in secondi">
+<g class="sk"><path class="i arr" d="M30 112L654 112"/><path class="i2" d="M50 112L50 120"/><path class="i2" d="M221 112L221 120"/><path class="i2" d="M392 112L392 120"/><path class="i2" d="M563 112L563 120"/><path class="r" d="M79.6 112L79.6 78"/><circle class="r" cx="79.6" cy="78" r="4"/><path class="b" d="M602.9 112L602.9 78"/><circle class="b" cx="602.9" cy="78" r="4"/><path class="i2 arr" d="M89.6 98L592.9 98"/></g>
+<text class="t c" x="50" y="140">1 ns</text><text class="t c" x="221" y="140">1 µs</text><text class="t c" x="392" y="140">1 ms</text><text class="t c" x="563" y="140">1 s</text><text class="fr" x="69.6" y="48">la luce attraversa</text><text class="fr" x="69.6" y="68">un metro di banco</text><text class="e fb" x="632.9" y="48">si gira la lamina a mano,</text><text class="e fb" x="632.9" y="68">poi si conta</text><text class="t c" x="341.2" y="90">più di un miliardo di volte</text>
+</svg><figcaption>La scappatoia della località in un disegno. Quando arriva il fotone, le lamine sono ferme da secondi: un segnale ordinario avrebbe avuto tutto il tempo di avvisare l’altro lato.</figcaption></figure>
+<ul>
+<li><strong>Località.</strong> I due analizzatori stanno sullo stesso tavolo e le lamine si girano a mano, molto prima della misura. Nessuna legge della relatività impedisce che un lato “sappia” com’è regolato l’altro.</li>
+<li><strong>Rivelazione.</strong> Su ogni lato si rivela qualche fotone su cento, quindi una coppia si vede intera solo poche volte su diecimila. Si assume che le coppie viste rappresentino anche quelle perse (<span class="gl" data-g="fair-sampling">campionamento equo</span>, <i>fair sampling</i>).</li>
+<li><strong>Sequenza fissa.</strong> Gli assi non sono scelti a caso coppia per coppia: i sedici file si prendono uno dopo l’altro. Si assume che la sorgente resti uguale a sé stessa per tutto il tempo.</li>
+</ul>
+<p>Per la seconda si può dire quanto manca. Se ogni volta che un rivelatore non scatta si registra comunque $+1$, il campionamento equo non serve più, ma i rivelatori devono essere ottimi.</p>
+<figure class="fx" data-name="Soglia di efficienza per la CHSH">
+<div class="fx-tex">\sy{e}{\eta}\gt\frac{2}{\sy{r}{1+\sqrt2}}\approx\sy{n}{0{,}83}</div>
+<figcaption>“Senza ipotesi sulle coppie perse, bisogna vederne almeno cinque su sei da ogni lato.”</figcaption>
+<dl>
+<dt data-k="e">$\eta$</dt><dd>efficienza totale di un lato: probabilità che un fotone nato nella sorgente faccia scattare il suo rivelatore</dd>
+<dt data-k="r">$1+\sqrt2$</dt><dd>viene dal valore quantistico $2\sqrt2$: più grande è la violazione possibile, più perdite si tollerano</dd>
+<dt data-k="n">$0{,}83$</dt><dd>soglia per coppie perfette. Nel nostro banco l’efficienza è dell’ordine di qualche percento</dd>
+</dl></figure>
+<details class="proof"><summary>Dimostrazione: perché serve l’83%</summary>
+<p><strong>L’idea.</strong> Si decide in anticipo che un rivelatore muto vale $+1$. Così ogni coppia prodotta dà due risposte e non se ne scarta nessuna. Poi si calcola $S$.</p>
+<ol class="steps">
+<li>$$\eta^2:\quad S=2\sqrt2$$ è il contributo quando scattano entrambi, con probabilità $\eta^2$: correlazioni quantistiche.</li>
+<li>$$2\eta(1-\eta):\quad S=0$$ quando scatta un lato solo. Il prodotto è la risposta di quel lato per $+1$, e in $|\Phi^+\rangle$ un fotone da solo dà $+1$ e $-1$ con uguale probabilità: media zero.</li>
+<li>$$(1-\eta)^2:\quad S=1+1+1-1=2$$ quando non scatta nessuno. Tutti i prodotti valgono $+1$.</li>
+<li>$$\eta^2\,2\sqrt2+2(1-\eta)^2\gt2$$ è la richiesta di violare il limite, sommando i tre casi con i loro pesi.</li>
+<li>$$\eta\,(2\sqrt2+2)\gt4\ \Rightarrow\ \eta\gt\frac{2}{1+\sqrt2}=0{,}828$$ svolgendo il quadrato, semplificando il 2 e dividendo per $\eta$.</li>
+</ol>
+<p>Con $\eta=0{,}9$ si ottiene $S=2{,}31$, con $\eta=0{,}8$ solo $1{,}89$. È il risultato di Garg e Mermin del 1987. Coppie non massimamente entangled abbassano la soglia, ed è la strada seguita dagli esperimenti con fotoni del 2015.</p></details>
+<p>Queste scappatoie sono state chiuse tutte insieme nel 2015, a Delft, a Vienna e al NIST (<a href="07-bell.html#esperimenti">capitolo 7</a>). Il laboratorio di Padova non aveva quello scopo: mostra come si arriva al numero.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>In entrambi i report l’esperimento esclude le <span class="gl" data-g="variabili-nascoste">variabili nascoste</span> locali (“ruling out”), senza condizioni. La formulazione corretta è più prudente: le esclude <em>se</em> si accettano località, campionamento equo e stabilità della sorgente.</p></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Alice gira la lamina e Bob se ne accorge all’istante.</span> I clic di Bob, da soli, restano a caso e con la stessa frequenza qualunque cosa faccia Alice. La correlazione compare solo quando i due elenchi si mettono fianco a fianco (<a href="06-entanglement.html#segnale">capitolo 6</a>).</p></div>
+</section>
+
+<section id="esame">
+<h2>Domande d’esame</h2>
+<p>Prova a rispondere ad alta voce prima di aprire.</p>
+<details class="proof"><summary>Descrivi l’apparato in due minuti</summary>
+<p>Un laser a 405 nm, con polarizzazione regolata a 45° da una lamina λ/2, colpisce due cristalli di BBO sottili con gli assi a 90°. Uno produce coppie $|HH\rangle$, l’altro $|VV\rangle$, a 810 nm. I compensatori rendono indistinguibili le due origini e lo stato è $|\Phi^+\rangle$. Su ogni braccio una lamina λ/2 sceglie l’asse, un PBS lascia passare $H$, un filtro ferma la luce estranea, una fibra porta il fotone a un rivelatore. Un marcatore temporale registra istante e canale di ogni clic.</p></details>
+<details class="proof"><summary>Perché sedici misure e non quattro?</summary>
+<p>Le impostazioni sono quattro, due assi per Alice e due per Bob. Ma si usa una sola uscita per cubo, quindi ogni acquisizione vede un solo esito. Per avere $N_{++}$, $N_{+-}$, $N_{-+}$ e $N_{--}$ bisogna girare le lamine di 45° e ripetere. Con due rivelatori per lato basterebbero quattro acquisizioni.</p></details>
+<details class="proof"><summary>Come si calibra una lamina?</summary>
+<p>Si prepara una polarizzazione nota, $|HH\rangle$, accendendo un solo cristallo. Si gira la lamina a passi di 15° e si contano le coincidenze. Il modello è $A\cos^2[2(\theta-\theta_0)]+C$, con periodo 90°. Il fit dà $\theta_0=23{,}79°\pm0{,}10°$. Il fattore 2 c’è perché la lamina gira la polarizzazione del doppio del proprio angolo.</p></details>
+<details class="proof"><summary>Che cosa succede se la lamina è fuori di 5°?</summary>
+<p>La polarizzazione è fuori di 10° e il vettore di Bloch di 20°. Se l’errore è uguale su tutti gli assi di uno stesso lato, $S$ si moltiplica per $\cos20°=0{,}94$: da 2,83 a 2,66. Con visibilità 0,9 si passa da 2,55 a 2,39, ancora sopra 2.</p></details>
+<details class="proof"><summary>Perché la finestra di coincidenza non è centrata sullo zero?</summary>
+<p>Perché i due segnali percorrono fibre e cavi di lunghezza diversa. Il picco dell’istogramma dei ritardi sta a −0,8 ns. Una finestra sullo zero taglia parte del picco: perde coppie e aumenta l’errore, di solito senza spostare molto $S$.</p></details>
+<details class="proof"><summary>Ricava l’errore su S</summary>
+<p>Ogni conteggio ha $\sigma=\sqrt N$. Propagando su $E=(N_s-N_d)/N$ si ottiene $\sigma_E^2=4N_sN_d/N^3=(1-E^2)/N$. Le quattro correlazioni vengono da file diversi, quindi sono indipendenti e $\sigma_S^2$ è la somma delle quattro $\sigma_E^2$. Il segno meno non conta, perché entra al quadrato.</p></details>
+<details class="proof"><summary>Il tuo esperimento chiude le scappatoie?</summary>
+<p>No. I due lati sono vicini e gli assi sono fissati molto prima della misura (località). Si rivela qualche fotone su cento e servirebbe più dell’83% (rivelazione). Le impostazioni non sono scelte a caso coppia per coppia. Il risultato esclude le teorie locali solo assumendo che nulla di tutto questo inganni.</p></details>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li>Lamina più cubo più rivelatore fanno una domanda di polarizzazione. La ghiera gira di $h$, la polarizzazione di $2h$, il vettore di Bloch di $4h$.</li>
+<li>La calibrazione trova lo zero vero: $\theta_0=23{,}79°\pm0{,}10°$ con il modello $A\cos^2[2(\theta-\theta_0)]+C$.</li>
+<li>Una base sola non distingue l’entanglement da una scatola di buste. Ne servono almeno due.</li>
+<li>Un solo rivelatore per lato: quattro impostazioni per quattro esiti fanno sedici file.</li>
+<li>Le coppie si riconoscono dal ritardo. La finestra va sul picco dell’istogramma, a −0,8 ns.</li>
+<li>$\sigma_E=\sqrt{(1-E^2)/N}$, e $\sigma_S$ somma i quattro in quadratura.</li>
+<li>$S=2{,}545\pm0{,}019$ e $2{,}520\pm0{,}025$, due analisi quasi certamente degli stessi dati. Visibilità circa 0,90, sopra la soglia 0,71.</li>
+<li>Le scappatoie di località e rivelazione restano aperte.</li>
+</ul>
+<div class="quiz"><p class="q">La ghiera passa da 0° a 22,5° dal suo zero. Che cosa succede a un fotone $H$?</p>
+<ul>
+<li>Diventa polarizzato a 22,5°<span class="why">La lamina riflette la polarizzazione rispetto al suo asse: l’angolo raddoppia.</span></li>
+<li data-ok>Diventa $D$, polarizzato a 45°<span class="why">$2\cdot22{,}5°=45°$. Sulla sfera di Bloch il vettore gira di 90°.</span></li>
+<li>Diventa $V$<span class="why">Per arrivare a $V$, cioè a 90°, la ghiera deve girare di 45°.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">In $H/V$ misuri $HH$ e $VV$ alti, $HV$ e $VH$ quasi nulli. Che cosa puoi concludere?</p>
+<ul>
+<li>Lo stato è entangled<span class="why">Lo stesso risultato viene da una miscela di $HH$ e $VV$, che non lo è.</span></li>
+<li>Lo stato è $|\Phi^+\rangle$ e non $|\Phi^-\rangle$<span class="why">In questa base i due stati danno le stesse probabilità. La differenza si vede in diagonale, dove $|\Phi^-\rangle$ dà risposte opposte.</span></li>
+<li data-ok>I due fotoni sono correlati, ma serve un’altra base<span class="why">In $D/A$ la miscela dà 25% per ogni esito, $|\Phi^+\rangle$ solo risposte uguali.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Il secondo report usa una finestra centrata sullo zero. Qual è l’effetto principale?</p>
+<ul>
+<li>$S$ esce molto sbagliata<span class="why">Il taglio colpisce tutti gli esiti nello stesso modo, e nel rapporto che definisce $E$ si semplifica. Si passa da 2,545 a 2,520.</span></li>
+<li data-ok>Si perde circa il 40% delle coppie e l’errore cresce<span class="why">$\sqrt{598/355}\approx1{,}3$, che è proprio il rapporto tra 0,025 e 0,019.</span></li>
+<li>Entrano molte più accidentali<span class="why">La finestra è più stretta, 1,62 ns contro 3,11: di accidentali ne entrano meno.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Vuoi ridurre $\sigma_S$ da 0,019 a 0,0019. Che cosa fai?</p>
+<ul>
+<li>Misuro dieci volte più a lungo<span class="why">L’errore scende con la radice: si dividerebbe solo per $\sqrt{10}\approx3{,}2$.</span></li>
+<li data-ok>Misuro cento volte più a lungo, e controllo gli errori sistematici<span class="why">$\sqrt{100}=10$. Ma a quel livello lo zero delle lamine e la deriva della sorgente contano più della statistica.</span></li>
+<li>Allargo la finestra di coincidenza<span class="why">Il picco è già tutto dentro: entrerebbero solo accidentali.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Perché l’esperimento non esclude <em>ogni</em> teoria locale?</p>
+<ul>
+<li>Perché 28 sigma sono poche<span class="why">Dal punto di vista statistico sono più che sufficienti. Il problema è altrove.</span></li>
+<li>Perché $S$ non ha raggiunto $2\sqrt2$<span class="why">Per escludere le teorie locali basta superare 2.</span></li>
+<li data-ok>Perché si perde la maggior parte dei fotoni e gli assi sono fissati prima<span class="why">Una teoria locale potrebbe sfruttare le perdite o conoscere gli assi in anticipo. Servono ipotesi aggiuntive, oppure un esperimento senza scappatoie.</span></li>
+</ul></div>
+<p class="sources">Fonti: lezione 22 del 26 maggio 2026; quaderno di Matteo, foto 94 e 95; appunti di Mattia, pagina 17; guida del laboratorio; file “Waveplate_A.xlsx”; i due report; schema e fotografie del banco. I sedici file grezzi non sono nella cartella: $E$ e $\sigma$ vengono dai report, l’istogramma è riletto da una figura. Conteggi per impostazione, accidentali e bilancio di $S$ sono ricavati qui da quei numeri. Articoli: J. F. Clauser, M. A. Horne, A. Shimony e R. A. Holt, Phys. Rev. Lett. 23, 880 (1969); P. G. Kwiat e altri, <i>Ultrabright source of polarization-entangled photons</i>, Phys. Rev. A 60, R773 (1999), per la sorgente a due cristalli; D. Dehlinger e M. W. Mitchell, <i><a href="https://arxiv.org/abs/quant-ph/0205171">Entangled photons, nonlocality, and Bell inequalities in the undergraduate laboratory</a></i>, Am. J. Phys. 70, 903 (2002); A. Garg e N. D. Mermin, <i><a href="https://www.doi.org/10.1103/PhysRevD.35.3831">Detector inefficiencies in the Einstein-Podolsky-Rosen experiment</a></i>, Phys. Rev. D 35, 3831 (1987).</p>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stima di fase e algoritmo di Grover | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/data/gloss-19.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/circuit.js"></script>
+<script src="../js/w/19.js"></script>
+</head>
+<body data-ch="19">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 19, lezione 19</p>
+  <h1>Stima di fase e algoritmo di Grover</h1>
+  <p class="lead">Due modi di mettere al lavoro l’interferenza. Il primo legge un angolo sconosciuto, una cifra binaria alla volta. Il secondo cerca un elemento in un mucchio disordinato, e ci arriva girando poco a poco verso la risposta.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>costruire il circuito di una funzione classica e trasformare il suo valore in un segno;</li>
+    <li>spiegare perché, in una porta controllata, a cambiare può essere il controllo;</li>
+    <li>leggere in binario la fase di una porta sconosciuta e dire con quale probabilità la leggi giusta;</li>
+    <li>ricostruire l’algoritmo di Grover come due specchi che insieme fanno una rotazione;</li>
+    <li>calcolare quanti giri servono, che cosa succede se esageri e quanto si guadagna davvero.</li>
+  </ul>
+</section>
+
+<section id="funzioni">
+<h2>Una funzione dentro un circuito</h2>
+<p>Per interrogare una funzione con un computer quantistico bisogna prima scriverla come circuito (<i>function evaluation</i>). Prendiamo $f:\{0,1\}^n\to\{0,1\}$: entrano $n$ bit, esce un bit. La forma del circuito l’abbiamo trovata nel <a href="16-calcolo.html#parallelismo">capitolo 16</a>:</p>
+$$\op U_f:\ |x\rangle|y\rangle\to|x\rangle|y\oplus f(x)\rangle .$$
+<p>La domanda $x$, su $n$ qubit, resta com’era. La risposta viene sommata al qubit $y$ con $\oplus$, la somma senza riporto (<span class="gl" data-g="xor">XOR</span>). Applicata due volte non fa niente, perché $y\oplus f\oplus f=y$. Quindi si può sempre disfare, come ogni porta quantistica. Resta da capire <em>con quali porte</em> si costruisce.</p>
+<p>Partiamo dalla tabella di verità. Chiamiamo $x_1,x_2,\dots,x_m$ gli ingressi su cui $f$ vale 1. Per ciascuno c’è un <span class="gl" data-g="mintermine">mintermine</span> $g_{(a)}$, una funzione che riconosce solo $x_a$: vale 1 se $x=x_a$ e 0 altrimenti. Nel capitolo 16 le risposte dei mintermini si raccoglievano con un OR. Qui si può usare lo XOR, che un circuito quantistico sa già fare: è un NOT.</p>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>L’ingresso $x$ può coincidere con <em>uno solo</em> degli elementi in lista. Quindi al massimo un mintermine vale 1. Se c’è al massimo un 1, “ce n’è almeno uno” (OR) e “ce n’è un numero dispari” (XOR) sono la stessa domanda.</p></div>
+
+<figure class="fx" data-name="Una funzione come catena di NOT controllati">
+<div class="fx-tex">\sy{y}{y}\sy{o}{\oplus}\sy{f}{f(x)}=y\oplus\sy{g}{g_{(1)}(x)}\oplus g_{(2)}(x)\oplus\dots\oplus\sy{m}{g_{(m)}(x)},\qquad \sy{l}{m\le2^n}</div>
+<figcaption>“Un NOT su $y$ per ogni ingresso in lista, ognuno pronto a scattare per il suo ingresso soltanto.”</figcaption>
+<dl>
+<dt data-k="y">$y$</dt><dd>il qubit su cui si scrive la risposta</dd>
+<dt data-k="o">$\oplus$</dt><dd>somma modulo 2: $0\oplus0=1\oplus1=0$, $0\oplus1=1$. Sommare 1 vuol dire applicare un NOT</dd>
+<dt data-k="f">$f(x)$</dt><dd>il valore della funzione, 0 oppure 1</dd>
+<dt data-k="g">$g_{(1)}(x)$</dt><dd>il primo mintermine: vale 1 solo se $x=x_1$. È un NOT su $y$ comandato da tutti gli $n$ bit di $x$</dd>
+<dt data-k="m">$g_{(m)}(x)$</dt><dd>l’ultimo mintermine. $m$ è il numero di ingressi su cui $f$ vale 1</dd>
+<dt data-k="l">$m\le2^n$</dt><dd>gli ingressi possibili sono $2^n$, quindi le colonne non possono essere di più. Ma possono essere tante così</dd>
+</dl></figure>
+
+<p>Negli appunti della lezione, in inglese: <i>every function can be implemented as CCC…CNOT</i>. Come si costruisce un NOT con molti controlli lo sai dal <a href="17-porte.html#k-controlli">capitolo 17</a>. Un controllo che deve scattare sullo 0 si disegna con un pallino vuoto: è un controllo normale tra due $\op X$.</p>
+<figure class="fig"><svg viewBox="0 0 680 352" role="img" aria-label="Circuito con sei fili per x e uno per y: una colonna di sei controlli e un NOT per ogni stringa su cui la funzione vale uno">
+<g class="sk"><path class="i2" d="M86 62L648 62"/><path class="i2" d="M86 98L648 98"/><path class="i2" d="M86 134L648 134"/><path class="i2" d="M86 170L648 170"/><path class="i2" d="M86 206L648 206"/><path class="i2" d="M86 242L648 242"/><path class="i2" d="M86 300L648 300"/><path class="i" d="M190 62L190 300"/><circle class="fi" cx="190" cy="62" r="6.5"/><circle class="fi" cx="190" cy="98" r="6.5"/><circle class="i" cx="190" cy="134" r="6.5" style="fill:var(--paper)"/><circle class="fi" cx="190" cy="170" r="6.5"/><circle class="i" cx="190" cy="206" r="6.5" style="fill:var(--paper)"/><circle class="fi" cx="190" cy="242" r="6.5"/><circle class="b" cx="190" cy="300" r="13" style="fill:var(--paper)"/><path class="b" d="M177 300L203 300"/><path class="b" d="M190 287L190 313"/><path class="i" d="M330 62L330 300"/><circle class="i" cx="330" cy="62" r="6.5" style="fill:var(--paper)"/><circle class="i" cx="330" cy="98" r="6.5" style="fill:var(--paper)"/><circle class="i" cx="330" cy="134" r="6.5" style="fill:var(--paper)"/><circle class="i" cx="330" cy="170" r="6.5" style="fill:var(--paper)"/><circle class="fi" cx="330" cy="206" r="6.5"/><circle class="i" cx="330" cy="242" r="6.5" style="fill:var(--paper)"/><circle class="b" cx="330" cy="300" r="13" style="fill:var(--paper)"/><path class="b" d="M317 300L343 300"/><path class="b" d="M330 287L330 313"/><path class="i dash" d="M560 62L560 300"/><circle class="b" cx="560" cy="300" r="13" style="fill:var(--paper)"/><path class="b" d="M547 300L573 300"/><path class="b" d="M560 287L560 313"/><path class="i" d="M76 52q-14 0 -14 14v80q0 10 -10 10q10 0 10 10v68q0 14 14 14"/></g>
+<text class="t" x="206" y="56">1</text><text class="t" x="206" y="92">1</text><text class="t" x="206" y="128">0</text><text class="t" x="206" y="164">1</text><text class="t" x="206" y="200">0</text><text class="t" x="206" y="236">1</text><text class="t" x="346" y="56">0</text><text class="t" x="346" y="92">0</text><text class="t" x="346" y="128">0</text><text class="t" x="346" y="164">0</text><text class="t" x="346" y="200">1</text><text class="t" x="346" y="236">0</text><text class="m c" x="190" y="34"><tspan class="mi" style="font-size:20px">g</tspan><tspan dy="5" style="font-size:14px">(1)</tspan></text><text class="m c" x="330" y="34"><tspan class="mi" style="font-size:20px">g</tspan><tspan dy="5" style="font-size:14px">(2)</tspan></text><text class="m c" x="560" y="34"><tspan class="mi" style="font-size:20px">g</tspan><tspan dy="5" style="font-size:14px">(m)</tspan></text><text class="m c" x="445" y="160">…</text><text class="m c" x="445" y="290">…</text><text class="m" x="20" y="158">|<tspan class="mi">x</tspan>⟩</text><text class="m" x="20" y="306">|<tspan class="mi">y</tspan>⟩</text><text class="m c" x="612" y="332">|<tspan class="mi">y</tspan> ⊕ <tspan class="mi">f</tspan>(<tspan class="mi">x</tspan>)⟩</text><text class="t c" x="190" y="340">riconosce 110101</text><text class="t c" x="360" y="340">riconosce 000010</text></svg>
+<figcaption>L’esempio della lezione. Pallino pieno: il bit deve valere 1. Pallino vuoto: deve valere 0. Il NOT su $|y\rangle$ scatta solo se tutti e sei i controlli sono d’accordo.</figcaption></figure>
+
+<div class="bench" data-w="c19-funzione" id="p-funzione">
+<h3>Dalla tabella al circuito, e dal valore al segno</h3>
+<p>Scegli gli ingressi su cui $f$ vale 1: il circuito si costruisce da solo. Sotto vedi lo stato alla fine, quando in $x$ entrano tutte le otto stringhe in sovrapposizione.</p>
+<ol class="try">
+<li>Accendi e spegni qualche ingresso. Ogni 1 della tabella costa una colonna intera: con $n$ bit possono servirne $2^n$.</li>
+<li>Con $|y\rangle=|0\rangle$ i dischi non cambiano mai. Il valore di $f$ finisce nella riga $y$.</li>
+<li>Passa a $|y\rangle=|-\rangle$, con lo stesso circuito. Ora la riga $y$ è tutta uguale, e a cambiare sono i <em>segni</em> dei dischi. Da dove vengono? È l’argomento della prossima sezione.</li>
+</ol></div>
+
+<div class="aula"><span class="lab">In aula</span>
+<p>Il numero di porte controllate può crescere in modo esponenziale, e allora il circuito non è efficiente. In molti casi non vale la pena di calcolare una funzione in modo quantistico invece che classico. L’idea migliore è un computer misto (<i>mixed computer</i>), che usa la parte quantistica solo dove serve.</p></div>
+<p>L’algoritmo di <a href="18-shor.html#riduzione">Shor</a> è fatto così: soltanto la ricerca del periodo è quantistica.</p>
+<p>Una precisazione. A essere esponenziale è <em>questa ricetta</em>, che copia la tabella riga per riga. Se $f$ ha un circuito classico corto, ha anche un circuito reversibile corto, fatto di porte di Toffoli e di una <a href="16-calcolo.html#reversibile">pulizia finale</a>.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>In entrambi i quaderni il mintermine $g_{(a)}(x)$ vale 0 “se $x\neq0$”. La condizione giusta è $x\neq x_a$: deve dire no a tutti gli ingressi tranne il suo.</p></div>
+</section>
+
+<section id="contraccolpo">
+<h2>Il contraccolpo di fase</h2>
+<p>Con $|y\rangle=|-\rangle$ il pannello fa una cosa strana. I NOT agiscono su $y$, eppure $y$ resta identico e i segni compaiono su $x$. L’avevamo già usato nell’<a href="16-calcolo.html#deutsch">algoritmo di Deutsch</a>. Guardiamolo con calma, perché su questo effetto si regge tutto il capitolo.</p>
+<p>Ricordi che $|-\rangle=\frac1{\sqrt2}(|0\rangle-|1\rangle)$. Un NOT scambia $|0\rangle$ e $|1\rangle$, e lo scambio produce soltanto un segno:</p>
+$$\op X|-\rangle=\tfrac1{\sqrt2}\bigl(|1\rangle-|0\rangle\bigr)=-|-\rangle .$$
+<p>Se il NOT agisce sempre, quel segno è una <span class="gl" data-g="fase-globale">fase globale</span> e nessuno lo vedrà mai. Se però il NOT è <em>controllato</em>, il segno compare soltanto nel ramo in cui il controllo vale 1. Il bersaglio è uguale nei due rami, quindi si può mettere da parte. La differenza tra i rami resta attaccata al controllo.</p>
+<figure class="fig"><svg viewBox="0 0 680 212" role="img" aria-label="CNOT con controllo in più e bersaglio in meno: il segno meno passa dal bersaglio al controllo, che diventa meno">
+<g class="sk"><path class="i" d="M120 60L560 60"/><path class="i" d="M120 150L560 150"/><path class="i" d="M300 60L300 150"/><circle class="fi" cx="300" cy="60" r="6.5"/><circle class="b" cx="300" cy="150" r="15" style="fill:var(--paper)"/><path class="b" d="M285 150L315 150"/><path class="b" d="M300 135L300 165"/><path class="r arr" d="M330 138C380 128 392 100 372 72"/><path class="i2 dash" d="M230 30L230 176"/><path class="i2 dash" d="M446 30L446 176"/></g>
+<text class="m e" x="108" y="67">|+⟩</text><text class="m e" x="108" y="157">|−⟩</text><text class="m fr" x="574" y="67">|−⟩</text><text class="m" x="574" y="157">|−⟩</text><text class="t c" x="60" y="34">controllo</text><text class="t c" x="60" y="190">bersaglio</text><text class="m fr" x="394" y="112">−1</text><text class="t c" x="230" y="198">prima</text><text class="t c" x="446" y="198">dopo</text><text class="t" x="574" y="90">è cambiato</text><text class="t" x="574" y="180">è uguale</text></svg>
+<figcaption>Il NOT agisce sul bersaglio, ma $|-\rangle$ non può che prendere un segno. Il segno compare solo quando il controllo vale 1, e quindi finisce sul controllo.</figcaption></figure>
+<p>Si chiama <strong><span class="gl" data-g="kickback">contraccolpo di fase</span></strong> (<i>phase kickback</i>). Il segno meno è solo un caso particolare. Prendi una porta $\op U$ qualunque e un suo <a href="00-attrezzi.html#autovettori">autovettore</a> $|u\rangle$, cioè uno stato che $\op U$ lascia dov’è, a parte una fase: $\op U|u\rangle=e^{2\pi i\phi}|u\rangle$. Un autovettore che descrive uno stato fisico si chiama anche <em>autostato</em>. Con un controllo in $|+\rangle$ succede questo:</p>
+
+<figure class="fx" data-name="Contraccolpo di fase">
+<div class="fx-tex">\sy{c}{\tfrac{1}{\sqrt2}\bigl(|0\rangle+|1\rangle\bigr)}\sy{u}{|u\rangle}\ \sy{cu}{\xrightarrow{\ \mathrm C\op U\ }}\ \tfrac{1}{\sqrt2}\bigl(|0\rangle+\sy{e}{e^{2\pi i\phi}}|1\rangle\bigr)|u\rangle</div>
+<figcaption>“La porta agisce sul bersaglio, ma la fase la prende il controllo.”</figcaption>
+<dl>
+<dt data-k="c">$\tfrac{1}{\sqrt2}(|0\rangle+|1\rangle)$</dt><dd>il qubit di controllo, preparato in $|+\rangle$: metà ramo “porta spenta”, metà ramo “porta accesa”</dd>
+<dt data-k="u">$|u\rangle$</dt><dd>il bersaglio, un autostato di $\op U$. Può essere fatto di molti qubit</dd>
+<dt data-k="cu">$\mathrm C\op U$</dt><dd>la porta $\op U$ controllata: agisce sul bersaglio solo nel ramo in cui il controllo vale 1</dd>
+<dt data-k="e">$e^{2\pi i\phi}$</dt><dd>l’autovalore di $\op U$. Il numero $\phi$ è la fase misurata in giri: $\phi=\frac12$ è mezzo giro, cioè il segno meno</dd>
+</dl></figure>
+
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Sei su uno skateboard e spingi un muro. Il muro non si sposta: parti tu, all’indietro. Il bersaglio in un autostato è il muro. L’analogia vale fin qui: se il bersaglio <em>non</em> è un autostato si muovono tutti e due, e in più diventano entangled.</p></div>
+
+<div class="bench" data-w="c19-kickback" id="p-kickback">
+<h3>Chi si muove?</h3>
+<p>A sinistra il controllo, che parte sempre da $|+\rangle$. A destra il bersaglio: scegli uno stato con i pulsanti oppure trascinalo. Poi applica la porta controllata.</p>
+<ol class="try">
+<li>Con il CNOT e il bersaglio $|-\rangle$ accendi la porta: il bersaglio resta fermo e il controllo salta da $|+\rangle$ a $|-\rangle$.</li>
+<li>Metti il bersaglio in $|0\rangle$. È il modo consueto di usare il CNOT: nasce uno stato di Bell e tutte e due le frecce spariscono nel centro.</li>
+<li>Passa a $P(\alpha)$ con bersaglio $|1\rangle$ e muovi $\alpha$. Il controllo gira sull’equatore proprio di $\alpha$.</li>
+<li>Ora trascina il bersaglio via dal polo: la freccia del controllo si accorcia. Per avere una fase pulita serve un autostato.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: la fase passa al controllo, e che cosa succede se il bersaglio non è un autostato</summary>
+<p><strong>L’idea.</strong> Una porta controllata è “niente” nel ramo 0 e “$\op U$” nel ramo 1. Basta scrivere i due rami e guardare che cosa hanno in comune.</p>
+<ol class="steps">
+<li>$$\mathrm C\op U=|0\rangle\langle0|\otimes\id+|1\rangle\langle1|\otimes\op U$$ la definizione di porta controllata (<a href="17-porte.html#controllata">capitolo 17</a>)</li>
+<li>$$\mathrm C\op U\,|+\rangle|u\rangle=\tfrac1{\sqrt2}\bigl(|0\rangle|u\rangle+|1\rangle\,\op U|u\rangle\bigr)$$ $\langle0|+\rangle=\langle1|+\rangle=\frac1{\sqrt2}$: ogni ramo pesa allo stesso modo</li>
+<li>$$=\tfrac1{\sqrt2}\bigl(|0\rangle+e^{2\pi i\phi}|1\rangle\bigr)|u\rangle$$ se $\op U|u\rangle=e^{2\pi i\phi}|u\rangle$. Il numero si può spostare da un fattore all’altro del prodotto tensore, e $|u\rangle$ si raccoglie. $\blacksquare$</li>
+<li>$$\rho_{10}=\tfrac12\Tr\bigl(\op U|u\rangle\langle u|\bigr)=\tfrac12\langle u|\op U|u\rangle$$ caso generale. Dal passo 2, l’elemento $|1\rangle\langle0|$ della <a href="06-entanglement.html#ridotta">matrice densità ridotta</a> del controllo, facendo la traccia parziale sul bersaglio</li>
+<li>$$r_x+ir_y=2\rho_{10}=\langle u|\op U|u\rangle$$ la freccia del controllo sulla sfera di Bloch, nel piano dell’equatore, <em>è</em> questo numero complesso. Il suo modulo vale 1 solo se $\op U|u\rangle$ e $|u\rangle$ sono lo stesso stato a parte una fase, cioè solo per gli autostati</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\op U=\op X$, $|u\rangle=|0\rangle$: $\langle0|\op X|0\rangle=0$, la freccia sparisce. $\op U=P(90°)$, $|u\rangle=|+\rangle$: $\langle+|P|+\rangle=\frac{1+i}2$, una freccia lunga $0{,}71$ a $45°$. Sono i valori che trovi nel pannello.</p>
+</details>
+
+<div class="quiz"><p class="q">In un CNOT il controllo è $|+\rangle$ e il bersaglio è $|-\rangle$. Come escono?</p>
+<ul>
+<li>Uguali a prima: il controllo di un CNOT non cambia mai<span class="why">Non cambia se vale $|0\rangle$ o $|1\rangle$. In sovrapposizione può prendere una fase relativa, e qui la prende.</span></li>
+<li data-ok>Controllo in $|-\rangle$, bersaglio in $|-\rangle$<span class="why">Il segno di $\op X|-\rangle=-|-\rangle$ compare solo nel ramo 1 del controllo: $|0\rangle+|1\rangle$ diventa $|0\rangle-|1\rangle$.</span></li>
+<li>Entangled<span class="why">Lo sarebbero se il bersaglio non fosse un autostato di $\op X$, per esempio con $|0\rangle$. Qui lo stato finale è un prodotto.</span></li>
+</ul></div>
+</section>
+
+<section id="fase">
+<h2>Leggere un angolo sconosciuto</h2>
+<p>Ecco il primo problema vero. Ci danno una porta a un qubit che aggiunge una fase, senza dirci quale:</p>
+$$\op R=\begin{pmatrix}1&0\\0&e^{2\pi i\phi}\end{pmatrix},\qquad 0\le\phi\lt1 .$$
+<p>Il numero $\phi$ è la fase <em>in giri</em>: $\phi=0{,}25$ è un quarto di giro. La <strong><span class="gl" data-g="stima-di-fase">stima di fase</span></strong> (<i>phase estimation</i>) è l’algoritmo che trova $\phi$. Accanto alla matrice, negli appunti di Mattia, c’è scritto <i>birefringent material</i>: un <a href="14-implementazioni.html#polarizzazione">cristallo birifrangente</a> fa proprio questo alla polarizzazione di un fotone, con $|H\rangle=|0\rangle$ e $|V\rangle=|1\rangle$. Trovare $\phi$ è misurare il ritardo.</p>
+<figure class="fig"><svg viewBox="0 0 680 244" role="img" aria-label="Due onde, orizzontale e verticale, entrano in fase in un cristallo birifrangente ed escono sfasate">
+<g class="sk"><rect class="i" x="220" y="24" width="210" height="172" style="fill:var(--paper-2)"/><path class="b" d="M58 43.2L59.5 44.6L61 46.6L62.5 49L64 51.9L65.5 55.1L67 58.6L68.5 62.2L70 66L71.5 69.8L73 73.4L74.5 76.9L76 80.1L77.5 83L79 85.4L80.5 87.4L82 88.8L83.5 89.7L85 90L86.5 89.7L88 88.8L89.5 87.4L91 85.4L92.5 83L94 80.1L95.5 76.9L97 73.4L98.5 69.8L100 66L101.5 62.2L103 58.6L104.5 55.1L106 51.9L107.5 49L109 46.6L110.5 44.6L112 43.2L113.5 42.3L115 42L116.5 42.3L118 43.2L119.5 44.6L121 46.6L122.5 49L124 51.9L125.5 55.1L127 58.6L128.5 62.2L130 66L131.5 69.8L133 73.4L134.5 76.9L136 80.1L137.5 83L139 85.4L140.5 87.4L142 88.8L143.5 89.7L145 90L146.5 89.7L148 88.8L149.5 87.4L151 85.4L152.5 83L154 80.1L155.5 76.9L157 73.4L158.5 69.8L160 66L161.5 62.2L163 58.6L164.5 55.1L166 51.9L167.5 49L169 46.6L170.5 44.6L172 43.2L173.5 42.3L175 42L176.5 42.3L178 43.2L179.5 44.6L181 46.6L182.5 49L184 51.9L185.5 55.1L187 58.6L188.5 62.2L190 66L191.5 69.8L193 73.4L194.5 76.9L196 80.1L197.5 83L199 85.4L200.5 87.4L202 88.8L203.5 89.7L205 90L206.5 89.7L208 88.8L209.5 87.4L211 85.4L212.5 83L214 80.1L215.5 76.9L217 73.4L218.5 69.8L220 66L221.5 61.2L223 56.6L224.5 52.3L226 48.7L227.5 45.7L229 43.5L230.5 42.3L232 42L233.5 42.7L235 44.4L236.5 46.9L238 50.2L239.5 54.2L241 58.6L242.5 63.3L244 68.2L245.5 72.9L247 77.4L248.5 81.4L250 84.8L251.5 87.4L253 89.1L254.5 89.9L256 89.8L257.5 88.7L259 86.6L260.5 83.7L262 80.1L263.5 75.9L265 71.3L266.5 66.5L268 61.7L269.5 57.1L271 52.8L272.5 49L274 46L275.5 43.7L277 42.4L278.5 42L280 42.6L281.5 44.1L283 46.6L284.5 49.8L286 53.7L287.5 58.1L289 62.8L290.5 67.6L292 72.4L293.5 76.9L295 81L296.5 84.4L298 87.1L299.5 89L301 89.9L302.5 89.8L304 88.8L305.5 86.9L307 84.1L308.5 80.5L310 76.4L311.5 71.9L313 67.1L314.5 62.2L316 57.6L317.5 53.2L319 49.4L320.5 46.3L322 43.9L323.5 42.5L325 42L326.5 42.5L328 43.9L329.5 46.3L331 49.4L332.5 53.2L334 57.6L335.5 62.2L337 67.1L338.5 71.9L340 76.4L341.5 80.5L343 84.1L344.5 86.9L346 88.8L347.5 89.8L349 89.9L350.5 89L352 87.1L353.5 84.4L355 81L356.5 76.9L358 72.4L359.5 67.6L361 62.8L362.5 58.1L364 53.7L365.5 49.8L367 46.6L368.5 44.1L370 42.6L371.5 42L373 42.4L374.5 43.7L376 46L377.5 49L379 52.8L380.5 57.1L382 61.7L383.5 66.5L385 71.3L386.5 75.9L388 80.1L389.5 83.7L391 86.6L392.5 88.7L394 89.8L395.5 89.9L397 89.1L398.5 87.4L400 84.8L401.5 81.4L403 77.4L404.5 72.9L406 68.2L407.5 63.3L409 58.6L410.5 54.2L412 50.2L413.5 46.9L415 44.4L416.5 42.7L418 42L419.5 42.3L421 43.5L422.5 45.7L424 48.7L425.5 52.3L427 56.6L428.5 61.2L430 66L431.5 69.8L433 73.4L434.5 76.9L436 80.1L437.5 83L439 85.4L440.5 87.4L442 88.8L443.5 89.7L445 90L446.5 89.7L448 88.8L449.5 87.4L451 85.4L452.5 83L454 80.1L455.5 76.9L457 73.4L458.5 69.8L460 66L461.5 62.2L463 58.6L464.5 55.1L466 51.9L467.5 49L469 46.6L470.5 44.6L472 43.2L473.5 42.3L475 42L476.5 42.3L478 43.2L479.5 44.6L481 46.6L482.5 49L484 51.9L485.5 55.1L487 58.6L488.5 62.2L490 66L491.5 69.8L493 73.4L494.5 76.9L496 80.1L497.5 83L499 85.4L500.5 87.4L502 88.8L503.5 89.7L505 90L506.5 89.7L508 88.8L509.5 87.4L511 85.4L512.5 83L514 80.1L515.5 76.9L517 73.4L518.5 69.8L520 66L521.5 62.2L523 58.6L524.5 55.1L526 51.9L527.5 49L529 46.6L530.5 44.6L532 43.2L533.5 42.3L535 42L536.5 42.3L538 43.2L539.5 44.6L541 46.6L542.5 49L544 51.9L545.5 55.1L547 58.6L548.5 62.2L550 66L551.5 69.8L553 73.4L554.5 76.9L556 80.1L557.5 83L559 85.4L560.5 87.4L562 88.8L563.5 89.7L565 90L566.5 89.7L568 88.8L569.5 87.4L571 85.4L572.5 83L574 80.1L575.5 76.9L577 73.4L578.5 69.8L580 66L581.5 62.2L583 58.6L584.5 55.1L586 51.9L587.5 49L589 46.6L590.5 44.6L592 43.2L593.5 42.3L595 42L596.5 42.3L598 43.2L599.5 44.6L601 46.6L602.5 49L604 51.9L605.5 55.1L607 58.6L608.5 62.2L610 66L611.5 69.8L613 73.4L614.5 76.9L616 80.1L617.5 83L619 85.4L620.5 87.4L622 88.8L623.5 89.7L625 90L626.5 89.7L628 88.8L629.5 87.4L631 85.4L632.5 83L634 80.1L635.5 76.9L637 73.4L638.5 69.8L640 66L641.5 62.2L643 58.6L644.5 55.1L646 51.9L647.5 49L649 46.6"/><path class="g" d="M58 129.2L59.5 130.6L61 132.6L62.5 135L64 137.9L65.5 141.1L67 144.6L68.5 148.2L70 152L71.5 155.8L73 159.4L74.5 162.9L76 166.1L77.5 169L79 171.4L80.5 173.4L82 174.8L83.5 175.7L85 176L86.5 175.7L88 174.8L89.5 173.4L91 171.4L92.5 169L94 166.1L95.5 162.9L97 159.4L98.5 155.8L100 152L101.5 148.2L103 144.6L104.5 141.1L106 137.9L107.5 135L109 132.6L110.5 130.6L112 129.2L113.5 128.3L115 128L116.5 128.3L118 129.2L119.5 130.6L121 132.6L122.5 135L124 137.9L125.5 141.1L127 144.6L128.5 148.2L130 152L131.5 155.8L133 159.4L134.5 162.9L136 166.1L137.5 169L139 171.4L140.5 173.4L142 174.8L143.5 175.7L145 176L146.5 175.7L148 174.8L149.5 173.4L151 171.4L152.5 169L154 166.1L155.5 162.9L157 159.4L158.5 155.8L160 152L161.5 148.2L163 144.6L164.5 141.1L166 137.9L167.5 135L169 132.6L170.5 130.6L172 129.2L173.5 128.3L175 128L176.5 128.3L178 129.2L179.5 130.6L181 132.6L182.5 135L184 137.9L185.5 141.1L187 144.6L188.5 148.2L190 152L191.5 155.8L193 159.4L194.5 162.9L196 166.1L197.5 169L199 171.4L200.5 173.4L202 174.8L203.5 175.7L205 176L206.5 175.7L208 174.8L209.5 173.4L211 171.4L212.5 169L214 166.1L215.5 162.9L217 159.4L218.5 155.8L220 152L221.5 145.8L223 140.1L224.5 135.1L226 131.3L227.5 128.9L229 128L230.5 128.8L232 131.1L233.5 134.8L235 139.7L236.5 145.4L238 151.6L239.5 157.8L241 163.6L242.5 168.6L244 172.5L245.5 175L247 176L248.5 175.3L250 173.1L251.5 169.5L253 164.7L254.5 159L256 152.9L257.5 146.7L259 140.8L260.5 135.7L262 131.7L263.5 129.1L265 128L266.5 128.6L268 130.7L269.5 134.2L271 139L272.5 144.6L274 150.7L275.5 156.9L277 162.8L278.5 168L280 172L281.5 174.8L283 176L284.5 175.5L286 173.5L287.5 170.1L289 165.4L290.5 159.8L292 153.7L293.5 147.5L295 141.6L296.5 136.4L298 132.2L299.5 129.4L301 128.1L302.5 128.4L304 130.3L305.5 133.6L307 138.2L308.5 143.8L310 149.8L311.5 156.1L313 162L314.5 167.3L316 171.5L317.5 174.5L319 175.9L320.5 175.7L322 173.9L323.5 170.6L325 166.1L326.5 160.6L328 154.6L329.5 148.4L331 142.4L332.5 137L334 132.7L335.5 129.7L337 128.2L338.5 128.2L340 129.9L341.5 133.1L343 137.5L344.5 143L346 149L347.5 155.2L349 161.2L350.5 166.6L352 171L353.5 174.2L355 175.8L356.5 175.8L358 174.2L359.5 171.2L361 166.8L362.5 161.4L364 155.4L365.5 149.2L367 143.2L368.5 137.7L370 133.2L371.5 130L373 128.3L374.5 128.1L376 129.6L377.5 132.6L379 136.9L380.5 142.2L382 148.1L383.5 154.4L385 160.4L386.5 165.9L388 170.5L389.5 173.8L391 175.7L392.5 175.9L394 174.5L395.5 171.7L397 167.5L398.5 162.2L400 156.3L401.5 150.1L403 144L404.5 138.4L406 133.8L407.5 130.4L409 128.4L410.5 128.1L412 129.3L413.5 132.1L415 136.2L416.5 141.4L418 147.3L419.5 153.5L421 159.6L422.5 165.2L424 169.9L425.5 173.4L427 175.5L428.5 176L430 174.8L431.5 173.4L433 171.4L434.5 169L436 166.1L437.5 162.9L439 159.4L440.5 155.8L442 152L443.5 148.2L445 144.6L446.5 141.1L448 137.9L449.5 135L451 132.6L452.5 130.6L454 129.2L455.5 128.3L457 128L458.5 128.3L460 129.2L461.5 130.6L463 132.6L464.5 135L466 137.9L467.5 141.1L469 144.6L470.5 148.2L472 152L473.5 155.8L475 159.4L476.5 162.9L478 166.1L479.5 169L481 171.4L482.5 173.4L484 174.8L485.5 175.7L487 176L488.5 175.7L490 174.8L491.5 173.4L493 171.4L494.5 169L496 166.1L497.5 162.9L499 159.4L500.5 155.8L502 152L503.5 148.2L505 144.6L506.5 141.1L508 137.9L509.5 135L511 132.6L512.5 130.6L514 129.2L515.5 128.3L517 128L518.5 128.3L520 129.2L521.5 130.6L523 132.6L524.5 135L526 137.9L527.5 141.1L529 144.6L530.5 148.2L532 152L533.5 155.8L535 159.4L536.5 162.9L538 166.1L539.5 169L541 171.4L542.5 173.4L544 174.8L545.5 175.7L547 176L548.5 175.7L550 174.8L551.5 173.4L553 171.4L554.5 169L556 166.1L557.5 162.9L559 159.4L560.5 155.8L562 152L563.5 148.2L565 144.6L566.5 141.1L568 137.9L569.5 135L571 132.6L572.5 130.6L574 129.2L575.5 128.3L577 128L578.5 128.3L580 129.2L581.5 130.6L583 132.6L584.5 135L586 137.9L587.5 141.1L589 144.6L590.5 148.2L592 152L593.5 155.8L595 159.4L596.5 162.9L598 166.1L599.5 169L601 171.4L602.5 173.4L604 174.8L605.5 175.7L607 176L608.5 175.7L610 174.8L611.5 173.4L613 171.4L614.5 169L616 166.1L617.5 162.9L619 159.4L620.5 155.8L622 152L623.5 148.2L625 144.6L626.5 141.1L628 137.9L629.5 135L631 132.6L632.5 130.6L634 129.2L635.5 128.3L637 128L638.5 128.3L640 129.2L641.5 130.6L643 132.6L644.5 135L646 137.9L647.5 141.1L649 144.6"/><path class="i2 dash" d="M535 36L535 214"/><path class="i2 dash" d="M517 122L517 214"/><path class="r arr" d="M535 208H519"/></g>
+<text class="m fb" x="12" y="72" style="font-size:18px">|<tspan class="mi">H</tspan>⟩</text><text class="m fg" x="12" y="158" style="font-size:18px">|<tspan class="mi">V</tspan>⟩</text><text class="h c" x="325" y="18">cristallo birifrangente</text><text class="c fr" x="526" y="234">ϕ giri di ritardo</text><text class="t c" x="130" y="234">in fase</text><text class="t c" x="325" y="216">le due velocità sono diverse</text></svg>
+<figcaption>Dentro il cristallo le due polarizzazioni viaggiano a velocità diverse, e all’uscita $V$ è in ritardo su $H$. I giri interi di ritardo non si vedono: conta solo ciò che resta, $\phi$.</figcaption></figure>
+
+<h3>Una domanda sola non basta</h3>
+<p>Il metodo più semplice è un’interferenza: prepara $|+\rangle$, applica $\op R$, applica $\op H$ e misura. È un <a href="02-qubit.html#fase">Mach–Zehnder</a>, e si trova $P_0=\cos^2(\pi\phi)$. Ma ogni prova dà un bit, 0 oppure 1. Per risalire a $\phi$ devi ripetere $K$ volte e guardare la frequenza, che fluttua: l’errore su $\phi$ è $\frac{1}{2\pi\sqrt K}$. Una cifra decimale in più costa cento volte le prove. E resta un dubbio: $\phi$ e $1-\phi$ danno la stessa $P_0$. Per distinguerli serve una seconda serie di prove, con un quarto di giro in più prima della seconda $\op H$.</p>
+<p>Si può fare di meglio. Invece di chiedere tante volte la stessa cosa, si può fare a ogni qubit una domanda <em>diversa</em>.</p>
+
+<h3>La fase scritta in binario</h3>
+<p>Un numero tra 0 e 1 si scrive in base 2 come in base 10. Dopo la virgola, invece di decimi, centesimi e millesimi, ci sono metà, quarti e ottavi. Per cominciare supponiamo che bastino $n$ cifre esatte.</p>
+<figure class="fx" data-name="Fase in cifre binarie">
+<div class="fx-tex">\sy{p}{\phi}=\sy{b}{0{,}\varphi_1\varphi_2\cdots\varphi_n}=\sy{u}{\frac{\varphi_1}{2}}+\sy{d}{\frac{\varphi_2}{4}}+\dots+\sy{n}{\frac{\varphi_n}{2^n}}</div>
+<figcaption>“Ogni cifra vale 0 o 1, e conta la metà di quella prima.”</figcaption>
+<dl>
+<dt data-k="p">$\phi$</dt><dd>la fase incognita, in giri</dd>
+<dt data-k="b">$\varphi_1,\varphi_2,\dots$</dt><dd>le sue cifre binarie, 0 oppure 1. Attenzione alle due lettere: $\phi$ è la fase, $\varphi_k$ è la sua $k$-esima cifra</dd>
+<dt data-k="u">$\frac{\varphi_1}2$</dt><dd>la cifra più importante: dice se la fase è più o meno di mezzo giro</dd>
+<dt data-k="d">$\frac{\varphi_2}4$</dt><dd>la seconda cifra: quarti di giro</dd>
+<dt data-k="n">$\frac{\varphi_n}{2^n}$</dt><dd>la cifra più fine. $n$ è il numero di cifre, e sarà anche il numero di qubit</dd>
+</dl></figure>
+<p>Per esempio $0{,}1011_2=\frac12+0+\frac18+\frac1{16}=\frac{11}{16}$. Il 2 in basso ricorda che siamo in base 2.</p>
+<p>In base 10 moltiplicare per 10 sposta la virgola di un posto. In base 2 lo fa moltiplicare per 2. Usare la porta due volte raddoppia l’angolo, perché $\op R^2=\operatorname{diag}(1,e^{2\pi i\,2\phi})$, quindi sposta la virgola. E la parte a sinistra della virgola sono giri interi, che non lasciano traccia.</p>
+<figure class="fig"><svg viewBox="0 0 680 258" role="img" aria-label="Quattro quadranti: la lancetta dopo una, due, quattro e otto applicazioni della porta">
+<g class="sk"><circle class="i" cx="86" cy="106" r="54" style="fill:var(--paper)"/><path class="b arr" d="M86 106L68.2 148.9"/><path class="i" d="M135 106L145 106"/><path class="i" d="M27 106L37 106"/><path class="i2 arr" d="M152 184H190"/><circle class="i" cx="256" cy="106" r="54" style="fill:var(--paper)"/><path class="b arr" d="M256 106L223.2 73.2"/><path class="i" d="M305 106L315 106"/><path class="i" d="M197 106L207 106"/><path class="i2 arr" d="M322 184H360"/><circle class="i" cx="426" cy="106" r="54" style="fill:var(--paper)"/><path class="b arr" d="M426 106L426 152.4"/><path class="i" d="M475 106L485 106"/><path class="i" d="M367 106L377 106"/><path class="i2 arr" d="M492 184H530"/><circle class="i" cx="596" cy="106" r="54" style="fill:var(--paper)"/><path class="b arr" d="M596 106L549.6 106"/><path class="i" d="M645 106L655 106"/><path class="i" d="M537 106L547 106"/></g>
+<text class="m c" x="86" y="34"><tspan class="mi" style="font-size:22px">R</tspan></text><text class="t" x="149" y="112">0</text><text class="t e" x="23" y="112">½</text><text class="m c" x="86" y="190">0,1011</text><text class="t c" x="86" y="212">0,6875 giri</text><text class="m c" x="256" y="34"><tspan class="mi" style="font-size:22px">R</tspan>²</text><text class="t" x="319" y="112">0</text><text class="t e" x="193" y="112">½</text><text class="m c" x="256" y="190">1,011</text><text class="t c" x="256" y="212">1,375 giri</text><text class="m c" x="426" y="34"><tspan class="mi" style="font-size:22px">R</tspan>⁴</text><text class="t" x="489" y="112">0</text><text class="t e" x="363" y="112">½</text><text class="m c" x="426" y="190">10,11</text><text class="t c" x="426" y="212">2,75 giri</text><text class="m c" x="596" y="34"><tspan class="mi" style="font-size:22px">R</tspan>⁸</text><text class="t" x="659" y="112">0</text><text class="t e" x="533" y="112">½</text><text class="m c" x="596" y="190">101,1</text><text class="t c" x="596" y="212">5,5 giri</text><text class="t c" x="341" y="246">a ogni raddoppio la virgola binaria si sposta di un posto</text></svg>
+<figcaption>La fase $\phi=0{,}1011_2=\frac{11}{16}$ di giro. Usando la porta due, quattro, otto volte la lancetta mostra le cifre sempre più piccole. Con $\hat R^8$ punta esattamente a mezzo giro: l’ultima cifra è 1.</figcaption></figure>
+<p>Usa la porta $2^{n-1}$ volte: la virgola scorre fino a lasciare fuori una cifra sola. La lancetta mostra $\frac{\varphi_n}2$, cioè zero oppure mezzo giro. Il qubit è esattamente $|+\rangle$ oppure $|-\rangle$, e una $\op H$ lo trasforma in $|0\rangle$ oppure $|1\rangle$. Abbiamo letto <em>con certezza</em> l’ultima cifra.</p>
+<p>Poi si usa la porta $2^{n-2}$ volte, con un altro qubit. La lancetta mostra $\frac{\varphi_{n-1}}2+\frac{\varphi_n}4$. Il secondo pezzo lo conosciamo già: giriamo la lancetta all’indietro di quell’angolo, e resta di nuovo zero o mezzo giro. E così via, dalla cifra più fine alla più grossa.</p>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Per misurare il periodo di un pendolo con un cronometro scadente non si cronometra un’oscillazione. Se ne contano cento e si divide. Usare la porta tante volte è lo stesso trucco: l’angolo si accumula e i dettagli diventano visibili. Le potenze più basse servono poi a sapere quanti giri interi sono passati.</p></div>
+
+<div class="bench" data-w="c19-cifre" id="p-cifre">
+<h3>Quattro cifre, dalla più fine alla più grossa</h3>
+<p>Ogni quadrante è un qubit su cui la porta è stata usata 1, 2, 4 o 8 volte. A destra (blu) la lancetta vuol dire 0, a sinistra (arancio) vuol dire 1. La lettura parte da $R^8$.</p>
+<ol class="try">
+<li>Con $\phi=\frac{11}{16}$ leggi una cifra alla volta. L’arco rosso è la correzione dovuta alle cifre già lette. Alla fine esce sempre $0{,}1011_2$.</li>
+<li>Ricomincia con $\phi=0{,}3$, che non ha quattro cifre esatte. La prima lettura è incerta, e l’errore si trascina. Ripeti qualche volta: quasi sempre esce $\frac5{16}=0{,}3125$.</li>
+</ol></div>
+<h3>Il circuito completo</h3>
+<p>Leggere una cifra e usarla per correggere la successiva è esattamente una <a href="18-shor.html#qft"><span class="gl" data-g="qft">trasformata di Fourier quantistica</span></a> al contrario, eseguita un qubit alla volta. Nella versione che si trova nei libri, e a lezione, i qubit lavorano tutti insieme e si misura alla fine.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 348" role="img" aria-label="Circuito della stima di fase: n qubit, una Hadamard ciascuno, la porta R applicata un numero di volte che raddoppia di filo in filo, la trasformata di Fourier inversa e la misura">
+<g class="sk"><path class="i" d="M90 58L800 58"/><rect class="i" x="150" y="37" width="42" height="42" style="fill:var(--paper)"/><rect class="b" x="280" y="36" width="92" height="44" style="fill:var(--paper)"/><rect class="i" x="769" y="41" width="42" height="34" style="fill:var(--paper)"/><path class="i2" d="M777 67a13 13 0 0 1 26 0M790 67l9 -16"/><path class="i" d="M90 120L800 120"/><rect class="i" x="150" y="99" width="42" height="42" style="fill:var(--paper)"/><rect class="b" x="280" y="98" width="92" height="44" style="fill:var(--paper)"/><rect class="i" x="769" y="103" width="42" height="34" style="fill:var(--paper)"/><path class="i2" d="M777 129a13 13 0 0 1 26 0M790 129l9 -16"/><path class="i" d="M90 212L800 212"/><rect class="i" x="150" y="191" width="42" height="42" style="fill:var(--paper)"/><rect class="b" x="280" y="190" width="92" height="44" style="fill:var(--paper)"/><rect class="i" x="769" y="195" width="42" height="34" style="fill:var(--paper)"/><path class="i2" d="M777 221a13 13 0 0 1 26 0M790 221l9 -16"/><path class="i" d="M90 274L800 274"/><rect class="i" x="150" y="253" width="42" height="42" style="fill:var(--paper)"/><rect class="b" x="280" y="252" width="92" height="44" style="fill:var(--paper)"/><rect class="i" x="769" y="257" width="42" height="34" style="fill:var(--paper)"/><path class="i2" d="M777 283a13 13 0 0 1 26 0M790 283l9 -16"/><rect class="g" x="520" y="30" width="150" height="272" style="fill:var(--paper)"/><path class="i2 dash" d="M236 20L236 312"/><path class="i2 dash" d="M446 20L446 312"/><path class="i2 dash" d="M716 20L716 312"/></g>
+<text class="m e" x="78" y="65">|0⟩</text><text class="h c" x="171" y="65">H</text><text class="m c" x="322" y="66"><tspan class="mi" style="font-size:22px">R</tspan><tspan dy="-8" style="font-size:15px">2ⁿ⁻¹</tspan></text><text class="m" x="824" y="65"><tspan class="mi" style="font-size:20px">φ</tspan><tspan dy="5" style="font-size:14px">1</tspan></text><text class="m e" x="78" y="127">|0⟩</text><text class="h c" x="171" y="127">H</text><text class="m c" x="322" y="128"><tspan class="mi" style="font-size:22px">R</tspan><tspan dy="-8" style="font-size:15px">2ⁿ⁻²</tspan></text><text class="m" x="824" y="127"><tspan class="mi" style="font-size:20px">φ</tspan><tspan dy="5" style="font-size:14px">2</tspan></text><text class="m e" x="78" y="219">|0⟩</text><text class="h c" x="171" y="219">H</text><text class="m c" x="322" y="220"><tspan class="mi" style="font-size:22px">R</tspan><tspan dy="-8" style="font-size:15px">2</tspan></text><text class="m" x="824" y="219"><tspan class="mi" style="font-size:20px">φ</tspan><tspan dy="5" style="font-size:14px">n−1</tspan></text><text class="m e" x="78" y="281">|0⟩</text><text class="h c" x="171" y="281">H</text><text class="m c" x="322" y="282"><tspan class="mi" style="font-size:22px">R</tspan><tspan dy="-8" style="font-size:15px"></tspan></text><text class="m" x="824" y="281"><tspan class="mi" style="font-size:20px">φ</tspan><tspan dy="5" style="font-size:14px">n</tspan></text><text class="m c" x="595" y="172" style="font-size:24px">QFT⁻¹</text><text class="m c" x="171" y="172">⋮</text><text class="m c" x="326" y="172">⋮</text><text class="m c" x="830" y="172">⋮</text><text class="m c" x="236" y="334">|<tspan class="mi">ψ</tspan>₁⟩</text><text class="m c" x="446" y="334">|<tspan class="mi">ψ</tspan>₂⟩</text><text class="m c" x="716" y="334">|<tspan class="mi">ψ</tspan>₃⟩</text><text class="t" x="862" y="64">la più grossa</text><text class="t" x="862" y="280">la più fine</text></svg>
+<figcaption>Il qubit in alto usa la porta $2^{n-1}$ volte, quello in basso una volta sola. La trasformata di Fourier inversa mette insieme tutte le correzioni, e la misura legge le cifre di $\phi$.</figcaption></figure>
+<p>Il primo qubit usa la porta $2^{n-1}$ volte, il secondo $2^{n-2}$, l’ultimo una volta: sono i pesi delle cifre di un numero intero $x$ scritto in binario. Perciò la stringa $x$ prende in tutto la fase $\phi\cdot x$, e il resto è una riga.</p>
+<figure class="fx" data-name="Stima di fase">
+<div class="fx-tex">\sy{s}{\frac1{\sqrt{2^n}}\sum_{x=0}^{2^n-1}}\sy{e}{e^{2\pi i\,\phi\,x}}|x\rangle\ \sy{q}{\xrightarrow{\ QFT^{-1}\ }}\ \sy{r}{|2^n\phi\rangle}=\sy{c}{|\varphi_1\rangle|\varphi_2\rangle\cdots|\varphi_n\rangle}</div>
+<figcaption>“Una fase che cresce a passo costante lungo il registro diventa un numero scritto sui qubit.”</figcaption>
+<dl>
+<dt data-k="s">$\frac1{\sqrt{2^n}}\sum_x$</dt><dd>sovrapposizione uniforme di tutti gli interi $x$ da 0 a $2^n-1$, creata dalle Hadamard</dd>
+<dt data-k="e">$e^{2\pi i\phi x}$</dt><dd>la fase raccolta dalla stringa $x$. In tutto la porta conta $x$ volte</dd>
+<dt data-k="q">$QFT^{-1}$</dt><dd>la trasformata di Fourier quantistica inversa: trasforma la velocità con cui gira la fase in una posizione</dd>
+<dt data-k="r">$|2^n\phi\rangle$</dt><dd>il registro contiene l’intero $2^n\phi$. Questa uguaglianza vale solo se $2^n\phi$ è un intero</dd>
+<dt data-k="c">$|\varphi_1\rangle|\varphi_2\rangle\cdots$</dt><dd>lo stesso intero in binario: ogni qubit è una cifra di $\phi$, e la misura le legge con certezza</dd>
+</dl></figure>
+
+<details class="proof"><summary>Dimostrazione: il circuito porta esattamente in $|2^n\phi\rangle$</summary>
+<p><strong>L’idea.</strong> Dopo le porte $\op R$ lo stato è già la trasformata di Fourier di un numero, quello che cerchiamo. Basta disfare la trasformata.</p>
+<ol class="steps">
+<li>$$|\psi_1\rangle=\op H^{\otimes n}|0\rangle^{\otimes n}=\frac1{\sqrt{2^n}}\sum_{x=0}^{2^n-1}|x\rangle$$ le Hadamard creano tutte le stringhe (<a href="16-calcolo.html#circuito">capitolo 16</a>)</li>
+<li>$$|\psi_2\rangle=\tfrac1{\sqrt2}\bigl(|0\rangle+e^{2\pi i2^{n-1}\phi}|1\rangle\bigr)\otimes\cdots\otimes\tfrac1{\sqrt2}\bigl(|0\rangle+e^{2\pi i\phi}|1\rangle\bigr)$$ $\op R^m$ aggiunge a $|1\rangle$ la fase $m\phi$, e non tocca $|0\rangle$</li>
+<li>$$=\frac1{\sqrt{2^n}}\sum_{x}e^{2\pi i\phi(2^{n-1}x_{n-1}+\dots+2x_1+x_0)}|x\rangle=\frac1{\sqrt{2^n}}\sum_xe^{2\pi i\phi x}|x\rangle$$ si aprono i prodotti: ogni bit $x_\ell$ uguale a 1 porta il suo pezzo di fase, e le fasi si sommano. Tra parentesi c’è l’intero $x$ in binario</li>
+<li>$$QFT\,|j\rangle=\frac1{\sqrt{2^n}}\sum_xe^{2\pi i\frac{jx}{2^n}}|x\rangle\ \Rightarrow\ |\psi_2\rangle=QFT\,|2^n\phi\rangle$$ la definizione della QFT, con $j=2^n\phi$. Serve che sia un intero</li>
+<li>$$QFT^{-1}|\psi_2\rangle=|2^n\phi\rangle=|\varphi_1\rangle|\varphi_2\rangle\cdots|\varphi_n\rangle$$ e $2^n\phi=2^{n-1}\varphi_1+\dots+2\varphi_{n-1}+\varphi_n$ ha proprio le cifre di $\phi$. $\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> $n=2$, $\phi=\frac34=0{,}11_2$. Dopo le porte le quattro ampiezze sono $\frac12(1,-i,-1,i)$: a ogni passo la lancetta fa tre quarti di giro. La QFT inversa le concentra tutte su $k=3$, cioè $|11\rangle$. Le altre somme sono zero: per esempio su $k=0$ si trova $\frac14(1-i-1+i)=0$.</p>
+</details>
+
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>In entrambi i quaderni gli esponenti delle porte sono $\op R^n,\dots,\op R^2,\op R$. Devono essere $\op R^{2^{n-1}},\op R^{2^{n-2}},\dots,\op R^2,\op R$: raddoppiano, non calano di uno. Con $n=4$ e $\phi=\frac{11}{16}$ gli esponenti giusti danno 11 con certezza. Con $4,3,2,1$ l’esito più probabile diventa 12, ed esce solo il 39% delle volte. Un dettaglio: si scrive $0\le\phi\lt1$, senza l’uguale a destra, perché $\phi=1$ è la stessa porta di $\phi=0$.</p></div>
+
+<h3>Se le cifre non bastano</h3>
+<p>Una fase qualunque ha infinite cifre, e $2^n\phi$ cade <em>tra</em> due interi. Allora l’esito è casuale. Con quale distribuzione? È la somma di $N=2^n$ lancette, ognuna girata un po’ rispetto alla precedente. È lo stesso conto della luce che passa da $N$ fenditure: un reticolo di diffrazione.</p>
+<figure class="fx" data-name="Probabilità nella stima di fase">
+<div class="fx-tex">\sy{P}{P_k(\phi)}=\sy{n}{\frac1{N^2}}\,\frac{\sy{num}{\sin^2(\pi z)}}{\sy{den}{\sin^2(\pi z/N)}},\qquad \sy{z}{z=N\phi-k}</div>
+<figcaption>“La probabilità di leggere $k$ dipende solo da quanto $k$ è lontano dal valore vero.”</figcaption>
+<dl>
+<dt data-k="P">$P_k(\phi)$</dt><dd>probabilità che la misura dia l’intero $k$, da 0 a $N-1$. La stima della fase è allora $k/N$</dd>
+<dt data-k="n">$\frac1{N^2}$</dt><dd>normalizzazione. $N=2^n$ è il numero di stringhe, cioè di lancette sommate</dd>
+<dt data-k="num">$\sin^2(\pi z)$</dt><dd>si annulla se $z$ è un intero diverso da zero: con una fase esatta gli altri numeri non escono mai</dd>
+<dt data-k="den">$\sin^2(\pi z/N)$</dt><dd>varia piano ed è piccolo vicino a $z=0$: lì la frazione è grande. Per $z\to0$ si ha $P_k\to1$</dd>
+<dt data-k="z">$z=N\phi-k$</dt><dd>la distanza tra il valore vero $N\phi$ e il numero letto $k$</dd>
+</dl></figure>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 290" role="img" aria-label="Due istogrammi: con fase esatta una sola barra alta uno, con fase a metà due barre uguali da quaranta per cento e le successive nove volte più basse">
+<g class="sk"><path class="i" d="M50 236L440 236"/><rect class="b" x="322.3" y="56" width="16" height="180" style="fill:color-mix(in srgb,var(--blue) 25%,transparent)"/><path class="i2" d="M50 234.8L50.9 234.9L51.9 234.9L52.8 235L53.7 235.1L54.6 235.2L55.6 235.4L56.5 235.5L57.4 235.6L58.4 235.8L59.3 235.9L60.2 235.9L61.1 236L62.1 236L63 236L63.9 236L64.9 235.9L65.8 235.8L66.7 235.7L67.6 235.6L68.6 235.5L69.5 235.4L70.4 235.3L71.4 235.2L72.3 235.1L73.2 235.1L74.1 235.1L75.1 235.1L76 235.1L76.9 235.2L77.9 235.3L78.8 235.4L79.7 235.5L80.6 235.6L81.6 235.7L82.5 235.8L83.4 235.9L84.4 235.9L85.3 236L86.2 236L87.1 236L88.1 236L89 235.9L89.9 235.9L90.9 235.8L91.8 235.7L92.7 235.6L93.6 235.5L94.6 235.4L95.5 235.3L96.4 235.3L97.4 235.3L98.3 235.2L99.2 235.2L100.1 235.3L101.1 235.3L102 235.4L102.9 235.4L103.9 235.5L104.8 235.6L105.7 235.7L106.6 235.8L107.6 235.9L108.5 235.9L109.4 236L110.4 236L111.3 236L112.2 236L113.1 235.9L114.1 235.9L115 235.8L115.9 235.7L116.9 235.7L117.8 235.6L118.7 235.5L119.6 235.4L120.6 235.4L121.5 235.3L122.4 235.3L123.4 235.3L124.3 235.3L125.2 235.3L126.1 235.4L127.1 235.5L128 235.5L128.9 235.6L129.9 235.7L130.8 235.8L131.7 235.9L132.6 235.9L133.6 236L134.5 236L135.4 236L136.4 236L137.3 236L138.2 235.9L139.1 235.8L140.1 235.8L141 235.7L141.9 235.6L142.9 235.5L143.8 235.4L144.7 235.4L145.6 235.3L146.6 235.3L147.5 235.3L148.4 235.3L149.4 235.3L150.3 235.4L151.2 235.4L152.1 235.5L153.1 235.6L154 235.7L154.9 235.8L155.9 235.8L156.8 235.9L157.7 236L158.6 236L159.6 236L160.5 236L161.4 236L162.4 235.9L163.3 235.9L164.2 235.8L165.1 235.7L166.1 235.6L167 235.5L167.9 235.4L168.9 235.4L169.8 235.3L170.7 235.3L171.6 235.2L172.6 235.2L173.5 235.3L174.4 235.3L175.4 235.4L176.3 235.4L177.2 235.5L178.1 235.6L179.1 235.7L180 235.8L180.9 235.9L181.9 235.9L182.8 236L183.7 236L184.6 236L185.6 236L186.5 235.9L187.4 235.9L188.4 235.8L189.3 235.7L190.2 235.6L191.1 235.5L192.1 235.4L193 235.3L193.9 235.2L194.9 235.1L195.8 235.1L196.7 235.1L197.6 235.1L198.6 235.2L199.5 235.2L200.4 235.3L201.4 235.4L202.3 235.5L203.2 235.6L204.1 235.7L205.1 235.8L206 235.9L206.9 236L207.9 236L208.8 236L209.7 236L210.6 235.9L211.6 235.8L212.5 235.7L213.4 235.6L214.4 235.5L215.3 235.3L216.2 235.2L217.1 235.1L218.1 235L219 234.9L219.9 234.8L220.9 234.8L221.8 234.8L222.7 234.9L223.6 235L224.6 235.1L225.5 235.2L226.4 235.3L227.4 235.5L228.3 235.6L229.2 235.7L230.1 235.8L231.1 235.9L232 236L232.9 236L233.9 236L234.8 235.9L235.7 235.8L236.6 235.7L237.6 235.5L238.5 235.3L239.4 235.1L240.4 234.9L241.3 234.7L242.2 234.5L243.1 234.4L244.1 234.3L245 234.3L245.9 234.2L246.9 234.3L247.8 234.4L248.7 234.5L249.6 234.7L250.6 234.9L251.5 235.1L252.4 235.3L253.4 235.5L254.3 235.7L255.2 235.9L256.1 236L257.1 236L258 236L258.9 235.9L259.9 235.7L260.8 235.5L261.7 235.2L262.6 234.9L263.6 234.6L264.5 234.2L265.4 233.8L266.4 233.5L267.3 233.2L268.2 233L269.1 232.9L270.1 232.8L271 232.8L271.9 232.9L272.9 233.1L273.8 233.4L274.7 233.8L275.6 234.2L276.6 234.6L277.5 235L278.4 235.3L279.4 235.7L280.3 235.9L281.2 236L282.1 236L283.1 235.8L284 235.5L284.9 235L285.9 234.4L286.8 233.7L287.7 232.8L288.6 231.9L289.6 231L290.5 230.1L291.4 229.2L292.4 228.5L293.3 227.9L294.2 227.5L295.1 227.3L296.1 227.3L297 227.7L297.9 228.2L298.9 229L299.8 230L300.7 231.1L301.6 232.3L302.6 233.5L303.5 234.5L304.4 235.4L305.4 235.9L306.3 236L307.2 235.4L308.1 234.2L309.1 232.3L310 229.4L310.9 225.5L311.9 220.7L312.8 214.8L313.7 207.9L314.6 200L315.6 191.1L316.5 181.4L317.4 171L318.4 160L319.3 148.6L320.2 137L321.1 125.5L322.1 114.1L323 103.2L323.9 93L324.9 83.7L325.8 75.4L326.7 68.5L327.6 63L328.6 59L329.5 56.7L330.4 56L331.4 57.1L332.3 59.8L333.2 64.2L334.1 70.1L335.1 77.4L336 85.9L336.9 95.5L337.9 105.9L338.8 116.9L339.7 128.3L340.6 139.9L341.6 151.5L342.5 162.8L343.4 173.7L344.4 183.9L345.3 193.4L346.2 202.1L347.1 209.7L348.1 216.4L349 222L349.9 226.6L350.9 230.2L351.8 232.8L352.7 234.6L353.6 235.6L354.6 236L355.5 235.8L356.4 235.2L357.4 234.3L358.3 233.2L359.2 232L360.1 230.8L361.1 229.7L362 228.8L362.9 228L363.9 227.6L364.8 227.3L365.7 227.3L366.6 227.6L367.6 228L368.5 228.7L369.4 229.4L370.4 230.3L371.3 231.2L372.2 232.2L373.1 233.1L374.1 233.9L375 234.6L375.9 235.2L376.9 235.6L377.8 235.9L378.7 236L379.6 236L380.6 235.8L381.5 235.6L382.4 235.3L383.4 234.9L384.3 234.5L385.2 234.1L386.1 233.7L387.1 233.3L388 233.1L388.9 232.9L389.9 232.8L390.8 232.8L391.7 232.9L392.6 233.1L393.6 233.3L394.5 233.6L395.4 233.9L396.4 234.3L397.3 234.6L398.2 235L399.1 235.3L400.1 235.6L401 235.8L401.9 235.9L402.9 236L403.8 236L404.7 235.9L405.6 235.8L406.6 235.7L407.5 235.5L408.4 235.3L409.4 235.1L410.3 234.8L411.2 234.6L412.1 234.5L413.1 234.4L414 234.3L414.9 234.2L415.9 234.3L416.8 234.3L417.7 234.4L418.6 234.6L419.6 234.8L420.5 235L421.4 235.2L422.4 235.4L423.3 235.5L424.2 235.7L425.1 235.8L426.1 235.9L427 236L427.9 236L428.9 236L429.8 235.9L430.7 235.8L431.6 235.7L432.6 235.6L433.5 235.4L434.4 235.3L435.4 235.1L436.3 235L437.2 234.9L438.1 234.9L439.1 234.8L440 234.8"/><path class="r dash" d="M330.3 40L330.3 236"/><path class="i" d="M530 236L920 236"/><rect class="b" x="534.2" y="235.2" width="16" height="0.8" style="fill:color-mix(in srgb,var(--blue) 25%,transparent)"/><rect class="b" x="607.3" y="235.2" width="16" height="0.8" style="fill:color-mix(in srgb,var(--blue) 25%,transparent)"/><rect class="b" x="631.7" y="235.1" width="16" height="0.9" style="fill:color-mix(in srgb,var(--blue) 25%,transparent)"/><rect class="b" x="656.1" y="234.8" width="16" height="1.2" style="fill:color-mix(in srgb,var(--blue) 25%,transparent)"/><rect class="b" x="680.4" y="234.3" width="16" height="1.7" style="fill:color-mix(in srgb,var(--blue) 25%,transparent)"/><rect class="b" x="704.8" y="232.8" width="16" height="3.2" style="fill:color-mix(in srgb,var(--blue) 25%,transparent)"/><rect class="b" x="729.2" y="227.7" width="16" height="8.3" style="fill:color-mix(in srgb,var(--blue) 25%,transparent)"/><rect class="b" x="753.6" y="162.8" width="16" height="73.2" style="fill:color-mix(in srgb,var(--blue) 25%,transparent)"/><rect class="b" x="777.9" y="162.8" width="16" height="73.2" style="fill:color-mix(in srgb,var(--blue) 25%,transparent)"/><rect class="b" x="802.3" y="227.7" width="16" height="8.3" style="fill:color-mix(in srgb,var(--blue) 25%,transparent)"/><rect class="b" x="826.7" y="232.8" width="16" height="3.2" style="fill:color-mix(in srgb,var(--blue) 25%,transparent)"/><rect class="b" x="851.1" y="234.3" width="16" height="1.7" style="fill:color-mix(in srgb,var(--blue) 25%,transparent)"/><rect class="b" x="875.4" y="234.8" width="16" height="1.2" style="fill:color-mix(in srgb,var(--blue) 25%,transparent)"/><rect class="b" x="899.8" y="235.1" width="16" height="0.9" style="fill:color-mix(in srgb,var(--blue) 25%,transparent)"/><path class="i2" d="M530 236L530.9 236L531.9 236L532.8 235.9L533.7 235.8L534.6 235.7L535.6 235.7L536.5 235.6L537.4 235.5L538.4 235.4L539.3 235.3L540.2 235.3L541.1 235.2L542.1 235.2L543 235.2L543.9 235.3L544.9 235.3L545.8 235.4L546.7 235.5L547.6 235.6L548.6 235.7L549.5 235.7L550.4 235.8L551.4 235.9L552.3 235.9L553.2 236L554.1 236L555.1 236L556 236L556.9 235.9L557.9 235.9L558.8 235.8L559.7 235.7L560.6 235.6L561.6 235.5L562.5 235.5L563.4 235.4L564.4 235.3L565.3 235.3L566.2 235.3L567.1 235.3L568.1 235.3L569 235.4L569.9 235.4L570.9 235.5L571.8 235.6L572.7 235.7L573.6 235.7L574.6 235.8L575.5 235.9L576.4 235.9L577.4 236L578.3 236L579.2 236L580.1 236L581.1 235.9L582 235.9L582.9 235.8L583.9 235.7L584.8 235.7L585.7 235.6L586.6 235.5L587.6 235.4L588.5 235.4L589.4 235.3L590.4 235.3L591.3 235.3L592.2 235.3L593.1 235.3L594.1 235.4L595 235.5L595.9 235.5L596.9 235.6L597.8 235.7L598.7 235.8L599.6 235.9L600.6 235.9L601.5 236L602.4 236L603.4 236L604.3 236L605.2 235.9L606.1 235.9L607.1 235.8L608 235.7L608.9 235.7L609.9 235.6L610.8 235.5L611.7 235.4L612.6 235.3L613.6 235.3L614.5 235.2L615.4 235.2L616.4 235.2L617.3 235.3L618.2 235.3L619.1 235.4L620.1 235.5L621 235.6L621.9 235.7L622.9 235.7L623.8 235.8L624.7 235.9L625.6 236L626.6 236L627.5 236L628.4 236L629.4 236L630.3 235.9L631.2 235.8L632.1 235.7L633.1 235.6L634 235.5L634.9 235.4L635.9 235.3L636.8 235.2L637.7 235.2L638.6 235.1L639.6 235.1L640.5 235.1L641.4 235.1L642.4 235.2L643.3 235.3L644.2 235.3L645.1 235.4L646.1 235.6L647 235.7L647.9 235.8L648.9 235.9L649.8 235.9L650.7 236L651.6 236L652.6 236L653.5 236L654.4 235.9L655.4 235.8L656.3 235.7L657.2 235.6L658.1 235.4L659.1 235.3L660 235.2L660.9 235L661.9 234.9L662.8 234.9L663.7 234.8L664.6 234.8L665.6 234.8L666.5 234.9L667.4 235L668.4 235.1L669.3 235.2L670.2 235.4L671.1 235.5L672.1 235.7L673 235.8L673.9 235.9L674.9 236L675.8 236L676.7 236L677.6 236L678.6 235.9L679.5 235.8L680.4 235.6L681.4 235.4L682.3 235.2L683.2 235L684.1 234.8L685.1 234.7L686 234.5L686.9 234.4L687.9 234.3L688.8 234.2L689.7 234.3L690.6 234.3L691.6 234.4L692.5 234.6L693.4 234.8L694.4 235L695.3 235.2L696.2 235.4L697.1 235.6L698.1 235.8L699 235.9L699.9 236L700.9 236L701.8 235.9L702.7 235.8L703.6 235.6L704.6 235.4L705.5 235.1L706.4 234.8L707.4 234.4L708.3 234.1L709.2 233.7L710.1 233.4L711.1 233.1L712 232.9L712.9 232.8L713.9 232.8L714.8 232.9L715.7 233L716.6 233.2L717.6 233.5L718.5 233.9L719.4 234.3L720.4 234.7L721.3 235.1L722.2 235.5L723.1 235.7L724.1 235.9L725 236L725.9 235.9L726.9 235.7L727.8 235.3L728.7 234.8L729.6 234.2L730.6 233.4L731.5 232.5L732.4 231.6L733.4 230.7L734.3 229.8L735.2 228.9L736.1 228.2L737.1 227.7L738 227.4L738.9 227.3L739.9 227.4L740.8 227.8L741.7 228.5L742.6 229.3L743.6 230.4L744.5 231.5L745.4 232.7L746.4 233.9L747.3 234.9L748.2 235.6L749.1 236L750.1 235.8L751 235.1L751.9 233.6L752.9 231.3L753.8 228.1L754.7 223.8L755.6 218.6L756.6 212.3L757.5 205L758.4 196.8L759.4 187.6L760.3 177.6L761.2 166.9L762.1 155.8L763.1 144.3L764 132.7L764.9 121.2L765.9 110L766.8 99.3L767.7 89.4L768.6 80.5L769.6 72.7L770.5 66.2L771.4 61.3L772.4 57.9L773.3 56.2L774.2 56.2L775.1 57.9L776.1 61.3L777 66.2L777.9 72.7L778.9 80.5L779.8 89.4L780.7 99.3L781.6 110L782.6 121.2L783.5 132.7L784.4 144.3L785.4 155.8L786.3 166.9L787.2 177.6L788.1 187.6L789.1 196.8L790 205L790.9 212.3L791.9 218.6L792.8 223.8L793.7 228.1L794.6 231.3L795.6 233.6L796.5 235.1L797.4 235.8L798.4 236L799.3 235.6L800.2 234.9L801.1 233.9L802.1 232.7L803 231.5L803.9 230.4L804.9 229.3L805.8 228.5L806.7 227.8L807.6 227.4L808.6 227.3L809.5 227.4L810.4 227.7L811.4 228.2L812.3 228.9L813.2 229.8L814.1 230.7L815.1 231.6L816 232.5L816.9 233.4L817.9 234.2L818.8 234.8L819.7 235.3L820.6 235.7L821.6 235.9L822.5 236L823.4 235.9L824.4 235.7L825.3 235.5L826.2 235.1L827.1 234.7L828.1 234.3L829 233.9L829.9 233.5L830.9 233.2L831.8 233L832.7 232.9L833.6 232.8L834.6 232.8L835.5 232.9L836.4 233.1L837.4 233.4L838.3 233.7L839.2 234.1L840.1 234.4L841.1 234.8L842 235.1L842.9 235.4L843.9 235.6L844.8 235.8L845.7 235.9L846.6 236L847.6 236L848.5 235.9L849.4 235.8L850.4 235.6L851.3 235.4L852.2 235.2L853.1 235L854.1 234.8L855 234.6L855.9 234.4L856.9 234.3L857.8 234.3L858.7 234.2L859.6 234.3L860.6 234.4L861.5 234.5L862.4 234.7L863.4 234.8L864.3 235L865.2 235.2L866.1 235.4L867.1 235.6L868 235.8L868.9 235.9L869.9 236L870.8 236L871.7 236L872.6 236L873.6 235.9L874.5 235.8L875.4 235.7L876.4 235.5L877.3 235.4L878.2 235.2L879.1 235.1L880.1 235L881 234.9L881.9 234.8L882.9 234.8L883.8 234.8L884.7 234.9L885.6 234.9L886.6 235L887.5 235.2L888.4 235.3L889.4 235.4L890.3 235.6L891.2 235.7L892.1 235.8L893.1 235.9L894 236L894.9 236L895.9 236L896.8 236L897.7 235.9L898.6 235.9L899.6 235.8L900.5 235.7L901.4 235.6L902.4 235.4L903.3 235.3L904.2 235.3L905.1 235.2L906.1 235.1L907 235.1L907.9 235.1L908.9 235.1L909.8 235.2L910.7 235.2L911.6 235.3L912.6 235.4L913.5 235.5L914.4 235.6L915.4 235.7L916.3 235.8L917.2 235.9L918.1 236L919.1 236L920 236"/><path class="r dash" d="M773.8 40L773.8 236"/></g>
+<text class="t c" x="62.2" y="256">0</text><text class="t c" x="110.9" y="256">2</text><text class="t c" x="159.7" y="256">4</text><text class="t c" x="208.4" y="256">6</text><text class="t c" x="257.2" y="256">8</text><text class="t c" x="403.4" y="256">14</text><text class="t c" x="330.3" y="256">11</text><text class="h c" x="245" y="20">ϕ = 11/16: quattro cifre bastano</text><text class="t c" x="542.2" y="256">0</text><text class="t c" x="615.3" y="256">3</text><text class="t c" x="688.4" y="256">6</text><text class="t c" x="737.2" y="256">8</text><text class="t c" x="761.6" y="256">9</text><text class="t c" x="785.9" y="256">10</text><text class="t c" x="810.3" y="256">11</text><text class="t c" x="859.1" y="256">13</text><text class="t c" x="907.8" y="256">15</text><text class="h c" x="725" y="20">ϕ = 9,5/16: il caso peggiore</text><text class="" x="346.3" y="62">100%</text><text class="e" x="747.6" y="158.8">40,7%</text><text class="" x="799.9" y="158.8">40,7%</text><text class="t" x="822.3" y="217.6">4,6%</text><text class="t e" x="725.2" y="217.6">4,6%</text><text class="t c" x="245" y="278">numero letto</text><text class="t c" x="725" y="278">numero letto</text></svg>
+<figcaption>Quattro qubit, sedici numeri possibili. In grigio la curva di diffrazione, in rosso il valore vero di $2^n\phi$. Se è intero la curva vale zero su tutti gli altri interi. A metà strada i due vicini si dividono la maggior parte della probabilità.</figcaption></figure>
+<div class="bench" data-w="c19-stima" id="p-stima">
+<h3>Quanto bene leggo la fase?</h3>
+<p>Il pannello calcola la distribuzione esatta all’uscita del circuito, per qualunque fase e fino a 8 qubit. Passa sopra una barra per leggere i valori.</p>
+<ol class="try">
+<li>Con $\phi=\frac{11}{16}$ e 4 qubit c’è una barra sola. Scendi a 3 qubit: la cifra finale non ci sta più, e le barre alte diventano due.</li>
+<li>Premi $0{,}3$: esce 5 con probabilità 87,6%. Sali fino a 8 qubit: il picco diventa sottile, e il numero letto più preciso ($\frac{77}{256}=0{,}3008$). Accendi “Ingrandisci”: contata in numeri interi, la forma è quasi la stessa.</li>
+<li>Premi “a metà”: è il caso peggiore, 40,7% ciascuno ai due vicini. Misura qualche centinaio di volte.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: la formula della distribuzione</summary>
+<p><strong>L’idea.</strong> L’ampiezza dell’esito $k$ è una somma di $N$ lancette lunghe uguali, ognuna girata di $z/N$ di giro rispetto alla precedente. È una serie geometrica, e si somma.</p>
+<ol class="steps">
+<li>$$QFT^{-1}|x\rangle=\frac1{\sqrt N}\sum_ke^{-2\pi i\frac{kx}N}|k\rangle$$ l’inversa della QFT ha il segno opposto nell’esponente</li>
+<li>$$f_k(\phi)=\frac1N\sum_{x=0}^{N-1}e^{2\pi i\phi x}e^{-2\pi i\frac{kx}N}=\frac1N\sum_{x=0}^{N-1}\bigl(e^{2\pi iz/N}\bigr)^x$$ l’ampiezza di $|k\rangle$, con $z=N\phi-k$. La somma è su $x$, non su $k$</li>
+<li>$$f_k(\phi)=\frac1N\,\frac{1-e^{2\pi iz}}{1-e^{2\pi iz/N}}$$ somma geometrica $\sum_{x=0}^{N-1}q^x=\frac{1-q^N}{1-q}$, con $q=e^{2\pi iz/N}$</li>
+<li>$$|1-e^{i\alpha}|^2=\bigl|e^{i\alpha/2}\bigr|^2\,\bigl|e^{-i\alpha/2}-e^{i\alpha/2}\bigr|^2=4\sin^2\frac\alpha2$$ si raccoglie $e^{i\alpha/2}$, che ha modulo 1, e si usa $e^{i\beta}-e^{-i\beta}=2i\sin\beta$</li>
+<li>$$P_k=|f_k|^2=\frac1{N^2}\,\frac{\sin^2(\pi z)}{\sin^2(\pi z/N)}$$ con $\alpha=2\pi z$ sopra e $\alpha=2\pi z/N$ sotto. I due 4 si semplificano. $\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> $n=4$, $\phi=0{,}3$: $N\phi=4{,}8$. Per $k=5$ si ha $z=-0{,}2$, $\sin^2(0{,}2\pi)=0{,}3455$ e $256\,\sin^2(0{,}2\pi/16)=0{,}3946$. Il rapporto è $0{,}876$.</p>
+</details>
+<details class="proof"><summary>Dimostrazione: l’intero più vicino esce almeno il 40,5% delle volte</summary>
+<p><strong>L’idea.</strong> L’intero più vicino dista al massimo mezza unità. Lì il numeratore è ancora grande e il denominatore è piccolo: bastano due stime elementari del seno.</p>
+<ol class="steps">
+<li>$$|z|\le\tfrac12\ \Rightarrow\ |\sin\pi z|\ge2|z|$$ tra 0 e $\frac\pi2$ il seno sta sopra la corda che unisce i suoi estremi, $(0,0)$ e $(\frac\pi2,1)$</li>
+<li>$$|\sin\tfrac{\pi z}N|\le\tfrac{\pi|z|}N$$ il seno di un angolo non supera mai l’angolo</li>
+<li>$$P\ge\frac1{N^2}\,\frac{4z^2}{\pi^2z^2/N^2}=\frac4{\pi^2}\approx0{,}405$$ si mettono insieme. $\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> A metà strada, con $N=16$, i due vicini hanno 40,66% ciascuno. Insieme fanno l’81,3%. Il minimo della somma dei due vicini, controllato numericamente, scende verso $\frac8{\pi^2}\approx81{,}1\%$ quando $N$ cresce.</p>
+</details>
+<details class="proof"><summary>Dimostrazione: qualche qubit in più rende raro l’errore</summary>
+<p><strong>L’idea.</strong> Si usano $t$ qubit per avere $n$ cifre buone, con $t>n$. Gli errori grossi stanno nelle code della distribuzione, che calano come $1/z^2$: la loro somma è piccola.</p>
+<ol class="steps">
+<li>$$P_k=\frac{\sin^2(\pi z)}{N^2\sin^2(\pi z/N)}\le\frac1{N^2\,(2|z|/N)^2}=\frac1{4z^2}$$ con $N=2^t$. Sopra $\sin^2\le1$, sotto la stima della corda, valida per $|z|\le\frac N2$. Le distanze si contano in cerchio, perché le fasi 0 e 1 coincidono</li>
+<li>$$P(|z|\gt e)\le\frac14\cdot2\sum_{\ell=e}^{\infty}\frac1{\ell^2}$$ chi sbaglia di più di $e$ (intero) a destra ha $|z|\gt e,\ e+1,\dots$ a passi di uno, e lo stesso a sinistra</li>
+<li>$$\sum_{\ell=e}^\infty\frac1{\ell^2}\le\int_{e-1}^\infty\frac{\dd s}{s^2}=\frac1{e-1}\ \Rightarrow\ P(|z|\gt e)\le\frac1{2(e-1)}$$ ogni termine sta sotto l’area della curva nell’intervallo precedente</li>
+<li>$$e=2^{t-n}-1,\quad\frac1{2(2^{t-n}-2)}\le\varepsilon\ \Rightarrow\ t=n+\Bigl\lceil\log_2\bigl(2+\tfrac1{2\varepsilon}\bigr)\Bigr\rceil$$ sbagliare meno di $e$ su $2^t$ vuol dire sbagliare meno di $2^{-n}$ sulla fase. Le parentesi $\lceil\ \rceil$ arrotondano per eccesso. $\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per un errore al massimo del 10%, del 5% o dell’1% servono 3, 4 o 6 qubit in più, qualunque sia $n$.</p>
+</details>
+
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nei quaderni si legge $P_k=|f_k|$. La probabilità è il modulo <em>al quadrato</em>, $|f_k|^2$, e infatti il conto che segue usa il quadrato. Anche il prefattore giusto è $\frac1{N^2}$, mentre in una riga di Mattia c’è $\frac1N$. Nello schizzo di Matteo per il caso a metà le barre secondarie arrivano a metà delle principali. Sono molto più basse: $\frac4{9\pi^2}$ contro $\frac4{\pi^2}$, un nono.</p></div>
+
+<h3>Quanto costa</h3>
+<p>In tutto la porta $\op R$ viene usata $2^{n-1}+\dots+2+1=2^n-1$ volte, e la risoluzione è $2^{-n}$. L’errore cala quindi come uno diviso il <em>numero di usi</em>. Con le prove ripetute calava solo come uno diviso la sua radice.</p>
+<div class="table"><table>
+<thead><tr><th>Usi della porta</th><th>Prove ripetute, $\frac1{2\pi\sqrt K}$</th><th>Stima di fase, $\frac1{2^n}$</th></tr></thead>
+<tbody>
+<tr><td>1023 ($n=10$)</td><td>0,005</td><td>0,001</td></tr>
+<tr><td>circa un milione ($n=20$)</td><td>0,00016</td><td>0,000001</td></tr>
+</tbody></table></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Con un qubit in più ottengo una cifra in più, quasi gratis.</span> Un qubit in più, sì, ma anche il doppio degli usi della porta. Se $\op R$ è una scatola chiusa, venti cifre binarie costano un milione di usi. Diventa conveniente quando le potenze $\op U^{2^\ell}$ si sanno costruire in fretta senza ripetere $\op U$, come in Shor.</p></div>
+
+<h3>Porte grandi, e il legame con Shor</h3>
+<p>Fin qui il qubit faceva due mestieri, controllo e bersaglio insieme, perché $\op R|1\rangle=e^{2\pi i\phi}|1\rangle$. Con il contraccolpo si separano. Prendi una porta $\op U$ su molti qubit e un suo autostato $|u\rangle$. Al posto di $\op R^{2^\ell}$ metti $\op U^{2^\ell}$ controllata: la fase arriva sui qubit di controllo, e da lì in poi il circuito è lo stesso. Il bersaglio resta $|u\rangle$ e serve per tutte le cifre.</p>
+<p>E se non sai preparare $|u\rangle$? Se metti una sovrapposizione $\sum_sc_s|u_s\rangle$ di autostati, l’algoritmo legge <em>una</em> delle loro fasi, a caso, con probabilità $|c_s|^2$. Per l’algoritmo di Shor basta così.</p>
+<details class="proof"><summary>Approfondimento: Shor è una stima di fase</summary>
+<p><strong>L’idea.</strong> La porta “moltiplica per $a$” ripetuta $r$ volte torna all’inizio. Una porta così ha autovalori che sono frazioni di giro con denominatore $r$. Leggere una fase vuol dire leggere $\frac sr$. Solo in questo riquadro $N$ è il numero da fattorizzare, come nel capitolo 18.</p>
+<ol class="steps">
+<li>$$\op U_a|y\rangle=|a\,y\bmod N\rangle,\qquad a^r\bmod N=1$$ se $a$ e $N$ non hanno divisori in comune, moltiplicare per $a$ rimescola i resti senza confonderli: è una permutazione, quindi un’unitaria. $r$ è il periodo cercato</li>
+<li>$$|u_s\rangle=\frac1{\sqrt r}\sum_{k=0}^{r-1}e^{-2\pi i\frac{sk}r}\,|a^k\bmod N\rangle,\qquad s=0,\dots,r-1$$ si percorre il ciclo $1,a,a^2,\dots$ dando a ogni tappa una fase che gira in modo uniforme</li>
+<li>$$\op U_a|u_s\rangle=\frac1{\sqrt r}\sum_ke^{-2\pi i\frac{sk}r}|a^{k+1}\rangle=e^{2\pi i\frac sr}|u_s\rangle$$ ogni tappa avanza di uno. Rinominando $k+1$ in $k$ si raccoglie la fase di un passo, e l’ultimo termine si chiude sul primo perché $e^{-2\pi is}=1$</li>
+<li>$$\frac1{\sqrt r}\sum_{s=0}^{r-1}|u_s\rangle=|1\rangle$$ su $|a^k\rangle$ si somma $\frac1r\sum_se^{-2\pi i\frac{sk}r}$, che vale 1 per $k=0$ e 0 altrimenti. Non sappiamo preparare un singolo $|u_s\rangle$, ma la loro somma è lo stato più banale che ci sia</li>
+<li>$$|0\rangle^{\otimes t}|1\rangle\ \longrightarrow\ \text{esito}\approx2^t\,\frac sr,\quad s\text{ a caso}$$ la stima di fase legge una di queste fasi, ognuna con probabilità $\frac1r$. Le potenze $\op U_a^{2^\ell}$ sono “moltiplica per $a^{2^\ell}\bmod N$”, e quel numero si trova con $\ell$ quadrati: niente ripetizioni. $\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> $N=15$, $a=7$: il ciclo è $1\to7\to4\to13\to1$, quindi $r=4$. Le fasi sono $0,\frac14,\frac12,\frac34$, lette ciascuna il 25% delle volte: sono i quattro picchi del <a href="18-shor.html#frazioni">capitolo 18</a>.</p>
+</details>
+<div class="quiz"><p class="q">$\phi=0{,}101_2$, tre qubit. Che cosa contiene il qubit su cui $\op R$ è stata usata 4 volte, dopo una Hadamard?</p>
+<ul>
+<li>La prima cifra, perché la porta agisce di più<span class="why">La prima cifra è il mezzo giro di $\phi$. Usando la porta 4 volte quel mezzo giro diventa due giri interi, e sparisce.</span></li>
+<li data-ok>L’ultima cifra, 1, con certezza<span class="why">$4\phi=10{,}1_2$: due giri interi più mezzo giro. Il qubit è $|-\rangle$, e la $\op H$ lo porta in $|1\rangle$.</span></li>
+<li>Tutte e tre le cifre<span class="why">Da un qubit la misura tira fuori un bit solo. Per tre cifre servono tre qubit, o tre usi dello stesso.</span></li>
+</ul></div>
+</section>
+<section id="ricerca">
+<h2>Cercare dove non c’è ordine</h2>
+<p>Con un elenco telefonico trovare il numero di una persona è facile: i nomi sono in ordine, si apre a metà, si scarta mezza guida, e si ripete. Prova il contrario. Hai un numero e vuoi sapere di chi è. L’ordine alfabetico non aiuta, e non resta che scorrere le righe una per una. È una <em>ricerca non strutturata</em> (<i>unstructured search</i>).</p>
+<p>In generale ci sono $N=2^n$ candidati, numerati da 0 a $N-1$, e una funzione $f$ che vale 1 su quelli buoni e 0 sugli altri. I buoni, le <em>soluzioni</em>, sono $M$, di solito molto meno di $N$. Con un computer classico si prova un candidato dopo l’altro, senza ripetersi, finché non se ne trova uno buono: servono in media $\frac{N+1}{M+1}$ tentativi, cioè circa $\frac N2$ se la soluzione è una sola.</p>
+<p>La funzione $f$ si chiama <strong><span class="gl" data-g="oracolo">oracolo</span></strong> (<i>oracle</i>). Il nome fa pensare a chi conosce il futuro, ma il suo mestiere è modesto: controlla un candidato.</p>
+<figure class="fig"><svg viewBox="0 0 680 240" role="img" aria-label="L’oracolo riceve un candidato e risponde uno o zero; non esiste un modo diretto per risalire dalla risposta uno al candidato">
+<g class="sk"><rect class="i" x="30" y="58" width="92" height="56" rx="6"/><path class="i arr" d="M136 86H204"/><rect class="b" x="214" y="42" width="128" height="88" style="fill:var(--paper)"/><path class="g arr" d="M352 70L424 50"/><path class="i arr" d="M352 102L424 124"/><path class="r dash" d="M528 52C660 62 650 186 420 186H220C120 186 82 170 77 132"/><path class="r arr" d="M78 140L76 122"/><path class="r" d="M332 173l26 26M358 173l-26 26"/></g>
+<text class="m c" x="76" y="93"><tspan class="mi">x</tspan></text><text class="t c" x="76" y="42">un candidato</text><text class="m c" x="278" y="82" style="font-size:24px"><tspan class="mi">f</tspan></text><text class="t c" x="278" y="110">controlla</text><text class="fg" x="438" y="56">1, va bene</text><text class="" x="438" y="130">0, non va bene</text><text class="t c" x="340" y="228">nessuna freccia porta indietro, da “1” al candidato giusto</text></svg>
+<figcaption>L’oracolo risponde a una domanda alla volta: “questo candidato va bene?”. Non sa dire quale va bene.</figcaption></figure>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Per costruire l’oracolo devo già sapere la risposta.</span> Devi solo saperla <em>riconoscere</em>. Controllare un sudoku compilato è facile: si guardano righe, colonne e riquadri. Il circuito che fa questo controllo non contiene la soluzione da nessuna parte.</p></div>
+<p>L’<strong><span class="gl" data-g="grover">algoritmo di Grover</span></strong> usa l’oracolo nella versione “segno”. Si prepara il qubit $y$ in $|-\rangle$ e, per il contraccolpo di fase, il valore di $f$ passa davanti a $|x\rangle$. Il qubit $y$ non cambia mai, e da qui in poi non lo scriviamo più.</p>
+<figure class="fx" data-name="Oracolo di fase">
+<div class="fx-tex">\sy{U}{\op U_f}\,\sy{x}{|x\rangle}=\sy{s}{(-1)^{f(x)}}\,|x\rangle</div>
+<figcaption>“Lascia stare gli sbagliati, cambia segno alle soluzioni.”</figcaption>
+<dl>
+<dt data-k="U">$\op U_f$</dt><dd>l’oracolo, un circuito che calcola $f$ con un qubit ausiliario in $|-\rangle$</dd>
+<dt data-k="x">$|x\rangle$</dt><dd>un candidato, scritto su $n$ qubit</dd>
+<dt data-k="s">$(-1)^{f(x)}$</dt><dd>$-1$ se $x$ è una soluzione, $+1$ altrimenti</dd>
+</dl></figure>
+<p>Mettiamo in ingresso tutti i candidati insieme, $|\psi_+\rangle=\frac1{\sqrt N}\sum_x|x\rangle$. Con una sola chiamata tutte le soluzioni sono marcate da un segno meno. Ma se misuri adesso esce un candidato a caso: le probabilità sono $\bigl|\pm\frac1{\sqrt N}\bigr|^2=\frac1N$, e il segno non si vede. Il problema diventa un altro: <em>come si trasforma un segno in una lunghezza?</em></p>
+</section>
+
+<section id="media">
+<h2>Marca, poi specchia attorno alla media</h2>
+<p>Disegna le ampiezze come barre e calcola la loro media. All’inizio le barre sono tutte uguali e la media coincide con la loro altezza. L’oracolo ribalta le poche soluzioni: la media scende di poco, e le soluzioni si trovano molto lontane da lei, dall’altra parte dello zero.</p>
+<p>Ora specchia ogni barra attorno alla media: chi stava sopra di un tanto va sotto dello stesso tanto, e viceversa. Le barre comuni, che erano appena sopra la media, si abbassano un po’. Le soluzioni, che erano lontane sotto, finiscono lontane <em>sopra</em>.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 282" role="img" aria-label="Tre istogrammi delle otto ampiezze: tutte uguali, poi la quinta negativa, poi la quinta a 0,884 e le altre a 0,177">
+<g class="sk"><path class="i" d="M20 172L260 172"/><rect class="i2" x="25" y="130.3" width="20" height="41.7" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><rect class="i2" x="55" y="130.3" width="20" height="41.7" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><rect class="i2" x="85" y="130.3" width="20" height="41.7" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><rect class="i2" x="115" y="130.3" width="20" height="41.7" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><rect class="i2" x="145" y="130.3" width="20" height="41.7" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><rect class="g" x="175" y="130.3" width="20" height="41.7" style="fill:color-mix(in srgb,var(--green) 26%,transparent)"/><rect class="i2" x="205" y="130.3" width="20" height="41.7" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><rect class="i2" x="235" y="130.3" width="20" height="41.7" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><path class="b dash" d="M14 130.3L270 130.3"/><path class="i arr" d="M288 212H326"/><path class="i" d="M332 172L572 172"/><rect class="i2" x="337" y="130.3" width="20" height="41.7" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><rect class="i2" x="367" y="130.3" width="20" height="41.7" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><rect class="i2" x="397" y="130.3" width="20" height="41.7" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><rect class="i2" x="427" y="130.3" width="20" height="41.7" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><rect class="i2" x="457" y="130.3" width="20" height="41.7" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><rect class="g" x="487" y="172" width="20" height="41.7" style="fill:color-mix(in srgb,var(--green) 26%,transparent)"/><rect class="i2" x="517" y="130.3" width="20" height="41.7" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><rect class="i2" x="547" y="130.3" width="20" height="41.7" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><path class="b dash" d="M326 140.7L582 140.7"/><path class="i arr" d="M600 212H638"/><path class="i" d="M644 172L884 172"/><rect class="i2" x="649" y="151.1" width="20" height="20.9" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><rect class="i2" x="679" y="151.1" width="20" height="20.9" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><rect class="i2" x="709" y="151.1" width="20" height="20.9" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><rect class="i2" x="739" y="151.1" width="20" height="20.9" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><rect class="i2" x="769" y="151.1" width="20" height="20.9" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><rect class="g" x="799" y="67.7" width="20" height="104.3" style="fill:color-mix(in srgb,var(--green) 26%,transparent)"/><rect class="i2" x="829" y="151.1" width="20" height="20.9" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><rect class="i2" x="859" y="151.1" width="20" height="20.9" style="fill:color-mix(in srgb,var(--ink-2) 26%,transparent)"/><path class="b dash" d="M638 140.7L894 140.7"/></g>
+<text class="t c" x="35" y="192">0</text><text class="t c" x="65" y="192">1</text><text class="t c" x="95" y="192">2</text><text class="t c" x="125" y="192">3</text><text class="t c" x="155" y="192">4</text><text class="t c fg" x="185" y="192">5</text><text class="t c" x="215" y="192">6</text><text class="t c" x="245" y="192">7</text><text class="h c" x="140" y="26">Partenza</text><text class="fb" x="274" y="136.3" style="font-size:15px">media</text><text class="c fg" x="185" y="122.3" style="font-size:15px">0,354</text><text class="t c" x="347" y="192">0</text><text class="t c" x="377" y="192">1</text><text class="t c" x="407" y="192">2</text><text class="t c" x="437" y="192">3</text><text class="t c" x="467" y="192">4</text><text class="t c fg" x="497" y="164">5</text><text class="t c" x="527" y="192">6</text><text class="t c" x="557" y="192">7</text><text class="h c" x="452" y="26">Dopo l’oracolo</text><text class="fb" x="586" y="137.7" style="font-size:15px">0,265</text><text class="c fg" x="497" y="232" style="font-size:15px">−0,354</text><text class="t c" x="659" y="192">0</text><text class="t c" x="689" y="192">1</text><text class="t c" x="719" y="192">2</text><text class="t c" x="749" y="192">3</text><text class="t c" x="779" y="192">4</text><text class="t c fg" x="809" y="192">5</text><text class="t c" x="839" y="192">6</text><text class="t c" x="869" y="192">7</text><text class="h c" x="764" y="26">Dopo lo specchio</text><text class="fb" x="898" y="137.7" style="font-size:15px">0,265</text><text class="c fg" x="809" y="59.7" style="font-size:15px">0,884</text><text class="t c" x="140" y="268">tutte uguali</text><text class="t c" x="452" y="268">la 5 ha cambiato segno</text><text class="t c" x="764" y="268">la 5 è salita, le altre sono scese a 0,177</text></svg>
+<figcaption>Un giro di Grover su otto elementi, con la soluzione al posto 5. La linea tratteggiata è la media delle ampiezze. Lo specchio porta ogni barra dall’altra parte della media, alla stessa distanza.</figcaption></figure>
+<figure class="fx" data-name="Riflessione attorno alla media">
+<div class="fx-tex">\sy{a}{\varphi_x}\ \longrightarrow\ \sy{m2}{2\bar\varphi}-\varphi_x=\sy{m}{\bar\varphi}-\sy{d}{(\varphi_x-\bar\varphi)},\qquad \sy{def}{\bar\varphi=\frac1N\sum_x\varphi_x}</div>
+<figcaption>“Prendi la distanza dalla media e mettila dall’altra parte.”</figcaption>
+<dl>
+<dt data-k="a">$\varphi_x$</dt><dd>l’ampiezza del candidato $x$. Qui $\varphi$ non è una fase: sono le componenti dello stato $\sum_x\varphi_x|x\rangle$</dd>
+<dt data-k="m2">$2\bar\varphi$</dt><dd>il doppio della media. Se $\varphi_x$ è negativa, $2\bar\varphi-\varphi_x$ supera $2\bar\varphi$: la barra è cresciuta</dd>
+<dt data-k="m">$\bar\varphi$</dt><dd>la media: il punto attorno a cui si specchia</dd>
+<dt data-k="d">$\varphi_x-\bar\varphi$</dt><dd>quanto la barra dista dalla media, con segno. Lo specchio la inverte</dd>
+<dt data-k="def">$\frac1N\sum_x$</dt><dd>somma su tutti gli $N$ candidati, divisa per $N$</dd>
+</dl></figure>
+<div class="example"><span class="lab">Esempio</span>
+<p>$N=8$, una soluzione. Le ampiezze partono da $\frac1{\sqrt8}=0{,}354$. Dopo l’oracolo la soluzione vale $-0{,}354$ e la media è $\frac{7-1}8\cdot0{,}354=0{,}265$. Lo specchio porta le altre a $2\cdot0{,}265-0{,}354=0{,}177$ e la soluzione a $2\cdot0{,}265+0{,}354=0{,}884$. La sua probabilità è passata da $0{,}125$ a $0{,}884^2=0{,}781$. Con una chiamata.</p></div>
+
+<div class="bench" data-w="c19-barre" id="p-barre">
+<h3>Le barre, una mossa alla volta</h3>
+<p>In verde le soluzioni, in grigio gli altri. La linea gialla è la media. Tocca una barra per cambiare le soluzioni, poi alterna le due mosse.</p>
+<ol class="try">
+<li>Con 8 elementi e una soluzione fai due giri: la probabilità sale a 78,1% e poi a 94,5%.</li>
+<li>Guarda la linea gialla. Si muove solo con l’oracolo: lo specchio non sposta la media, perché le distanze sopra e sotto si compensano.</li>
+<li>Fai il terzo giro: la soluzione <em>scende</em>. Dopo l’oracolo la media è diventata negativa, e lo specchio ora lavora contro di te.</li>
+<li>Con 4 elementi, o con 8 elementi e 2 soluzioni, un giro basta per arrivare al 100%.</li>
+</ol></div>
+
+<h3>Lo specchio è un circuito</h3>
+<p>Nessuno calcola la media. A farlo è l’interferenza: ogni ampiezza in uscita riceve un contributo da tutte quelle in ingresso. Il circuito è breve. Serve una porta $\op S$ che lasci stare $|0\cdots0\rangle$ e cambi segno a tutte le altre stringhe,</p>
+$$\op S=2|0\rangle\langle0|-\id ,$$
+<p>dove $|0\rangle$ vuol dire $|0\cdots0\rangle$. La si mette tra due colonne di Hadamard.</p>
+<figure class="fx" data-name="Specchio attorno alla media">
+<div class="fx-tex">\sy{H}{\op H^{\otimes n}}\,\sy{S}{\op S}\,\op H^{\otimes n}=\sy{p}{2|\psi_+\rangle\langle\psi_+|}\sy{m}{-\id}</div>
+<figcaption>“Tieni la parte uguale per tutti, cambia segno al resto.”</figcaption>
+<dl>
+<dt data-k="H">$\op H^{\otimes n}$</dt><dd>una Hadamard su ogni qubit. Porta $|0\cdots0\rangle$ in $|\psi_+\rangle$ e viceversa</dd>
+<dt data-k="S">$\op S$</dt><dd>$+1$ su $|0\cdots0\rangle$, $-1$ su tutte le altre stringhe. Non è la porta di fase $S$ a un qubit, ha solo lo stesso nome</dd>
+<dt data-k="p">$2|\psi_+\rangle\langle\psi_+|$</dt><dd>il doppio del <a href="03-osservabili.html#proiettori">proiettore</a> sulla sovrapposizione uniforme $|\psi_+\rangle=\frac1{\sqrt N}\sum_x|x\rangle$</dd>
+<dt data-k="m">$-\id$</dt><dd>meno l’identità. Su $|\psi_+\rangle$ si ottiene $2-1=1$, su ogni stato ortogonale $0-1=-1$: è una riflessione</dd>
+</dl></figure>
+<details class="proof"><summary>Dimostrazione: quel circuito specchia le ampiezze attorno alla media</summary>
+<p><strong>L’idea.</strong> Il prodotto scalare con $|\psi_+\rangle$ somma tutte le ampiezze: a parte un fattore, è la media. Il proiettore la calcola e la distribuisce a tutti.</p>
+<ol class="steps">
+<li>$$\op H^{\otimes n}\bigl(2|0\rangle\langle0|-\id\bigr)\op H^{\otimes n}=2|\psi_+\rangle\langle\psi_+|-\id$$ $\op H^{\otimes n}|0\rangle=|\psi_+\rangle$, e $\op H$ è hermitiana e inversa di se stessa, quindi $\op H^{\otimes n}\op H^{\otimes n}=\id$</li>
+<li>$$|\varphi\rangle=\sum_x\varphi_x|x\rangle\ \Rightarrow\ \langle\psi_+|\varphi\rangle=\frac1{\sqrt N}\sum_x\varphi_x=\sqrt N\,\bar\varphi$$ la media delle ampiezze, moltiplicata per $\sqrt N$</li>
+<li>$$2|\psi_+\rangle\langle\psi_+|\varphi\rangle=2\bar\varphi\,\sqrt N\,|\psi_+\rangle=2\bar\varphi\sum_x|x\rangle$$ perché $\sqrt N\,|\psi_+\rangle=\sum_x|x\rangle$: tutti ricevono la stessa quantità, $2\bar\varphi$</li>
+<li>$$\bigl(2|\psi_+\rangle\langle\psi_+|-\id\bigr)|\varphi\rangle=\sum_x(2\bar\varphi-\varphi_x)|x\rangle$$ si toglie lo stato di partenza. $\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> Ampiezze $\frac12(1,1,1,-1)$: la media è $\frac14$ e $2\bar\varphi=\frac12$. Escono $\frac12-\frac12=0$ per le prime tre e $\frac12+\frac12=1$ per l’ultima. Quattro elementi, un giro, certezza.</p>
+</details>
+<p>Oracolo più specchio fanno un <strong>giro di Grover</strong>, che si ripete finché serve.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 334" role="img" aria-label="Circuito di Grover: una colonna di Hadamard, poi il blocco formato da oracolo, Hadamard, S, Hadamard, ripetuto molte volte, e infine la misura">
+<g class="sk"><path class="i" d="M80 92L850 92"/><rect class="i" x="120" y="73" width="40" height="38" style="fill:var(--paper)"/><rect class="i" x="400" y="73" width="40" height="38" style="fill:var(--paper)"/><rect class="i" x="620" y="73" width="40" height="38" style="fill:var(--paper)"/><rect class="i" x="829" y="75" width="42" height="34" style="fill:var(--paper)"/><path class="i2" d="M837 101a13 13 0 0 1 26 0M850 101l9 -16"/><path class="i" d="M80 146L850 146"/><rect class="i" x="120" y="127" width="40" height="38" style="fill:var(--paper)"/><rect class="i" x="400" y="127" width="40" height="38" style="fill:var(--paper)"/><rect class="i" x="620" y="127" width="40" height="38" style="fill:var(--paper)"/><rect class="i" x="829" y="129" width="42" height="34" style="fill:var(--paper)"/><path class="i2" d="M837 155a13 13 0 0 1 26 0M850 155l9 -16"/><path class="i" d="M80 232L850 232"/><rect class="i" x="120" y="213" width="40" height="38" style="fill:var(--paper)"/><rect class="i" x="400" y="213" width="40" height="38" style="fill:var(--paper)"/><rect class="i" x="620" y="213" width="40" height="38" style="fill:var(--paper)"/><rect class="i" x="829" y="215" width="42" height="34" style="fill:var(--paper)"/><path class="i2" d="M837 241a13 13 0 0 1 26 0M850 241l9 -16"/><rect class="b" x="250" y="62" width="90" height="202" style="fill:var(--paper)"/><rect class="g" x="500" y="62" width="64" height="202" style="fill:var(--paper)"/><path class="r" d="M236 52q0 -12 14 -12h196q14 0 14 -12q0 12 14 12h190q14 0 14 12"/><path class="g" d="M392 276q0 12 14 12h110q14 0 14 12q0 -12 14 -12h112q14 0 14 -12"/><path class="i2 dash" d="M200 60L200 268"/><path class="r arr" d="M690 40C760 30 760 6 640 12H562"/></g>
+<text class="m e" x="70" y="99">|0⟩</text><text class="h c" x="140" y="99">H</text><text class="h c" x="420" y="99">H</text><text class="h c" x="640" y="99">H</text><text class="m e" x="70" y="153">|0⟩</text><text class="h c" x="140" y="153">H</text><text class="h c" x="420" y="153">H</text><text class="h c" x="640" y="153">H</text><text class="m e" x="70" y="239">|0⟩</text><text class="h c" x="140" y="239">H</text><text class="h c" x="420" y="239">H</text><text class="h c" x="640" y="239">H</text><text class="m c" x="295" y="172"><tspan class="mi" style="font-size:26px">Û</tspan><tspan dy="6" class="mi" style="font-size:16px">f</tspan></text><text class="m c" x="532" y="172"><tspan class="mi" style="font-size:26px">Ŝ</tspan></text><text class="m c" x="140" y="196">⋮</text><text class="m c" x="420" y="196">⋮</text><text class="m c" x="640" y="196">⋮</text><text class="m c" x="850" y="196">⋮</text><text class="c fr" x="460" y="20">un giro Ĝ, da ripetere</text><text class="c fg" x="530" y="320">specchio attorno alla media</text><text class="c fb" x="295" y="290">oracolo</text><text class="m c" x="200" y="290">|<tspan class="mi">ψ</tspan>₊⟩</text></svg>
+<figcaption>Il blocco da ripetere comprende anche l’ultima colonna di $\op H$. Nei due quaderni la graffa si ferma prima, a $\op S$.</figcaption></figure>
+<div class="key">$$\op G_f=\bigl(2|\psi_+\rangle\langle\psi_+|-\id\bigr)\,\op U_f$$</div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>In entrambi i quaderni questa formula ha $+\id$ invece di $-\id$, mentre poche righe prima il segno è giusto. Con il più l’operatore non sarebbe nemmeno unitario: su $|\psi_+\rangle$ varrebbe 3. Inoltre, nel disegno del circuito, la graffa di $\op G_f$ deve comprendere anche l’ultima colonna di $\op H$.</p></div>
+</section>
+
+<section id="piano">
+<h2>Due specchi fanno una rotazione</h2>
+<p>Le barre fanno vedere che funziona. Per sapere <em>quanti</em> giri servono conviene un disegno più semplice. In ogni momento tutte le soluzioni hanno la stessa ampiezza, e tutti gli sbagliati ne hanno un’altra. Bastano quindi due numeri, e lo stato vive in un piano. Gli assi sono la sovrapposizione degli $N-M$ sbagliati e quella delle $M$ soluzioni:</p>
+$$|\alpha\rangle=\frac1{\sqrt{N-M}}\sum_{x:\,f(x)=0}|x\rangle,\qquad|\beta\rangle=\frac1{\sqrt M}\sum_{x:\,f(x)=1}|x\rangle .$$
+<p>Sono lunghi 1 e perpendicolari, perché non hanno nessun $|x\rangle$ in comune. La partenza è quasi tutta lungo $|\alpha\rangle$, visto che gli sbagliati sono tanti.</p>
+<figure class="fx" data-name="Lo stato di partenza nel piano di Grover">
+<div class="fx-tex">\sy{p}{|\psi_+\rangle}=\sy{c}{\cos\tfrac\theta2}\,\sy{a}{|\alpha\rangle}+\sy{s}{\sin\tfrac\theta2}\,\sy{b}{|\beta\rangle},\qquad \sy{t}{\sin\frac\theta2=\sqrt{\frac MN}}</div>
+<figcaption>“All’inizio la freccia è appena sollevata dall’asse degli sbagliati.”</figcaption>
+<dl>
+<dt data-k="p">$|\psi_+\rangle$</dt><dd>la sovrapposizione uniforme, da cui si parte</dd>
+<dt data-k="c">$\cos\frac\theta2$</dt><dd>vale $\sqrt{\frac{N-M}N}$: gli sbagliati sono $N-M$, ognuno con ampiezza $\frac1{\sqrt N}$</dd>
+<dt data-k="a">$|\alpha\rangle$</dt><dd>la direzione degli sbagliati</dd>
+<dt data-k="s">$\sin\frac\theta2$</dt><dd>la parte lungo le soluzioni. Il suo quadrato, $\frac MN$, è la probabilità di indovinare a caso</dd>
+<dt data-k="b">$|\beta\rangle$</dt><dd>la direzione delle soluzioni: il traguardo</dd>
+<dt data-k="t">$\theta$</dt><dd>il doppio dell’angolo di partenza. Tra poco si capisce perché conviene dare un nome al doppio</dd>
+</dl></figure>
+<p>In questo piano le due mosse sono due specchi. L’oracolo lascia stare $|\alpha\rangle$ e inverte $|\beta\rangle$: è uno specchio appoggiato sull’asse $|\alpha\rangle$. La seconda mossa lascia stare $|\psi_+\rangle$ e inverte la direzione perpendicolare: è uno specchio appoggiato su $|\psi_+\rangle$. Che cosa fanno due specchi, uno dopo l’altro?</p>
+<div class="bench" data-w="c19-specchi" id="p-specchi">
+<h3>Due specchi</h3>
+<p>Trascina i due specchi e la freccia bianca. La freccia viene riflessa dal primo specchio (azzurro), poi dal secondo (viola). Quella gialla è il risultato.</p>
+<ol class="try">
+<li>Muovi la freccia di partenza: l’arrivo si sposta, ma l’angolo tra le due resta sempre lo stesso, 50°.</li>
+<li>Cambia l’angolo tra gli specchi. La rotazione è sempre il <em>doppio</em>: 25° tra gli specchi, 50° di rotazione.</li>
+</ol></div>
+<p>Ecco il punto di tutto l’algoritmo: <mark>due riflessioni fanno una rotazione, pari al doppio dell’angolo tra gli specchi</mark>. In Grover gli specchi sono a $\frac\theta2$ l’uno dall’altro. Quindi ogni giro ruota lo stato di $\theta$, sempre nello stesso verso, dagli sbagliati verso le soluzioni.</p>
+<figure class="fig"><svg viewBox="0 0 680 426" role="img" aria-label="Il piano con alfa in orizzontale e beta in verticale: lo stato parte a mezzo theta, l’oracolo lo porta a meno mezzo theta, lo specchio a tre mezzi theta">
+<g class="sk"><path class="i arr" d="M110 338H440"/><path class="i arr" d="M110 338V36"/><path class="i2 dash" d="M372.1 436.6L376.5 423.9L380.3 410.9L383.5 397.8L386.1 384.5L388 371.1L389.3 357.7L389.9 344.2L389.9 330.7L389.2 317.2L387.9 303.7L385.9 290.4L383.3 277.1L380 264L376.2 251L371.6 238.3L366.5 225.8L360.8 213.5L354.5 201.6L347.7 189.9L340.2 178.7L332.3 167.7L323.8 157.2L314.8 147.1L305.4 137.4L295.5 128.2L285.1 119.5L274.4 111.3L263.3 103.7L251.8 96.6L240 90L227.8 84L215.5 78.6L202.8 73.8L190 69.7L176.9 66.1L163.7 63.2L150.4 60.9L137 59.3L123.5 58.3L110 58"/><path class="b arr" d="M110 338L381.1 268"/><path class="i dash arr" d="M110 338L381.1 408"/><path class="g arr" d="M110 338L313.3 145.5"/><path class="g arr" d="M110 338L194.7 71.1"/><path class="b" d="M240 338L240 337.2L240 336.4L240 335.5L240 334.7L239.9 333.9L239.9 333.1L239.9 332.3L239.8 331.4L239.8 330.6L239.7 329.8L239.7 329L239.6 328.2L239.6 327.3L239.5 326.5L239.4 325.7L239.3 324.9L239.3 324.1L239.2 323.3L239.1 322.4L239 321.6L238.9 320.8L238.7 320L238.6 319.2L238.5 318.4L238.4 317.6L238.3 316.7L238.1 315.9L238 315.1L237.8 314.3L237.7 313.5L237.5 312.7L237.4 311.9L237.2 311.1L237 310.3L236.8 309.5L236.7 308.7L236.5 307.9L236.3 307.1L236.1 306.3L235.9 305.5"/><path class="i2" d="M255.2 375.5L255.5 374.6L255.7 373.7L255.9 372.7L256.1 371.8L256.3 370.9L256.6 370L256.8 369L256.9 368.1L257.1 367.2L257.3 366.3L257.5 365.3L257.7 364.4L257.8 363.5L258 362.5L258.1 361.6L258.3 360.7L258.4 359.7L258.6 358.8L258.7 357.8L258.8 356.9L258.9 356L259 355L259.1 354.1L259.2 353.1L259.3 352.2L259.4 351.2L259.5 350.3L259.6 349.4L259.6 348.4L259.7 347.5L259.8 346.5L259.8 345.6L259.9 344.6L259.9 343.7L259.9 342.7L260 341.8L260 340.8L260 339.9L260 338.9L260 338"/><path class="g" d="M206.8 313L206.5 311.8L206.2 310.6L205.8 309.3L205.4 308.1L205.1 306.9L204.7 305.7L204.2 304.5L203.8 303.4L203.4 302.2L202.9 301L202.4 299.8L201.9 298.7L201.4 297.5L200.9 296.4L200.4 295.2L199.8 294.1L199.3 292.9L198.7 291.8L198.1 290.7L197.5 289.6L196.9 288.5L196.2 287.4L195.6 286.3L194.9 285.2L194.3 284.2L193.6 283.1L192.9 282L192.2 281L191.4 280L190.7 278.9L189.9 277.9L189.2 276.9L188.4 275.9L187.6 274.9L186.8 274L186 273L185.2 272.1L184.3 271.1L183.5 270.2L182.6 269.2"/><path class="g" d="M182.6 269.2L181.7 268.3L180.9 267.4L180 266.5L179.1 265.7L178.1 264.8L177.2 263.9L176.3 263.1L175.3 262.3L174.3 261.5L173.4 260.6L172.4 259.9L171.4 259.1L170.4 258.3L169.4 257.5L168.4 256.8L167.3 256.1L166.3 255.4L165.2 254.6L164.2 254L163.1 253.3L162.1 252.6L161 252L159.9 251.3L158.8 250.7L157.7 250.1L156.6 249.5L155.4 248.9L154.3 248.4L153.2 247.8L152 247.3L150.9 246.7L149.7 246.2L148.6 245.7L147.4 245.3L146.2 244.8L145 244.3L143.8 243.9L142.7 243.5L141.5 243.1L140.3 242.7"/></g>
+<text class="m" x="446" y="345">|<tspan class="mi">α</tspan>⟩, gli sbagliati</text><text class="m c" x="110" y="26">|<tspan class="mi">β</tspan>⟩, le soluzioni</text><text class="m fb" x="396" y="271.2">|<tspan class="mi">ψ</tspan>₊⟩, la partenza</text><text class="m" x="396" y="416.8"><tspan class="mi">Û</tspan><tspan dy="5" class="mi" style="font-size:14px">f</tspan><tspan dy="-5">|</tspan><tspan class="mi">ψ</tspan>₊⟩, dopo l’oracolo</text><text class="m fg" x="325.5" y="143.8"><tspan class="mi">Ĝ</tspan>|<tspan class="mi">ψ</tspan>₊⟩, dopo un giro</text><text class="m fg" x="200.1" y="60.4"><tspan class="mi">Ĝ</tspan>²|<tspan class="mi">ψ</tspan>₊⟩, dopo due</text><text class="m fb" x="246" y="326" style="font-size:17px"><tspan class="mi" style="font-size:17px">θ</tspan>/2</text><text class="m" x="268" y="362" style="font-size:17px"><tspan class="mi" style="font-size:17px">θ</tspan>/2</text><text class="m fg" x="211.2" y="284.9" style="font-size:17px"><tspan class="mi" style="font-size:18px">θ</tspan></text><text class="m fg" x="168.6" y="241.7" style="font-size:17px"><tspan class="mi" style="font-size:18px">θ</tspan></text></svg>
+<figcaption>Disegno in scala per $N=16$, $M=1$: $\frac\theta2=14{,}5°$. L’oracolo ribalta lo stato sotto l’asse $|\alpha\rangle$, il secondo specchio lo ribalta oltre $|\psi_+\rangle$. Il risultato è un passo avanti di $\theta=29°$.</figcaption></figure>
+<details class="proof"><summary>Dimostrazione: un giro di Grover è una rotazione di $\theta$</summary>
+<p><strong>L’idea.</strong> Riflettere rispetto a una retta vuol dire: l’angolo che mancava per arrivarci diventa l’angolo di cui la si supera. Si fa due volte.</p>
+<ol class="steps">
+<li>$$\op U_f|\alpha\rangle=|\alpha\rangle,\qquad\op U_f|\beta\rangle=-|\beta\rangle$$ in $|\alpha\rangle$ ci sono solo $x$ con $f(x)=0$, in $|\beta\rangle$ solo $x$ con $f(x)=1$. Uno stato a un angolo $\chi$ da $|\alpha\rangle$ va all’angolo $-\chi$</li>
+<li>$$|\varphi\rangle=\cos\bigl(\tfrac\theta2-\delta\bigr)|\alpha\rangle+\sin\bigl(\tfrac\theta2-\delta\bigr)|\beta\rangle$$ prendiamo uno stato qualunque del piano. Chiamiamo $\delta$ l’angolo di cui sta sotto $|\psi_+\rangle$</li>
+<li>$$\langle\psi_+|\varphi\rangle=\cos\tfrac\theta2\cos\bigl(\tfrac\theta2-\delta\bigr)+\sin\tfrac\theta2\sin\bigl(\tfrac\theta2-\delta\bigr)=\cos\delta$$ il prodotto scalare di due frecce lunghe 1 è il coseno dell’angolo tra loro</li>
+<li>$$\bigl(2|\psi_+\rangle\langle\psi_+|-\id\bigr)|\varphi\rangle=2\cos\delta\,|\psi_+\rangle-|\varphi\rangle$$ si applica il secondo specchio</li>
+<li>$$=\cos\bigl(\tfrac\theta2+\delta\bigr)|\alpha\rangle+\sin\bigl(\tfrac\theta2+\delta\bigr)|\beta\rangle$$ per $|\alpha\rangle$ si usa $2\cos\delta\cos\frac\theta2=\cos(\frac\theta2+\delta)+\cos(\frac\theta2-\delta)$, per $|\beta\rangle$ si usa $2\cos\delta\sin\frac\theta2=\sin(\frac\theta2+\delta)+\sin(\frac\theta2-\delta)$. Da $\delta$ sotto a $\delta$ sopra</li>
+<li>$$\chi\ \xrightarrow{\ \op U_f\ }\ -\chi\ \xrightarrow{\ \text{specchio}\ }\ \chi+\theta$$ dopo l’oracolo l’angolo è $-\chi=\frac\theta2-\delta$, cioè $\delta=\frac\theta2+\chi$. Il secondo specchio porta a $\frac\theta2+\delta=\chi+\theta$. $\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> $N=4$, $M=1$: $\sin\frac\theta2=\frac12$, quindi $\frac\theta2=30°$ e $\theta=60°$. Dalla partenza a 30°, l’oracolo porta a $-30°$ e lo specchio a $90°$: esattamente su $|\beta\rangle$.</p>
+</details>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>La formula del passo 4 nei quaderni è scritta $2\cos\varphi\,|\psi_+\rangle-|\varphi\rangle$. L’angolo è $\delta$: $2\cos\delta\,|\psi_+\rangle-|\varphi\rangle$. Una nota sulle lettere: qui, come a lezione, $\theta$ è il <em>passo</em> e la partenza è a $\frac\theta2$. Molti libri chiamano $\theta$ l’angolo di partenza, con $\sin\theta=\sqrt{M/N}$, e allora il passo è $2\theta$. La fisica è la stessa.</p></div>
+
+<div class="bench" data-w="c19-piano" id="p-piano">
+<h3>Il piano e le barre insieme</h3>
+<p>A sinistra lo stato nel piano, con i due specchi. A destra le stesse ampiezze disegnate come barre. Le due viste si muovono insieme.</p>
+<ol class="try">
+<li>Con $N=16$ alterna le due mosse. Lo specchio che sta lavorando si ispessisce. Le frecce sottili sono i passi precedenti, tutti distanti 29,0°.</li>
+<li>Dopo 3 giri sei a 101,3°, appena oltre la verticale: successo 96,1%. Ancora tre giri e crolla al 2,0%.</li>
+<li>Prova $N=16$, $M=4$: il passo è di 60° e un giro arriva dritto su $|\beta\rangle$.</li>
+<li>Passa a $N=64$, $M=1$: passi più corti, più giri. Quando $N$ cresce di 4 volte il passo si dimezza, all’incirca.</li>
+</ol></div>
+<div class="quiz"><p class="q">Dopo l’oracolo, e prima dello specchio, la probabilità di trovare la soluzione è</p>
+<ul>
+<li>più alta di prima, perché la soluzione è stata marcata<span class="why">Il segno non cambia nessun modulo. Nel piano la freccia si è ribaltata sotto l’asse, ma la sua altezza, in valore assoluto, è la stessa.</span></li>
+<li data-ok>uguale a prima<span class="why">Le probabilità sono i quadrati delle ampiezze: $(-0{,}354)^2=0{,}354^2$. Il guadagno arriva con il secondo specchio.</span></li>
+<li>zero, perché l’ampiezza è negativa<span class="why">Un’ampiezza negativa non è una probabilità negativa né nulla: conta il suo modulo al quadrato.</span></li>
+</ul></div>
+</section>
+<section id="giri">
+<h2>Quando fermarsi</h2>
+<p>Si parte da $\frac\theta2$ e ogni giro aggiunge $\theta$. Dopo $k$ giri l’angolo è $\frac\theta2+k\theta=(2k+1)\frac\theta2$, e la probabilità di leggere una soluzione è il quadrato della componente lungo $|\beta\rangle$. (Qui $k$ conta i giri. Non ha niente a che vedere con il $k$ letto nella stima di fase.)</p>
+<figure class="fx" data-name="Successo di Grover dopo k giri">
+<div class="fx-tex">\sy{P}{P(k)}=\sy{s}{\sin^2}\Bigl(\sy{a}{(2k+1)}\sy{t}{\frac\theta2}\Bigr),\qquad \sy{o}{k_{\text{migliore}}\simeq\frac\pi4\sqrt{\frac NM}}</div>
+<figcaption>“La probabilità sale come un seno: cresce, arriva in cima, e poi ridiscende.”</figcaption>
+<dl>
+<dt data-k="P">$P(k)$</dt><dd>probabilità che la misura dia una soluzione, se ti fermi dopo $k$ giri</dd>
+<dt data-k="s">$\sin^2$</dt><dd>il quadrato della componente lungo $|\beta\rangle$</dd>
+<dt data-k="a">$(2k+1)$</dt><dd>mezzo passo di partenza più $k$ passi interi, contati in mezzi passi</dd>
+<dt data-k="t">$\frac\theta2$</dt><dd>l’angolo di partenza, con $\sin\frac\theta2=\sqrt{M/N}$</dd>
+<dt data-k="o">$\frac\pi4\sqrt{N/M}$</dt><dd>quanti giri servono per arrivare a $90°$, quando le soluzioni sono poche. Si prende l’intero vicino</dd>
+</dl></figure>
+<details class="proof"><summary>Dimostrazione: il numero migliore di giri, e quanto si sbaglia</summary>
+<p><strong>L’idea.</strong> Si cammina a passi lunghi $\theta$ verso un traguardo a $90°$. Contare i passi è una divisione. E il passo che cade più vicino al traguardo lo manca, al peggio, di mezzo passo.</p>
+<ol class="steps">
+<li>$$(2k+1)\frac\theta2=\frac\pi2\ \Rightarrow\ k=\frac\pi{2\theta}-\frac12$$ si chiede che lo stato sia su $|\beta\rangle$. In generale non viene un intero, e si prende il più vicino</li>
+<li>$$\frac MN\ll1\ \Rightarrow\ \frac\theta2\approx\sin\frac\theta2=\sqrt{\frac MN}$$ per angoli piccoli, in radianti, il seno è quasi uguale all’angolo. Con $N=1024$, $M=1$ i due numeri sono $0{,}031255$ e $0{,}031250$</li>
+<li>$$k\approx\frac\pi{4\sqrt{M/N}}-\frac12\simeq\frac\pi4\sqrt{\frac NM}$$ si sostituisce. Il mezzo giro in meno conta poco se $k$ è grande</li>
+<li>$$\Bigl|(2k+1)\frac\theta2-\frac\pi2\Bigr|\le\frac\theta2$$ per il $k$ intero migliore. Gli angoli raggiunti distano $\theta$ l’uno dall’altro, quindi il più vicino al traguardo lo manca al massimo di mezzo passo</li>
+<li>$$P_{\text{err}}=\cos^2\Bigl((2k+1)\frac\theta2\Bigr)=\sin^2\Bigl(\frac\pi2-(2k+1)\frac\theta2\Bigr)\le\sin^2\frac\theta2=\frac MN$$ la probabilità di leggere uno sbagliato. $\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> $N=16$, $M=1$: $\frac\theta2=14{,}48°$ e $k=\frac{90}{28{,}96}-\frac12=2{,}6$, cioè 3. L’angolo finale è $7\cdot14{,}48°=101{,}3°$ e l’errore è $\cos^2(101{,}3°)=3{,}9\%$, sotto il limite di $\frac1{16}=6{,}25\%$.</p>
+</details>
+<div class="intuition"><span class="lab">Perché proprio una radice quadrata</span>
+<p>Tirando a caso, ogni tentativo aggiunge circa $\frac1N$ alla <em>probabilità</em>: per arrivare vicino a 1 ne servono circa $N$. In Grover ogni giro aggiunge circa $\frac2{\sqrt N}$ all’<em>ampiezza</em>: per arrivare vicino a 1 bastano circa $\sqrt N$ giri. La probabilità è il quadrato dell’ampiezza, e la radice quadrata viene tutta da lì.</p></div>
+<figure class="fig"><svg viewBox="0 0 680 322" role="img" aria-label="Ventaglio di frecce dopo zero, uno, due, tre, quattro e cinque giri con sedici elementi: la terza è la più vicina a beta, la quarta e la quinta la superano">
+<g class="sk"><path class="i2 arr" d="M84 300H602"/><path class="i2 arr" d="M330 300V40"/><path class="i2 dash" d="M556 300L555.3 282.3L553.2 264.6L549.8 247.2L544.9 230.2L538.8 213.5L531.4 197.4L522.7 181.9L512.8 167.2L501.9 153.2L489.8 140.2L476.8 128.1L462.8 117.2L448.1 107.3L432.6 98.6L416.5 91.2L399.8 85.1L382.8 80.2L365.4 76.8L347.7 74.7L330 74L312.3 74.7L294.6 76.8L277.2 80.2L260.2 85.1L243.5 91.2L227.4 98.6L211.9 107.3L197.2 117.2L183.2 128.1L170.2 140.2L158.1 153.2L147.2 167.2L137.3 181.9L128.6 197.4L121.2 213.5L115.1 230.2L110.2 247.2L106.8 264.6L104.7 282.3L104 300"/><path class="b arr" d="M330 300L548.8 243.5"/><path class="b arr" d="M330 300L494.1 144.6"/><path class="b arr" d="M330 300L398.4 84.6"/><path class="g arr" d="M330 300L285.6 78.4"/><path class="r arr" d="M330 300L183.8 127.6"/><path class="r arr" d="M330 300L118.7 219.9"/></g>
+<text class="m" x="608" y="307">|<tspan class="mi">α</tspan>⟩</text><text class="m c" x="330" y="32">|<tspan class="mi">β</tspan>⟩</text><text class="fb" x="563.8" y="244.7">0 giri: 6,3%</text><text class="fb" x="506.3" y="140.9">1 giro: 47,3%</text><text class="fb" x="405.8" y="73.8">2 giri: 90,8%</text><text class="fg e" x="279.3" y="67.3">3 giri: 96,1%</text><text class="fr e" x="172.5" y="123">4 giri: 58,2%</text><text class="fr e" x="104.1" y="219.9">5 giri: 12,5%</text></svg>
+<figcaption>Sedici elementi, una soluzione. Con tre giri lo stato è appena oltre la verticale, ed è il punto migliore. Il quarto e il quinto lo portano via.</figcaption></figure>
+<div class="bench" data-w="c19-giri" id="p-giri">
+<h3>Il momento giusto</h3>
+<p>Ogni punto è la probabilità esatta di successo se ti fermi dopo $k$ giri. La linea sottile unisce i punti e serve solo da guida, perché $k$ è un intero. Clicca sul grafico o muovi il cursore.</p>
+<ol class="try">
+<li>Con 4 qubit e una soluzione il massimo è a 3 giri. A 6 giri è peggio che tirare a caso.</li>
+<li>Aggiungi due qubit alla volta: $N$ si moltiplica per 4, i giri migliori raddoppiano all’incirca. Con 10 qubit sono 25, contro 513 tentativi classici in media.</li>
+<li>Con 4 qubit porta $M$ a 4, poi a 8, poi a 12. Un giro dà la certezza, poi girare non serve a niente, poi fa danni: con 12 soluzioni su 16 il primo giro porta la probabilità da 75% a zero.</li>
+</ol></div>
+<div class="table"><table>
+<thead><tr><th>$N$, con una soluzione</th><th>Passo $\theta$</th><th>Giri migliori</th><th>Successo</th><th>Tentativi classici in media</th></tr></thead>
+<tbody>
+<tr><td>4</td><td>60°</td><td>1</td><td>100%</td><td>2,5</td></tr>
+<tr><td>8</td><td>41,4°</td><td>2</td><td>94,5%</td><td>4,5</td></tr>
+<tr><td>16</td><td>29,0°</td><td>3</td><td>96,1%</td><td>8,5</td></tr>
+<tr><td>64</td><td>14,4°</td><td>6</td><td>99,7%</td><td>32,5</td></tr>
+<tr><td>1024</td><td>3,58°</td><td>25</td><td>99,95%</td><td>512,5</td></tr>
+<tr><td>1 048 576</td><td>0,112°</td><td>804</td><td>oltre 99,9999%</td><td>circa 524 000</td></tr>
+</tbody></table></div>
+<p>Se la misura dà uno sbagliato, poco male: una chiamata classica a $f$ lo smaschera subito, e si ricomincia.</p>
+<h3>E se non so quante sono le soluzioni?</h3>
+<p>Senza $M$ non si sa quando fermarsi, ed esagerare fa danni. Ci sono due rimedi. Il primo è provare con un numero di giri scelto a caso, in un intervallo che si allarga a ogni fallimento: il numero totale di chiamate resta dell’ordine di $\sqrt{N/M}$. Il secondo mette insieme le due metà di questo capitolo. $\op G_f$ è una rotazione di $\theta$ in un piano, quindi i suoi autovalori in quel piano sono $e^{i\theta}$ ed $e^{-i\theta}$. Una stima di fase li legge, e da $\theta$ si ricava $M=N\sin^2\frac\theta2$. Si chiama <strong><span class="gl" data-g="conteggio">conteggio quantistico</span></strong> (<i>quantum counting</i>): dice quante sono le soluzioni senza trovarne nessuna.</p>
+<div class="quiz"><p class="q">Con $N=8$ e una soluzione fai 4 giri invece di 2. Che cosa ottieni?</p>
+<ul>
+<li>Una probabilità ancora più vicina al 100%<span class="why">Varrebbe se ogni giro correggesse l’errore. Invece ogni giro ruota sempre di $\theta=41{,}4°$, anche quando il traguardo è alle spalle.</span></li>
+<li data-ok>Quasi certamente la risposta sbagliata<span class="why">L’angolo è $9\cdot20{,}7°=186°$: la freccia è tornata sull’asse degli sbagliati, dalla parte opposta. $P=1{,}2\%$.</span></li>
+<li>Lo stesso risultato di 2 giri<span class="why">La probabilità è periodica nell’angolo, ma il periodo di 180° vale circa 4,3 giri, non 2.</span></li>
+</ul></div>
+</section>
+
+<section id="circuito">
+<h2>Grover con due e tre qubit</h2>
+<p>Con due qubit gli elementi sono quattro, il passo è di 60° e basta un giro. Il circuito intero sta in una riga. Marcare $|11\rangle$ è una porta CZ: cambia segno solo se tutti e due i qubit valgono 1. Per marcare un’altra stringa si mette una $\op X$ prima e una dopo sui qubit che devono valere 0. Anche $\op S$ si costruisce così: marca $|00\rangle$.</p>
+<p>C’è un dettaglio di segno. $\op X\op X\cdot$CZ$\cdot\op X\op X$ dà $-1$ a $|00\rangle$ e $+1$ agli altri, cioè $-\op S$ invece di $\op S$. Il segno in più moltiplica tutto lo stato: è una fase globale e non cambia nessuna probabilità.</p>
+<div class="bench" data-w="c19-circuito" id="p-circuito">
+<h3>L’algoritmo intero, porta per porta</h3>
+<p>Scegli la soluzione e il numero di giri. Con il cursore puoi fermare il circuito in qualunque punto e guardare le ampiezze. Il colore dei dischi è la fase.</p>
+<ol class="try">
+<li>Due qubit, un giro. Ferma il circuito subito dopo $\op U_f$: quattro dischi uguali, uno con la lancetta opposta. Poi vai fino in fondo: ne resta uno solo.</li>
+<li>Accendi “Mostra le porte vere” e cambia la soluzione: si spostano solo le $\op X$ dell’oracolo.</li>
+<li>Passa a tre qubit con due giri e misura 100 volte. La risposta giusta esce circa 95 volte.</li>
+</ol></div>
+<p>Il caso a due qubit è stato uno dei primi algoritmi quantistici mai eseguiti: nel 1998, con gli spin nucleari delle molecole di cloroformio in soluzione, letti con la risonanza magnetica.</p>
+</section>
+
+<section id="limiti">
+<h2>Quanto vale una radice quadrata</h2>
+<p>Un milione di scatole, una sola contiene il premio. Aprendole una per una ne servono in media mezzo milione. Con Grover bastano circa 800 chiamate. È un guadagno enorme e, nello stesso tempo, modesto.</p>
+<div class="aula"><span class="lab">In aula</span>
+<p><i>Not exponential improvement but only quadratic improvement</i>: il miglioramento non è esponenziale, è soltanto quadratico.</p></div>
+<p>Se il problema classico costa $2^n$, Grover costa $2^{n/2}$. L’esponente si dimezza, ma resta un esponente. Shor invece arriva a un costo polinomiale, mentre i metodi classici conosciuti per fattorizzare crescono più di ogni polinomio.</p>
+<h3>Non si può fare meglio</h3>
+<p>Forse Grover è solo il primo tentativo, e un algoritmo più furbo farebbe la ricerca in $\log N$ passi. No, ed è un teorema: <mark>se di $f$ si sa solo interrogarla, qualunque algoritmo quantistico ha bisogno di un numero di chiamate dell’ordine di $\sqrt N$</mark>. L’ha dimostrato un gruppo con Charles Bennett, Ethan Bernstein, Gilles Brassard e Umesh Vazirani. Christof Zalka ha poi mostrato che nemmeno il fattore $\frac\pi4$ si può migliorare.</p>
+<details class="proof"><summary>Dimostrazione: servono almeno circa $\sqrt N$ chiamate</summary>
+<p><strong>L’idea.</strong> Fai girare lo stesso algoritmo due volte: una con l’oracolo che marca $x$, una con un oracolo finto che non marca niente. Per trovare $x$ i due stati finali devono essere diversi. Ma una chiamata può allontanarli solo in proporzione all’ampiezza che in quel momento sta su $x$. L’ampiezza totale è limitata, e deve bastare per tutti gli $N$ possibili $x$.</p>
+<ol class="steps">
+<li>$$|\psi^x_j\rangle=\op V_j\,\op O_x|\psi^x_{j-1}\rangle,\qquad|\psi_j\rangle=\op V_j|\psi_{j-1}\rangle,\qquad\op O_x=\id-2\op P_x$$ lo stato dopo $j$ chiamate, con l’oracolo che marca $x$ e senza oracolo. $\op V_j$ sono le porte scelte dall’algoritmo, uguali nei due casi. $\op P_x$ è il proiettore su “il registro della domanda contiene $x$”</li>
+<li>$$d_j(x)=\bigl\||\psi^x_j\rangle-|\psi_j\rangle\bigr\|=\bigl\|\op O_x\bigl(|\psi^x_{j-1}\rangle-|\psi_{j-1}\rangle\bigr)-2\op P_x|\psi_{j-1}\rangle\bigr\|$$ la distanza tra i due stati. $\op V_j$ è unitaria e non la cambia. Poi si aggiunge e si toglie $\op O_x|\psi_{j-1}\rangle$</li>
+<li>$$d_j(x)\le d_{j-1}(x)+2\,\bigl\|\op P_x|\psi_{j-1}\rangle\bigr\|$$ la lunghezza di una somma non supera la somma delle lunghezze, e $\op O_x$ è unitario</li>
+<li>$$\frac1N\sum_xd_k(x)\le2\sum_{j=0}^{k-1}\frac1N\sum_x\bigl\|\op P_x|\psi_j\rangle\bigr\|\le\frac{2k}{\sqrt N}$$ si parte da $d_0=0$ e si fa la media su $x$. Le quantità $\|\op P_x|\psi_j\rangle\|^2$ sono probabilità e sommano a 1, quindi la media dei loro quadrati è $\frac1N$, e la media dei valori non supera $\frac1{\sqrt N}$</li>
+<li>$$\frac1N\sum_xd_k(x)\ge\frac1{\sqrt2}-\frac1{\sqrt N}$$ chiediamo che ogni $x$ sia trovato con probabilità almeno $\frac12$: la parte di $|\psi^x_k\rangle$ che dà la risposta “$x$” è lunga almeno $\frac1{\sqrt2}$. Senza oracolo quella parte, in media su $x$, è lunga al più $\frac1{\sqrt N}$, per lo stesso motivo del passo 4. La differenza deve venire da $d_k(x)$</li>
+<li>$$\frac{2k}{\sqrt N}\ge\frac1{\sqrt2}-\frac1{\sqrt N}\ \Rightarrow\ k\ge\frac12\Bigl(\sqrt{\frac N2}-1\Bigr)$$ si confrontano le due stime. $\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> $N=1024$: servono almeno 11 chiamate per superare il 50%. Grover ci arriva con 13. Per $N=2^{20}$ il limite è 362, e a Grover ne servono 402.</p>
+</details>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Il computer quantistico prova tutte le soluzioni in parallelo e tiene quella giusta.</span> Se fosse così basterebbe una chiamata, qualunque sia $N$. Il teorema dice che ne servono circa $\sqrt N$. Le ampiezze si spostano verso la soluzione un pezzetto alla volta, e il pezzetto è piccolo.</p></div>
+<h3>Dove serve, dove no</h3>
+<ul>
+<li><strong>Provare tutte le chiavi.</strong> Una chiave segreta di 128 bit ha $2^{128}$ valori possibili, e Grover la troverebbe in circa $2^{64}$ giri. Il rimedio è semplice: chiavi lunghe il doppio. La crittografia a chiave pubblica basata sulla fattorizzazione, che cade con Shor, non ha un rimedio altrettanto facile.</li>
+<li><strong>Problemi con una soluzione facile da controllare.</strong> Vale per tutta la classe <a href="16-calcolo.html#complessita">NP</a>: orari, percorsi, sudoku. Il guadagno è la radice della ricerca <em>a forza bruta</em>. Se esiste un metodo classico che sfrutta la struttura del problema, può essere quello il più veloce.</li>
+<li><strong>Un pezzo dentro altri algoritmi.</strong> Le stesse due riflessioni amplificano la probabilità di successo di molti algoritmi quantistici (<i>amplitude amplification</i>), e servono a cercare un minimo o a stimare una media.</li>
+<li><strong>Un archivio vero e proprio, no.</strong> Negli appunti di Mattia Grover serve “for searching into databases”. È un’immagine. Se i dati sono un elenco qualsiasi, l’oracolo deve contenerli: caricarli costa già circa $N$ operazioni, quante ne bastano per trovare la riga con un computer classico. Grover conviene quando $f$ si <em>calcola</em>.</li>
+</ul>
+<p>Ci sono poi due limiti pratici. I giri vanno fatti <em>uno dopo l’altro</em>: con cento macchine quantistiche si guadagna solo un fattore 10, mentre cento computer classici vanno cento volte più veloci. E ogni giro quantistico è lento, perché i qubit vanno protetti dagli errori (<a href="20-hardware.html#soglia">capitolo 20</a>). La radice quadrata deve prima ripagare questo ritardo.</p>
+<div class="bench" data-w="c19-gara" id="p-gara">
+<h3>Quando conviene?</h3>
+<p>Due rette su scala logaritmica: il tempo medio della ricerca classica e quello di Grover. Le velocità sono ipotesi tue, non dati su macchine reali. Il pannello suppone che le operazioni quantistiche siano perfette.</p>
+<ol class="try">
+<li>Con mille miliardi di tentativi classici al secondo e diecimila giri di Grover al secondo il pareggio è a 54,5 bit, dopo più di tre ore di calcolo. Sotto, vince il computer classico.</li>
+<li>Porta la chiave a 128 bit. Grover è davanti di moltissimo, e impiega 46 milioni di anni.</li>
+<li>Che cosa serve perché Grover trovi una chiave di 128 bit in un anno? Nemmeno un miliardo di giri al secondo basta: ne servono 460 volte tanti.</li>
+</ol></div>
+<div class="quiz"><p class="q">Un problema si risolve provando $2^{80}$ casi, e controllarne uno è facile. Con Grover diventa</p>
+<ul>
+<li>un problema con circa 80 passi<span class="why">Sarebbe un guadagno esponenziale. Per la ricerca non strutturata il teorema lo esclude.</span></li>
+<li data-ok>un problema con circa $2^{40}$ giri, ognuno con dentro il circuito del controllo<span class="why">$\sqrt{2^{80}}=2^{40}\approx10^{12}$. Sono ancora mille miliardi di giri, da fare in fila.</span></li>
+<li>un problema con circa $2^{79}$ passi<span class="why">Dimezzare i casi toglie un solo bit all’esponente. La radice quadrata dimezza l’<em>esponente</em>, che è molto di più.</span></li>
+</ul></div>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li>Ogni $f:\{0,1\}^n\to\{0,1\}$ si realizza come $|x\rangle|y\rangle\to|x\rangle|y\oplus f(x)\rangle$ con un NOT a $n$ controlli per ogni ingresso su cui vale 1. Nel caso peggiore servono $2^n$ colonne.</li>
+<li><strong>Contraccolpo di fase</strong>: se il bersaglio è un autostato di $\op U$, la fase dell’autovalore passa al controllo. Con $|y\rangle=|-\rangle$ l’oracolo diventa $|x\rangle\to(-1)^{f(x)}|x\rangle$.</li>
+<li><strong>Stima di fase</strong>: Hadamard, potenze $\op R^{2^{n-1}},\dots,\op R^2,\op R$, QFT inversa, misura. Se $\phi$ ha $n$ cifre binarie si legge con certezza. Altrimenti l’intero più vicino esce almeno il 40,5% delle volte, i due vicini insieme almeno l’81%.</li>
+<li>Shor è una stima di fase della porta “moltiplica per $a$ modulo $N$”.</li>
+<li><strong>Grover</strong>: $\op G_f=(2|\psi_+\rangle\langle\psi_+|-\id)\op U_f$, due riflessioni, cioè una rotazione di $\theta$ con $\sin\frac\theta2=\sqrt{M/N}$.</li>
+<li>Dopo $k$ giri $P=\sin^2\bigl((2k+1)\frac\theta2\bigr)$. Il massimo è a $k\simeq\frac\pi4\sqrt{N/M}$, con errore al più $\frac MN$. Oltre, la probabilità scende.</li>
+<li>Il guadagno è quadratico, ed è dimostrato che per la ricerca non strutturata non si può avere di più.</li>
+</ul>
+<div class="quiz"><p class="q">Quale frase descrive bene la differenza tra i due algoritmi?</p>
+<ul>
+<li>La stima di fase usa l’interferenza, Grover no<span class="why">Lo specchio attorno alla media è interferenza pura: ogni ampiezza in uscita è una somma di tutte quelle in ingresso.</span></li>
+<li data-ok>La stima di fase concentra tutto in un colpo con la QFT inversa, Grover sposta l’ampiezza poco alla volta con molte rotazioni uguali<span class="why">Per questo la prima può dare guadagni esponenziali, quando le potenze di $\op U$ costano poco, e Grover solo quadratici.</span></li>
+<li>Grover trova la risposta con certezza, la stima di fase no<span class="why">Entrambi sono certi solo in casi particolari: $\phi$ con $n$ cifre esatte, oppure $M=\frac N4$.</span></li>
+</ul></div>
+<p>Finora ogni porta era perfetta e nessun qubit si guastava. Le macchine vere non sono così, e migliaia di giri in fila non perdonano. Il <a href="20-hardware.html">prossimo capitolo</a> spiega come si corregge un errore senza guardare il qubit, e con che cosa si costruisce un computer quantistico.</p>
+<p class="sources">Fonti: lezione 19 del 12 maggio 2026; quaderno di Matteo, foto 82–88; appunti di Mattia, pagina 15. Non sono nei quaderni il contraccolpo di fase, le stime sulla precisione, la stima di fase generale, i casi con molte soluzioni, l’ottimalità e i confronti sui tempi. Per approfondire: Nielsen e Chuang, <i>Quantum Computation and Quantum Information</i>, §5.2–5.3 e cap. 6. Articoli citati: L. K. Grover, Phys. Rev. Lett. 79, 325 (1997); R. B. Griffiths e C.-S. Niu, Phys. Rev. Lett. 76, 3228 (1996), per la trasformata di Fourier eseguita un qubit alla volta; M. Boyer, G. Brassard, P. Høyer e A. Tapp, Fortschr. Phys. 46, 493 (1998), per il caso con $M$ sconosciuto e per il conteggio; C. H. Bennett, E. Bernstein, G. Brassard e U. Vazirani, SIAM J. Comput. 26, 1510 (1997), e C. Zalka, Phys. Rev. A 60, 2746 (1999), per l’ottimalità; I. L. Chuang, N. Gershenfeld e M. Kubinec, Phys. Rev. Lett. 80, 3408 (1998), per l’esperimento con due qubit; R. Babbush e altri, PRX Quantum 2, 010103 (2021), sul costo reale dei guadagni quadratici.</p>
+</section>
+</main>
+</body>
+</html>

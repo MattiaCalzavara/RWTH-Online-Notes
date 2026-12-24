@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Creare e misurare coppie entangled | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/data/gloss-21.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/optics.js"></script>
+<script src="../js/w/21.js"></script>
+</head>
+<body data-ch="21">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 21, lezione 20</p>
+  <h1>Creare e misurare coppie entangled</h1>
+  <p class="lead">Un laser violetto, due cristalli sottili incollati, due rivelatori che scattano insieme. Prima di entrare in laboratorio vediamo che cosa fa ogni pezzo del tavolo, e perché lo stato che ne esce è proprio $\frac{1}{\sqrt2}(|HH\rangle+|VV\rangle)$.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>spiegare come un fotone ne diventa due, e perché serve un cristallo tagliato a un angolo preciso;</li>
+    <li>dire che cosa rende entangled una coppia nata in due cristalli, e che cosa la rovina;</li>
+    <li>girare due lamine per misurare un fotone in qualunque base;</li>
+    <li>passare da due liste di clic a un numero di coincidenze, con il suo errore;</li>
+    <li>ricostruire una matrice densità dai conteggi, e capire perché a volte viene impossibile.</li>
+  </ul>
+</section>
+
+<section id="tavolo">
+<h2>Che cosa c’è sul tavolo</h2>
+<p>Finora gli stati di Bell li abbiamo scritti. Adesso bisogna costruirli, con oggetti che si comprano e si avvitano su un tavolo. Questa è la sorgente usata nel corso.</p>
+<figure class="fig"><img src="../img/lab2-banco.jpg" width="1500" height="816" alt="Tavolo ottico nero visto dall’alto: al centro in alto un laser cilindrico con anello viola, a sinistra specchi e montature, a destra due file di lamine in ghiere circolari, un cubo di vetro e gli accoppiatori per fibra ottica; in basso un foglio con gli angoli delle lamine">
+<figcaption>Il banco del 28 maggio 2026, pronto per la tomografia. Il laser è il cilindro con l’anello viola. La luce va a sinistra, scende, torna verso destra attraverso il cristallo (la montatura con le etichette bianche “V” e “H”) e si divide nei due bracci. Ogni braccio ha due lamine in ghiera, un cubo polarizzatore e un attacco per la fibra.</figcaption></figure>
+<p>Seguiremo la luce. Le domande, nell’ordine, sono cinque. Come si fa a ottenere due fotoni da uno? Che cosa li rende entangled? Come si interroga la polarizzazione di un fotone in una base a scelta? Come si riconoscono i gemelli tra centinaia di migliaia di clic? E come si risale dai conteggi allo stato?</p>
+</section>
+
+<section id="non-lineare">
+<h2>Un materiale che distorce la luce</h2>
+<p>La luce entra in un cristallo trasparente. Il suo campo elettrico $E$ tira gli elettroni avanti e indietro, e gli elettroni che oscillano emettono luce a loro volta. Quanto si spostano le cariche lo dice la <strong>polarizzazione dielettrica</strong> $P$ (<i>dielectric polarization</i>). Attenzione al nome: qui “polarizzazione” è lo spostamento delle cariche nel materiale, non la direzione $H$ o $V$ della luce.</p>
+<p>Con luce debole la risposta è proporzionale: $P=\varepsilon_0\chi E$. È l’<strong>ottica lineare</strong>, quella di lenti e finestre: il rosso che entra esce rosso. Ma la proporzionalità è solo l’inizio di uno sviluppo.</p>
+
+<figure class="fx" data-name="Risposta di un materiale non lineare">
+<div class="fx-tex">\sy{P}{P}=\sy{lin}{\varepsilon_0\,\chi\,E}+\sy{c2}{\chi^{(2)}}\sy{e2}{E^2}+\sy{c3}{\chi^{(3)}E^3+\dots}</div>
+<figcaption>“La risposta è quasi proporzionale al campo, più una piccola correzione che va come il quadrato, più altre ancora più piccole.”</figcaption>
+<dl>
+<dt data-k="P">$P$</dt><dd>polarizzazione dielettrica: quanto si spostano le cariche del materiale</dd>
+<dt data-k="lin">$\varepsilon_0\chi E$</dt><dd>la parte lineare. $E$ è il campo elettrico della luce, $\varepsilon_0$ una costante del vuoto, $\chi$ la suscettività del materiale, che ne fissa l’indice di rifrazione $n=\sqrt{1+\chi}$</dd>
+<dt data-k="c2">$\chi^{(2)}$</dt><dd>suscettività del secondo ordine. L’apice è un’etichetta, non un esponente</dd>
+<dt data-k="e2">$E^2$</dt><dd>il quadrato del campo: è il termine che crea colori nuovi</dd>
+<dt data-k="c3">$\chi^{(3)}E^3+\dots$</dt><dd>termini successivi, che qui trascuriamo</dd>
+</dl></figure>
+
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Un altoparlante buono riproduce la nota che riceve. Uno economico, a volume alto, distorce: nel suono compaiono note che nel brano non c’erano, una di frequenza doppia, e quella somma quando le note sono due. Un cristallo con $\chi^{(2)}\ne0$ è un altoparlante che distorce la luce.</p></div>
+
+<div class="bench" data-w="c21-distorsione" id="p-distorsione">
+<h3>Il materiale che distorce</h3>
+<p>In alto la luce che entra, sotto la risposta del materiale. Le barre dicono quali frequenze contiene la risposta. La distorsione qui è enormemente ingrandita.</p>
+<ol class="try">
+<li>Porta la distorsione a zero: esce solo quello che è entrato.</li>
+<li>Alzala. Le creste si alzano e le valli si riempiono, e compare una barra a $2\omega$. Con luce a 810 nm sarebbe luce a 405 nm.</li>
+<li>Passa a due colori: compare anche la somma $\omega_1+\omega_2$, forte il doppio delle due armoniche.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: il quadrato raddoppia la frequenza</summary>
+<p><strong>L’idea.</strong> Un coseno passa per il massimo e per il minimo una volta a ciclo. Il suo quadrato è alto in entrambi i casi, quindi fa due cicli nello stesso tempo.</p>
+<ol class="steps">
+<li>$$E=E_0\cos\omega t\ \Rightarrow\ E^2=E_0^2\cos^2\omega t$$ luce di un colore solo, di pulsazione $\omega$</li>
+<li>$$\cos^2\omega t=\tfrac12\bigl(1+\cos2\omega t\bigr)$$ formula di duplicazione del coseno</li>
+<li>$$\chi^{(2)}E^2=\tfrac12\chi^{(2)}E_0^2+\tfrac12\chi^{(2)}E_0^2\cos2\omega t$$ un termine costante e uno a frequenza doppia</li>
+<li>$$(\cos\omega_1t+\cos\omega_2t)^2=\cos^2\omega_1t+\cos^2\omega_2t+\cos(\omega_1+\omega_2)t+\cos(\omega_1-\omega_2)t$$ con due colori il doppio prodotto $2\cos a\cos b=\cos(a+b)+\cos(a-b)$ dà la somma e la differenza</li>
+</ol>
+<p><strong>Con i numeri.</strong> Pulsazione doppia vuol dire lunghezza d’onda dimezzata: 1064 nm diventano 532 nm. È così che funzionano molti puntatori laser verdi.</p>
+<p>A lezione il conto è scritto con l’esponenziale, $(E_0e^{i\omega_0t})^2=E_0^2e^{2i\omega_0t}$. Va bene per vedere il raddoppio, ma perde il termine costante: con un quadrato conviene usare il campo reale.</p>
+</details>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel quaderno di Matteo si legge <i>monochromatic magnetic wave</i>. È un’onda <em>elettromagnetica</em>, e il campo che compare nella formula è quello elettrico.</p></div>
+<p>Non tutti i materiali sanno farlo. In un vetro invertire il campo inverte la risposta, e un termine in $E^2$ non cambia segno: quindi $\chi^{(2)}=0$. Serve un cristallo senza centro di simmetria, come il <strong>BBO</strong> (borato di bario) usato in laboratorio.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 226" role="img" aria-label="Tre processi in un materiale non lineare: due fotoni uguali diventano uno a frequenza doppia, due fotoni diversi diventano uno a frequenza somma, un fotone di pompa diventa due fotoni">
+<g class="sk"><circle class="i" cx="160" cy="120" r="38"/><circle class="i" cx="480" cy="120" r="38"/><circle class="i" cx="800" cy="120" r="38"/><path class="r arr" d="M40.0 96.0Q45.6 86.5 48.3 97.2Q50.9 107.9 56.5 98.4Q62.2 88.9 64.8 99.6Q67.5 110.3 73.1 100.8Q78.7 91.4 81.4 102.1Q84.0 112.7 89.6 103.3Q95.2 93.8 97.9 104.5Q100.6 115.2 106.2 105.7L122.0 108.0"/><path class="r arr" d="M40.0 146.0Q42.7 135.3 48.3 144.8Q53.9 154.3 56.5 143.6Q59.2 132.9 64.8 142.4Q70.4 151.9 73.1 141.2Q75.7 130.5 81.4 139.9Q87.0 149.4 89.6 138.7Q92.3 128.0 97.9 137.5Q103.5 147.0 106.2 136.3L122.0 134.0"/><path class="b arr" d="M200.0 120.0Q202.6 109.8 205.1 120.0Q207.7 130.2 210.3 120.0Q212.9 109.8 215.4 120.0Q218.0 130.2 220.6 120.0Q223.1 109.8 225.7 120.0Q228.3 130.2 230.9 120.0Q233.4 109.8 236.0 120.0Q238.6 130.2 241.1 120.0Q243.7 109.8 246.3 120.0Q248.9 130.2 251.4 120.0Q254.0 109.8 256.6 120.0Q259.1 130.2 261.7 120.0Q264.3 109.8 266.9 120.0Q269.4 130.2 272.0 120.0L288.0 120.0"/><path class="r arr" d="M360.0 96.0Q367.0 86.7 371.0 97.6Q375.1 108.5 382.1 99.2Q389.0 89.9 393.1 100.8Q397.1 111.7 404.1 102.5Q411.1 93.2 415.1 104.1Q419.2 115.0 426.2 105.7L442.0 108.0"/><path class="g arr" d="M360.0 146.0Q362.7 135.3 368.3 144.8Q373.9 154.3 376.5 143.6Q379.2 132.9 384.8 142.4Q390.4 151.9 393.1 141.2Q395.7 130.5 401.4 139.9Q407.0 149.4 409.6 138.7Q412.3 128.0 417.9 137.5Q423.5 147.0 426.2 136.3L442.0 134.0"/><path class="b arr" d="M520.0 120.0Q522.6 109.8 525.1 120.0Q527.7 130.2 530.3 120.0Q532.9 109.8 535.4 120.0Q538.0 130.2 540.6 120.0Q543.1 109.8 545.7 120.0Q548.3 130.2 550.9 120.0Q553.4 109.8 556.0 120.0Q558.6 130.2 561.1 120.0Q563.7 109.8 566.3 120.0Q568.9 130.2 571.4 120.0Q574.0 109.8 576.6 120.0Q579.1 130.2 581.7 120.0Q584.3 109.8 586.9 120.0Q589.4 130.2 592.0 120.0L608.0 120.0"/><path class="b arr" d="M676.0 120.0Q678.4 109.8 680.9 120.0Q683.3 130.2 685.7 120.0Q688.1 109.8 690.6 120.0Q693.0 130.2 695.4 120.0Q697.9 109.8 700.3 120.0Q702.7 130.2 705.1 120.0Q707.6 109.8 710.0 120.0Q712.4 130.2 714.9 120.0Q717.3 109.8 719.7 120.0Q722.1 130.2 724.6 120.0Q727.0 109.8 729.4 120.0Q731.9 130.2 734.3 120.0Q736.7 109.8 739.1 120.0Q741.6 130.2 744.0 120.0L760.0 120.0"/><path class="r arr" d="M836.0 106.0Q837.1 94.7 845.4 102.5Q853.7 110.2 854.8 98.9Q855.8 87.6 864.1 95.4Q872.4 103.1 873.5 91.8Q874.6 80.5 882.9 88.3Q891.2 96.1 892.3 84.7Q893.4 73.4 901.7 81.2Q909.9 89.0 911.0 77.7L926.0 72.0"/><path class="g arr" d="M836.0 134.0Q843.4 125.9 843.5 136.8Q843.7 147.8 851.0 139.7Q858.4 131.5 858.5 142.5Q858.7 153.5 866.0 145.3Q873.4 137.2 873.5 148.2Q873.7 159.1 881.0 151.0Q888.4 142.9 888.5 153.8Q888.7 164.8 896.0 156.7Q903.4 148.6 903.5 159.5Q903.7 170.5 911.0 162.3L926.0 168.0"/></g>
+<text class="h c" x="160" y="28">Seconda armonica</text><text class="m c" x="160" y="127">χ⁽²⁾</text><text class="h c" x="480" y="28">Somma di frequenze</text><text class="m c" x="480" y="127">χ⁽²⁾</text><text class="h c" x="800" y="28">Conversione spontanea (SPDC)</text><text class="m c" x="800" y="127">χ⁽²⁾</text><text class="m c" x="58" y="82"><tspan class="mi">ω</tspan>₀</text><text class="m c" x="58" y="176"><tspan class="mi">ω</tspan>₀</text><text class="m c fb" x="252" y="96">2<tspan class="mi">ω</tspan>₀</text><text class="m c" x="378" y="82"><tspan class="mi">ω</tspan>₀</text><text class="m c" x="378" y="176"><tspan class="mi">ω</tspan>₁</text><text class="m c fb" x="574" y="96"><tspan class="mi">ω</tspan>₀ + <tspan class="mi">ω</tspan>₁</text><text class="m c fb" x="700" y="96"><tspan class="mi">ω</tspan>ₚ</text><text class="m c" x="890" y="62"><tspan class="mi">ω</tspan>ₛ</text><text class="m c" x="890" y="196"><tspan class="mi">ω</tspan>ᵢ</text><text class="t c" x="160" y="214">due fotoni uguali ne fanno uno</text><text class="t c" x="480" y="214">due fotoni diversi ne fanno uno</text><text class="t c" x="800" y="214">un fotone ne fa due</text>
+</svg><figcaption>Tre mestieri dello stesso materiale. Il terzo è il primo visto alla rovescia, e nessuno ha dato al materiale la luce che ne esce.</figcaption></figure>
+</section>
+
+<section id="spdc">
+<h2>Un fotone ne diventa due</h2>
+<p>Il terzo disegno è quello che ci serve. Un fotone di <strong>pompa</strong> (<i>pump</i>) sparisce nel cristallo e al suo posto ne compaiono due, chiamati per ragioni storiche <strong>segnale</strong> (<i>signal</i>) e <strong>idler</strong>. Si chiama <strong><span class="gl" data-g="spdc">conversione parametrica spontanea</span></strong> (<i>spontaneous parametric down-conversion</i>, SPDC).</p>
+<p>La fisica classica non la prevede. Se entra solo la pompa, $E^2$ contiene la frequenza doppia e un termine costante, mai la metà. Ci vorrebbe già un po’ di luce a frequenza più bassa per cominciare. Nel mondo quantistico il campo non è mai esattamente nullo, e questo basta: per questo “spontanea”. Con gli operatori del <a href="15-teletrasporto.html#contare">capitolo 15</a>, il cristallo distrugge un fotone nella pompa e ne crea due, $\op a_p\,\op a_s^\dagger\op a_i^\dagger$.</p>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Il fotone si spezza in due mezzi fotoni.</span> No: i due nuovi sono fotoni interi, ciascuno con la propria energia e la propria lunghezza d’onda. Sono i loro <em>bilanci</em> a sommarsi a quelli del fotone sparito.</p></div>
+<p>Il primo bilancio è l’energia. Un fotone di pulsazione $\omega$ porta $\hbar\omega$, quindi $\omega_p=\omega_s+\omega_i$. In laboratorio si ragiona in lunghezze d’onda.</p>
+
+<figure class="fx" data-name="Conservazione dell’energia nella SPDC">
+<div class="fx-tex">\frac{1}{\sy{lp}{\lambda_p}}=\frac{1}{\sy{ls}{\lambda_s}}\sy{piu}{+}\frac{1}{\sy{li}{\lambda_i}}</div>
+<figcaption>“Le energie si sommano, e l’energia di un fotone va come uno diviso la lunghezza d’onda.”</figcaption>
+<dl>
+<dt data-k="lp">$\lambda_p$</dt><dd>lunghezza d’onda della pompa: 405 nm in laboratorio</dd>
+<dt data-k="ls">$\lambda_s$</dt><dd>lunghezza d’onda del segnale</dd>
+<dt data-k="li">$\lambda_i$</dt><dd>lunghezza d’onda dell’idler</dd>
+<dt data-k="piu">$+$</dt><dd>somma di energie: viene da $\hbar\omega=hc/\lambda$, con $hc$ uguale nei tre termini e quindi semplificato</dd>
+</dl></figure>
+<div class="example"><span class="lab">Esempio</span>
+<p>Un fotone a 405 nm porta 3,061 eV. Se la divisione è a metà (caso <em>degenere</em>) ogni gemello ha 1,531 eV e quindi 810 nm, vicino infrarosso. Se il segnale esce a 750 nm, l’idler deve stare a $1/\bigl(\frac1{405}-\frac1{750}\bigr)=880$ nm.</p></div>
+<p>I due gemelli nascono insieme. Lo mostrarono nel 1970 Burnham e Weinberg: i due rivelatori scattano in coincidenza solo se sono messi negli angoli e filtrati sui colori previsti dai due bilanci, e con lo stesso ritardo. Altrove si ritrova soltanto il fondo casuale.</p>
+<p>È un evento raro. Nel quaderno di Matteo la probabilità è $p\ll1$, tra $10^{-4}$ e $10^{-8}$. Il numero dipende dal cristallo e dalle direzioni che si raccolgono. Nel nostro laboratorio è ancora più piccolo. Moltiplicando i clic dei due rivelatori e dividendo per le coincidenze si stimano circa quattro milioni di coppie al secondo, da $2\times10^{16}$ fotoni di pompa: più o meno una ogni cinque miliardi, nei due raggi raccolti.</p>
+<figure class="fig"><svg viewBox="0 0 680 238" role="img" aria-label="A sinistra una freccia lunga verso l’alto uguale a due frecce più corte verso il basso; a destra due vettori in fila che chiudono un triangolo con il vettore della pompa">
+<g class="sk"><path class="i" d="M60 196H230"/><path class="i2 dash" d="M60 48H230"/><path class="b arr" d="M104 194V52"/><path class="r arr" d="M176 50V120"/><path class="g arr" d="M196 122V192"/><path class="i2 dash" d="M160 121H214"/><path class="b arr" d="M330 170H620"/><path class="r arr" d="M330 166L486 78"/><path class="g arr" d="M486 78L618 164"/><path class="i2 dash" d="M486 84V166"/></g>
+<text class="m e fb" x="94" y="130"><tspan class="mi">ω</tspan>ₚ</text><text class="m" x="190" y="92"><tspan class="mi">ω</tspan>ₛ</text><text class="m" x="210" y="164"><tspan class="mi">ω</tspan>ᵢ</text><text class="h c" x="145" y="28">energia</text><text class="t c" x="145" y="224">livello di partenza</text><text class="h c" x="475" y="28">quantità di moto</text><text class="m c fb" x="475" y="198"><tspan class="mi">k</tspan>ₚ</text><text class="m e" x="396" y="116"><tspan class="mi">k</tspan>ₛ</text><text class="m" x="560" y="114"><tspan class="mi">k</tspan>ᵢ</text><text class="t c" x="475" y="224">le due frecce in fila arrivano dove arriva la pompa</text>
+</svg><figcaption>I due bilanci della SPDC. A sinistra le energie sono numeri e si sommano. A destra le quantità di moto sono frecce e si mettono in fila. Nel cristallo vero il triangolo è quasi piatto: le frecce di segnale e idler formano angoli sotto i 2° con la pompa.</figcaption></figure>
+<div class="quiz"><p class="q">Pompa a 405 nm. Un filtro lascia passare solo segnali a 780 nm. Dove va messo il filtro per il gemello?</p><ul>
+<li>A 840 nm esatti, simmetrico rispetto a 810<span class="why">Quasi. La simmetria vale per le frequenze, non per le lunghezze d’onda.</span></li>
+<li data-ok>A circa 842 nm<span class="why">$1/\bigl(\frac1{405}-\frac1{780}\bigr)=842{,}4$ nm. Sono le frequenze a sommarsi: 384,3 THz più 355,9 THz fanno i 740,2 THz della pompa.</span></li>
+<li>A 780 nm, perché i gemelli sono identici<span class="why">Due fotoni a 780 nm porterebbero più energia della pompa. Sono uguali solo a 810 nm.</span></li>
+</ul></div>
+</section>
+
+<section id="accordo">
+<h2>L’accordo di fase</h2>
+<p>Il secondo bilancio è la quantità di moto. Per un fotone è $\vec p=\hbar\vec k$, dove $\vec k$ punta nella direzione di marcia e ha lunghezza $k=2\pi n/\lambda$, con $n$ <span class="gl" data-g="indice-rifrazione">indice di rifrazione</span> del cristallo per quel colore. Serve $\vec k_s+\vec k_i=\vec k_p$. Il nome che si usa, <strong><span class="gl" data-g="phase-matching">accordo di fase</span></strong> (<i>phase matching</i>), racconta la stessa condizione da un altro lato.</p>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>La coppia può nascere in qualunque punto del cristallo, e non sappiamo quale. Allora si sommano le ampiezze di tutti i punti, come per le due fenditure. Se le onde restano a passo, i contributi di tutte le fette si allineano. Se la pompa corre a passo diverso dai due fotoni, le frecce girano e si cancellano.</p></div>
+
+<figure class="fx" data-name="Accordo di fase in un cristallo">
+<div class="fx-tex">\sy{A}{A}\propto\sy{L}{L}\,\sy{sinc}{\frac{\sin(\Delta k\,L/2)}{\Delta k\,L/2}},\qquad\sy{dk}{\Delta k}=\sy{kp}{k_p}-\sy{ks}{k_s}-\sy{ki}{k_i}</div>
+<figcaption>“L’ampiezza cresce con lo spessore solo se le tre onde restano a passo.”</figcaption>
+<dl>
+<dt data-k="A">$A$</dt><dd>ampiezza di creare una coppia di quei colori in quella direzione. Le coppie contate vanno come $|A|^2$</dd>
+<dt data-k="L">$L$</dt><dd>spessore del cristallo</dd>
+<dt data-k="sinc">$\frac{\sin x}{x}$</dt><dd>vale 1 se $x=0$, cala e oscilla appena $x$ cresce. Si chiama sinc</dd>
+<dt data-k="dk">$\Delta k$</dt><dd>disaccordo: quanti radianti di sfasamento si accumulano per ogni micrometro</dd>
+<dt data-k="kp">$k_p$</dt><dd>vettore d’onda della pompa lungo la sua direzione</dd>
+<dt data-k="ks">$k_s$</dt><dd>componente del segnale lungo la pompa</dd>
+<dt data-k="ki">$k_i$</dt><dd>componente dell’idler lungo la pompa</dd>
+</dl></figure>
+
+<div class="bench" data-w="c21-fette" id="p-fette">
+<h3>La somma delle fette</h3>
+<p>Ogni freccia chiara è il contributo di una fetta di cristallo. Sotto, le stesse frecce una in coda all’altra: la gialla è il risultato.</p>
+<ol class="try">
+<li>Premi “Accordo perfetto” e porta lo spessore da 10 a 40 µm: le frecce restano in fila e la resa cresce con il quadrato, sedici volte tanto.</li>
+<li>Alza un poco il disaccordo: la catena si piega ad arco e la freccia gialla si accorcia.</li>
+<li>Premi “BBO tutto ordinario”. La catena si arrotola ogni 12,8 µm: con 40 µm o con un millimetro non si guadagna niente.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: da dove viene il sinc</summary>
+<p><strong>L’idea.</strong> La fetta a profondità $z$ contribuisce con una freccia girata di $\Delta k\,z$. Sommare tante frecce infinitesime è un integrale.</p>
+<ol class="steps">
+<li>$$\underbrace{e^{ik_pz}}_{\text{la pompa arriva}}\cdot\underbrace{e^{-ik_sz}\,e^{-ik_iz}}_{\text{i due partono}}=e^{i\Delta k\,z}$$ la fase della pompa in $z$ meno quella che i due fotoni avrebbero se fossero partiti dall’ingresso</li>
+<li>$$A\propto\int_0^Le^{i\Delta k\,z}\,\dd z=\frac{e^{i\Delta kL}-1}{i\,\Delta k}$$ integrale di un esponenziale</li>
+<li>$$=e^{i\Delta kL/2}\;\frac{e^{i\Delta kL/2}-e^{-i\Delta kL/2}}{i\,\Delta k}=e^{i\Delta kL/2}\;\frac{2\sin(\Delta kL/2)}{\Delta k}$$ si raccoglie mezza fase e si usa $e^{ix}-e^{-ix}=2i\sin x$</li>
+<li>$$|A|\propto L\left|\frac{\sin(\Delta kL/2)}{\Delta kL/2}\right|$$ si moltiplica e si divide per $L/2$. La fase davanti ha modulo 1</li>
+</ol>
+<p><strong>Con i numeri.</strong> Nel BBO, con tutte e tre le onde ordinarie e in fila, $\Delta k=2\pi\,\frac{1{,}6919-1{,}6603}{0{,}405}=0{,}49$ rad/µm. In mezzo millimetro $x=\Delta kL/2\approx123$, e la resa è al massimo $1/x^2$, meno di un decimillesimo di quella con l’accordo.</p>
+</details>
+
+<h3>Perché un vetro non può farcela</h3>
+<p>Prendi il caso più semplice: fotoni uguali, tutti nella stessa direzione. La condizione diventa $n(\omega_p/2)=n(\omega_p)$. Ma nei materiali trasparenti l’indice cresce con la frequenza (<strong><span class="gl" data-g="dispersione">dispersione</span></strong>): il violetto è sempre più lento dell’infrarosso. La pompa ha una freccia troppo lunga, e inclinare le altre due le accorcia ancora. Come dice il quaderno, l’evento non può mai accadere.</p>
+<p>L’uscita è la <strong><span class="gl" data-g="birifrangenza">birifrangenza</span></strong>: nei cristalli come il BBO l’indice dipende anche dalla polarizzazione. C’è una direzione speciale, l’<span class="gl" data-g="asse-ottico">asse ottico</span>.</p>
+<ul>
+<li>La luce polarizzata perpendicolarmente all’asse è <strong>ordinaria</strong> (o): indice $n_o$, uguale in tutte le direzioni.</li>
+<li>L’altra polarizzazione è <strong>straordinaria</strong> (e): il suo indice dipende dall’angolo $\theta$ tra la direzione di marcia e l’asse.</li>
+</ul>
+$$\frac{1}{n_e(\theta)^2}=\frac{\cos^2\theta}{n_o^2}+\frac{\sin^2\theta}{n_e^2}$$
+<p>È l’equazione di un’ellisse. Se la luce corre lungo l’asse ($\theta=0$) la sua polarizzazione gli è per forza perpendicolare, e l’indice è $n_o$. A $90°$ la polarizzazione può stare proprio lungo l’asse, e l’indice è $n_e$. In mezzo si passa con continuità da un valore all’altro. Quindi: si dà alla pompa la polarizzazione straordinaria e si gira il cristallo finché il suo indice scende al valore giusto.</p>
+<figure class="fig"><svg viewBox="0 0 680 284" role="img" aria-label="Indice ordinario e straordinario del BBO in funzione della lunghezza d’onda: a 405 nanometri l’indice ordinario è più alto che a 810, quello straordinario è più basso, e il segmento verticale tra i due attraversa il valore richiesto">
+<g class="sk"><path class="i arr" d="M70 250H620"/><path class="i arr" d="M70 250V22"/><path class="r" d="M85.0 54.0L90.0 55.6L95.0 57.1L100.0 58.6L105.0 60.0L110.0 61.3L115.0 62.6L120.0 63.8L125.0 64.9L130.0 66.1L135.0 67.1L140.0 68.2L145.0 69.2L150.0 70.1L155.0 71.1L160.0 72.0L165.0 72.8L170.0 73.6L175.0 74.4L180.0 75.2L185.0 76.0L190.0 76.7L195.0 77.4L200.0 78.1L205.0 78.7L210.0 79.4L215.0 80.0L220.0 80.6L225.0 81.2L230.0 81.7L235.0 82.3L240.0 82.8L245.0 83.3L250.0 83.8L255.0 84.3L260.0 84.8L265.0 85.3L270.0 85.7L275.0 86.1L280.0 86.6L285.0 87.0L290.0 87.4L295.0 87.8L300.0 88.2L305.0 88.5L310.0 88.9L315.0 89.3L320.0 89.6L325.0 90.0L330.0 90.3L335.0 90.6L340.0 90.9L345.0 91.3L350.0 91.6L355.0 91.9L360.0 92.2L365.0 92.4L370.0 92.7L375.0 93.0L380.0 93.3L385.0 93.5L390.0 93.8L395.0 94.0L400.0 94.3L405.0 94.5L410.0 94.8L415.0 95.0L420.0 95.2L425.0 95.5L430.0 95.7L435.0 95.9L440.0 96.1L445.0 96.4L450.0 96.6L455.0 96.8L460.0 97.0L465.0 97.2L470.0 97.4L475.0 97.6L480.0 97.7L485.0 97.9L490.0 98.1L495.0 98.3L500.0 98.5L505.0 98.7L510.0 98.8L515.0 99.0L520.0 99.2L525.0 99.3L530.0 99.5L535.0 99.7L540.0 99.8L545.0 100.0L550.0 100.1L555.0 100.3L560.0 100.5L565.0 100.6L570.0 100.8L575.0 100.9L580.0 101.1"/><path class="g" d="M85.0 201.1L90.0 202.2L95.0 203.2L100.0 204.2L105.0 205.2L110.0 206.1L115.0 207.0L120.0 207.9L125.0 208.7L130.0 209.5L135.0 210.2L140.0 210.9L145.0 211.6L150.0 212.3L155.0 213.0L160.0 213.6L165.0 214.2L170.0 214.8L175.0 215.4L180.0 215.9L185.0 216.4L190.0 216.9L195.0 217.4L200.0 217.9L205.0 218.4L210.0 218.8L215.0 219.3L220.0 219.7L225.0 220.1L230.0 220.5L235.0 220.9L240.0 221.3L245.0 221.7L250.0 222.0L255.0 222.4L260.0 222.7L265.0 223.1L270.0 223.4L275.0 223.7L280.0 224.0L285.0 224.3L290.0 224.6L295.0 224.9L300.0 225.2L305.0 225.5L310.0 225.7L315.0 226.0L320.0 226.2L325.0 226.5L330.0 226.7L335.0 227.0L340.0 227.2L345.0 227.5L350.0 227.7L355.0 227.9L360.0 228.1L365.0 228.3L370.0 228.6L375.0 228.8L380.0 229.0L385.0 229.2L390.0 229.4L395.0 229.6L400.0 229.7L405.0 229.9L410.0 230.1L415.0 230.3L420.0 230.5L425.0 230.7L430.0 230.8L435.0 231.0L440.0 231.2L445.0 231.3L450.0 231.5L455.0 231.7L460.0 231.8L465.0 232.0L470.0 232.1L475.0 232.3L480.0 232.4L485.0 232.6L490.0 232.7L495.0 232.9L500.0 233.0L505.0 233.2L510.0 233.3L515.0 233.4L520.0 233.6L525.0 233.7L530.0 233.9L535.0 234.0L540.0 234.1L545.0 234.2L550.0 234.4L555.0 234.5L560.0 234.6L565.0 234.8L570.0 234.9L575.0 235.0L580.0 235.1"/><path class="i2 dash" d="M520.0 99.2H115.0"/><path class="b" d="M115.0 62.6V207.0" style="stroke-width:3.4"/><path class="i2 dash" d="M115.0 207.0V250M520.0 99.2V250"/></g>
+<circle cx="115.0" cy="62.6" r="5" class="fr"/><circle cx="115.0" cy="207.0" r="5" class="fg"/><circle cx="520.0" cy="99.2" r="5" class="fr"/><circle cx="520.0" cy="233.6" r="5" class="fg"/><circle cx="115.0" cy="99.2" r="7" class="fb"/><text class="fr" x="127" y="57">1,692</text><text class="fg" x="127" y="199">1,567</text><text class="fr" x="530" y="89">1,660</text><text class="fg" x="530" y="224">1,544</text><text class="fr c" x="340" y="77">ordinario</text><text class="fg c" x="340" y="215">straordinario a 90°</text><text class="fb" x="129" y="123">la pompa può stare qui: basta girare il cristallo</text><text class="t c" x="115" y="272">405 nm</text><text class="t c" x="520" y="272">810 nm</text><text class="t c" x="345" y="272">lunghezza d’onda</text><text class="t" x="14" y="16">indice di rifrazione</text>
+</svg><figcaption>Gli indici del BBO, calcolati dalle formule di Kato. L’accordo collineare chiede alla pompa lo stesso indice che hanno i fotoni a 810 nm, 1,660. Con la polarizzazione ordinaria la pompa ne ha troppo. Con quella straordinaria l’indice si regola, lungo il segmento blu.</figcaption></figure>
+<p>Con i numeri del BBO il valore è $\theta=28{,}8°$ per due fotoni a 810 nm in fila con la pompa. Girando appena oltre, la freccia della pompa si accorcia e le altre due devono aprirsi. A $29{,}25°$ i gemelli escono a circa 3° dalla pompa, da parti opposte. Quattro decimi di grado decidono tutto: per questo la montatura del cristallo ha viti di regolazione fine.</p>
+
+<div class="bench" data-w="c21-coni" id="p-coni">
+<h3>Energia e angoli di una coppia</h3>
+<p>Pompa straordinaria a 405 nm, coppia ordinaria, indici veri del BBO. Il grafico dice a quale angolo esce ogni colore per l’orientazione scelta.</p>
+<ol class="try">
+<li>Scendi sotto 28,8° con il segnale a 810 nm: il triangolo non si chiude e la coppia non nasce.</li>
+<li>Premi “Come in laboratorio”: 810 e 810 nm, 1,531 eV ciascuno, tutti e due a circa 3°.</li>
+<li>Porta il segnale a 750 nm. L’idler va a 880 nm e si apre di più. Ogni colore ha il suo cono.</li>
+</ol></div>
+<p>Tra i materiali del laboratorio c’è un filmato di otto secondi, di origine non indicata, con la luce di SPDC ripresa al buio. Si vede un anello attorno al punto violetto della pompa, rosso all’esterno e verde sul bordo interno. Ogni colore esce al suo angolo.</p>
+</section>
+
+<section id="tipi">
+<h2>Tipo I e tipo II</h2>
+<p>Pompa straordinaria e coppia ordinaria non è l’unica scelta possibile. Le combinazioni si dividono in due famiglie, secondo le polarizzazioni dei gemelli.</p>
+<div class="table"><table>
+<thead><tr><th>Tipo</th><th>Dalla pompa alla coppia</th><th>Polarizzazione dei gemelli</th></tr></thead>
+<tbody>
+<tr><td>I</td><td>e → oo, oppure o → ee</td><td>uguali tra loro, ortogonali alla pompa</td></tr>
+<tr><td>II</td><td>e → oe, oppure o → oe</td><td>ortogonali tra loro</td></tr>
+</tbody></table></div>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 276" role="img" aria-label="A sinistra una pompa verticale produce un cono con due fotoni orizzontali in punti opposti; a destra due coni che si intersecano, uno orizzontale e uno verticale, con due punti in comune">
+<g class="sk"><path class="b arr" d="M24 140H112"/><path class="i" d="M116 74h16v132h-16z"/><ellipse class="r" cx="336" cy="140" rx="26" ry="76"/><path class="r dash" d="M132 140L332.7 64.6"/><path class="r dash" d="M132 140L332.7 215.4"/><path class="i2 dash" d="M132 140H336"/><path class="i2 dash" d="M354.4 86.3L317.6 193.7"/><path class="b arr" d="M500 140H588"/><path class="i" d="M592 74h16v132h-16z"/><ellipse class="r" cx="820" cy="100" rx="22" ry="64"/><path class="r dash" d="M608 140L816.3 36.9"/><path class="r dash" d="M608 140L819.1 164.0"/><ellipse class="g" cx="820" cy="180" rx="22" ry="64"/><path class="g dash" d="M608 140L819.1 116.0"/><path class="g dash" d="M608 140L816.3 243.1"/><path class="i2 dash" d="M608 140H820"/><path class="i2 dash" d="M833.2 48.8L806.8 231.2"/><path class="i2 arr" d="M898 140H847.2"/></g>
+<text class="h c" x="210" y="26">Tipo I</text><text class="m c fb" x="58" y="122">|<tspan class="mi">V</tspan>⟩</text><circle class="fr" cx="354.4" cy="86.3" r="6"/><circle class="fr" cx="317.6" cy="193.7" r="6"/><text class="m" x="372" y="84">|<tspan class="mi">H</tspan>⟩</text><text class="m e" x="304" y="216">|<tspan class="mi">H</tspan>⟩</text><text class="t c" x="210" y="262">un cono solo, polarizzazioni uguali</text><text class="h c" x="700" y="26">Tipo II</text><text class="m c fb" x="534" y="122">|<tspan class="mi">V</tspan>⟩</text><circle class="fr" cx="833.2" cy="48.8" r="6"/><circle class="fg" cx="806.8" cy="231.2" r="6"/><circle class="fi" cx="802.8" cy="140" r="6"/><circle class="fi" cx="837.2" cy="140" r="6"/><text class="m" x="850" y="52">|<tspan class="mi">H</tspan>⟩</text><text class="m" x="850" y="238">|<tspan class="mi">V</tspan>⟩</text><text class="t" x="884" y="122">qui non</text><text class="t" x="884" y="166">si sa</text><text class="t c" x="700" y="262">due coni, polarizzazioni ortogonali</text>
+</svg><figcaption>I gemelli stanno sempre da parti opposte rispetto alla pompa. Nel tipo II, nei due punti dove i coni si incrociano (neri), un fotone può venire dall’uno o dall’altro cono, e niente dice quale.</figcaption></figure>
+<p>Con il <strong>tipo II</strong> i coni sono due, perché le due polarizzazioni hanno indici diversi. Quasi ovunque la direzione di un fotone dice da quale cono viene, quindi la sua polarizzazione, e la coppia è $|HV\rangle$ e basta. Nelle due direzioni in cui i coni si incrociano, invece, le possibilità sono due e nessuno sa quale:</p>
+$$\frac{|HV\rangle+e^{i\varphi}|VH\rangle}{\sqrt2}.$$
+<p>È la sorgente di Kwiat e colleghi del 1995. In laboratorio si usa il <strong>tipo I</strong>. Una pompa $|V\rangle$ dà sempre $|HH\rangle$. Un cristallo girato di 90° con una pompa $|H\rangle$ dà sempre $|VV\rangle$. Presi da soli non servono: $|HH\rangle=|H\rangle|H\rangle$ è uno stato prodotto.</p>
+</section>
+
+<section id="due-cristalli">
+<h2>Due cristalli, due storie</h2>
+<p>L’idea è di metterli uno dietro l’altro, sottili e incollati, e di polarizzare la pompa a 45°.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 296" role="img" aria-label="Una pompa a 45 gradi attraversa due cristalli incollati; dal primo escono coppie HH, dal secondo coppie VV, su strade quasi uguali; un compensatore su ogni braccio le sovrappone e un blocco assorbe la pompa">
+<g class="sk"><path class="b arr" d="M60 150H284"/><path class="i2" d="M288 60h16v180h-16z"/><path class="i" d="M304 60h16v180h-16z"/><path class="b" d="M296 150L600 78.6"/><path class="r" d="M312 150L600 84.8"/><path class="i" d="M600 100.0h34v-44h-34z"/><path class="g arr" d="M634 71.5L800 32.5"/><path class="b" d="M296 150L600 221.4"/><path class="r" d="M312 150L600 215.2"/><path class="i" d="M600 200.0h34v44h-34z"/><path class="g arr" d="M634 228.5L800 267.5"/><path class="b dash" d="M320 150H596"/><path class="i" d="M600 134h28v32h-28zM600 146l12 -12M600 158l24 -24M604 166l24 -24M616 166l12 -12"/><path class="g arr" d="M100 178L134 144"/></g>
+<text class="m c fb" x="150" y="116">(|<tspan class="mi">H</tspan>⟩ + |<tspan class="mi">V</tspan>⟩)/√2</text><text class="t c" x="150" y="202">pompa a 45°</text><text class="m e fb" x="288" y="48"><tspan class="mi">HH</tspan></text><text class="m fr" x="320" y="48"><tspan class="mi">VV</tspan></text><text class="t c" x="304" y="266">due cristalli, assi a 90°</text><text class="t c" x="617" y="34">compensatore</text><text class="t c" x="617" y="282">compensatore</text><text class="t" x="640" y="156">blocco per la pompa</text><circle class="fg" cx="806" cy="31" r="5"/><circle class="fg" cx="806" cy="269" r="5"/><text class="" x="820" y="37">Alice</text><text class="" x="820" y="275">Bob</text><text class="m c" x="850" y="112">(|<tspan class="mi">HH</tspan>⟩ + |<tspan class="mi">VV</tspan>⟩)/√2</text><text class="m fb e" x="440" y="100"><tspan class="mi">H</tspan></text><text class="m fr" x="470" y="134"><tspan class="mi">V</tspan></text>
+</svg><figcaption>La sorgente del laboratorio. Le coppie nate nel primo cristallo (blu) e nel secondo (rosso) escono su strade leggermente diverse. I compensatori le rendono una strada sola (verde).</figcaption></figure>
+<p>La componente $V$ della pompa può convertirsi solo nel primo cristallo, quella $H$ solo nel secondo. Quando arriva una coppia sono possibili due storie: è nata nel primo ed è $HH$, è nata nel secondo ed è $VV$. Se niente al mondo permette di dire quale, si sommano le ampiezze. Con una pompa $\cos\alpha|V\rangle+e^{i\varphi}\sin\alpha|H\rangle$ si ottiene</p>
+
+<figure class="fx" data-name="Stato della sorgente a due cristalli">
+<div class="fx-tex">|\psi\rangle=\sy{c}{\cos\alpha}\,\sy{hh}{|HH\rangle}\sy{piu}{+}\sy{f}{e^{i\varphi}}\,\sy{s}{\sin\alpha}\,\sy{vv}{|VV\rangle}</div>
+<figcaption>“La pompa decide quanto pesa ciascuna storia e con quale fase si sommano.”</figcaption>
+<dl>
+<dt data-k="c">$\cos\alpha$</dt><dd>ampiezza della prima storia: è la componente $V$ della pompa</dd>
+<dt data-k="hh">$|HH\rangle$</dt><dd>coppia nata nel primo cristallo, tutti e due i fotoni orizzontali</dd>
+<dt data-k="piu">$+$</dt><dd>somma di ampiezze. Vale solo se le due storie sono indistinguibili</dd>
+<dt data-k="f">$e^{i\varphi}$</dt><dd>fase tra $H$ e $V$ della pompa. Si trasferisce alla coppia, non ai singoli fotoni: $\varphi_p=\varphi_s+\varphi_i$</dd>
+<dt data-k="s">$\sin\alpha$</dt><dd>ampiezza della seconda storia: è la componente $H$ della pompa</dd>
+<dt data-k="vv">$|VV\rangle$</dt><dd>coppia nata nel secondo cristallo</dd>
+</dl></figure>
+
+<p>Due manopole bastano. Una lamina λ/2 sulla pompa sceglie $\alpha$. Un cristallo o una lamina inclinabile sceglie $\varphi$. Con $\alpha=45°$ e $\varphi=0$ esce $|\Phi^+\rangle$, con $\varphi=180°$ esce $|\Phi^-\rangle$. Per quest’ultimo basta anche mandare la pompa a −45°, che è lo stesso cambio di segno.</p>
+
+<div class="bench" data-w="c21-sorgente" id="p-sorgente">
+<h3>La sorgente a due cristalli</h3>
+<p>La lamina è misurata dalla verticale: a 0° la pompa resta $V$, e a un angolo $\beta$ della lamina corrisponde $\alpha=2\beta$. Nella matrice l’area dei dischi è il modulo e il colore è la fase. Le caselle incorniciate sono le coerenze tra le due storie.</p>
+<ol class="try">
+<li>Parti da “Solo HH” e gira la lamina. Il secondo cristallo si accende, compaiono le coerenze, la concurrence sale fino a 1 a 22,5° e torna a 0 a 45°.</li>
+<li>A 22,5° muovi la fase: diagonale e concurrence restano ferme, $P_{DD}$ va da 50% a 0. L’entanglement c’è sempre, cambia lo stato.</li>
+<li>Con $|\Phi^+\rangle$ abbassa la compensazione. La diagonale non si muove, le coerenze svaniscono, $C$ scende con loro. È il tema della prossima sezione.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: quanto è entangled questo stato</summary>
+<p><strong>L’idea.</strong> Si usa il <a href="06-entanglement.html#fattorizza">test della croce</a> del capitolo 6. In uno stato prodotto i prodotti delle ampiezze in diagonale e in antidiagonale sono uguali. La concurrence è il doppio della loro differenza.</p>
+<ol class="steps">
+<li>$$\psi_{HH}=\cos\alpha,\quad\psi_{HV}=\psi_{VH}=0,\quad\psi_{VV}=e^{i\varphi}\sin\alpha$$ le quattro ampiezze</li>
+<li>$$C=2\,\bigl|\psi_{HH}\psi_{VV}-\psi_{HV}\psi_{VH}\bigr|=2\,|\cos\alpha\sin\alpha|=|\sin2\alpha|$$ la fase $\varphi$ sparisce nel modulo</li>
+<li>$$\op\rho_A=\begin{pmatrix}\cos^2\alpha&0\\0&\sin^2\alpha\end{pmatrix}$$ controllo con la <a href="06-entanglement.html#traccia-parziale">traccia parziale</a>: Alice da sola vede una miscela, pura solo se $\alpha$ è 0 o 90°</li>
+</ol>
+<p><strong>Con i numeri.</strong> Con $\alpha=30°$: $C=\sin60°=0{,}866$, e Alice trova $H$ il 75% delle volte. Con $\alpha=45°$: $C=1$ e metà e metà.</p>
+</details>
+
+<details class="proof"><summary>Approfondimento: lo stato completo, compresa la pompa che non si converte</summary>
+<p><strong>L’idea.</strong> Quasi sempre non succede niente. Lo stato vero è una sovrapposizione di “niente” e “coppia”, e la coincidenza sceglie il secondo pezzo.</p>
+<ol class="steps">
+<li>$$|V\rangle_p|\text{vac}\rangle\to\sqrt{1-\varepsilon}\,|V\rangle_p|\text{vac}\rangle+\sqrt\varepsilon\,|\text{vac}\rangle_p|HH\rangle$$ un fotone di pompa $V$ si converte con probabilità $\varepsilon$. Il ket $|\text{vac}\rangle$ è il vuoto, nessun fotone</li>
+<li>$$|H\rangle_p|\text{vac}\rangle\to\sqrt{1-\varepsilon}\,|H\rangle_p|\text{vac}\rangle+\sqrt\varepsilon\,|\text{vac}\rangle_p|VV\rangle$$ lo stesso nell’altro cristallo</li>
+<li>$$\frac{|H\rangle_p+|V\rangle_p}{\sqrt2}|\text{vac}\rangle\to\sqrt{1-\varepsilon}\,\frac{|H\rangle_p+|V\rangle_p}{\sqrt2}|\text{vac}\rangle+\sqrt\varepsilon\,|\text{vac}\rangle_p\frac{|HH\rangle+|VV\rangle}{\sqrt2}$$ l’evoluzione è lineare: si sommano le due righe. Le probabilità fanno $(1-\varepsilon)+\varepsilon=1$</li>
+<li>$$\text{due clic}\ \Rightarrow\ |\Phi^+\rangle$$ chiedere un clic da ogni parte elimina il primo termine</li>
+</ol>
+<p>Un altro termine, di peso $\varepsilon^2$, contiene due coppie insieme. Con un laser da pochi milliwatt e finestre di un nanosecondo è trascurabile. Pompando molto di più diventa una fonte di errore.</p>
+</details>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel quaderno di Matteo lo stato finale è giusto, ma il conto si ferma a metà: compare solo $\sqrt\varepsilon\,|HH\rangle$ e manca il contributo del secondo cristallo. Inoltre in entrambi gli appunti del laboratorio si dice che con la pompa a −45° si produce $|\Psi^-\rangle$. È $|\Phi^-\rangle$, come tutti e due scrivono poco dopo nella formula della decoerenza: questa sorgente sa fare solo $HH$ e $VV$. Per avere $|\Psi^\pm\rangle$ bisogna aggiungere una lamina λ/2 a 45° su un braccio, che scambia $H$ e $V$ di un solo fotone.</p></div>
+<div class="quiz"><p class="q">La pompa è a 45°, ma prima del cristallo qualcuno mette un polarizzatore che lascia passare solo $V$. Che cosa esce?</p><ul>
+<li>$|\Phi^+\rangle$, con metà delle coppie<span class="why">Le coppie calano, ma cambia anche lo stato. Il secondo cristallo non riceve più la componente che gli serve.</span></li>
+<li data-ok>$|HH\rangle$, che non è entangled<span class="why">Resta una sola storia. La coppia nasce per forza nel primo cristallo ed è uno stato prodotto.</span></li>
+<li>Una miscela di $|HH\rangle$ e $|VV\rangle$<span class="why">Le coppie $VV$ richiedono la componente $H$ della pompa, che il polarizzatore ha tolto.</span></li>
+</ul></div>
+</section>
+
+<section id="compensare">
+<h2>Rendere indistinguibili le due storie</h2>
+<p>“Se niente al mondo permette di dire quale”. È una richiesta severa, e un cristallo birifrangente fa di tutto per violarla. Le due polarizzazioni vi viaggiano a velocità diverse, quindi le coppie $VV$ escono in ritardo sulle $HH$ (<strong><span class="gl" data-g="walk-off">walk-off</span> temporale</strong>). E il raggio straordinario si sposta di lato, nel BBO di circa 3,9° per la pompa (<strong>walk-off spaziale</strong>).</p>
+<figure class="fig"><svg viewBox="0 0 680 236" role="img" aria-label="Sopra due pacchetti d’onda separati da un ritardo, HH e VV; sotto gli stessi due pacchetti sovrapposti">
+<g class="sk"><path class="i2 arr" d="M40 84H640"/><path class="i2 arr" d="M40 196H640"/><path class="b" d="M140.0 83.9L140.7 83.9L141.4 83.9L142.1 83.9L142.8 83.9L143.5 84.0L144.2 84.1L144.9 84.1L145.6 84.2L146.3 84.3L147.0 84.3L147.7 84.3L148.4 84.3L149.1 84.2L149.8 84.1L150.5 84.0L151.2 83.8L151.9 83.6L152.6 83.5L153.3 83.3L154.0 83.2L154.7 83.2L155.4 83.2L156.1 83.4L156.8 83.7L157.5 84.0L158.2 84.4L158.9 84.8L159.6 85.3L160.3 85.6L161.0 85.8L161.7 85.9L162.4 85.7L163.1 85.3L163.8 84.7L164.5 84.0L165.2 83.1L165.9 82.2L166.6 81.4L167.3 80.7L168.0 80.3L168.7 80.3L169.4 80.6L170.1 81.4L170.8 82.5L171.5 84.0L172.2 85.6L172.9 87.3L173.6 88.8L174.3 90.0L175.0 90.7L175.7 90.7L176.4 90.0L177.1 88.6L177.8 86.5L178.5 84.0L179.2 81.2L179.9 78.4L180.6 75.9L181.3 74.1L182.0 73.1L182.7 73.2L183.4 74.4L184.1 76.7L184.8 80.0L185.5 84.0L186.2 88.3L186.9 92.4L187.6 96.0L188.3 98.7L189.0 99.9L189.7 99.6L190.4 97.7L191.1 94.3L191.8 89.6L192.5 84.0L193.2 78.1L193.9 72.5L194.6 67.8L195.3 64.6L196.0 63.1L196.7 63.7L197.4 66.4L198.1 70.9L198.8 77.0L199.5 84.0L200.2 91.2L200.9 97.9L201.6 103.4L202.3 107.2L203.0 108.6L203.7 107.7L204.4 104.3L205.1 98.9L205.8 91.9L206.5 84.0L207.2 76.0L207.9 68.8L208.6 63.0L209.3 59.3L210.0 58.0L210.7 59.3L211.4 63.0L212.1 68.8L212.8 76.0L213.5 84.0L214.2 91.9L214.9 98.9L215.6 104.3L216.3 107.7L217.0 108.6L217.7 107.2L218.4 103.4L219.1 97.9L219.8 91.2L220.5 84.0L221.2 77.0L221.9 70.9L222.6 66.4L223.3 63.7L224.0 63.1L224.7 64.6L225.4 67.8L226.1 72.5L226.8 78.1L227.5 84.0L228.2 89.6L228.9 94.3L229.6 97.7L230.3 99.6L231.0 99.9L231.7 98.7L232.4 96.0L233.1 92.4L233.8 88.3L234.5 84.0L235.2 80.0L235.9 76.7L236.6 74.4L237.3 73.2L238.0 73.1L238.7 74.1L239.4 75.9L240.1 78.4L240.8 81.2L241.5 84.0L242.2 86.5L242.9 88.6L243.6 90.0L244.3 90.7L245.0 90.7L245.7 90.0L246.4 88.8L247.1 87.3L247.8 85.6L248.5 84.0L249.2 82.5L249.9 81.4L250.6 80.6L251.3 80.3L252.0 80.3L252.7 80.7L253.4 81.4L254.1 82.2L254.8 83.1L255.5 84.0L256.2 84.7L256.9 85.3L257.6 85.7L258.3 85.9L259.0 85.8L259.7 85.6L260.4 85.3L261.1 84.8L261.8 84.4L262.5 84.0L263.2 83.7L263.9 83.4L264.6 83.2L265.3 83.2L266.0 83.2L266.7 83.3L267.4 83.5L268.1 83.6L268.8 83.8L269.5 84.0L270.2 84.1L270.9 84.2L271.6 84.3L272.3 84.3L273.0 84.3L273.7 84.3L274.4 84.2L275.1 84.1L275.8 84.1L276.5 84.0L277.2 83.9L277.9 83.9L278.6 83.9L279.3 83.9L280.0 83.9"/><path class="r" d="M330.0 83.9L330.7 83.9L331.4 83.9L332.1 83.9L332.8 83.9L333.5 84.0L334.2 84.1L334.9 84.1L335.6 84.2L336.3 84.3L337.0 84.3L337.7 84.3L338.4 84.3L339.1 84.2L339.8 84.1L340.5 84.0L341.2 83.8L341.9 83.6L342.6 83.5L343.3 83.3L344.0 83.2L344.7 83.2L345.4 83.2L346.1 83.4L346.8 83.7L347.5 84.0L348.2 84.4L348.9 84.8L349.6 85.3L350.3 85.6L351.0 85.8L351.7 85.9L352.4 85.7L353.1 85.3L353.8 84.7L354.5 84.0L355.2 83.1L355.9 82.2L356.6 81.4L357.3 80.7L358.0 80.3L358.7 80.3L359.4 80.6L360.1 81.4L360.8 82.5L361.5 84.0L362.2 85.6L362.9 87.3L363.6 88.8L364.3 90.0L365.0 90.7L365.7 90.7L366.4 90.0L367.1 88.6L367.8 86.5L368.5 84.0L369.2 81.2L369.9 78.4L370.6 75.9L371.3 74.1L372.0 73.1L372.7 73.2L373.4 74.4L374.1 76.7L374.8 80.0L375.5 84.0L376.2 88.3L376.9 92.4L377.6 96.0L378.3 98.7L379.0 99.9L379.7 99.6L380.4 97.7L381.1 94.3L381.8 89.6L382.5 84.0L383.2 78.1L383.9 72.5L384.6 67.8L385.3 64.6L386.0 63.1L386.7 63.7L387.4 66.4L388.1 70.9L388.8 77.0L389.5 84.0L390.2 91.2L390.9 97.9L391.6 103.4L392.3 107.2L393.0 108.6L393.7 107.7L394.4 104.3L395.1 98.9L395.8 91.9L396.5 84.0L397.2 76.0L397.9 68.8L398.6 63.0L399.3 59.3L400.0 58.0L400.7 59.3L401.4 63.0L402.1 68.8L402.8 76.0L403.5 84.0L404.2 91.9L404.9 98.9L405.6 104.3L406.3 107.7L407.0 108.6L407.7 107.2L408.4 103.4L409.1 97.9L409.8 91.2L410.5 84.0L411.2 77.0L411.9 70.9L412.6 66.4L413.3 63.7L414.0 63.1L414.7 64.6L415.4 67.8L416.1 72.5L416.8 78.1L417.5 84.0L418.2 89.6L418.9 94.3L419.6 97.7L420.3 99.6L421.0 99.9L421.7 98.7L422.4 96.0L423.1 92.4L423.8 88.3L424.5 84.0L425.2 80.0L425.9 76.7L426.6 74.4L427.3 73.2L428.0 73.1L428.7 74.1L429.4 75.9L430.1 78.4L430.8 81.2L431.5 84.0L432.2 86.5L432.9 88.6L433.6 90.0L434.3 90.7L435.0 90.7L435.7 90.0L436.4 88.8L437.1 87.3L437.8 85.6L438.5 84.0L439.2 82.5L439.9 81.4L440.6 80.6L441.3 80.3L442.0 80.3L442.7 80.7L443.4 81.4L444.1 82.2L444.8 83.1L445.5 84.0L446.2 84.7L446.9 85.3L447.6 85.7L448.3 85.9L449.0 85.8L449.7 85.6L450.4 85.3L451.1 84.8L451.8 84.4L452.5 84.0L453.2 83.7L453.9 83.4L454.6 83.2L455.3 83.2L456.0 83.2L456.7 83.3L457.4 83.5L458.1 83.6L458.8 83.8L459.5 84.0L460.2 84.1L460.9 84.2L461.6 84.3L462.3 84.3L463.0 84.3L463.7 84.3L464.4 84.2L465.1 84.1L465.8 84.1L466.5 84.0L467.2 83.9L467.9 83.9L468.6 83.9L469.3 83.9L470.0 83.9"/><path class="b" d="M260.0 195.9L260.7 195.9L261.4 195.9L262.1 195.9L262.8 195.9L263.5 196.0L264.2 196.1L264.9 196.1L265.6 196.2L266.3 196.3L267.0 196.3L267.7 196.3L268.4 196.3L269.1 196.2L269.8 196.1L270.5 196.0L271.2 195.8L271.9 195.6L272.6 195.5L273.3 195.3L274.0 195.2L274.7 195.2L275.4 195.2L276.1 195.4L276.8 195.7L277.5 196.0L278.2 196.4L278.9 196.8L279.6 197.3L280.3 197.6L281.0 197.8L281.7 197.9L282.4 197.7L283.1 197.3L283.8 196.7L284.5 196.0L285.2 195.1L285.9 194.2L286.6 193.4L287.3 192.7L288.0 192.3L288.7 192.3L289.4 192.6L290.1 193.4L290.8 194.5L291.5 196.0L292.2 197.6L292.9 199.3L293.6 200.8L294.3 202.0L295.0 202.7L295.7 202.7L296.4 202.0L297.1 200.6L297.8 198.5L298.5 196.0L299.2 193.2L299.9 190.4L300.6 187.9L301.3 186.1L302.0 185.1L302.7 185.2L303.4 186.4L304.1 188.7L304.8 192.0L305.5 196.0L306.2 200.3L306.9 204.4L307.6 208.0L308.3 210.7L309.0 211.9L309.7 211.6L310.4 209.7L311.1 206.3L311.8 201.6L312.5 196.0L313.2 190.1L313.9 184.5L314.6 179.8L315.3 176.6L316.0 175.1L316.7 175.7L317.4 178.4L318.1 182.9L318.8 189.0L319.5 196.0L320.2 203.2L320.9 209.9L321.6 215.4L322.3 219.2L323.0 220.6L323.7 219.7L324.4 216.3L325.1 210.9L325.8 203.9L326.5 196.0L327.2 188.0L327.9 180.8L328.6 175.0L329.3 171.3L330.0 170.0L330.7 171.3L331.4 175.0L332.1 180.8L332.8 188.0L333.5 196.0L334.2 203.9L334.9 210.9L335.6 216.3L336.3 219.7L337.0 220.6L337.7 219.2L338.4 215.4L339.1 209.9L339.8 203.2L340.5 196.0L341.2 189.0L341.9 182.9L342.6 178.4L343.3 175.7L344.0 175.1L344.7 176.6L345.4 179.8L346.1 184.5L346.8 190.1L347.5 196.0L348.2 201.6L348.9 206.3L349.6 209.7L350.3 211.6L351.0 211.9L351.7 210.7L352.4 208.0L353.1 204.4L353.8 200.3L354.5 196.0L355.2 192.0L355.9 188.7L356.6 186.4L357.3 185.2L358.0 185.1L358.7 186.1L359.4 187.9L360.1 190.4L360.8 193.2L361.5 196.0L362.2 198.5L362.9 200.6L363.6 202.0L364.3 202.7L365.0 202.7L365.7 202.0L366.4 200.8L367.1 199.3L367.8 197.6L368.5 196.0L369.2 194.5L369.9 193.4L370.6 192.6L371.3 192.3L372.0 192.3L372.7 192.7L373.4 193.4L374.1 194.2L374.8 195.1L375.5 196.0L376.2 196.7L376.9 197.3L377.6 197.7L378.3 197.9L379.0 197.8L379.7 197.6L380.4 197.3L381.1 196.8L381.8 196.4L382.5 196.0L383.2 195.7L383.9 195.4L384.6 195.2L385.3 195.2L386.0 195.2L386.7 195.3L387.4 195.5L388.1 195.6L388.8 195.8L389.5 196.0L390.2 196.1L390.9 196.2L391.6 196.3L392.3 196.3L393.0 196.3L393.7 196.3L394.4 196.2L395.1 196.1L395.8 196.1L396.5 196.0L397.2 195.9L397.9 195.9L398.6 195.9L399.3 195.9L400.0 195.9"/><path class="r" d="M264.0 195.9L264.7 195.9L265.4 195.9L266.1 195.9L266.8 195.9L267.5 196.0L268.2 196.1L268.9 196.1L269.6 196.2L270.3 196.3L271.0 196.3L271.7 196.3L272.4 196.3L273.1 196.2L273.8 196.1L274.5 196.0L275.2 195.8L275.9 195.6L276.6 195.5L277.3 195.3L278.0 195.2L278.7 195.2L279.4 195.2L280.1 195.4L280.8 195.7L281.5 196.0L282.2 196.4L282.9 196.8L283.6 197.3L284.3 197.6L285.0 197.8L285.7 197.9L286.4 197.7L287.1 197.3L287.8 196.7L288.5 196.0L289.2 195.1L289.9 194.2L290.6 193.4L291.3 192.7L292.0 192.3L292.7 192.3L293.4 192.6L294.1 193.4L294.8 194.5L295.5 196.0L296.2 197.6L296.9 199.3L297.6 200.8L298.3 202.0L299.0 202.7L299.7 202.7L300.4 202.0L301.1 200.6L301.8 198.5L302.5 196.0L303.2 193.2L303.9 190.4L304.6 187.9L305.3 186.1L306.0 185.1L306.7 185.2L307.4 186.4L308.1 188.7L308.8 192.0L309.5 196.0L310.2 200.3L310.9 204.4L311.6 208.0L312.3 210.7L313.0 211.9L313.7 211.6L314.4 209.7L315.1 206.3L315.8 201.6L316.5 196.0L317.2 190.1L317.9 184.5L318.6 179.8L319.3 176.6L320.0 175.1L320.7 175.7L321.4 178.4L322.1 182.9L322.8 189.0L323.5 196.0L324.2 203.2L324.9 209.9L325.6 215.4L326.3 219.2L327.0 220.6L327.7 219.7L328.4 216.3L329.1 210.9L329.8 203.9L330.5 196.0L331.2 188.0L331.9 180.8L332.6 175.0L333.3 171.3L334.0 170.0L334.7 171.3L335.4 175.0L336.1 180.8L336.8 188.0L337.5 196.0L338.2 203.9L338.9 210.9L339.6 216.3L340.3 219.7L341.0 220.6L341.7 219.2L342.4 215.4L343.1 209.9L343.8 203.2L344.5 196.0L345.2 189.0L345.9 182.9L346.6 178.4L347.3 175.7L348.0 175.1L348.7 176.6L349.4 179.8L350.1 184.5L350.8 190.1L351.5 196.0L352.2 201.6L352.9 206.3L353.6 209.7L354.3 211.6L355.0 211.9L355.7 210.7L356.4 208.0L357.1 204.4L357.8 200.3L358.5 196.0L359.2 192.0L359.9 188.7L360.6 186.4L361.3 185.2L362.0 185.1L362.7 186.1L363.4 187.9L364.1 190.4L364.8 193.2L365.5 196.0L366.2 198.5L366.9 200.6L367.6 202.0L368.3 202.7L369.0 202.7L369.7 202.0L370.4 200.8L371.1 199.3L371.8 197.6L372.5 196.0L373.2 194.5L373.9 193.4L374.6 192.6L375.3 192.3L376.0 192.3L376.7 192.7L377.4 193.4L378.1 194.2L378.8 195.1L379.5 196.0L380.2 196.7L380.9 197.3L381.6 197.7L382.3 197.9L383.0 197.8L383.7 197.6L384.4 197.3L385.1 196.8L385.8 196.4L386.5 196.0L387.2 195.7L387.9 195.4L388.6 195.2L389.3 195.2L390.0 195.2L390.7 195.3L391.4 195.5L392.1 195.6L392.8 195.8L393.5 196.0L394.2 196.1L394.9 196.2L395.6 196.3L396.3 196.3L397.0 196.3L397.7 196.3L398.4 196.2L399.1 196.1L399.8 196.1L400.5 196.0L401.2 195.9L401.9 195.9L402.6 195.9L403.3 195.9L404.0 195.9"/><path class="i2" d="M210 118v14M400 118v14"/><path class="g arr" d="M306 126H398"/><path class="g arr" d="M306 126H212"/></g>
+<text class="t" x="40" y="28">senza compensatori</text><text class="t" x="40" y="164">con i compensatori</text><text class="m fb c" x="210" y="50"><tspan class="mi">HH</tspan></text><text class="m fr c" x="400" y="50"><tspan class="mi">VV</tspan></text><text class="fg c" x="305" y="148">ritardo</text><text class="t e" x="640" y="108">tempo</text><text class="t" x="430" y="180">sovrapposti:</text><text class="t" x="430" y="222">chi è chi non si può dire</text><text class="t" x="480" y="50">l’ora di arrivo tradisce</text><text class="t" x="480" y="70">il cristallo</text>
+</svg><figcaption>Se le due storie lasciano un segno diverso, l’interferenza sparisce, anche se nessuno guarda il segno. Il ritardo conta quando è confrontabile con la larghezza del pacchetto.</figcaption></figure>
+<p>Con che cosa va confrontato il ritardo? Con il <span class="gl" data-g="tempo-coerenza">tempo di coerenza</span>, cioè la durata del pacchetto d’onda. Nel BBO il ritardo è di circa 0,4 ps se ciascun cristallo è spesso un millimetro. Fotoni a 810 nm filtrati in una banda di 10 nm hanno pacchetti di circa 0,1 ps. Sono grandezze simili: il segno lasciato dal cristallo si può leggere. (Conta il tempo di coerenza dei fotoni o quello della pompa? Dipende dal ritardo: lo trovi nella seconda tendina.)</p>
+<p>Il caso limite è quello in cui l’informazione è completa. Allora non resta una sovrapposizione ma una miscela:</p>
+<div class="key">$$\op\rho_0=\tfrac12|HH\rangle\langle HH|+\tfrac12|VV\rangle\langle VV|$$</div>
+<p>Due buste con lo stesso colore dentro, senza alcun entanglement. Il rimedio sono i <strong>cristalli di compensazione</strong>, uno per braccio, che nel laboratorio si chiamano WO (da <i>walk-off</i>): birifrangenti a loro volta, trattengono chi è in anticipo e riportano in linea chi si è spostato. Nel <a href="23-lab-tomografia.html">secondo laboratorio</a> li abbiamo tolti apposta, per vedere la <span class="gl" data-g="decoerenza">decoerenza</span>.</p>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">L’interferenza sparisce solo se qualcuno misura il ritardo.</span> Basta che l’informazione esista. Nessuno in laboratorio cronometra i femtosecondi, eppure senza compensatori le coerenze calano lo stesso.</p></div>
+
+<details class="proof"><summary>Dimostrazione: la coerenza misura quanto le due storie si assomigliano</summary>
+<p><strong>L’idea.</strong> È il meccanismo del <a href="10-canali.html#non-isolati">capitolo 10</a>. Tutto ciò che distingue le due storie (istante, posizione) fa da ambiente. Ignorarlo vuol dire farne la traccia parziale.</p>
+<ol class="steps">
+<li>$$|\Psi\rangle=\tfrac{1}{\sqrt2}\bigl(|HH\rangle|e_1\rangle+|VV\rangle|e_2\rangle\bigr)$$ $|e_1\rangle$ ed $|e_2\rangle$ sono i pacchetti d’onda delle due storie, normalizzati</li>
+<li>$$\Tr_E\,|HH\rangle|e_1\rangle\langle VV|\langle e_2|=\langle e_2|e_1\rangle\;|HH\rangle\langle VV|$$ la traccia sull’ambiente trasforma $|e_1\rangle\langle e_2|$ in un numero, che chiamiamo $\kappa=\langle e_2|e_1\rangle$</li>
+<li>$$\op\rho=\tfrac12\bigl(|HH\rangle\langle HH|+|VV\rangle\langle VV|+\kappa\,|HH\rangle\langle VV|+\kappa^*|VV\rangle\langle HH|\bigr)$$ sulla diagonale i numeri sono $\langle e_1|e_1\rangle=\langle e_2|e_2\rangle=1$: le popolazioni non cambiano</li>
+<li>$$v=|\kappa|,\qquad C=v,\qquad P_{DD}=\tfrac14(1+v)$$ pacchetti sovrapposti danno $v=1$, pacchetti separati $v=0$. L’ultima vale quando la fase è nulla; in generale $P_{DD}=\tfrac14(1+\operatorname{Re}\kappa)$. Le altre due valgono sempre</li>
+</ol>
+<p><strong>Con i numeri.</strong> Con $v=0{,}5$: concurrence 0,5, $P_{DD}=37{,}5\%$, fedeltà con $|\Phi^+\rangle$ pari a $\frac{1+v}2=75\%$. Le popolazioni $HH$ e $VV$ restano al 50%.</p>
+</details>
+
+<details class="proof"><summary>Approfondimento: quanto vale il ritardo, e quale ritardo conta</summary>
+<p><strong>L’idea.</strong> Si cronometrano le due storie nei due cristalli di spessore $L$, con la coppia che nasce in media a metà. Un pacchetto viaggia a $c/n_g$, dove $n_g$ è l’<em>indice di gruppo</em>. Per il BBO: pompa ordinaria 1,779, pompa straordinaria 1,739, coppia ordinaria 1,684, coppia straordinaria 1,653.</p>
+<ol class="steps">
+<li>$$HH:\quad\tfrac12\cdot1{,}739+\tfrac12\cdot1{,}684+1{,}653=3{,}364$$ pompa $V$ straordinaria per mezzo cristallo, coppia ordinaria per l’altra metà. Nel secondo cristallo, girato di 90°, la coppia $H$ è straordinaria</li>
+<li>$$VV:\quad1{,}779+\tfrac12\cdot1{,}739+\tfrac12\cdot1{,}684=3{,}490$$ pompa $H$ ordinaria per tutto il primo cristallo, poi come sopra nel secondo</li>
+<li>$$\tau=(3{,}490-3{,}364)\,\frac Lc=0{,}126\,\frac Lc\approx0{,}42\ \text{ps per millimetro}$$ la coppia $VV$ esce dopo</li>
+<li>$$e^{i\omega_s\tau}\,e^{i\omega_i\tau}=e^{i\omega_p\tau}$$ se i due gemelli sono in ritardo insieme, lo sfasamento dipende solo da $\omega_p$. Con una pompa di un colore perfetto è una fase fissa, che si assorbe in $\varphi$ e non rovina niente</li>
+<li>$$v=e^{-\sigma^2\tau^2/2}$$ con una pompa di spettro gaussiano largo $\sigma$, la fase cambia da coppia a coppia e la media riduce la coerenza</li>
+</ol>
+<p><strong>Con i numeri.</strong> Cristalli da 0,5 mm danno $\tau=0{,}21$ ps. Con una riga di pompa larga 1 nm a metà altezza, $\sigma=4{,}9$ rad/ps e $v=0{,}59$. Sono valori scelti per l’esempio: spessore e riga del nostro laser non sono nelle fonti.</p>
+<p>Quindi per il ritardo comune il metro giusto è la coerenza della <em>pompa</em>. Quella dei singoli fotoni, 0,1 ps con i filtri da 10 nm, conta per le differenze di ritardo tra un braccio e l’altro.</p>
+</details>
+</section>
+
+<section id="lamine">
+<h2>Le lamine: girare la polarizzazione</h2>
+<p>Adesso i due fotoni viaggiano, uno verso Alice e uno verso Bob. Per interrogarli servono le lamine. Le abbiamo già incontrate: sono <a href="05-unitarie.html#lamine">rotazioni della sfera</a> e funzionano come <a href="09-evoluzione.html#p-lamina">due orologi</a> che si sfasano dentro un cristallo. Qui raccogliamo quello che serve per usarle.</p>
+
+<figure class="fx" data-name="Lamina ritardatrice">
+<div class="fx-tex">\op U_{\sy{d}{\delta}}(\sy{t}{\theta})=\sy{r2}{R(\theta)}\,\sy{m}{\begin{pmatrix}1&0\\0&e^{i\delta}\end{pmatrix}}\,\sy{r1}{R(-\theta)}</div>
+<figcaption>“Mettiti nel riferimento della lamina, ritarda una componente, torna nel riferimento del laboratorio.”</figcaption>
+<dl>
+<dt data-k="d">$\delta$</dt><dd>sfasamento tra le due componenti: $180°$ per la lamina a mezz’onda (λ/2), $90°$ per quella a quarto d’onda (λ/4)</dd>
+<dt data-k="t">$\theta$</dt><dd>angolo tra l’asse della lamina e l’orizzontale $H$</dd>
+<dt data-k="r1">$R(-\theta)$</dt><dd>agisce per prima: riscrive la polarizzazione usando gli assi della lamina. $R(\theta)=\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}$ è una rotazione ordinaria del piano</dd>
+<dt data-k="m">$\begin{pmatrix}1&0\\0&e^{i\delta}\end{pmatrix}$</dt><dd>la componente lungo l’asse passa intatta, l’altra prende la fase $\delta$</dd>
+<dt data-k="r2">$R(\theta)$</dt><dd>agisce per ultima: torna a $H$ e $V$</dd>
+</dl></figure>
+<p>Svolgendo il prodotto si trovano le due matrici da tenere a portata di mano:</p>
+$$\op U_{\lambda/2}(\theta)=\begin{pmatrix}\cos2\theta&\sin2\theta\\\sin2\theta&-\cos2\theta\end{pmatrix},\qquad\op U_{\lambda/4}(\theta)=\begin{pmatrix}\cos^2\theta+i\sin^2\theta&(1-i)\sin\theta\cos\theta\\(1-i)\sin\theta\cos\theta&\sin^2\theta+i\cos^2\theta\end{pmatrix}.$$
+
+<details class="proof"><summary>Dimostrazione: le matrici delle due lamine</summary>
+<p><strong>L’idea.</strong> È un prodotto di tre matrici 2×2. Scriviamo $c=\cos\theta$ e $s=\sin\theta$.</p>
+<ol class="steps">
+<li>$$\begin{pmatrix}1&0\\0&e^{i\delta}\end{pmatrix}\begin{pmatrix}c&s\\-s&c\end{pmatrix}=\begin{pmatrix}c&s\\-e^{i\delta}s&e^{i\delta}c\end{pmatrix}$$ il ritardo moltiplica la seconda riga</li>
+<li>$$\begin{pmatrix}c&-s\\s&c\end{pmatrix}\begin{pmatrix}c&s\\-e^{i\delta}s&e^{i\delta}c\end{pmatrix}=\begin{pmatrix}c^2+e^{i\delta}s^2&(1-e^{i\delta})sc\\(1-e^{i\delta})sc&s^2+e^{i\delta}c^2\end{pmatrix}$$ riga per colonna</li>
+<li>$$\delta=\pi:\quad e^{i\delta}=-1,\quad c^2-s^2=\cos2\theta,\quad2sc=\sin2\theta$$ la lamina a mezz’onda</li>
+<li>$$\delta=\tfrac\pi2:\quad e^{i\delta}=i$$ quella a quarto d’onda</li>
+</ol>
+<p><strong>Con i numeri.</strong> λ/4 a 45° su $|H\rangle$: la prima colonna è $\frac{1}{2}\binom{1+i}{1-i}=\frac{1+i}2\binom{1}{-i}$, cioè $|{-i}\rangle$ a meno di una fase globale. La luce lineare è diventata circolare.</p>
+</details>
+
+<p>Sulla sfera (per la polarizzazione si chiama <strong><span class="gl" data-g="poincare">sfera di Poincaré</span></strong>, ma è quella di Bloch) le due lamine hanno lo stesso asse: sta nel cerchio delle polarizzazioni lineari, a un angolo $2\theta$ da $|H\rangle$. La λ/2 fa mezzo giro e porta lineari in lineari. La λ/4 fa un quarto di giro e collega le lineari alle circolari. In molti libri, e in un disegno del quaderno, la sfera è coricata, con le circolari ai poli. È lo stesso oggetto girato.</p>
+<figure class="fig"><svg viewBox="0 0 680 226" role="img" aria-label="Tre quadranti: la lamina ruotata di 22 gradi e mezzo, la polarizzazione ruotata di 45 gradi, il punto sulla sfera ruotato di 90 gradi">
+<g class="sk"><circle class="i" cx="120" cy="112" r="62"/><path class="i2 dash" d="M58 112H182"/><path class="b" d="M120 112L177.3 88.3"/><path class="b" d="M120 112L62.7 135.7"/><path class="g" d="M150.0 112.0L150.0 111.3L150.0 110.5L149.9 109.8L149.9 109.1L149.8 108.3L149.7 107.6L149.6 106.9L149.4 106.1L149.3 105.4L149.1 104.7L148.9 104.0L148.7 103.3L148.5 102.6L148.2 101.9L148.0 101.2L147.7 100.5"/><circle class="i" cx="340" cy="112" r="62"/><path class="i2 dash" d="M278 112H402"/><path class="r arr" d="M340 112L383.8 68.2"/><path class="g" d="M370.0 112.0L370.0 110.5L369.9 109.1L369.7 107.6L369.4 106.1L369.1 104.7L368.7 103.3L368.2 101.9L367.7 100.5L367.1 99.2L366.5 97.9L365.7 96.6L364.9 95.3L364.1 94.1L363.2 93.0L362.2 91.9L361.2 90.8"/><circle class="i" cx="560" cy="112" r="62"/><path class="i2 dash" d="M560 50V174"/><path class="r arr" d="M560 112H620"/><path class="g" d="M560.0 82.0L562.9 82.1L565.9 82.6L568.7 83.3L571.5 84.3L574.1 85.5L576.7 87.1L579.0 88.8L581.2 90.8L583.2 93.0L584.9 95.3L586.5 97.9L587.7 100.5L588.7 103.3L589.4 106.1L589.9 109.1L590.0 112.0"/></g>
+<text class="h c" x="120" y="28">la ghiera</text><text class="fg" x="156" y="104">θ</text><text class="t c" x="120" y="204">asse a 22,5°</text><text class="h c" x="340" y="28">la polarizzazione</text><text class="fg" x="374" y="98">2θ</text><text class="t c" x="340" y="204">da H a 45°, cioè D</text><text class="h c" x="560" y="20">la sfera</text><text class="fg" x="586" y="84">4θ</text><text class="m c" x="560" y="44"><tspan class="mi">H</tspan></text><text class="m" x="630" y="118"><tspan class="mi">D</tspan></text><text class="m c" x="560" y="194"><tspan class="mi">V</tspan></text><text class="t c" x="560" y="216">da H all’equatore, 90°</text>
+</svg><figcaption>La stessa operazione misurata con tre goniometri. Prima di scrivere un angolo, chiediti su quale dei tre lo stai leggendo.</figcaption></figure>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Giro la lamina di 45° per misurare a 45°.</span> Una λ/2 girata di $\theta$ sposta la polarizzazione di $2\theta$ e il punto sulla sfera di $4\theta$. Per la base diagonale la ghiera va a 22,5°. È lo sbaglio più frequente in laboratorio.</p></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>In entrambi gli appunti la λ/4 trasforma $|H\rangle\pm i|V\rangle$ in $|H\rangle\pm|V\rangle$. Con la convenzione usata lì, $|V\rangle\to i|V\rangle$, i segni si scambiano: $i\cdot i=-1$, quindi $|H\rangle\pm i|V\rangle\to|H\rangle\mp|V\rangle$.</p></div>
+</section>
+
+<section id="analizzatore">
+<h2>L’analizzatore: scegliere la domanda</h2>
+<p>In fondo a ogni braccio c’è un <strong><span class="gl" data-g="pbs">PBS</span></strong>, un cubo che trasmette $H$ e riflette $V$. Nel nostro montaggio il rivelatore sta solo sull’uscita trasmessa. Quindi la domanda è sempre la stessa: “sei $H$?”. Due lamine messe prima la trasformano in qualunque altra.</p>
+<figure class="fig"><svg viewBox="0 0 680 188" role="img" aria-label="Una polarizzazione ellittica diventa lineare dopo la lamina a quarto d’onda, orizzontale dopo quella a mezz’onda, e attraversa il separatore">
+<g class="sk"><path class="i2 dash" d="M50 104h92M96 58v92"/><path class="i2 dash" d="M238 104h92M284 58v92"/><path class="i2 dash" d="M426 104h92M472 58v92"/><path class="r" d="M134.0 90.1L133.8 89.0L133.2 88.1L132.2 87.3L130.7 86.8L128.9 86.4L126.8 86.2L124.3 86.2L121.4 86.4L118.4 86.8L115.0 87.4L111.5 88.2L107.8 89.1L103.9 90.2L100.0 91.5L96.0 92.9L92.0 94.4L88.1 96.0L84.2 97.7L80.5 99.5L77.0 101.3L73.6 103.2L70.6 105.0L67.7 106.9L65.2 108.7L63.1 110.5L61.3 112.2L59.8 113.8L58.8 115.3L58.2 116.7L58.0 117.9L58.2 119.0L58.8 119.9L59.8 120.7L61.3 121.2L63.1 121.6L65.2 121.8L67.7 121.8L70.6 121.6L73.6 121.2L77.0 120.6L80.5 119.8L84.2 118.9L88.1 117.8L92.0 116.5L96.0 115.1L100.0 113.6L103.9 112.0L107.8 110.3L111.5 108.5L115.0 106.7L118.4 104.8L121.4 103.0L124.3 101.1L126.8 99.3L128.9 97.5L130.7 95.8L132.2 94.2L133.2 92.7L133.8 91.3L134.0 90.1"/><path class="r" d="M325.5 98.7L325.7 98.7L325.4 98.7L324.7 98.8L323.6 99.0L322.0 99.2L320.0 99.4L317.6 99.7L314.9 100.1L311.8 100.5L308.4 100.9L304.7 101.4L300.8 101.9L296.7 102.4L292.5 102.9L288.2 103.5L283.8 104.0L279.5 104.6L275.2 105.1L271.0 105.7L266.9 106.2L263.0 106.7L259.4 107.1L256.0 107.6L252.9 107.9L250.2 108.3L247.8 108.6L245.9 108.8L244.3 109.0L243.2 109.2L242.5 109.3L242.3 109.3L242.6 109.3L243.3 109.2L244.4 109.0L246.0 108.8L248.0 108.6L250.4 108.3L253.1 107.9L256.2 107.5L259.6 107.1L263.3 106.6L267.2 106.1L271.3 105.6L275.5 105.1L279.8 104.5L284.2 104.0L288.5 103.4L292.8 102.9L297.0 102.3L301.1 101.8L305.0 101.3L308.6 100.9L312.0 100.4L315.1 100.1L317.8 99.7L320.2 99.4L322.1 99.2L323.7 99.0L324.8 98.8L325.5 98.7"/><path class="r" d="M513.8 104.0L514.0 104.0L513.8 104.0L513.0 104.0L511.9 104.0L510.3 104.0L508.3 104.0L505.9 104.0L503.1 104.0L500.0 104.0L496.6 104.0L492.9 104.0L488.9 104.0L484.8 104.0L480.6 104.0L476.2 104.0L471.8 104.0L467.4 104.0L463.1 104.0L458.9 104.0L454.8 104.0L450.9 104.0L447.2 104.0L443.8 104.0L440.7 104.0L437.9 104.0L435.5 104.0L433.6 104.0L432.0 104.0L430.9 104.0L430.2 104.0L430.0 104.0L430.2 104.0L431.0 104.0L432.1 104.0L433.7 104.0L435.7 104.0L438.1 104.0L440.9 104.0L444.0 104.0L447.4 104.0L451.1 104.0L455.1 104.0L459.2 104.0L463.4 104.0L467.8 104.0L472.2 104.0L476.6 104.0L480.9 104.0L485.1 104.0L489.2 104.0L493.1 104.0L496.8 104.0L500.2 104.0L503.3 104.0L506.1 104.0L508.5 104.0L510.4 104.0L512.0 104.0L513.1 104.0L513.8 104.0"/><path class="i2 arr" d="M150 104H226"/><path class="i2 arr" d="M338 104H414"/><path class="i2 arr" d="M526 104H566"/><path class="g" d="M570 82h44v44h-44zM570 126l44 -44"/><path class="i2 arr" d="M614 104H650"/><path class="b" d="M184 64v80M372 64v80" style="stroke-width:7"/></g>
+<text class="t c" x="96" y="30">qualunque stato</text><text class="h c" x="188" y="50">λ/4</text><text class="t c" x="284" y="30">lineare</text><text class="h c" x="376" y="50">λ/2</text><text class="t c" x="472" y="30">orizzontale</text><text class="h c" x="592" y="70">PBS</text><text class="t c" x="184" y="172">a 21,6°</text><text class="t c" x="372" y="172">a 3,6°</text><text class="t c" x="640" y="84">passa</text>
+</svg><figcaption>La lamina λ/4 schiaccia l’ellisse in un segmento, la λ/2 corica il segmento, il PBS lo lascia passare. Lo stato ortogonale, con le stesse lamine, arriva verticale e viene deviato.</figcaption></figure>
+
+<figure class="fx" data-name="Analizzatore di polarizzazione">
+<div class="fx-tex">\sy{P}{P}=\bigl|\sy{H}{\langle H|}\,\sy{h}{\op U_{\lambda/2}(h)}\,\sy{q}{\op U_{\lambda/4}(q)}\,\sy{psi}{|\psi\rangle}\bigr|^2=\bigl|\langle\sy{c}{\phi_{q,h}}|\psi\rangle\bigr|^2</div>
+<figcaption>“Le lamine portano su H lo stato cercato. Contare i fotoni che passano è proiettare su quello stato.”</figcaption>
+<dl>
+<dt data-k="P">$P$</dt><dd>probabilità che il fotone attraversi il cubo e arrivi al rivelatore</dd>
+<dt data-k="psi">$|\psi\rangle$</dt><dd>polarizzazione del fotone che entra nell’analizzatore</dd>
+<dt data-k="q">$\op U_{\lambda/4}(q)$</dt><dd>prima lamina, con l’asse a $q$ gradi dall’orizzontale</dd>
+<dt data-k="h">$\op U_{\lambda/2}(h)$</dt><dd>seconda lamina, con l’asse a $h$ gradi</dd>
+<dt data-k="H">$\langle H|$</dt><dd>il cubo: lascia passare la componente orizzontale</dd>
+<dt data-k="c">$|\phi_{q,h}\rangle$</dt><dd>lo stato cercato, $\op U_{\lambda/4}^\dagger(q)\,\op U_{\lambda/2}^\dagger(h)\,|H\rangle$: l’unico che passa con certezza</dd>
+</dl></figure>
+
+<div class="table"><table>
+<thead><tr><th>Stato cercato</th><th>λ/4</th><th>λ/2</th><th>Sul foglio del laboratorio</th></tr></thead>
+<tbody>
+<tr><td>$|H\rangle$</td><td>0°</td><td>0°</td><td>H</td></tr>
+<tr><td>$|V\rangle$</td><td>0°</td><td>45°</td><td>V</td></tr>
+<tr><td>$|D\rangle=|+\rangle$</td><td>45°</td><td>22,5°</td><td>D</td></tr>
+<tr><td>$|A\rangle=|-\rangle$</td><td>45°</td><td>67,5°</td><td>A</td></tr>
+<tr><td>$|{+i}\rangle=\frac{|H\rangle+i|V\rangle}{\sqrt2}$</td><td>45°</td><td>0°</td><td>L</td></tr>
+<tr><td>$|{-i}\rangle=\frac{|H\rangle-i|V\rangle}{\sqrt2}$</td><td>45°</td><td>45°</td><td>R</td></tr>
+</tbody></table></div>
+<p>Una posizione delle lamine è <em>una</em> proiezione. Per l’esito opposto si gira la λ/2 di altri 45° e si misura di nuovo. Se la λ/4 non c’è, come nel primo laboratorio, la lamina λ/2 a $h$ cerca la polarizzazione lineare a $2h$. Da sola non distingue le due circolari: passano entrambe metà delle volte, a qualunque angolo.</p>
+<div class="miscon"><span class="lab">Attenzione ai nomi</span>
+<p><span class="no">$R$ e $L$ vogliono dire la stessa cosa dappertutto.</span> Nel sito, come nella prima lezione, $|R\rangle=|{+i}\rangle$. Sul foglio del laboratorio, che segue l’articolo di James e colleghi, $R$ è $|{-i}\rangle$. Sono due convenzioni lecite. Scambiarle trasforma la matrice densità nella sua complessa coniugata, senza cambiare purezza o entanglement. Per non sbagliare scrivi $|{\pm i}\rangle$.</p></div>
+
+<div class="bench" data-w="c21-analizzatore" id="p-analizzatore">
+<h3>L’analizzatore di polarizzazione</h3>
+<p>Il fotone attraversa λ/4, λ/2 e PBS. Sulla sfera puoi scegliere il punto di vista: tenere fermo lo stato e girare la domanda, oppure tenere ferma la domanda e girare lo stato. Il rivelatore “no” serve a vedere l’esito opposto: in laboratorio non c’è.</p>
+<ol class="try">
+<li>Entra $|D\rangle$, lamine a 45° e 22,5°: passa sempre. Premi $|H\rangle$ tra le posizioni pronte: passa metà delle volte.</li>
+<li>Entra $|R\rangle$, cioè $|{+i}\rangle$. Con la λ/4 a 45° e la λ/2 a 0° passa sempre. Passa sempre anche con la λ/4 a 0° e la λ/2 a 67,5°: posizioni diverse possono fare la stessa domanda.</li>
+<li>Scegli “lo stato” sotto la sfera e muovi le lamine: segui il quarto di giro e poi il mezzo giro. La probabilità non cambia, è lo stesso conto letto da due lati.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: due lamine bastano per cercare qualunque stato</summary>
+<p><strong>L’idea.</strong> Si guarda la sfera. La prima lamina porta lo stato cercato sul cerchio delle lineari, la seconda lo fa scorrere lungo il cerchio fino a $|H\rangle$.</p>
+<ol class="steps">
+<li>$$\vec r=a\,\hat n+b\,\hat y,\qquad a^2+b^2=1$$ qualunque punto della sfera si scompone così: $\hat y$ è la direzione delle circolari, $\hat n$ una direzione nel piano delle lineari</li>
+<li>$$\hat n=(\sin2q,\,0,\,\cos2q)$$ si mette l’asse della λ/4 proprio lungo $\hat n$, scegliendo l’angolo $q$</li>
+<li>$$\vec r\to a\,\hat n+b\,(\hat n\times\hat y)$$ un quarto di giro attorno a $\hat n$ lascia ferma la prima parte e porta $\hat y$ in $\hat n\times\hat y$, che sta nel piano delle lineari. Ora tutto il vettore è lì: lo stato è lineare, a un certo angolo $\chi$</li>
+<li>$$h=\tfrac\chi2:\qquad\chi\to2h-\chi=0$$ la λ/2 riflette la polarizzazione rispetto al proprio asse. Con l’asse a metà strada la porta in orizzontale</li>
+</ol>
+<p><strong>Con i numeri.</strong> Lo stato di coordinate $(0{,}60;\ 0{,}48;\ 0{,}64)$ è quello del disegno sopra. $2q=\arctan\frac{0{,}60}{0{,}64}$ dà $q=21{,}6°$. Dopo la λ/4 la polarizzazione è lineare a 7,2°, quindi $h=3{,}6°$. L’ampiezza su $|V\rangle$ risulta zero.</p>
+</details>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Accanto al cubo, sul quaderno di Matteo, c’è <i>reflect horizontal and vertical</i>. La frase giusta è: trasmette $H$ e riflette $V$.</p></div>
+</section>
+
+<section id="calibrazione">
+<h2>Trovare lo zero vero della lamina</h2>
+<p>Le tabelle parlano di angoli dall’orizzontale. Ma la ghiera ha un suo zero inciso, e il cristallo dentro è montato come capita. Se leggi 0° sulla ghiera, dov’è l’asse? Bisogna misurarlo.</p>
+<p>Si regola la sorgente su $|HH\rangle$, si mette una sola λ/2 su un braccio e si conta girandola di 15° alla volta. Se l’asse sta alla lettura $\theta_0$, la polarizzazione $H$ esce a $2(\theta-\theta_0)$, e il cubo la lascia passare secondo la <strong><span class="gl" data-g="malus">legge di Malus</span></strong>.</p>
+
+<figure class="fx" data-name="Calibrazione della lamina a mezz’onda">
+<div class="fx-tex">\sy{N}{N(\theta)}=\sy{A}{A}\cos^2\!\bigl(\sy{due}{2}(\sy{t}{\theta}-\sy{t0}{\theta_0})\bigr)+\sy{C}{C}</div>
+<figcaption>“I conteggi salgono e scendono con periodo 90°, perché la polarizzazione gira al doppio della lamina.”</figcaption>
+<dl>
+<dt data-k="N">$N(\theta)$</dt><dd>coincidenze contate con la ghiera a $\theta$</dd>
+<dt data-k="A">$A$</dt><dd>quanto è alta l’oscillazione: conteggi in più quando la polarizzazione è orizzontale</dd>
+<dt data-k="due">$2$</dt><dd>il raddoppio della lamina a mezz’onda</dd>
+<dt data-k="t">$\theta$</dt><dd>angolo letto sulla ghiera</dd>
+<dt data-k="t0">$\theta_0$</dt><dd>lettura in cui l’asse è davvero orizzontale. È il numero che si cerca</dd>
+<dt data-k="C">$C$</dt><dd>fondo: coincidenze che restano anche al minimo</dd>
+</dl></figure>
+
+<div class="bench" data-w="c21-malus" id="p-malus">
+<h3>Calibra la lamina con i dati veri</h3>
+<p>I dieci punti sono le coincidenze misurate in laboratorio il 26 maggio. Muovi la curva finché li attraversa. Sotto, gli scarti in unità del loro errore statistico; $\chi^2$ è la somma dei loro quadrati, e con dieci punti e tre parametri dovrebbe valere circa 7.</p>
+<ol class="try">
+<li>Regola a mano $\theta_0$, poi $A$ e $C$. Arriva sotto 10.</li>
+<li>Premi “Trova il minimo”: $\theta_0=23{,}8°$, $A\approx2197$, $C\approx22$, $\chi^2=1{,}4$.</li>
+<li>Accendi il modello degli appunti e premi di nuovo “Trova il minimo”. Il migliore possibile ha $\chi^2\approx4100$: i dati oscillano quattro volte più in fretta.</li>
+</ol></div>
+<p>I dati dicono anche un’altra cosa. Se al posto del 2 si lascia un numero libero, il fit restituisce $1{,}995\pm0{,}005$. Il raddoppio non è un’ipotesi: si misura. E $\theta_0=23{,}8°\pm0{,}2°$ è lo zero da sottrarre a ogni lettura. Ogni lamina ha il suo: lo stesso giorno, sul foglietto del tavolo, gli zeri delle due λ/2 erano 36° per Alice e 22° per Bob. Il nostro somiglia al secondo, ma il file si chiama “Waveplate_A”, e le fonti non spiegano perché.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>In entrambi gli appunti il modello è $y=a+b\cos(\theta-\theta_0)$. Quello giusto è $y=a+b\cos\bigl(4(\theta-\theta_0)\bigr)$, perché $\cos^22x=\frac{1+\cos4x}2$: un 2 viene dalla lamina, l’altro dal quadrato. È equivalente alla formula qui sopra, con $b=\frac A2$ e $a=C+\frac A2$.</p></div>
+<div class="quiz"><p class="q">Lo zero di una ghiera è a 36°, e la λ/4 è a posto. Dove la porti per cercare $|A\rangle$, che ha angolo nominale 67,5°?</p><ul>
+<li>A 67,5°<span class="why">È l’angolo contato dall’asse vero. Sulla ghiera bisogna aggiungere lo zero.</span></li>
+<li data-ok>A 103,5°<span class="why">$36°+67{,}5°$. Andrebbe bene anche 13,5°: una λ/2 girata di 90° è identica a se stessa, a parte un segno globale.</span></li>
+<li>A 171°, cioè 36° più il doppio di 67,5°<span class="why">Il raddoppio è già contenuto nell’angolo nominale.</span></li>
+</ul></div>
+</section>
+
+<section id="montaggio">
+<h2>Tutto il tavolo, pezzo per pezzo</h2>
+<p>Ora ogni componente ha un motivo. Percorri lo schema dall’inizio alla fine.</p>
+<div class="bench" data-w="c21-tavolo" id="p-tavolo">
+<h3>Il giro del tavolo</h3>
+<p>È lo schema fornito per il laboratorio, ridisegnato. Tocca un pezzo, oppure usa i pulsanti. In viola la pompa a 405 nm, in rosso le coppie a 810 nm.</p>
+<ol class="try">
+<li>Segui lo stato con “Pezzo successivo” dal laser al time tagger. Dove diventa entangled?</li>
+<li>Cerca i pezzi che esistono solo per proteggere le coerenze: compensatori, iridi, filtri.</li>
+</ol></div>
+<figure class="fig"><img src="../img/lab1-ottica.jpg" width="1500" height="990" alt="Il banco ottico dall’alto con la scritta DIDATTICO su un nastro: laser Radius 405 in alto, specchi e lamine a sinistra, montatura del cristallo con etichette V e H, al centro un foglio stampato con la procedura di allineamento, in basso a sinistra un foglietto con gli zeri delle lamine">
+<figcaption>Il 26 maggio, prima di Bell: una sola lamina per braccio. Al centro il foglio con la procedura di allineamento, a sinistra il foglietto con gli zeri: HWPA 36°, QWPA 84°, HWPB 22°, QWPB 38°.</figcaption></figure>
+<p>Buona parte del lavoro è allineamento. Il foglio sul tavolo dice, in breve: togliere i compensatori; centrare la pompa sul cristallo e poi non toccarla più; massimizzare le coincidenze in fibra, se serve mandando luce a 810 nm <em>al contrario</em>, dal rivelatore verso il cristallo, per vedere dove guarda la fibra; pareggiare $HH$ e $VV$ girando la λ/2 di pompa; rimettere i compensatori uno alla volta, rendendo minime $HV$ e $VH$; infine passare alla base diagonale e correggere la fase.</p>
+<figure class="fig"><img src="../img/lab1-allineamento.jpg" width="1494" height="984" alt="Il banco visto dal lato dei rivelatori: in primo piano gli accoppiatori con le fibre ottiche, il cubo polarizzatore, una lamina in una grande ghiera nera; in alto una mano indica il laser">
+<figcaption>Lo stesso banco dal lato opposto. In primo piano gli attacchi delle fibre con le viti di regolazione, più indietro il cubo polarizzatore e una lamina nella sua ghiera. La mano indica il laser di pompa.</figcaption></figure>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel quaderno di Matteo la fibra ha un nucleo di 50 nm. Sono 50 <em>micrometri</em>: un nucleo sedici volte più sottile della lunghezza d’onda non potrebbe raccogliere la luce in tanti modi diversi, come fa una fibra multimodo.</p></div>
+</section>
+
+<section id="contare">
+<h2>Dal clic alla coincidenza</h2>
+<p>I <a href="14-implementazioni.html#rivelatori">fotodiodi a valanga</a> del capitolo 14 fanno un clic per ogni fotone, e qualche clic da soli. Per ridurre questi ultimi li si tiene al buio e a −30 °C: il calore libera elettroni che innescano la stessa valanga di un fotone. Un <strong><span class="gl" data-g="time-tagger">time tagger</span></strong> annota il canale e l’istante, a passi di 81 ps.</p>
+<figure class="fig"><svg viewBox="0 0 680 258" role="img" aria-label="Una lista di canali e tempi di arrivo; le differenze tra clic vicini riempiono un istogramma con un picco, e una finestra seleziona il picco">
+<g class="sk"><path class="i" d="M30 58H250V214H30z"/><path class="i2" d="M30 88H250M140 58V214"/><path class="i2 arr" d="M268 136H336"/><path class="i arr" d="M372 206H640"/><path class="i arr" d="M372 206V44"/><path class="b" d="M384.0 206v-2h9v2M396.4 206v-1h9v1M408.8 206v-3h9v3M421.2 206v-2h9v2M433.6 206v-6h9v6M446.0 206v-14h9v14M458.4 206v-30h9v30M470.8 206v-62h9v62M483.2 206v-96h9v96M495.6 206v-118h9v118M508.0 206v-88h9v88M520.4 206v-52h9v52M532.8 206v-24h9v24M545.2 206v-10h9v10M557.6 206v-4h9v4M570.0 206v-2h9v2M582.4 206v-3h9v3M594.8 206v-1h9v1M607.2 206v-2h9v2"/><path class="g dash" d="M443 200V60M536 200V60"/><path class="g" d="M36 95h208v44h-208z"/><path class="i" d="M566 200v12"/></g>
+<text class="h c" x="85" y="80">canale</text><text class="h c" x="195" y="80">tempo</text><text class="c " x="85" y="112">B</text><text class="c " x="195" y="112">4 102 541</text><text class="c fb" x="85" y="135">A</text><text class="c fb" x="195" y="135">4 102 551</text><text class="c " x="85" y="158">B</text><text class="c " x="195" y="158">4 377 020</text><text class="c fb" x="85" y="181">A</text><text class="c fb" x="195" y="181">4 690 118</text><text class="c fb" x="85" y="204">A</text><text class="c fb" x="195" y="204">4 912 006</text><text class="t c" x="140" y="236">passi di 81 ps dall’accensione</text><text class="t c" x="302" y="122">sottrai</text><text class="fg c" x="490" y="50">finestra</text><text class="t c" x="566" y="226">0</text><text class="t c" x="506" y="246">tempo di Bob meno tempo di Alice</text>
+</svg><figcaption>Il dato grezzo è una lista di clic. Le due righe incorniciate distano 10 passi, cioè 0,81 ns: sono candidate a essere gemelle. L’istogramma delle differenze (qui schematico) mostra un picco spostato da zero.</figcaption></figure>
+<p>Una <strong><span class="gl" data-g="coincidenze">coincidenza</span></strong> è una coppia di clic, uno per parte, separati da un ritardo che cade in una <strong><span class="gl" data-g="finestra-coincidenza">finestra</span></strong> scelta da noi. Quale finestra? I gemelli nascono insieme, ma i clic no: cavi e fibre hanno lunghezze diverse, e ogni rivelatore ha un’incertezza di centinaia di picosecondi. Il picco dei ritardi quindi è largo e non sta sullo zero.</p>
+<div class="bench" data-w="c21-finestra" id="p-finestra">
+<h3>Dove mettere la finestra</h3>
+<p>È l’istogramma vero di uno dei sedici file del primo laboratorio, letto barra per barra dalla figura di una delle relazioni: 633 coincidenze. Trascina i due bordi gialli.</p>
+<ol class="try">
+<li>La finestra parte centrata su zero, da −0,81 a 0,81 ns: 355 coincidenze. È la scelta di uno dei due gruppi.</li>
+<li>Premi “Centrata sul picco”: 598. È la finestra dell’altra relazione, da −2,4 a 0,7 ns, letta a passi interi di 81 ps. La prima scelta ne buttava via quattro su dieci.</li>
+<li>Allarga fino a prendere tutto. I conteggi quasi non crescono più, ma il fondo sì.</li>
+</ol></div>
+<p>Una finestra troppo larga raccoglie coppie che non sono coppie. Con due rivelatori che scattano per conto loro, prima o poi due clic cadono vicini per caso: sono le <strong><span class="gl" data-g="accidentali">coincidenze accidentali</span></strong> (<i>accidental coincidences</i>).</p>
+
+<figure class="fx" data-name="Coincidenze accidentali">
+<div class="fx-tex">\sy{N}{N_{\text{acc}}}=\sy{sa}{S_A}\,\sy{sb}{S_B}\,\sy{tau}{\tau}\,\sy{T}{T}</div>
+<figcaption>“Per ogni clic di Alice, la probabilità che Bob abbia un clic qualunque in una finestra larga tau.”</figcaption>
+<dl>
+<dt data-k="N">$N_{\text{acc}}$</dt><dd>numero medio di coincidenze dovute al caso</dd>
+<dt data-k="sa">$S_A$</dt><dd>singoli (<i>singles</i>) di Alice: tutti i suoi clic al secondo, con o senza gemello</dd>
+<dt data-k="sb">$S_B$</dt><dd>singoli di Bob al secondo</dd>
+<dt data-k="tau">$\tau$</dt><dd>larghezza totale della finestra. Se la finestra è “più o meno $x$”, allora $\tau=2x$</dd>
+<dt data-k="T">$T$</dt><dd>durata della misura</dd>
+</dl></figure>
+<div class="example"><span class="lab">Esempio: i numeri del 28 maggio</span>
+<p>In 5 secondi lo schermo segnava 220 638 clic di un canale, 110 243 dell’altro e 1278 coincidenze, con una finestra di 20 passi, cioè 1,62 ns. Gli accidentali attesi sono $44\,128\cdot22\,049\cdot1{,}62\times10^{-9}\cdot5\approx8$. Se i 20 passi si contano per ogni lato, il doppio. In ogni caso pochissimi: la finestra stretta fa quasi tutto il lavoro.</p>
+<p>Guarda invece i rapporti. $1278/220\,638=0{,}6\%$ e $1278/110\,243=1{,}2\%$: a novantanove clic su cento manca il compagno. O il gemello si è perso per strada, o il clic era fondo. Per questo si lavora solo sulle coincidenze.</p></div>
+
+<details class="proof"><summary>Dimostrazione: la formula degli accidentali</summary>
+<p><strong>L’idea.</strong> Se i clic di Bob non sanno niente di quelli di Alice, attorno a ogni clic di Alice ce ne sono in media quanti ce ne starebbero in un intervallo qualunque.</p>
+<ol class="steps">
+<li>$$\text{clic di Alice}=S_A\,T$$ in tutta la misura</li>
+<li>$$\text{clic di Bob in una finestra}=S_B\,\tau$$ in media, per un tasso costante $S_B$ e una finestra lunga $\tau$</li>
+<li>$$N_{\text{acc}}=S_A\,T\cdot S_B\,\tau$$ si moltiplica, perché i due processi sono indipendenti</li>
+</ol>
+<p><strong>Una conseguenza utile.</strong> Raddoppiando la potenza del laser raddoppiano sia $S_A$ sia $S_B$: le coppie vere raddoppiano, gli accidentali quadruplicano. Più luce non è sempre meglio.</p>
+</details>
+
+<div class="bench" data-w="c21-accidentali" id="p-accidentali">
+<h3>Gemelli o caso?</h3>
+<p>Venti microsecondi di clic. In giallo le coppie vere, in rosso quelle create dal caso. I tassi e la finestra sono molto più grandi di quelli del laboratorio, per vedere qualcosa a occhio.</p>
+<ol class="try">
+<li>Con 0,8 clic isolati al microsecondo e 60 ns gli accidentali sono circa 54 contro 150 gemelli. Conta e confronta.</li>
+<li>Stringi la finestra a 20 ns: gli accidentali scendono a un terzo, i gemelli restano.</li>
+<li>Porta i clic isolati a 3: la formula cresce come il quadrato, e il caso vince.</li>
+</ol></div>
+
+<p>Ogni conteggio porta il suo errore. Eventi indipendenti a tasso costante seguono la <a href="14-implementazioni.html#laser">distribuzione di Poisson</a>: su $N$ conteggi l’incertezza è $\sqrt N$, quindi $\frac1{\sqrt N}$ in proporzione. Con 1000 coincidenze è il 3%, il numero annotato da Mattia. Passare da 1 a 5 secondi la riduce di $\sqrt5\approx2{,}2$.</p>
+<div class="quiz"><p class="q">Dimezzi la potenza della pompa e tieni la stessa finestra. Che cosa succede al rapporto tra coppie vere e accidentali? (Trascura buio e luce esterna.)</p><ul>
+<li>Resta uguale<span class="why">Le coppie vere dimezzano, ma gli accidentali dipendono dal prodotto dei due singoli, e dimezzano entrambi.</span></li>
+<li data-ok>Raddoppia<span class="why">Vere a metà, accidentali a un quarto. Il prezzo è che ci vuole il doppio del tempo per avere lo stesso errore statistico.</span></li>
+<li>Dimezza<span class="why">È quello che succede alle coppie vere, non al rapporto.</span></li>
+</ul></div>
+</section>
+
+<section id="due-basi">
+<h2>Una base sola non basta</h2>
+<p>La sorgente è accesa, le lamine sono calibrate. Tutti e due misurano in $H/V$ e trovano: $HH$ alto, $VV$ alto, $HV$ e $VH$ quasi zero. È entanglement?</p>
+<p>Non ancora. La miscela $\op\rho_0$, le due buste con lo stesso colore, dà esattamente gli stessi numeri. Mattia lo ha annotato così: la correlazione in una base sola non basta, bisogna misurare in un’altra. Si portano entrambe le λ/2 a 22,5° e si ripete.</p>
+<div class="table"><table>
+<thead><tr><th>Stato</th><th>$HH$, $VV$</th><th>$HV$, $VH$</th><th>$DD$, $AA$</th><th>$DA$, $AD$</th></tr></thead>
+<tbody>
+<tr><td>$|\Phi^+\rangle$</td><td>50% ciascuno</td><td>0</td><td>50% ciascuno</td><td>0</td></tr>
+<tr><td>$|\Phi^-\rangle$</td><td>50% ciascuno</td><td>0</td><td>0</td><td>50% ciascuno</td></tr>
+<tr><td>miscela $\op\rho_0$</td><td>50% ciascuno</td><td>0</td><td>25% ciascuno</td><td>25% ciascuno</td></tr>
+</tbody></table></div>
+
+<details class="proof"><summary>Dimostrazione: le probabilità in base diagonale</summary>
+<p><strong>L’idea.</strong> Per $|\Phi^\pm\rangle$ si sommano due ampiezze, una per storia, e poi si fa il quadrato. Per la miscela si fanno prima i quadrati.</p>
+<ol class="steps">
+<li>$$\langle DD|=\tfrac12\bigl(\langle HH|+\langle HV|+\langle VH|+\langle VV|\bigr)$$ prodotto di due $\langle D|=\frac{1}{\sqrt2}(\langle H|+\langle V|)$</li>
+<li>$$\langle DD|\Phi^\pm\rangle=\tfrac12\cdot\tfrac{1}{\sqrt2}\,(1\pm1)$$ contribuiscono solo $HH$ e $VV$: due strade verso lo stesso esito</li>
+<li>$$P_{DD}(\Phi^+)=\Bigl(\tfrac{1}{\sqrt2}\Bigr)^2=\tfrac12,\qquad P_{DD}(\Phi^-)=0$$ interferenza costruttiva o distruttiva</li>
+<li>$$P_{DD}(\op\rho_0)=\tfrac12\,|\langle DD|HH\rangle|^2+\tfrac12\,|\langle DD|VV\rangle|^2=\tfrac12\cdot\tfrac14+\tfrac12\cdot\tfrac14=\tfrac14$$ per la miscela si sommano le probabilità</li>
+</ol>
+<p><strong>Con i dati veri.</strong> Con la sorgente su $|\Phi^+\rangle$, 1788 coincidenze $DD$ su 3894 fanno il 46%, vicino al 50% e lontano dal 25%.</p>
+</details>
+
+<p>Per dire quanto è buona una correlazione si usa la <strong><span class="gl" data-g="visibilita">visibilità</span></strong>. Alice tiene ferma la sua domanda, Bob gira la sua, e si guarda quanto oscillano le coincidenze.</p>
+<figure class="fx" data-name="Visibilità delle coincidenze">
+<div class="fx-tex">\sy{V}{V}=\frac{\sy{M}{N_{\max}}-\sy{m}{N_{\min}}}{\sy{s}{N_{\max}+N_{\min}}}</div>
+<figcaption>“Quanto è profonda l’oscillazione, rispetto alla sua altezza totale.”</figcaption>
+<dl>
+<dt data-k="V">$V$</dt><dd>visibilità, da 0 (nessuna oscillazione) a 1 (il minimo scende a zero)</dd>
+<dt data-k="M">$N_{\max}$</dt><dd>coincidenze quando Bob cerca lo stato giusto</dd>
+<dt data-k="m">$N_{\min}$</dt><dd>coincidenze quando cerca quello ortogonale</dd>
+<dt data-k="s">$N_{\max}+N_{\min}$</dt><dd>il totale, che rende $V$ indipendente dalla durata della misura</dd>
+</dl></figure>
+<div class="bench" data-w="c21-basi" id="p-basi">
+<h3>Buste o coppie entangled?</h3>
+<p>Scegli una sorgente e una base comune, poi conta. Le due curve sono quelle che si misurano girando il solo analizzatore di Bob.</p>
+<ol class="try">
+<li>In base H/V passa dalla miscela a $|\Phi^+\rangle$: le barre non cambiano. Da qui non puoi distinguerle.</li>
+<li>Passa a D/A. La miscela va al 25% ovunque, $|\Phi^+\rangle$ resta correlato. Nel grafico la curva gialla della miscela è piatta: visibilità 0.</li>
+<li>Prova $|\Phi^+\rangle$ in base circolare: esiti sempre opposti. È giusto così, per questo stato $\langle\op\sigma_y\otimes\op\sigma_y\rangle=-1$.</li>
+</ol></div>
+<p><mark>Correlazioni forti in due basi incompatibili non le può dare nessuna miscela di stati prodotto.</mark> C’è un limite preciso: se $E$ è “esiti uguali meno esiti diversi”, senza entanglement $|E_{HV}|+|E_{DA}|\le1$. In laboratorio, con $|\Phi^+\rangle$, dai conteggi si ricava $0{,}94+0{,}85=1{,}79$. La seconda è più bassa perché dipende dall’interferenza: per la nostra famiglia di stati, con $\alpha=45°$ e $\varphi=0$, la visibilità in base diagonale è proprio la coerenza $v$, cioè la concurrence.</p>
+<div class="intuition"><span class="lab">Un controllo che usa un braccio solo</span>
+<p>Guarda i singoli di Alice mentre gira la sua lamina. Se lo stato è $|\Phi^+\rangle$ non si muove niente: da solo, ogni fotone della coppia non ha alcuna polarizzazione. Se $\alpha\ne45°$ i singoli oscillano, come $\frac12(1+\cos2\alpha\cos2\chi)$ con $\chi$ la polarizzazione cercata. Il foglio di allineamento chiede proprio questo: correggere la λ/2 di pompa finché l’oscillazione scompare. Massimo entanglement vuol dire singoli completamente casuali.</p></div>
+<p>Due basi convincono, ma non sono una prova contro le variabili nascoste. Per quella servono gli angoli intermedi della <a href="07-bell.html#chsh">CHSH</a>: è il <a href="22-lab-bell.html">primo laboratorio</a>.</p>
+</section>
+
+<section id="tomografia">
+<h2>Tomografia: lo stato ricostruito dalle sue ombre</h2>
+<p>Bell risponde sì o no. Il secondo laboratorio chiede di più: <em>quale</em> stato esce dalla sorgente? Il riferimento della lezione è l’articolo di James, Kwiat, Munro e White del 2001. L’obiettivo, nelle parole del quaderno, è ricostruire la matrice densità guardandone delle “fette”. Come in una TAC: nessuna radiografia basta, l’insieme sì. E ogni misura distrugge la coppia, quindi servono migliaia di copie preparate allo stesso modo.</p>
+
+<h3>Un qubit, tre basi</h3>
+<p>Sappiamo già che cosa cercare: le tre coordinate del punto nella <a href="04-stati-misti.html#palla">palla di Bloch</a>.</p>
+$$\op\rho=\tfrac12\bigl(\id+\vec r\cdot\op{\vec\sigma}\bigr),\qquad r_k=\Tr[\op\rho\,\op\sigma_k]=\langle\op\sigma_k\rangle$$
+<p>E ogni coordinata è una differenza di probabilità: $r_z=P_H-P_V$, $r_x=P_D-P_A$, $r_y=P_{+i}-P_{-i}$. Tre posizioni dell’analizzatore, ognuna con il suo opposto.</p>
+<details class="proof"><summary>Dimostrazione: ogni coordinata è un valor medio</summary>
+<p><strong>L’idea.</strong> Le matrici di Pauli si comportano come assi perpendicolari, con la traccia al posto del prodotto scalare. Proiettare su un asse isola una coordinata.</p>
+<ol class="steps">
+<li>$$\Tr\op\sigma_k=0,\qquad\Tr[\op\sigma_j\op\sigma_k]=2\,\delta_{jk}$$ gli autovalori di $\op\sigma_k$ sono $+1$ e $-1$. Due Pauli diverse danno $\pm i$ per la terza, che ha traccia nulla; due uguali danno $\id$, che ha traccia 2</li>
+<li>$$\Tr[\op\rho\,\op\sigma_k]=\tfrac12\Tr\op\sigma_k+\tfrac12\sum_jr_j\Tr[\op\sigma_j\op\sigma_k]=0+\tfrac12\cdot2r_k=r_k$$ si inserisce $\op\rho$ e si usa la linearità della traccia</li>
+<li>$$\op\sigma_z=|H\rangle\langle H|-|V\rangle\langle V|\ \Rightarrow\ r_z=\langle H|\op\rho|H\rangle-\langle V|\op\rho|V\rangle$$ e allo stesso modo per le altre due basi</li>
+</ol>
+<p><strong>Con i numeri.</strong> Su 1000 fotoni per base: 820 $H$, 800 $D$, 740 $|{+i}\rangle$. Allora $\vec r=(0{,}60;\ 0{,}48;\ 0{,}64)$, di lunghezza 1: uno stato puro.</p>
+</details>
+
+<h3>Due qubit, sedici misure</h3>
+<p>Per la coppia si fa la stessa cosa con i prodotti di due Pauli. Poniamo $\op\sigma_0=\id$ e</p>
+$$\op\rho=\sum_{\mu=1}^{16}r_\mu\,\op\Gamma_\mu,\qquad\op\Gamma_\mu=\tfrac12\,\op\sigma_i\otimes\op\sigma_j,\qquad\Tr[\op\Gamma_\mu\op\Gamma_\nu]=\delta_{\mu\nu}.$$
+<p>I $\op\Gamma_\mu$ sono sedici mattoncini fissi, uno per ogni scelta di $i$ e $j$ da 0 a 3. I numeri reali $r_\mu$ dicono quanto c’è di ciascuno. La traccia di $\op\rho$ è 1, quindi le incognite sullo stato sono 15. La sedicesima è il numero $N$ di coppie prodotte durante la misura, che nessuno ci dice. Servono sedici conteggi.</p>
+<figure class="fig"><svg viewBox="0 0 680 240" role="img" aria-label="Una tabella con le scelte di Alice sulle righe e di Bob sulle colonne; sedici caselle numerate, unite da una linea che si muove sempre lungo una riga o una colonna">
+<g class="sk"><path class="i2" d="M104 52V228"/><path class="i2" d="M196 52V228"/><path class="i2" d="M288 52V228"/><path class="i2" d="M380 52V228"/><path class="i2" d="M472 52V228"/><path class="i2" d="M564 52V228"/><path class="i2" d="M104 52H564"/><path class="i2" d="M104 96H564"/><path class="i2" d="M104 140H564"/><path class="i2" d="M104 184H564"/><path class="i2" d="M104 228H564"/><path class="b" d="M150.0 74.0L242.0 74.0L242.0 118.0L150.0 118.0L150.0 206.0L242.0 206.0L242.0 162.0L150.0 162.0L426.0 162.0L334.0 162.0L334.0 206.0L334.0 74.0L334.0 118.0L518.0 118.0L518.0 74.0L518.0 206.0" style="stroke-opacity:.45"/></g>
+<text class="t c" x="334" y="20">Bob cerca</text><text class="t" x="8" y="140">Alice</text><text class="t" x="8" y="158">cerca</text><text class="m c" x="150" y="44">|<tspan class="mi">H</tspan>⟩</text><text class="m c" x="242" y="44">|<tspan class="mi">V</tspan>⟩</text><text class="m c" x="334" y="44">|<tspan class="mi">D</tspan>⟩</text><text class="m c" x="426" y="44">|−i⟩</text><text class="m c" x="518" y="44">|+i⟩</text><text class="m e" x="96" y="81">|<tspan class="mi">H</tspan>⟩</text><text class="m e" x="96" y="125">|<tspan class="mi">V</tspan>⟩</text><text class="m e" x="96" y="169">|<tspan class="mi">D</tspan>⟩</text><text class="m e" x="96" y="213">|−i⟩</text><circle cx="150" cy="74" r="15" style="fill:var(--paper);stroke:var(--blue);stroke-width:2"/><text class="c" x="150" y="79.5">1</text><circle cx="242" cy="74" r="15" style="fill:var(--paper);stroke:var(--blue);stroke-width:2"/><text class="c" x="242" y="79.5">2</text><circle cx="242" cy="118" r="15" style="fill:var(--paper);stroke:var(--blue);stroke-width:2"/><text class="c" x="242" y="123.5">3</text><circle cx="150" cy="118" r="15" style="fill:var(--paper);stroke:var(--blue);stroke-width:2"/><text class="c" x="150" y="123.5">4</text><circle cx="150" cy="206" r="15" style="fill:var(--paper);stroke:var(--blue);stroke-width:2"/><text class="c" x="150" y="211.5">5</text><circle cx="242" cy="206" r="15" style="fill:var(--paper);stroke:var(--blue);stroke-width:2"/><text class="c" x="242" y="211.5">6</text><circle cx="242" cy="162" r="15" style="fill:var(--paper);stroke:var(--blue);stroke-width:2"/><text class="c" x="242" y="167.5">7</text><circle cx="150" cy="162" r="15" style="fill:var(--paper);stroke:var(--blue);stroke-width:2"/><text class="c" x="150" y="167.5">8</text><circle cx="426" cy="162" r="15" style="fill:var(--paper);stroke:var(--blue);stroke-width:2"/><text class="c" x="426" y="167.5">9</text><circle cx="334" cy="162" r="15" style="fill:var(--paper);stroke:var(--red);stroke-width:2"/><text class="c fr" x="334" y="167.5">10</text><circle cx="334" cy="206" r="15" style="fill:var(--paper);stroke:var(--blue);stroke-width:2"/><text class="c" x="334" y="211.5">11</text><circle cx="334" cy="74" r="15" style="fill:var(--paper);stroke:var(--blue);stroke-width:2"/><text class="c" x="334" y="79.5">12</text><circle cx="334" cy="118" r="15" style="fill:var(--paper);stroke:var(--blue);stroke-width:2"/><text class="c" x="334" y="123.5">13</text><circle cx="518" cy="118" r="15" style="fill:var(--paper);stroke:var(--blue);stroke-width:2"/><text class="c" x="518" y="123.5">14</text><circle cx="518" cy="74" r="15" style="fill:var(--paper);stroke:var(--blue);stroke-width:2"/><text class="c" x="518" y="79.5">15</text><circle cx="518" cy="206" r="15" style="fill:var(--paper);stroke:var(--red);stroke-width:2"/><text class="c fr" x="518" y="211.5">16</text>
+</svg><figcaption>Le sedici proiezioni del secondo laboratorio, nell’ordine in cui si fanno. La linea si muove sempre lungo una riga o una colonna: a ogni passo si toccano le lamine di un solo braccio. In rosso le due che distinguono $|\Phi^+\rangle$ da una miscela.</figcaption></figure>
+<p>Ogni posizione $\nu$ delle quattro lamine proietta la coppia su uno stato prodotto $|\psi_\nu\rangle$ e fornisce una probabilità. Le probabilità dipendono <em>linearmente</em> dalle incognite:</p>
+$$p_\nu=\langle\psi_\nu|\op\rho|\psi_\nu\rangle=\sum_\mu B_{\nu\mu}\,r_\mu,\qquad B_{\nu\mu}=\langle\psi_\nu|\op\Gamma_\mu|\psi_\nu\rangle.$$
+<p>È un sistema di sedici equazioni in sedici incognite, e $B$ si calcola a tavolino. Se i sedici proiettori sono linearmente indipendenti, $B$ si può invertire: è l’<strong><span class="gl" data-g="inversione-lineare">inversione lineare</span></strong> (<i>linear inversion</i>).</p>
+
+<figure class="fx" data-name="Tomografia per inversione lineare">
+<div class="fx-tex">\sy{r}{r_\mu}=\sum_{\sy{nu}{\nu=1}}^{16}\sy{B}{(B^{-1})_{\mu\nu}}\,\sy{p}{p_\nu}</div>
+<figcaption>“Dalle sedici probabilità misurate si risale ai sedici coefficienti dello stato.”</figcaption>
+<dl>
+<dt data-k="r">$r_\mu$</dt><dd>coefficiente del mattoncino $\op\Gamma_\mu$ nella matrice densità</dd>
+<dt data-k="nu">$\nu$</dt><dd>indice che conta le misure, da 1 a 16</dd>
+<dt data-k="B">$(B^{-1})_{\mu\nu}$</dt><dd>inversa della tabella che collega stati e misure. Dipende solo dagli angoli delle lamine, non dai dati</dd>
+<dt data-k="p">$p_\nu$</dt><dd>probabilità misurata, $n_\nu/N$: conteggi della misura $\nu$ divisi per $N=n_{HH}+n_{HV}+n_{VH}+n_{VV}$</dd>
+</dl></figure>
+
+<details class="proof"><summary>Dimostrazione: il sistema, e un esempio con un solo qubit</summary>
+<p><strong>L’idea.</strong> Si sostituisce lo sviluppo di $\op\rho$ nella regola di Born. Tutto il resto è algebra lineare.</p>
+<ol class="steps">
+<li>$$\Tr[\op\Gamma_\mu\op\Gamma_\nu]=\tfrac14\Tr[\op\sigma_i\op\sigma_k]\,\Tr[\op\sigma_j\op\sigma_l]=\tfrac14\cdot2\delta_{ik}\cdot2\delta_{jl}=\delta_{\mu\nu}$$ con $\mu=(i,j)$ e $\nu=(k,l)$: la traccia di un prodotto tensore è il prodotto delle tracce</li>
+<li>$$r_\mu=\Tr[\op\rho\,\op\Gamma_\mu]\in\mathbb R$$ è un valor medio di un operatore hermitiano, quindi è reale</li>
+<li>$$p_\nu=\langle\psi_\nu|\Bigl(\sum_\mu r_\mu\op\Gamma_\mu\Bigr)|\psi_\nu\rangle=\sum_\mu\langle\psi_\nu|\op\Gamma_\mu|\psi_\nu\rangle\,r_\mu$$ la regola di Born è lineare in $\op\rho$</li>
+<li>$$\vec p=B\,\vec r\ \Rightarrow\ \vec r=B^{-1}\vec p$$ l’inversa esiste se nessuna misura è combinazione delle altre</li>
+<li>$$\op\rho=\sum_\nu p_\nu\op M_\nu,\qquad\op M_\nu=\sum_\mu(B^{-1})_{\mu\nu}\,\op\Gamma_\mu$$ si raccolgono le probabilità. Le sedici matrici $\op M_\nu$ si calcolano una volta per tutte</li>
+</ol>
+<p><strong>In piccolo.</strong> Per un qubit bastano quattro misure: $H$, $V$, $D$, $+i$. Con $\op\Gamma_\mu=\op\sigma_\mu/\sqrt2$ si trova $r_0=\frac{p_H+p_V}{\sqrt2}$, $r_3=\frac{p_H-p_V}{\sqrt2}$, $r_1=\sqrt2\,p_D-r_0$, $r_2=\sqrt2\,p_{+i}-r_0$. Con $p=(0{,}82;\ 0{,}18;\ 0{,}80;\ 0{,}74)$ si ottiene $\sqrt2\,(r_1,r_2,r_3)=(0{,}60;\ 0{,}48;\ 0{,}64)$, lo stesso vettore di prima. Non serve misurare $A$ e $-i$, perché $p_D+p_A=p_H+p_V$.</p>
+</details>
+
+<h3>Quando il risultato è impossibile</h3>
+<p>Sulla carta è finita. In laboratorio i conteggi fluttuano, e la matrice ricostruita può avere un <strong>autovalore negativo</strong>. Gli autovalori sono probabilità: uno negativo non descrive nessuno stato.</p>
+<figure class="fig"><svg viewBox="0 0 680 208" role="img" aria-label="Una retta con due campane vicine allo zero, che sconfinano nei numeri negativi, e una campana vicino a uno">
+<g class="sk"><path class="i arr" d="M60 150H650"/><path class="i" d="M150 160V40"/><path class="b" d="M495.3 149.7L497.2 149.5L499.2 149.3L501.1 148.9L503.0 148.4L505.0 147.8L506.9 146.8L508.8 145.6L510.8 144.1L512.7 142.1L514.6 139.6L516.6 136.6L518.5 133.0L520.4 128.7L522.4 123.8L524.3 118.4L526.2 112.4L528.2 106.0L530.1 99.3L532.1 92.6L534.0 86.1L535.9 80.1L537.9 74.7L539.8 70.2L541.7 66.8L543.7 64.7L545.6 64.0L547.5 64.7L549.5 66.8L551.4 70.2L553.3 74.7L555.3 80.1L557.2 86.1L559.1 92.6L561.1 99.3L563.0 106.0L565.0 112.4L566.9 118.4L568.8 123.8L570.8 128.7L572.7 133.0L574.6 136.6L576.6 139.6L578.5 142.1L580.4 144.1L582.4 145.6L584.3 146.8L586.2 147.8L588.2 148.4L590.1 148.9L592.0 149.3L594.0 149.5L595.9 149.7"/><path class="r" d="M121.2 149.7L123.1 149.5L125.1 149.3L127.0 148.9L128.9 148.4L130.9 147.8L132.8 146.8L134.7 145.6L136.7 144.1L138.6 142.1L140.5 139.6L142.5 136.6L144.4 133.0L146.3 128.7L148.3 123.8L150.2 118.4L152.2 112.4L154.1 106.0L156.0 99.3L158.0 92.6L159.9 86.1L161.8 80.1L163.8 74.7L165.7 70.2L167.6 66.8L169.6 64.7L171.5 64.0L173.4 64.7L175.4 66.8L177.3 70.2L179.2 74.7L181.2 80.1L183.1 86.1L185.0 92.6L187.0 99.3L188.9 106.0L190.8 112.4L192.8 118.4L194.7 123.8L196.7 128.7L198.6 133.0L200.5 136.6L202.5 139.6L204.4 142.1L206.3 144.1L208.3 145.6L210.2 146.8L212.1 147.8L214.1 148.4L216.0 148.9L217.9 149.3L219.9 149.5L221.8 149.7"/><path class="r" d="M108.3 149.7L110.2 149.5L112.2 149.3L114.1 148.9L116.0 148.4L118.0 147.8L119.9 146.8L121.8 145.6L123.8 144.1L125.7 142.1L127.6 139.6L129.6 136.6L131.5 133.0L133.4 128.7L135.4 123.8L137.3 118.4L139.2 112.4L141.2 106.0L143.1 99.3L145.1 92.6L147.0 86.1L148.9 80.1L150.9 74.7L152.8 70.2L154.7 66.8L156.7 64.7L158.6 64.0L160.5 64.7L162.5 66.8L164.4 70.2L166.3 74.7L168.3 80.1L170.2 86.1L172.1 92.6L174.1 99.3L176.0 106.0L177.9 112.4L179.9 118.4L181.8 123.8L183.8 128.7L185.7 133.0L187.6 136.6L189.6 139.6L191.5 142.1L193.4 144.1L195.4 145.6L197.3 146.8L199.2 147.8L201.2 148.4L203.1 148.9L205.0 149.3L207.0 149.5L208.9 149.7"/></g>
+<text class="t c" x="150" y="176">0</text><text class="t c" x="580" y="176">1</text><text class="t e" x="126" y="60">qui niente</text><text class="t e" x="126" y="78">è uno stato</text><text class="t c" x="545" y="50">autovalore grande</text><text class="t" x="222" y="50">autovalori quasi nulli</text><text class="t c" x="365" y="198">valore ricostruito, con la sua incertezza</text>
+</svg><figcaption>La stessa incertezza è innocua vicino a 1 e imbarazzante vicino a 0. Uno stato quasi puro ha un autovalore grande e tutti gli altri quasi nulli: è il caso peggiore, ed è il nostro.</figcaption></figure>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Un autovalore negativo vuol dire che ho sbagliato i conti.</span> Di solito è solo rumore, su uno stato quasi puro. Il pannello mostra quanto spesso capita con un qubit e un apparato perfetto.</p></div>
+<div class="bench" data-w="c21-tomo" id="p-tomo">
+<h3>Tomografia di un qubit</h3>
+<p>La freccia gialla è lo stato vero. “Misura” simula i conteggi nelle tre basi e ricostruisce il vettore. Se esce dalla sfera diventa rosso, e un punto bianco indica lo stato fisico più verosimile.</p>
+<ol class="try">
+<li>Stato puro, 100 fotoni per base: ripeti 500 volte. Circa 55 ricostruzioni su 100 finiscono fuori dalla sfera.</li>
+<li>Passa a 10 000 fotoni. La freccia sbaglia molto meno, ma continua a uscire circa una volta su due: lo stato vero sta proprio sul bordo.</li>
+<li>Accorcia il vettore a 0,8 e tieni 1000 fotoni: ora non esce più. Il problema è degli stati quasi puri, quelli che interessano a noi.</li>
+</ol></div>
+<p>Il rimedio è la <strong><span class="gl" data-g="mle">massima verosimiglianza</span></strong> (<i>maximum likelihood estimation</i>, MLE). Invece di risolvere il sistema, si cerca <em>fra le sole matrici fisiche</em> quella che spiega meglio i dati. Primo passo: un modo di scrivere solo matrici fisiche. Si prende una matrice triangolare con sedici parametri reali,</p>
+$$\op T(t)=\begin{pmatrix}t_1&t_5+it_6&t_{11}+it_{12}&t_{15}+it_{16}\\0&t_2&t_7+it_8&t_{13}+it_{14}\\0&0&t_3&t_9+it_{10}\\0&0&0&t_4\end{pmatrix},\qquad\op\rho(t)=\frac{\op T^\dagger\op T}{\Tr[\op T^\dagger\op T]}.$$
+<p>È lo stesso trucco che si usa per cercare solo numeri non negativi: si scrive $x=t^2$ e si lascia $t$ libero. Secondo passo: si rende minimo lo scarto dai conteggi.</p>
+
+<figure class="fx" data-name="Scarto da minimizzare nella MLE">
+<div class="fx-tex">\mathcal L(\sy{t}{t})=\sum_{\nu=1}^{16}\frac{\bigl(\sy{a}{N\,\langle\psi_\nu|\op\rho(t)|\psi_\nu\rangle}-\sy{n}{n_\nu}\bigr)^2}{\sy{d}{n_\nu}}</div>
+<figcaption>“Atteso meno osservato, al quadrato, diviso la varianza. Sommato su tutte le misure.”</figcaption>
+<dl>
+<dt data-k="t">$t$</dt><dd>i sedici parametri della matrice triangolare: si muovono finché $\mathcal L$ è minimo</dd>
+<dt data-k="a">$N\langle\psi_\nu|\op\rho(t)|\psi_\nu\rangle$</dt><dd>conteggi <em>attesi</em> nella misura $\nu$ se lo stato fosse $\op\rho(t)$</dd>
+<dt data-k="n">$n_\nu$</dt><dd>conteggi <em>osservati</em></dd>
+<dt data-k="d">$n_\nu$ al denominatore</dt><dd>varianza di Poisson: uno scarto di 30 pesa molto su 100 conteggi, poco su 10 000</dd>
+</dl></figure>
+
+<details class="proof"><summary>Dimostrazione: quella scrittura dà solo matrici densità</summary>
+<p><strong>L’idea.</strong> Una matrice densità deve essere hermitiana, avere traccia 1 e nessun autovalore negativo. Le prime due sono immediate, la terza è un quadrato.</p>
+<ol class="steps">
+<li>$$(\op T^\dagger\op T)^\dagger=\op T^\dagger(\op T^\dagger)^\dagger=\op T^\dagger\op T$$ hermitiana, perché l’aggiunto inverte l’ordine</li>
+<li>$$\langle\psi|\op T^\dagger\op T|\psi\rangle=\bigl\|\op T|\psi\rangle\bigr\|^2\ge0$$ è la lunghezza al quadrato del vettore $\op T|\psi\rangle$. Vale per ogni $|\psi\rangle$, quindi anche per gli autovettori: nessun autovalore è negativo</li>
+<li>$$\Tr\op\rho(t)=1$$ perché si divide per la traccia</li>
+</ol>
+<p>Vale anche il viceversa: ogni matrice densità si può scrivere così (è la fattorizzazione di Cholesky). La ricerca non esclude nessuno stato. Con $4+2\cdot6=16$ parametri si contano di nuovo i 15 dello stato più la scala.</p>
+<p><strong>In piccolo.</strong> Con $\op T=\begin{pmatrix}1&1\\0&0\end{pmatrix}$ si ha $\op T^\dagger\op T=\begin{pmatrix}1&1\\1&1\end{pmatrix}$. Diviso per la traccia 2 è $|+\rangle\langle+|$.</p>
+</details>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel quaderno di Matteo il primo elemento complesso di $\op T$ è $t_5+it_5$: è $t_5+it_6$, altrimenti i parametri non sono sedici. In $\mathcal L$, in entrambi i quaderni, manca il valore atteso, $\langle\psi_\nu|\op\rho|\psi_\nu\rangle$ al posto di $\op\rho_0$. In quello di Matteo, inoltre, le etichette <i>observed</i> ed <i>expected</i> sono scambiate: $N_\nu$ è l’osservato.</p></div>
+<div class="aula"><span class="lab">In aula</span>
+<p>Accanto al riferimento all’articolo, sul quaderno c’è un avviso: “ci sono degli errori nel paper”. Quali, non è scritto.</p></div>
+<details class="proof"><summary>Approfondimento: tre sviste nell’articolo di James e colleghi</summary>
+<p><strong>L’idea.</strong> Se vuoi programmare la tomografia partendo dalle formule pubblicate (<i>Phys. Rev. A</i> <b>64</b>, 052312), conviene saperlo. Queste sono emerse rifacendo i conti. Non possiamo dire se siano quelle a cui si riferiva l’avviso.</p>
+<ol class="steps">
+<li><strong>Eq. 3.2.</strong> L’operatore della lamina a mezz’onda è scritto con l’angolo $q$ della λ/4. Deve essere $h$.</li>
+<li><strong>Eq. 3.4.</strong> I coefficienti dello stato proiettato non seguono dalle due righe precedenti. Con gli angoli della loro tabella per $D$ ($h=22{,}5°$, $q=45°$) darebbero $A$.</li>
+<li><strong>Eq. 3.15.</strong> Nella definizione delle $\op M_\nu$ gli indici sono in disordine. Quella giusta è $\op M_\nu=\sum_\mu(B^{-1})_{\mu\nu}\op\Gamma_\mu$, come alla lavagna.</li>
+</ol>
+</details>
+<p>Con i dati veri, sedici conteggi e tre stati diversi, si lavora nel <a href="23-lab-tomografia.html">capitolo 23</a>. Lì servirà anche la <span class="gl" data-g="fedelta">fedeltà</span>, per dire quanto lo stato trovato somiglia a $|\Phi^+\rangle$.</p>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li>In un cristallo con $\chi^{(2)}\ne0$ un fotone di pompa può diventare due. Si conservano energia ($\frac1{\lambda_p}=\frac1{\lambda_s}+\frac1{\lambda_i}$) e quantità di moto ($\vec k_p=\vec k_s+\vec k_i$).</li>
+<li>La seconda condizione chiede la <strong>birifrangenza</strong>. Nel BBO, da 405 a 810 nm, il cristallo va a 28,8° per coppie in asse, a 29,25° per coppie a 3°.</li>
+<li>Due cristalli di tipo I a 90° e pompa diagonale: $|HH\rangle$ e $|VV\rangle$ sono due storie <strong>indistinguibili</strong>, e le ampiezze si sommano. La pompa regola pesi e fase, $C=|\sin2\alpha|$.</li>
+<li>Se un ritardo o uno spostamento tradiscono il cristallo d’origine, resta la miscela $\op\rho_0$. I compensatori servono a questo.</li>
+<li>λ/4, λ/2 e PBS proiettano su <strong>qualunque</strong> stato. Lamina $\theta$, polarizzazione $2\theta$, sfera $4\theta$.</li>
+<li>Finestra centrata sul picco. Accidentali $S_AS_B\tau T$, errore $\sqrt N$.</li>
+<li>L’entanglement si vede in <strong>due basi</strong>, mai in una. La tomografia ne usa abbastanza da ricostruire tutto $\op\rho$. Se il rumore la porta fuori dagli stati fisici, si passa alla massima verosimiglianza.</li>
+</ul>
+<div class="quiz"><p class="q">Un gruppo misura $HH$ e $VV$ al 49% ciascuno, $HV$ e $VH$ all’1%, e scrive: “la correlazione è del 98%, quindi lo stato è entangled”. Che cosa rispondi?</p>
+<ul>
+<li>Giusto: con una correlazione classica non si supera il 71%<span class="why">0,71 è la soglia di visibilità per violare la CHSH, e riguarda più basi. In una base sola anche due buste arrivano al 100%.</span></li>
+<li data-ok>Manca la misura in un’altra base, per esempio D/A<span class="why">La miscela di $HH$ e $VV$ dà gli stessi numeri. Se anche $DD$ e $AA$ stanno vicino al 50%, allora la miscela è esclusa.</span></li>
+<li>Bisogna contare più coppie per ridurre l’errore<span class="why">Più conteggi rendono più preciso un numero che non risponde alla domanda.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">La tomografia per inversione lineare dà autovalori 0,91, 0,11, 0,04 e −0,06. Che cosa fai?</p>
+<ul>
+<li>Metto a zero quello negativo e basta<span class="why">La traccia non sarebbe più 1, e i conteggi previsti cambierebbero senza controllo. Bisogna tornare ai dati.</span></li>
+<li>Butto i dati: la misura è sbagliata<span class="why">Con uno stato quasi puro un valore leggermente negativo è atteso dal solo rumore statistico.</span></li>
+<li data-ok>Cerco, tra le matrici fisiche, quella che rende minimo lo scarto dai conteggi<span class="why">È la massima verosimiglianza. Con $\op T^\dagger\op T$ la ricerca non può uscire dagli stati possibili. Sono gli autovalori veri del laboratorio, arrotondati.</span></li>
+</ul></div>
+<p class="sources">Fonti: lezione 20 del 19 maggio 2026; quaderno di Matteo, foto 89–93, e per l’apparato 94–96; appunti di Mattia, pagine 16 e 17; schemi del laboratorio (<i>LabSetup</i>, <i>typeIsource</i>, <i>typeIIsource</i>, <i>Spontaneous Parametric Downconversion</i>); <i>Waveplate_A.xlsx</i>; foglio “Procedura allineamento”; relazioni dei due gruppi. Per approfondire: James, Kwiat, Munro e White, <i>Measurement of qubits</i>, Phys. Rev. A <b>64</b>, 052312 (2001); Kwiat e altri, <i>Ultrabright source of polarization-entangled photons</i>, Phys. Rev. A <b>60</b>, R773 (1999), per i due cristalli; Kwiat e altri, <i>New high-intensity source of polarization-entangled photon pairs</i>, Phys. Rev. Lett. <b>75</b>, 4337 (1995), per il tipo II; Burnham e Weinberg, <i>Observation of simultaneity in parametric production of optical photon pairs</i>, Phys. Rev. Lett. <b>25</b>, 84 (1970). Gli indici del BBO sono quelli attribuiti a Kato (1986).</p>
+</section>
+</main>
+</body>
+</html>

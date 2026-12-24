@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La cassetta degli attrezzi | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/data/gloss-00.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/w/00.js"></script>
+</head>
+<body data-ch="00">
+<main>
+<header class="ch-head">
+  <p class="where">Prima di cominciare</p>
+  <h1>La cassetta degli attrezzi</h1>
+  <p class="lead">La matematica della meccanica quantistica è fatta di frecce, tabelle di numeri e un po’ di probabilità. Qui trovi tutti gli attrezzi che servono nel corso, montati uno alla volta partendo da zero.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>sommare e moltiplicare numeri complessi disegnando frecce;</li>
+    <li>leggere una matrice come una trasformazione del piano e trovare le direzioni che non gira;</li>
+    <li>dire di quanto può sbagliare una media fatta con $N$ misure;</li>
+    <li>prevedere che cosa succede quando due onde si incontrano;</li>
+    <li>leggere ad alta voce le formule del corso, in italiano e in inglese.</li>
+  </ul>
+</section>
+
+<section id="come-si-usa">
+<h2>Come si usano questi appunti</h2>
+<p>A lezione le formule passano in fretta e ogni lettera viene data per nota. Qui le formule importanti si possono interrogare. Passa il mouse su un simbolo, o toccalo: si accende e ti dice che cos’è. Con “Leggila un pezzo alla volta” la percorri tutta. Prova con una che conosci già.</p>
+
+<figure class="fx" data-name="Teorema di Pitagora">
+<div class="fx-tex">\sy{c}{c}^{\sy{q}{2}}=\sy{a}{a}^2+\sy{b}{b}^2</div>
+<figcaption>“Il quadrato costruito sul lato lungo vale quanto i quadrati costruiti sui due lati corti, messi insieme.”</figcaption>
+<dl>
+<dt data-k="c">$c$</dt><dd>lunghezza dell’ipotenusa, il lato di fronte all’angolo retto</dd>
+<dt data-k="q">$^2$</dt><dd>al quadrato: il numero moltiplicato per se stesso, $c^2=c\cdot c$</dd>
+<dt data-k="a">$a$</dt><dd>lunghezza del primo cateto</dd>
+<dt data-k="b">$b$</dt><dd>lunghezza del secondo cateto, perpendicolare al primo</dd>
+</dl></figure>
+
+<p>Tieni da parte Pitagora: quasi tutte le probabilità di questo corso, guardate da vicino, sono un teorema di Pitagora.</p>
+<p>Il resto funziona così.</p>
+<ul>
+<li>Le parole <span class="gl" data-g="modulo">sottolineate a puntini</span> hanno una definizione che compare quando ci passi sopra.</li>
+<li>Le dimostrazioni stanno in tendine chiuse e cominciano sempre dall’idea. Aprile quando vuoi sapere <em>perché</em> una formula è vera. Il testo si capisce anche lasciandole chiuse.</li>
+<li>I pannelli scuri sono esperimenti: tutto ciò che ha un pallino in punta si trascina. Le prove numerate sotto ogni pannello portano a una scoperta precisa, vale la pena farle in ordine.</li>
+<li>I riquadri tratteggiati in rosso segnalano sviste trovate nei quaderni o nel materiale del corso, così non le ripeti all’esame.</li>
+</ul>
+<p>Nei pannelli i colori hanno un significato fisso in tutto il corso.</p>
+<div class="table"><table>
+<thead><tr><th>Colore</th><th>Significato</th></tr></thead>
+<tbody>
+<tr><td><i style="display:inline-block;width:1.1rem;height:.75rem;border-radius:2px;margin-right:.5rem;background:#66dbd8"></i>ciano</td><td>il primo oggetto; più avanti, chi spedisce il messaggio (Alice)</td></tr>
+<tr><td><i style="display:inline-block;width:1.1rem;height:.75rem;border-radius:2px;margin-right:.5rem;background:#cf5bd6"></i>magenta</td><td>il secondo oggetto; più avanti, chi lo riceve (Bob)</td></tr>
+<tr><td><i style="display:inline-block;width:1.1rem;height:.75rem;border-radius:2px;margin-right:.5rem;background:#f0d64e"></i>giallo</td><td>il protagonista: il risultato, lo stato, le coincidenze</td></tr>
+<tr><td><i style="display:inline-block;width:1.1rem;height:.75rem;border-radius:2px;margin-right:.5rem;background:#5b9dff"></i>blu e <i style="display:inline-block;width:1.1rem;height:.75rem;border-radius:2px;margin-right:.5rem;background:#f58a3c;margin-left:.3rem"></i>arancione</td><td>le due risposte 0 e 1, o le due direzioni di base</td></tr>
+<tr><td><i style="display:inline-block;width:1.1rem;height:.75rem;border-radius:2px;margin-right:.5rem;background:#5cc48d"></i>verde</td><td>condizione verificata</td></tr>
+<tr><td><i style="display:inline-block;width:1.1rem;height:.75rem;border-radius:2px;margin-right:.5rem;background:#f0563f"></i>rosso</td><td>un errore, o chi origlia (Eve)</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="complessi">
+<h2>Numeri complessi: numeri con una direzione</h2>
+<p>Quanto fa uno più uno? Con le mele fa due. Con due spinte di forza uno su un carrello dipende: nella stessa direzione fanno due, in direzioni opposte fanno zero. Nel mondo dei quanti le cose che si sommano si comportano come le spinte. Servono quindi numeri che abbiano, oltre a una grandezza, una direzione: i <strong><span class="gl" data-g="complesso">numeri complessi</span></strong> (<i>complex numbers</i>).</p>
+
+<h3>Che cos’è $i$</h3>
+<p>Parti dalla retta dei numeri. Moltiplicare per $-1$ ribalta una freccia: da $3$ a $-3$, mezzo giro. Adesso cerca un’operazione che, fatta <em>due volte</em>, dia mezzo giro. È il quarto di giro. Chiamiamo $i$ il numero che lo compie: due volte $i$ equivale a $-1$, cioè</p>
+$$i\cdot i=i^2=-1 .$$
+<p>Di solito $i$ viene presentato come “la radice di meno uno” e sembra un trucco. È un giro di 90° in senso antiorario.</p>
+
+<figure class="fig"><svg viewBox="0 0 680 262" role="img" aria-label="Moltiplicare per meno uno è mezzo giro, moltiplicare per i è un quarto di giro">
+<g class="sk"><path class="i2" d="M20 176H312"/><path class="i2" d="M58 170V182M94 170V182M130 170V182M166 170V182M202 170V182M238 170V182M274 170V182"/><path class="b arr" d="M166 176H274"/><path class="r arr" d="M166 176H58"/><path class="i2 dash arr" d="M272 158A106 100 0 0 0 62 158"/>
+<path class="i2" d="M400 138H634M517 28V248"/><circle class="i2 dash" cx="517" cy="138" r="86"/><path class="b arr" d="M517 138H603"/><path class="g arr" d="M517 138V52"/><path class="r arr" d="M517 138H431"/><path class="g arr" d="M517 138V224"/><path class="i2 arr" d="M556 126A41 41 0 0 0 529 99"/><path class="i2 arr" d="M505 99A41 41 0 0 0 478 126"/><path class="i2 arr" d="M478 150A41 41 0 0 0 505 177"/><path class="i2 arr" d="M529 177A41 41 0 0 0 556 150"/></g>
+<text class="m c" x="274" y="204">3</text><text class="m c" x="58" y="204">−3</text><text class="m c" x="166" y="204">0</text><text class="m c" x="167" y="46">× (−1)</text><text class="t c" x="167" y="240">un ribaltamento: mezzo giro</text>
+<text class="m" x="610" y="132">1</text><text class="m" x="526" y="46"><tspan class="mi">i</tspan></text><text class="m e" x="426" y="132">−1</text><text class="m" x="526" y="240">−<tspan class="mi">i</tspan></text><text class="m" x="556" y="100">× <tspan class="mi">i</tspan></text><text class="m e" x="480" y="100">× <tspan class="mi">i</tspan></text><text class="m e" x="480" y="188">× <tspan class="mi">i</tspan></text><text class="m" x="556" y="188">× <tspan class="mi">i</tspan></text></svg>
+<figcaption>A sinistra, moltiplicare per $-1$. A destra, moltiplicare per $i$: ogni volta un quarto di giro. Due quarti fanno $-1$, quattro riportano al punto di partenza.</figcaption></figure>
+
+<p>Girando di 90° si esce dalla retta, e i numeri riempiono un piano intero, il <strong>piano complesso</strong>. In orizzontale ci sono i numeri di sempre (asse reale), in verticale i multipli di $i$ (asse immaginario). Un numero complesso è una freccia che parte dall’origine.</p>
+
+<figure class="fx" data-name="Numero complesso">
+<div class="fx-tex">\sy{z}{z}=\sy{x}{x}+\sy{i}{i}\,\sy{y}{y}</div>
+<figcaption>“Fai $x$ passi in orizzontale e $y$ in verticale: lì c’è la punta della freccia.”</figcaption>
+<dl>
+<dt data-k="z">$z$</dt><dd>il numero complesso, cioè la freccia intera</dd>
+<dt data-k="x">$x$</dt><dd>parte reale: quanto la freccia va verso destra (o verso sinistra, se è negativa)</dd>
+<dt data-k="i">$i$</dt><dd>l’unità immaginaria, la freccia lunga 1 che punta in alto. Vale $i^2=-1$</dd>
+<dt data-k="y">$y$</dt><dd>parte immaginaria: quanto la freccia va verso l’alto. È un numero normalissimo, “immaginario” è solo un nome storico</dd>
+</dl></figure>
+
+<p>La stessa freccia si può descrivere dicendo quanto è lunga e dove punta. La lunghezza si chiama <strong><span class="gl" data-g="modulo">modulo</span></strong> (<i>modulus</i>) e si scrive $|z|$ oppure $r$. L’angolo con l’asse reale si chiama <strong><span class="gl" data-g="fase">fase</span></strong> (<i>phase</i>) e di solito è la lettera greca $\varphi$, “fi”. Coseno e seno sono proprio le due coordinate della punta di una freccia lunga 1: $\cos\varphi$ è la posizione orizzontale, $\sin\varphi$ l’altezza. Se la freccia è lunga $r$ si moltiplica tutto per $r$, e la lunghezza la dà Pitagora:</p>
+$$x=r\cos\varphi,\qquad y=r\sin\varphi,\qquad |z|=r=\sqrt{x^2+y^2}.$$
+
+<figure class="fig"><svg viewBox="0 0 680 316" role="img" aria-label="Un numero complesso come freccia, con parte reale, parte immaginaria, modulo e fase, e il suo coniugato riflesso sotto l’asse reale">
+<g class="sk"><path class="i2 arr" d="M96 158H520"/><path class="i2 arr" d="M180 300V18"/><path class="b arr" d="M180 158L360 54"/><path class="g arr" d="M180 158L360 262"/><path class="i2 dash" d="M360 58V258M180 54H352"/><path class="r" d="M232 158A52 52 0 0 0 225 132"/><path class="g" d="M232 158A52 52 0 0 1 225 184"/></g>
+<text class="m fb" x="370" y="50"><tspan class="mi">z</tspan> = <tspan class="mi">x</tspan> + <tspan class="mi">i</tspan> <tspan class="mi">y</tspan></text><text class="m fg" x="370" y="276"><tspan class="mi">z</tspan>* = <tspan class="mi">x</tspan> − <tspan class="mi">i</tspan> <tspan class="mi">y</tspan></text>
+<text class="m c" x="376" y="150"><tspan class="mi">x</tspan></text><text class="m e" x="170" y="60"><tspan class="mi">y</tspan></text><text class="m c fb" x="254" y="96"><tspan class="mi">r</tspan></text><text class="m fr" x="240" y="150"><tspan class="mi">φ</tspan></text><text class="m fg" x="240" y="182">−<tspan class="mi">φ</tspan></text>
+<text class="t" x="528" y="163">asse reale</text><text class="t" x="190" y="28">asse immaginario</text><text class="t" x="420" y="186">l’asse reale fa da specchio</text></svg>
+<figcaption>Un numero complesso $z$ e la sua immagine allo specchio $z^*$, che incontri tra poco. Stessa lunghezza, angoli opposti.</figcaption></figure>
+
+<p>Gli angoli si misurano in gradi oppure in <span class="gl" data-g="radiante">radianti</span>. Un angolo in radianti è la lunghezza dell’arco che stacca su un cerchio di raggio 1. Il cerchio intero è lungo $2\pi\approx6{,}28$, quindi $360°$ sono $2\pi$, $180°$ sono $\pi$ e $90°$ sono $\frac\pi2$. Un radiante vale circa $57{,}3°$.</p>
+
+<figure class="fig"><svg viewBox="0 0 680 236" role="img" aria-label="Definizione di radiante e angoli notevoli">
+<g class="sk"><circle class="i2" cx="170" cy="118" r="88"/><path class="b" d="M170 118H258"/><path class="b" d="M170 118L217.5 44"/><path class="g" d="M258 118A88 88 0 0 0 217.5 44" style="stroke-width:4"/><path class="i2" d="M196 118A26 26 0 0 0 184 96"/>
+<circle class="i2" cx="490" cy="118" r="88"/><path class="i2" d="M394 118H586M490 22V214"/><path class="r" d="M490 118L552 56"/><path class="r" d="M490 118L534 42"/><path class="r" d="M490 118L566 74"/></g>
+<text class="m c fb" x="222" y="138">1</text><text class="t fg" x="252" y="68">arco lungo 1</text><text class="t" x="206" y="104">1 rad</text>
+<text class="t" x="592" y="123">0 e 2π</text><text class="t" x="574" y="74">π/6 = 30°</text><text class="t" x="560" y="52">π/4 = 45°</text><text class="t" x="540" y="30">π/3 = 60°</text><text class="t e" x="482" y="20">π/2 = 90°</text><text class="t e" x="388" y="123">π = 180°</text><text class="t" x="498" y="226">3π/2 = 270°</text></svg>
+<figcaption>A sinistra la definizione: l’angolo è di un radiante quando l’arco è lungo quanto il raggio. A destra gli angoli che incontrerai più spesso.</figcaption></figure>
+
+<h3>Sommare: una freccia in coda all’altra</h3>
+<p>Per sommare due numeri complessi si sommano le parti reali tra loro e le parti immaginarie tra loro: $(2+i)+(1+i)=3+2i$. Nel disegno la seconda freccia parte dalla punta della prima, e la somma va dall’origine alla punta finale.</p>
+<p>Attenzione alle lunghezze: non si sommano. <mark>Due frecce lunghe 1 possono dare 2, 0 o qualunque valore in mezzo</mark>, e a decidere è l’angolo tra loro. Tutta l’interferenza, e buona parte del calcolo quantistico, sta in questa frase.</p>
+
+<h3>Moltiplicare: girare e allungare</h3>
+<p>Per moltiplicare si aprono le parentesi, ricordando che $i^2=-1$:</p>
+$$(2+i)(1+i)=2+2i+i+i^2=1+3i .$$
+<p>Il conto è facile ma non dice che cosa succede. Con le frecce si vede: <strong>le lunghezze si moltiplicano, gli angoli si sommano</strong>. Qui $\sqrt5\cdot\sqrt2=\sqrt{10}$ e $26{,}6°+45°=71{,}6°$. Moltiplicare per un numero complesso significa quindi girare e allungare. Se il numero è lungo 1, gira soltanto.</p>
+
+<div class="bench" data-w="c00-frecce" id="p-frecce">
+<h3>Due frecce da sommare e moltiplicare</h3>
+<p>Trascina le punte di $z$ (ciano) e $w$ (magenta). La freccia gialla è il risultato.</p>
+<ol class="try">
+<li>Lascia le due frecce dove sono: la somma è $3+2i$, il prodotto $1+3i$, come nei conti del testo.</li>
+<li>In modalità somma premi $w=-z$. La freccia gialla sparisce: due cose che esistono possono sommarsi a niente.</li>
+<li>Passa al prodotto e premi $w=i$. Il risultato è $z$ girata di 90°, con la stessa lunghezza.</li>
+<li>Sempre nel prodotto premi $w=z^*$, poi muovi $z$ e premi di nuovo. Il risultato cade ogni volta sull’asse reale, dalla parte positiva.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: moltiplicare vuol dire girare e allungare</summary>
+<p><strong>L’idea.</strong> Moltiplicare $z$ per $w=2+i$ vuol dire prendere due volte $z$ e aggiungere $iz$, che è $z$ girata di 90°. È come ridisegnare $w$ su un nuovo foglio a quadretti, dove $z$ ha preso il posto dell’1.</p>
+<figure class="fig"><svg viewBox="0 0 680 258" role="img" aria-label="A sinistra w sul foglio normale, a destra lo stesso disegno sul foglio girato e ingrandito di z">
+<g class="sk"><path class="i2" style="opacity:.45" d="M80 210H212M80 166H212M80 122H212M80 78H212M80 210V78M124 210V78M168 210V78M212 210V78"/><path class="r arr" d="M80 210L168 166"/><path class="i arr" d="M80 210H124"/><path class="i arr" d="M80 210V166"/><path class="i2 arr" d="M252 144H336"/>
+<path class="i2" style="opacity:.45" d="M440 210L572 78M396 166L528 34M352 122L440 34M440 210L352 122M484 166L374 56M528 122L440 34M572 78L528 34"/><path class="b arr" d="M440 210L484 166"/><path class="b arr" d="M440 210L396 166"/><path class="g arr" d="M440 210L484 78"/></g>
+<text class="m c" x="122" y="232">1</text><text class="m e" x="70" y="172"><tspan class="mi">i</tspan></text><text class="m fr" x="176" y="162"><tspan class="mi">w</tspan> = 2 + <tspan class="mi">i</tspan></text><text class="m c" x="294" y="132">× <tspan class="mi">z</tspan></text>
+<text class="m fb" x="492" y="182"><tspan class="mi">z</tspan> = 1 + <tspan class="mi">i</tspan></text><text class="m e fb" x="386" y="180"><tspan class="mi">i</tspan> <tspan class="mi">z</tspan></text><text class="m fg" x="494" y="74"><tspan class="mi">w</tspan><tspan class="mi">z</tspan></text><text class="t" x="560" y="216">2 passi lungo <tspan class="mi">z</tspan>,</text><text class="t" x="560" y="236">1 lungo <tspan class="mi">i</tspan> <tspan class="mi">z</tspan></text></svg>
+<figcaption>Le istruzioni sono le stesse, “due passi avanti e uno a sinistra”. È cambiato il foglio.</figcaption></figure>
+<ol class="steps">
+<li>$$wz=(a+ib)\,z=a\,z+b\,(iz)$$ si scrive $w=a+ib$ e si apre la parentesi</li>
+<li>$$z=x+iy\ \Rightarrow\ iz=-y+ix,\qquad |iz|=\sqrt{y^2+x^2}=|z|$$ moltiplicare per $i$ gira di 90° e non cambia la lunghezza. Quindi $z$ e $iz$ sono due lati perpendicolari e uguali, come lo sono $1$ e $i$</li>
+<li>Il foglio a quadretti costruito su $z$ e $iz$ è quello costruito su $1$ e $i$, ingrandito $|z|$ volte e girato dell’angolo di $z$. Su quel foglio $wz$ ha le stesse coordinate $(a,b)$ che $w$ ha sul foglio normale: è lo stesso disegno, ingrandito e girato</li>
+<li>$$|wz|=|w|\,|z|,\qquad \varphi_{wz}=\varphi_w+\varphi_z$$ la lunghezza di $w$ è stata moltiplicata per $|z|$, il suo angolo è aumentato di $\varphi_z$</li>
+</ol>
+<p><strong>Con i numeri.</strong> $z=1+i$, lunga $1{,}41$ a $45°$, e $w=2+i$, lunga $2{,}24$ a $26{,}6°$. Il prodotto $1+3i$ è lungo $\sqrt{10}=3{,}16$ e punta a $71{,}6°$.</p>
+</details>
+
+<h3>Il coniugato e il modulo al quadrato</h3>
+<p>Il <strong><span class="gl" data-g="coniugato">complesso coniugato</span></strong> di $z=x+iy$ è $z^*=x-iy$, “zeta stella”: la freccia riflessa nell’asse reale. Moltiplica $z$ per $z^*$: gli angoli $\varphi$ e $-\varphi$ si annullano, le lunghezze si moltiplicano, e resta un numero reale mai negativo.</p>
+
+<figure class="fx" data-name="Modulo al quadrato">
+<div class="fx-tex">\sy{m}{|z|^2}=\sy{c}{z^*}\,\sy{z}{z}=\sy{x}{x^2}+\sy{y}{y^2}</div>
+<figcaption>“Una freccia per la sua immagine allo specchio dà la lunghezza al quadrato.”</figcaption>
+<dl>
+<dt data-k="m">$|z|^2$</dt><dd>modulo al quadrato: la lunghezza della freccia, moltiplicata per se stessa. Reale e mai negativo</dd>
+<dt data-k="c">$z^*$</dt><dd>il coniugato: stessa lunghezza, angolo di segno opposto. Si cambia segno alla parte immaginaria</dd>
+<dt data-k="z">$z$</dt><dd>il numero complesso di partenza</dd>
+<dt data-k="x">$x^2$</dt><dd>quadrato della parte reale</dd>
+<dt data-k="y">$y^2$</dt><dd>quadrato della parte immaginaria, con il più: $(x-iy)(x+iy)=x^2-i^2y^2=x^2+y^2$</dd>
+</dl></figure>
+<p>Questa operazione tornerà in ogni capitolo, perché in meccanica quantistica le probabilità sono moduli al quadrato.</p>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">$|z|^2$ e $z^2$ sono la stessa cosa.</span> Per i numeri reali sì, per i complessi no. Con $z=i$: $z^2=-1$, mentre $|z|^2=1$. Con $z=3+4i$: $z^2=-7+24i$, mentre $|z|^2=9+16=25$.</p></div>
+
+<h3>La formula di Eulero</h3>
+<p>Quale numero complesso significa “gira di un angolo $\varphi$ e basta”? La freccia lunga 1 con quell’angolo, cioè $\cos\varphi+i\sin\varphi$. <span class="gl" data-g="eulero">Eulero</span> scoprì che si può scrivere come un esponenziale.</p>
+
+<figure class="fx" data-name="Formula di Eulero">
+<div class="fx-tex">\sy{e}{e}^{\sy{i}{i}\,\sy{f}{\varphi}}=\sy{c}{\cos\varphi}+\sy{i}{i}\,\sy{s}{\sin\varphi}</div>
+<figcaption>“Parti da 1 e cammina lungo il cerchio per un tratto lungo $\varphi$: arrivi qui.”</figcaption>
+<dl>
+<dt data-k="e">$e$</dt><dd>il numero di Nepero, circa $2{,}718$. Conta per la sua proprietà: $e^{a}\cdot e^{b}=e^{a+b}$</dd>
+<dt data-k="i">$i$</dt><dd>l’unità immaginaria, un quarto di giro. Nell’esponente trasforma una crescita in una rotazione</dd>
+<dt data-k="f">$\varphi$</dt><dd>l’angolo in radianti, cioè la strada percorsa sul cerchio di raggio 1</dd>
+<dt data-k="c">$\cos\varphi$</dt><dd>posizione orizzontale della punta</dd>
+<dt data-k="s">$\sin\varphi$</dt><dd>altezza della punta</dd>
+</dl></figure>
+
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>$e^t$ descrive ciò che cresce con una velocità pari a quanto ha già, come un debito con gli interessi. La velocità punta nello stesso verso della posizione, e si scappa sempre più lontano. Ora infila una $i$: la velocità diventa la posizione <em>girata di 90°</em>. Chi si muove sempre di lato rispetto al centro percorre un cerchio. La velocità è 1, quindi dopo un tempo $\varphi$ ha percorso un arco lungo $\varphi$, cioè un angolo di $\varphi$ radianti.</p></div>
+
+<div class="bench" data-w="c00-passi" id="p-passi">
+<h3>Eulero a piccoli passi</h3>
+<p>Parti da 1 e dividi la strada $\varphi$ in $N$ passi. A ogni passo ti sposti di lato, cioè nella direzione di $i$ volte la posizione attuale. Il cerchietto bianco è il bersaglio $e^{i\varphi}$.</p>
+<ol class="try">
+<li>Con 1 passo finisci lontanissimo. Aumenta $N$ e guarda la spezzata piegarsi fino a seguire il cerchio.</li>
+<li>Con $\varphi=180°$ la distanza finale dal centro è 1,60 con 10 passi, 1,05 con 100. Il bersaglio è $-1$: è la celebre $e^{i\pi}=-1$, cioè “mezzo giro ribalta”.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: la formula di Eulero</summary>
+<p><strong>L’idea.</strong> Le due espressioni partono dallo stesso punto e in ogni istante si muovono con la stessa regola. Due viaggi con la stessa partenza e la stessa regola sono lo stesso viaggio.</p>
+<ol class="steps">
+<li>$$E(\varphi)=e^{i\varphi}:\qquad E(0)=1,\qquad E'(\varphi)=i\,E(\varphi)$$ è la proprietà che definisce l’esponenziale: la derivata di $e^{a\varphi}$ è $a\,e^{a\varphi}$, qui con $a=i$. L’apostrofo indica la derivata, cioè la velocità</li>
+<li>$$F(\varphi)=\cos\varphi+i\sin\varphi:\qquad F(0)=1,\qquad F'(\varphi)=-\sin\varphi+i\cos\varphi=i\,F(\varphi)$$ si usano le derivate di seno e coseno e $i\cdot i=-1$. Stessa partenza, stessa regola</li>
+<li>$$(E\,F^*)'=E'F^*+E\,(F^*)'=iE\,F^*-iE\,F^*=0$$ per controllare che coincidano si guarda il prodotto $E\,F^*$, dove $F^*=\cos\varphi-i\sin\varphi$ ha derivata $-iF^*$. La velocità è nulla: $E\,F^*$ non cambia mai</li>
+<li>$$E\,F^*=E(0)\,F^*(0)=1\quad\Rightarrow\quad E\,F^*F=F\quad\Rightarrow\quad E=F$$ si moltiplica per $F$ e si usa $F^*F=\cos^2\varphi+\sin^2\varphi=1$</li>
+</ol>
+<p><strong>Con i numeri.</strong> L’esponenziale si calcola anche con la somma $e^x=1+x+\frac{x^2}{2}+\frac{x^3}{6}+\frac{x^4}{24}+\frac{x^5}{120}+\dots$ Con $x=i\frac\pi3$ i sei termini scritti danno $0{,}502+0{,}866\,i$, già vicinissimo a $\cos60°+i\sin60°=0{,}500+0{,}866\,i$.</p>
+</details>
+
+<p>Ora ogni numero complesso si scrive come lunghezza per direzione, $z=r\,e^{i\varphi}$, e le regole sulle frecce diventano regole sugli esponenti:</p>
+$$e^{i\alpha}\,e^{i\beta}=e^{i(\alpha+\beta)},\qquad |e^{i\varphi}|=1,\qquad (e^{i\varphi})^*=e^{-i\varphi}.$$
+
+<div class="bench" data-w="c00-rotore" id="p-rotore">
+<h3>La freccia che gira</h3>
+<p>Trascina il pallino sul cerchio. L’altezza della punta disegna il seno, la posizione orizzontale disegna il coseno. Il colore dell’anello indica la fase: lo ritroverai in tutti i pannelli in cui compare un numero complesso.</p>
+<ol class="try">
+<li>Porta $\varphi$ a 60°: coseno 0,5 e seno 0,87. A 45° sono uguali, 0,71 ciascuno, cioè $\frac{1}{\sqrt2}$: lo vedrai centinaia di volte.</li>
+<li>Premi quattro volte “Moltiplica per $i$”. Torni da dove sei partito: una fase conta solo a meno di giri interi.</li>
+</ol></div>
+
+<div class="quiz"><p class="q">Quanto vale $i^3$?</p>
+<ul>
+<li>$i$<span class="why">È un solo quarto di giro. Qui i quarti di giro sono tre.</span></li>
+<li>$-1$<span class="why">È $i^2$, due quarti di giro. Ne manca uno.</span></li>
+<li data-ok>$-i$<span class="why">Tre quarti di giro a partire da 1: la freccia punta in basso. Con i conti: $i^3=i^2\cdot i=-i$.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Una freccia è lunga 3 e un’altra è lunga 4. Quanto può essere lunga la loro somma?</p>
+<ul>
+<li>7<span class="why">Solo se puntano nella stessa direzione.</span></li>
+<li>5<span class="why">Solo se sono perpendicolari: è Pitagora, $3^2+4^2=5^2$.</span></li>
+<li data-ok>Qualunque valore tra 1 e 7<span class="why">Da 7, quando sono allineate, a 1, quando sono opposte. In mezzo passano tutti i valori, al variare dell’angolo.</span></li>
+</ul></div>
+</section>
+
+<section id="vettori">
+<h2>Vettori e prodotto scalare: l’ombra di una freccia</h2>
+<p>Un <strong><span class="gl" data-g="vettore">vettore</span></strong> (<i>vector</i>) è una freccia, oppure la lista delle sue coordinate scritta in colonna: $\vec v=\binom{v_x}{v_y}$. La freccetta sopra la lettera serve a distinguerlo da un numero semplice, che in questo contesto si chiama <strong>scalare</strong>. I vettori si sommano come i numeri complessi, uno in coda all’altro. Moltiplicare un vettore per uno scalare lo allunga, lo accorcia o, se lo scalare è negativo, lo ribalta.</p>
+<p>Nel piano bastano due coordinate, nello spazio tre. Nel corso ne serviranno anche quattro, otto, mille, e quei vettori non si possono disegnare. Le regole però restano quelle che vedi qui.</p>
+<p>La domanda che faremo più spesso è: quanto di una freccia sta lungo un’altra direzione? Immagina una strada dritta nella direzione di $\vec u$ e il sole che la illumina perpendicolarmente. La freccia $\vec v$ getta sulla strada un’ombra. Il <strong><span class="gl" data-g="prodotto-scalare">prodotto scalare</span></strong> (<i>scalar product</i>) misura quell’ombra.</p>
+
+<figure class="fig"><svg viewBox="0 0 680 270" role="img" aria-label="Ombra di un vettore su una direzione, e i tre casi: stessa direzione, perpendicolari, opposti">
+<g class="sk"><path class="i2" d="M36 260.6L420 120.8"/><path class="g" d="M120 230L264 177.6" style="stroke-width:7;opacity:.75"/><path class="b arr" d="M120 230L195.2 202.6"/><path class="r arr" d="M120 230L220 56.8"/><path class="i2 dash" d="M221.5 61L264 177.6"/><path class="i2" d="M253 181.6L249 170.6L260 166.6"/><path class="i2 arr" d="M300 32L338 136"/><path class="i2 arr" d="M334 20L372 124"/><path class="i2 arr" d="M368 8L406 112"/>
+<path class="g" d="M494 50H578" style="stroke-width:7;opacity:.75"/><path class="b arr" d="M494 50H544"/><path class="r arr" d="M494 41H578"/><path class="b arr" d="M494 150H544"/><path class="r arr" d="M494 150V88"/><path class="g" d="M494 220H430" style="stroke-width:7;opacity:.75"/><path class="b arr" d="M494 220H544"/><path class="r arr" d="M494 211H430"/></g>
+<text class="m c fr" x="206" y="50"><tspan class="mi">v</tspan></text><text class="m c fb" x="176" y="238"><tspan class="mi">u</tspan></text><text class="t fg" x="226" y="222">ombra di <tspan class="mi">v</tspan></text><text class="m c" x="156" y="206" style="font-size:17px"><tspan class="mi" style="font-size:17px">θ</tspan></text><text class="t" x="410" y="86">sole</text>
+<text class="t" x="596" y="50">positivo</text><text class="t" x="596" y="135">zero</text><text class="t" x="596" y="222">negativo</text></svg>
+<figcaption>L’ombra di $\vec v$ sulla direzione di $\vec u$. A destra i tre casi che contano: stessa direzione, frecce perpendicolari, direzioni opposte.</figcaption></figure>
+
+<figure class="fx" data-name="Prodotto scalare di vettori reali">
+<div class="fx-tex">\sy{uv}{\vec u\cdot\vec v}=\sy{x}{u_xv_x}+\sy{y}{u_yv_y}=\sy{lu}{|\vec u|}\;\sy{om}{|\vec v|\sy{cos}{\cos\theta}}</div>
+<figcaption>“Moltiplica le coordinate a due a due e somma: ottieni l’ombra di $\vec v$ su $\vec u$, moltiplicata per la lunghezza di $\vec u$.”</figcaption>
+<dl>
+<dt data-k="uv">$\vec u\cdot\vec v$</dt><dd>il prodotto scalare: entrano due vettori, esce un numero</dd>
+<dt data-k="x">$u_xv_x$</dt><dd>prodotto delle coordinate orizzontali</dd>
+<dt data-k="y">$u_yv_y$</dt><dd>prodotto delle coordinate verticali. Con più coordinate si continua a sommare allo stesso modo</dd>
+<dt data-k="lu">$|\vec u|$</dt><dd>lunghezza di $\vec u$. Se vale 1, il prodotto scalare è l’ombra e basta</dd>
+<dt data-k="om">$|\vec v|\cos\theta$</dt><dd>l’ombra di $\vec v$: positiva se cade in avanti, negativa se cade all’indietro</dd>
+<dt data-k="cos">$\cos\theta$</dt><dd>$\theta$ (“teta”) è l’angolo tra le due frecce: il coseno vale 1 se sono allineate, 0 se sono perpendicolari, $-1$ se sono opposte</dd>
+</dl></figure>
+
+<p>Tre casi da riconoscere al volo. Una freccia lunga 1 si chiama <strong><span class="gl" data-g="versore">versore</span></strong> (<i>unit vector</i>): tra due versori il prodotto scalare va da $-1$ a $1$ e dice quanto si somigliano. Due vettori con prodotto scalare zero sono perpendicolari, o <strong><span class="gl" data-g="ortogonale">ortogonali</span></strong>. E il prodotto di un vettore con se stesso è la sua lunghezza al quadrato, $\vec v\cdot\vec v=v_x^2+v_y^2=|\vec v|^2$: di nuovo Pitagora.</p>
+
+<div class="bench" data-w="c00-ombra" id="p-ombra">
+<h3>Il prodotto scalare è un’ombra</h3>
+<p>Trascina le due punte. Il segmento giallo è l’ombra di $\vec v$ sulla direzione di $\vec u$. I due conti, con le coordinate e con il coseno, danno sempre lo stesso numero.</p>
+<ol class="try">
+<li>All’inizio $\vec v=(1{,}5;\,2)$ e $\hat u$ è a 30°: il prodotto è 2,30.</li>
+<li>Gira $\hat u$ finché l’ombra sparisce. In quel momento le due frecce sono ortogonali.</li>
+<li>Continua a girare: l’ombra ricompare dall’altra parte, con il segno meno.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: i due modi di calcolare il prodotto scalare coincidono</summary>
+<p><strong>L’idea.</strong> Leggi le due frecce del piano come numeri complessi. Il prodotto $u^*v$ sottrae gli angoli, quindi contiene l’angolo tra le due frecce. Basta calcolarlo in due modi.</p>
+<ol class="steps">
+<li>$$u=u_x+iu_y=|\vec u|\,e^{i\alpha},\qquad v=v_x+iv_y=|\vec v|\,e^{i\beta}$$ le stesse frecce, scritte come numeri complessi. $\alpha$ e $\beta$ sono i loro angoli</li>
+<li>$$u^*v=(u_x-iu_y)(v_x+iv_y)=(u_xv_x+u_yv_y)+i\,(u_xv_y-u_yv_x)$$ si aprono le parentesi, con $-i\cdot i=1$</li>
+<li>$$u^*v=|\vec u||\vec v|\,e^{i(\beta-\alpha)}=|\vec u||\vec v|\,(\cos\theta+i\sin\theta),\qquad\theta=\beta-\alpha$$ il coniugato cambia segno ad $\alpha$, gli angoli si sommano, poi si usa Eulero</li>
+<li>$$u_xv_x+u_yv_y=|\vec u||\vec v|\cos\theta$$ due numeri complessi uguali hanno parti reali uguali</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\hat u=(0{,}866;\,0{,}5)$ e $\vec v=(1{,}5;\,2)$. Con le coordinate: $1{,}299+1=2{,}299$. Con il coseno: $|\vec v|=2{,}5$, angolo $53{,}13°-30°=23{,}13°$, quindi $2{,}5\cdot0{,}9196=2{,}299$.</p>
+</details>
+
+<h3>Una base: due direzioni bastano per tutte</h3>
+<p>Prendi due versori perpendicolari, per esempio $\hat x=\binom10$ e $\hat y=\binom01$. Formano una <strong><span class="gl" data-g="base">base ortonormale</span></strong>: “orto” perché perpendicolari, “normale” perché lunghi 1. Ogni freccia del piano è la somma delle sue due ombre, $\vec v=(\hat x\cdot\vec v)\,\hat x+(\hat y\cdot\vec v)\,\hat y$, e i quadrati delle due ombre sommano a $|\vec v|^2$. Se $\vec v$ è lunga 1, sommano a 1. Due numeri positivi che insieme fanno 1 hanno tutta l’aria di essere due probabilità. Nel <a href="02-qubit.html">capitolo 2</a> lo saranno.</p>
+<p>Un avvertimento per dopo. Quando le coordinate sono numeri complessi, quelle del primo vettore vanno coniugate: $u_x^*v_x+u_y^*v_y$. Senza il coniugato il vettore $\binom1i$ avrebbe lunghezza al quadrato $1+i^2=0$, assurdo per una freccia che non è nulla. Con il coniugato: $1\cdot1+(-i)\cdot i=2$.</p>
+</section>
+
+<section id="matrici">
+<h2>Matrici: macchine che trasformano frecce</h2>
+<p>Una <strong><span class="gl" data-g="matrice">matrice</span></strong> (<i>matrix</i>) è una tabella di numeri. Vista così non dice molto. Prende vita quando la pensi come una macchina: entra una freccia, esce un’altra freccia. Ruotare, specchiare, allungare, proiettare un’ombra: sono tutte matrici.</p>
+<p>Queste macchine rispettano una regola, la <strong>linearità</strong>: se raddoppi l’ingresso raddoppia l’uscita, e la somma di due ingressi dà la somma delle due uscite. In simboli $A(a\vec u+b\vec v)=a\,A\vec u+b\,A\vec v$. La conseguenza è forte: ogni freccia è fatta di un po’ di $\hat x$ e un po’ di $\hat y$, quindi se sai dove finiscono loro due, sai dove finisce tutto il piano. <mark>Le colonne di una matrice dicono dove finiscono le frecce di base.</mark></p>
+
+<figure class="fig"><svg viewBox="0 0 680 292" role="img" aria-label="Una matrice trasforma la griglia: la prima colonna è l’immagine di x, la seconda è l’immagine di y">
+<g class="sk"><path class="i2" style="opacity:.4" d="M40 230H192M40 192H192M40 154H192M40 116H192M40 78H192M40 230V78M78 230V78M116 230V78M154 230V78M192 230V78"/><path class="b arr" d="M78 192H116"/><path class="r arr" d="M78 192V154"/><path class="i2 arr" d="M222 154H336"/>
+<path class="i2" style="opacity:.4" d="M464 268L654 173M426 230L616 135M388 192L578 97M464 268L388 192M540 230L464 154M616 192L540 116M654 173L578 97M502 249L426 173M578 211L502 135"/><path class="b arr" d="M502 211L578 173"/><path class="r arr" d="M502 211L464 173"/></g>
+<text class="m fb" x="120" y="211">x̂</text><text class="m fr e" x="72" y="160">ŷ</text><text class="m c" x="246" y="104"><tspan class="mi">A</tspan> =</text>
+<g class="sk"><path class="i" d="M284 72H276V130H284M342 72H350V130H342"/></g><text class="m c fb" x="296" y="94">2</text><text class="m c fb" x="296" y="122">1</text><text class="m c fr" x="328" y="94">−1</text><text class="m c fr" x="328" y="122">1</text>
+<text class="t fb" x="586" y="172">(2, 1)</text><text class="t e fr" x="462" y="162">(−1, 1)</text><text class="t c" x="116" y="262">prima</text><text class="t c" x="279" y="176">la macchina agisce</text><text class="t c" x="560" y="280">dopo</text></svg>
+<figcaption>La prima colonna, in blu, è il punto d’arrivo di $\hat x$. La seconda, in rosso, quello di $\hat y$. Il resto della griglia segue.</figcaption></figure>
+
+<figure class="fx" data-name="Matrice per vettore">
+<div class="fx-tex">\sy{A}{\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}}\sy{v}{\begin{pmatrix}x\\y\end{pmatrix}}=\sy{x}{x}\,\sy{c1}{\begin{pmatrix}a\\c\end{pmatrix}}+\sy{y}{y}\,\sy{c2}{\begin{pmatrix}b\\d\end{pmatrix}}=\begin{pmatrix}\sy{r1}{ax+by}\\\sy{r2}{cx+dy}\end{pmatrix}</div>
+<figcaption>“$x$ volte la prima colonna più $y$ volte la seconda.”</figcaption>
+<dl>
+<dt data-k="A">$A$</dt><dd>la matrice, cioè la macchina</dd>
+<dt data-k="v">$\vec v$</dt><dd>la freccia che entra, con coordinate $x$ e $y$. Si scrive a destra della matrice</dd>
+<dt data-k="x">$x$</dt><dd>quanto $\hat x$ c’è nella freccia che entra</dd>
+<dt data-k="c1">$\binom ac$</dt><dd>prima colonna: dove la macchina manda $\hat x$</dd>
+<dt data-k="y">$y$</dt><dd>quanto $\hat y$ c’è nella freccia che entra</dd>
+<dt data-k="c2">$\binom bd$</dt><dd>seconda colonna: dove la macchina manda $\hat y$</dd>
+<dt data-k="r1">$ax+by$</dt><dd>prima coordinata dell’uscita: è il prodotto scalare tra la prima <em>riga</em> e la freccia</dd>
+<dt data-k="r2">$cx+dy$</dt><dd>seconda coordinata: seconda riga per la freccia. Da qui il nome “riga per colonna”</dd>
+</dl></figure>
+
+<details class="proof"><summary>Dimostrazione: perché bastano le colonne</summary>
+<p><strong>L’idea.</strong> Smonta la freccia nei suoi due ingredienti, trasforma gli ingredienti, rimonta.</p>
+<ol class="steps">
+<li>$$\vec v=x\,\hat x+y\,\hat y$$ ogni freccia è un po’ di $\hat x$ e un po’ di $\hat y$</li>
+<li>$$A\vec v=x\,(A\hat x)+y\,(A\hat y)$$ per linearità la macchina agisce sui due pezzi separatamente</li>
+<li>$$A\hat x=\binom ac,\qquad A\hat y=\binom bd$$ si dà un nome ai due punti d’arrivo e li si scrive in colonna, uno accanto all’altro: quella tabella è la matrice</li>
+<li>$$A\vec v=x\binom ac+y\binom bd=\binom{ax+by}{cx+dy}$$ si sommano le coordinate</li>
+</ol>
+<p><strong>Con i numeri.</strong> Con la matrice del disegno e $\vec v=\binom11$: $1\cdot\binom21+1\cdot\binom{-1}{1}=\binom12$. Con le righe: $2\cdot1-1\cdot1=1$ e $1\cdot1+1\cdot1=2$.</p>
+</details>
+
+<p>Quattro macchine che incontrerai di continuo, applicate alla lettera F.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 250" role="img" aria-label="La lettera F sotto l’identità, una rotazione di novanta gradi, lo scambio degli assi e l’ombra sull’asse x">
+<g class="sk"><path class="i2" d="M30 172H210M120 60V214M270 172H450M360 60V214M510 172H690M600 60V214M750 172H930M840 60V214"/>
+<path class="i2 dash" d="M374 158V88H430M374 124H416M614 158V88H670M614 124H656M854 158V88H910M854 124H896"/>
+<path class="b" style="stroke-width:4" d="M134 158V88H190M134 124H176"/><path class="b" style="stroke-width:4" d="M346 158H276V102M312 158V116"/><path class="b" style="stroke-width:4" d="M614 158H684V102M648 158V116"/><path class="b" style="stroke-width:4" d="M854 172H910"/><path class="i2 arr" d="M910 98V162"/><path class="i2 arr" d="M868 134V162"/></g>
+<text class="h c" x="120" y="28">identità</text><text class="h c" x="360" y="28">rotazione di 90°</text><text class="h c" x="600" y="28">scambio degli assi</text><text class="h c" x="840" y="28">ombra sull’asse x</text>
+<text class="t c" x="120" y="240">non fa niente</text><text class="t c" x="360" y="240">gira tutto</text><text class="t c" x="600" y="240">specchia sulla diagonale</text><text class="t c" x="840" y="240">schiaccia tutto su una retta</text></svg>
+<figcaption>In tratteggio la F che entra, in blu quella che esce.</figcaption></figure>
+<div class="table"><table>
+<thead><tr><th>Macchina</th><th>Matrice</th><th>Come si ricava dalle colonne</th></tr></thead>
+<tbody>
+<tr><td>Identità, si scrive $\id$</td><td>$\begin{pmatrix}1&amp;0\\0&amp;1\end{pmatrix}$</td><td>le due frecce restano dove sono</td></tr>
+<tr><td>Rotazione di un angolo $\varphi$</td><td>$\begin{pmatrix}\cos\varphi&amp;-\sin\varphi\\\sin\varphi&amp;\cos\varphi\end{pmatrix}$</td><td>$\hat x$ va a $(\cos\varphi,\sin\varphi)$; $\hat y$, che sta 90° più avanti, va a $(-\sin\varphi,\cos\varphi)$</td></tr>
+<tr><td>Scambio degli assi, $X$</td><td>$\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}$</td><td>$\hat x$ diventa $\hat y$ e viceversa. Sarà il NOT quantistico</td></tr>
+<tr><td>Ombra sull’asse x</td><td>$\begin{pmatrix}1&amp;0\\0&amp;0\end{pmatrix}$</td><td>$\hat x$ resta, $\hat y$ non fa ombra e sparisce</td></tr>
+</tbody></table></div>
+
+<div class="bench" data-w="c00-griglia" id="p-griglia">
+<h3>La matrice che deforma il piano</h3>
+<p>Trascina le punte delle due colonne: la griglia le segue, e nella matrice accanto cambiano i numeri dello stesso colore. Il quadratino tratteggiato è quello di partenza.</p>
+<ol class="try">
+<li>Premi “Identità”, poi sposta solo la colonna blu. Nella matrice cambia solo la prima colonna.</li>
+<li>Premi “Ruota di 30°”: la F gira ma non si deforma, e l’area resta 1.</li>
+<li>Premi “Scambia gli assi”: l’area diventa $-1$. Il segno meno dice che il foglio è stato ribaltato, e la F si legge allo specchio.</li>
+<li>Premi “Ombra”: l’area va a zero. Da un’ombra non si risale all’oggetto, quindi questa macchina non ha una marcia indietro.</li>
+</ol></div>
+
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>A pagina 12 del quaderno di Matteo la matrice $\hat\sigma_z$, che incontrerai nel <a href="03-osservabili.html">capitolo 3</a>, ha un 1 in basso a destra. Deve essere $-1$. Con le colonne si vede subito: quella scritta lì lascia ferme entrambe le frecce di base, cioè è l’identità. Quella giusta, $\begin{pmatrix}1&amp;0\\0&amp;-1\end{pmatrix}$, ribalta la seconda.</p></div>
+
+<h3>Due macchine in fila: l’ordine conta</h3>
+<p>Fai passare una freccia prima da $B$ e poi da $A$. L’effetto complessivo è quello di una macchina sola, il <strong>prodotto</strong> $AB$. Si legge da destra a sinistra, perché la freccia entra da destra: $AB\,\vec v=A(B\vec v)$. Per trovare $AB$ basta trasformare con $A$ le colonne di $B$.</p>
+
+<figure class="fx" data-name="Prodotto di matrici">
+<div class="fx-tex">(\sy{ab}{AB})_{\sy{j}{j}\sy{k}{k}}=\sy{s}{\sum_{l}}\;\sy{a}{A_{jl}}\,\sy{b}{B_{lk}}</div>
+<figcaption>“Prendi la riga $j$ di $A$ e la colonna $k$ di $B$, moltiplica gli elementi a due a due e somma.”</figcaption>
+<dl>
+<dt data-k="ab">$AB$</dt><dd>la macchina composta: prima agisce $B$, poi $A$</dd>
+<dt data-k="j">$j$</dt><dd>numero di riga. Nei due pedici la riga viene sempre per prima</dd>
+<dt data-k="k">$k$</dt><dd>numero di colonna</dd>
+<dt data-k="s">$\sum_l$</dt><dd>“somma su $l$”: fai scorrere $l$ su tutti i valori possibili e somma i termini. Per matrici $2\times2$ sono due</dd>
+<dt data-k="a">$A_{jl}$</dt><dd>elemento di $A$ nella riga $j$ e colonna $l$</dd>
+<dt data-k="b">$B_{lk}$</dt><dd>elemento di $B$ nella riga $l$ e colonna $k$. L’indice $l$ in comune è il punto in cui l’uscita di $B$ entra in $A$</dd>
+</dl></figure>
+
+<div class="example"><span class="lab">Esempio: girare e specchiare</span>
+<p>Sia $R$ la rotazione di 90° e $X$ lo scambio degli assi. L’elemento in alto a sinistra di $RX$ è la prima riga di $R$ per la prima colonna di $X$: $0\cdot0+(-1)\cdot1=-1$. Gli altri si trovano allo stesso modo:</p>
+$$RX=\begin{pmatrix}0&amp;-1\\1&amp;0\end{pmatrix}\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}=\begin{pmatrix}-1&amp;0\\0&amp;1\end{pmatrix},\qquad XR=\begin{pmatrix}1&amp;0\\0&amp;-1\end{pmatrix}.$$
+<p>Specchiare e poi girare non è come girare e poi specchiare.</p></div>
+
+<div class="bench" data-w="c00-ordine" id="p-ordine">
+<h3>Prima questo, poi quello</h3>
+<p>Scegli due macchine. La riga in alto applica prima $A$ e poi $B$, quella in basso fa il contrario. Confronta le due F gialle.</p>
+<ol class="try">
+<li>Rotazione e scambio: due risultati diversi.</li>
+<li>Scambio e ombra: diversi anche qui. Prima di premere, prova a prevedere su quale asse finisce l’ombra.</li>
+<li>Trova una coppia di macchine diverse che danno lo stesso risultato nei due ordini. Ce n’è una sola, ed è fatta di operazioni che lavorano entrambe lungo l’asse x.</li>
+</ol></div>
+<p>Quando $AB=BA$ si dice che $A$ e $B$ <span class="gl" data-g="commutatore">commutano</span> (<i>commute</i>). Sembra un dettaglio da ragionieri, invece è il cuore della fisica quantistica: dal fatto che certe matrici non commutano nasce il principio di indeterminazione, che troverai nel <a href="05-unitarie.html">capitolo 5</a>.</p>
+</section>
+
+<section id="autovettori">
+<h2>Autovettori: le direzioni che non girano</h2>
+<p>Una matrice in generale sposta e gira le frecce. Cerca bene, però: spesso c’è qualche direzione speciale in cui la freccia esce puntando lungo la stessa retta di prima, solo più lunga, più corta o ribaltata. Una freccia così si chiama <strong><span class="gl" data-g="autovalore">autovettore</span></strong> (<i>eigenvector</i>), dal tedesco <i>eigen</i>, “proprio”. Il fattore di allungamento è il suo <strong>autovalore</strong> (<i>eigenvalue</i>).</p>
+
+<figure class="fx" data-name="Autovettori e autovalori">
+<div class="fx-tex">\sy{A}{A}\,\sy{v}{\vec v}=\sy{l}{\lambda}\,\sy{v}{\vec v}\qquad(\sy{nz}{\vec v\neq\vec0})</div>
+<figcaption>“Su questa freccia la macchina $A$ si comporta come un semplice numero.”</figcaption>
+<dl>
+<dt data-k="A">$A$</dt><dd>la matrice</dd>
+<dt data-k="v">$\vec v$</dt><dd>l’autovettore: la stessa freccia compare a sinistra e a destra. Conta la direzione, perché anche $2\vec v$ o $-\vec v$ funzionano</dd>
+<dt data-k="l">$\lambda$</dt><dd>“lambda”, l’autovalore: di quanto si allunga. Tra 0 e 1 accorcia, negativo ribalta, zero fa sparire la freccia</dd>
+<dt data-k="nz">$\vec v\neq\vec0$</dt><dd>la freccia nulla non vale: resterebbe ferma sotto qualunque matrice e non direbbe niente</dd>
+</dl></figure>
+
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Fai ruotare un mappamondo. Quasi tutti i punti si spostano, quelli sull’asse no. L’asse è un autovettore della rotazione, con autovalore 1. Trovare gli autovettori di una macchina vuol dire trovare i suoi assi: le direzioni in cui fa la cosa più semplice possibile.</p></div>
+
+<div class="bench" data-w="c00-autovettori" id="p-autovettori">
+<h3>A caccia di autovettori</h3>
+<p>Gira la freccia bianca $\vec v$, lunga 1. La gialla è $A\vec v$, e la curva tratteggiata è la strada che percorre. Quando le due stanno sulla stessa retta, si accendono di verde: hai trovato un autovettore.</p>
+<ol class="try">
+<li>Con la matrice simmetrica ci sono due direzioni, a 45° e a 135°, con autovalori 3 e 1. Sono perpendicolari.</li>
+<li>Con quella non simmetrica le direzioni sono ancora due, a 0° e a 135°, ma non sono perpendicolari.</li>
+<li>Prova $X$: a 45° la freccia non cambia, a 135° si ribalta. Autovalori $1$ e $-1$.</li>
+<li>Prova la rotazione. Nel piano non c’è niente da trovare.</li>
+</ol></div>
+
+<p>Perché tanta insistenza? Perché nel <a href="03-osservabili.html">capitolo 3</a> ogni strumento di misura sarà una matrice. I suoi autovalori sono i numeri che lo strumento può segnare, i suoi autovettori gli stati che fanno segnare quel numero con certezza.</p>
+</section>
+
+<section id="traccia">
+<h2>Traccia e determinante: due numeri che riassumono una matrice</h2>
+<p>La <strong><span class="gl" data-g="traccia">traccia</span></strong> (<i>trace</i>) è la somma degli elementi sulla diagonale. Il <strong><span class="gl" data-g="determinante">determinante</span></strong> (<i>determinant</i>) è il fattore per cui la macchina moltiplica le aree: il quadratino di area 1 diventa un parallelogramma di area $|\det A|$. È negativo se il piano viene ribaltato, zero se viene schiacciato su una retta. Tutti e due si leggono in un attimo dalla matrice, e tutti e due conoscono gli autovalori.</p>
+
+<figure class="fx" data-name="Traccia e determinante">
+<div class="fx-tex">\sy{tr}{\Tr A}=\sy{ad}{a+d}=\sy{so}{\lambda_1+\lambda_2},\qquad \sy{de}{\det A}=\sy{bc}{ad-bc}=\sy{pr}{\lambda_1\,\lambda_2}</div>
+<figcaption>“La traccia è la somma degli autovalori, il determinante il loro prodotto.”</figcaption>
+<dl>
+<dt data-k="tr">$\Tr A$</dt><dd>la traccia di $A=\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}$</dd>
+<dt data-k="ad">$a+d$</dt><dd>somma dei due elementi sulla diagonale, da in alto a sinistra a in basso a destra</dd>
+<dt data-k="so">$\lambda_1+\lambda_2$</dt><dd>somma dei due autovalori. Se un autovalore è doppio si conta due volte</dd>
+<dt data-k="de">$\det A$</dt><dd>il determinante: fattore di scala delle aree, con segno</dd>
+<dt data-k="bc">$ad-bc$</dt><dd>prodotto sulla diagonale meno prodotto fuori dalla diagonale</dd>
+<dt data-k="pr">$\lambda_1\lambda_2$</dt><dd>prodotto dei due autovalori: ogni autovalore allunga in una direzione, l’area si moltiplica per entrambi</dd>
+</dl></figure>
+
+<details class="proof"><summary>Dimostrazione: l’area del parallelogramma è $ad-bc$</summary>
+<p><strong>L’idea.</strong> Chiudi il parallelogramma in un rettangolo e togli i pezzi che avanzano.</p>
+<figure class="fig"><svg viewBox="0 0 680 280" role="img" aria-label="Parallelogramma inscritto in un rettangolo, con i pezzi da togliere">
+<g class="sk"><path class="i2" d="M60 230H308V44H60Z"/><path class="i2 dash" d="M246 230V168H308M122 44V106H60"/><path class="i" d="M308 44L122 106M308 44L246 168"/><path class="b arr" d="M60 230L246 168"/><path class="r arr" d="M60 230L122 106"/></g>
+<text class="h c" x="184" y="142"><tspan class="mi">ad</tspan> − <tspan class="mi">bc</tspan></text><text class="m c" x="190" y="219" style="font-size:16px"><tspan class="mi" style="font-size:16px">ac</tspan>/2</text><text class="m c" x="184" y="66" style="font-size:16px"><tspan class="mi" style="font-size:16px">ac</tspan>/2</text><text class="m c" x="278" y="206" style="font-size:16px"><tspan class="mi" style="font-size:16px">bc</tspan></text><text class="m c" x="91" y="80" style="font-size:16px"><tspan class="mi" style="font-size:16px">bc</tspan></text><text class="m c" x="289" y="138" style="font-size:14px"><tspan class="mi" style="font-size:14px">bd</tspan>/2</text><text class="m c" x="78" y="146" style="font-size:14px"><tspan class="mi" style="font-size:14px">bd</tspan>/2</text>
+<text class="m c" x="153" y="254"><tspan class="mi">a</tspan></text><text class="m c" x="277" y="254"><tspan class="mi">b</tspan></text><text class="m" x="318" y="204"><tspan class="mi">c</tspan></text><text class="m" x="318" y="112"><tspan class="mi">d</tspan></text>
+<text class="t fb" x="390" y="86">prima colonna (<tspan class="mi">a</tspan>, <tspan class="mi">c</tspan>) = (3, 1)</text><text class="t fr" x="390" y="112">seconda colonna (<tspan class="mi">b</tspan>, <tspan class="mi">d</tspan>) = (1, 2)</text><text class="t" x="390" y="148">rettangolo: 4 · 3 = 12</text><text class="t" x="390" y="172">da togliere: 3 + 2 + 2 = 7</text><text class="t" x="390" y="196">resta 5 = 3 · 2 − 1 · 1</text></svg></figure>
+<ol class="steps">
+<li>$$(a+b)(c+d)=ac+ad+bc+bd$$ area del rettangolo che contiene tutto</li>
+<li>$$2\cdot\tfrac{ac}2+2\cdot\tfrac{bd}2+2\cdot bc$$ area dei pezzi che avanzano: due triangoli $a\times c$, due triangoli $b\times d$, due rettangoli $b\times c$</li>
+<li>$$ac+ad+bc+bd-ac-bd-2bc=ad-bc$$ si sottrae</li>
+</ol>
+<p>Il disegno vale quando la seconda colonna sta in senso antiorario rispetto alla prima. Se scambi le due colonne l’area è la stessa e $ad-bc$ cambia segno: il segno dice da che parte si gira per andare dalla prima alla seconda.</p>
+</details>
+
+<p>Da qui viene la ricetta per trovare gli autovalori a mano. Sono le due soluzioni di un’equazione di secondo grado:</p>
+<div class="key">$$\lambda^2-(\Tr A)\,\lambda+\det A=0$$</div>
+<p>Esempio con $A=\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix}$: traccia 4, determinante 3. Due numeri che sommati fanno 4 e moltiplicati fanno 3 sono <strong>3 e 1</strong>, quelli trovati nel pannello.</p>
+
+<details class="proof"><summary>Dimostrazione: da dove viene l’equazione degli autovalori</summary>
+<p><strong>L’idea.</strong> Se $A$ si comporta su $\vec v$ come il numero $\lambda$, allora la macchina “$A$ meno $\lambda$” manda $\vec v$ a zero. Una macchina che fa sparire una freccia vera schiaccia il piano, quindi ha determinante zero.</p>
+<ol class="steps">
+<li>$$A\vec v=\lambda\vec v\quad\Rightarrow\quad(A-\lambda\id)\,\vec v=\vec0$$ si porta tutto a sinistra. L’identità $\id$ serve perché da una matrice si può togliere solo un’altra matrice</li>
+<li>$$\det(A-\lambda\id)=0$$ $x$ volte la prima colonna più $y$ volte la seconda fa zero, con $x$ e $y$ non entrambi nulli. Allora le due colonne stanno sulla stessa retta e il parallelogramma ha area zero</li>
+<li>$$(a-\lambda)(d-\lambda)-bc=\lambda^2-(a+d)\,\lambda+(ad-bc)=0$$ si scrive il determinante di $\begin{pmatrix}a-\lambda&amp;b\\c&amp;d-\lambda\end{pmatrix}$ e si aprono le parentesi</li>
+<li>$$(\lambda-\lambda_1)(\lambda-\lambda_2)=\lambda^2-(\lambda_1+\lambda_2)\,\lambda+\lambda_1\lambda_2$$ lo stesso polinomio scritto con le sue due soluzioni. Confrontando i coefficienti: $\Tr A=\lambda_1+\lambda_2$ e $\det A=\lambda_1\lambda_2$</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per $\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix}$: $\lambda^2-4\lambda+3=0$, cioè $\lambda=2\pm1$. Con $\lambda=3$ il sistema $(A-3\,\id)\vec v=\vec0$ dà $-x+y=0$, quindi $\vec v=\binom11$. Con $\lambda=1$ dà $x+y=0$, quindi $\vec v=\binom{1}{-1}$.</p>
+<p>Per la rotazione di 90° traccia 0 e determinante 1 danno $\lambda^2+1=0$, cioè $\lambda=\pm i$: gli autovalori ci sono sempre, a patto di accettare i numeri complessi.</p>
+</details>
+
+<p>Una matrice di numeri reali è <strong>simmetrica</strong> quando $b=c$, cioè quando i due elementi fuori diagonale sono uguali. In quel caso non può succedere come con la rotazione: gli autovalori sono sempre reali e, se sono diversi, le due direzioni sono perpendicolari. Se gli autovalori coincidono, come per l’identità, ogni direzione è un autovettore, e se ne possono sempre scegliere due perpendicolari. Sono proprio le proprietà che servono a uno strumento di misura, e nel capitolo 3 ne vedrai la versione con i numeri complessi, le matrici <span class="gl" data-g="hermitiano">hermitiane</span>.</p>
+
+<details class="proof"><summary>Dimostrazione: matrice simmetrica, autovalori reali e autovettori perpendicolari</summary>
+<p><strong>L’idea.</strong> Una matrice simmetrica può passare da una parte all’altra di un prodotto scalare senza cambiare il risultato. Se i due autovettori hanno autovalori diversi, l’unico modo di mettere d’accordo le due parti è che il prodotto scalare sia zero.</p>
+<ol class="steps">
+<li>$$\lambda=\frac{(a+d)\pm\sqrt{(a-d)^2+4b^2}}{2}$$ si risolve l’equazione con $c=b$: sotto radice c’è $(a+d)^2-4(ad-b^2)=(a-d)^2+4b^2$, una somma di quadrati, mai negativa. Quindi $\lambda$ è reale</li>
+<li>$$(A\vec u)\cdot\vec v=a\,u_xv_x+b\,(u_yv_x+u_xv_y)+d\,u_yv_y=\vec u\cdot(A\vec v)$$ l’espressione al centro non cambia scambiando $\vec u$ e $\vec v$</li>
+<li>$$\lambda_1\,(\vec u\cdot\vec v)=\lambda_2\,(\vec u\cdot\vec v)$$ si usa $A\vec u=\lambda_1\vec u$ a sinistra e $A\vec v=\lambda_2\vec v$ a destra</li>
+<li>$$(\lambda_1-\lambda_2)\,(\vec u\cdot\vec v)=0\quad\Rightarrow\quad\vec u\cdot\vec v=0$$ se $\lambda_1\neq\lambda_2$ il primo fattore non è zero, quindi lo è il secondo</li>
+</ol>
+<p>Se i due autovalori coincidono, dal passo 1 segue $a=d$ e $b=0$: la matrice è un multiplo dell’identità, ogni direzione è un autovettore e due perpendicolari si possono scegliere.</p>
+<p><strong>Con i numeri.</strong> $\binom11\cdot\binom{1}{-1}=1-1=0$.</p>
+</details>
+
+<p>Un’ultima proprietà della traccia, usatissima dal capitolo 4 in poi: $\Tr(AB)=\Tr(BA)$, anche quando $AB\neq BA$.</p>
+<details class="proof"><summary>Dimostrazione: la traccia non bada all’ordine di due matrici</summary>
+<p><strong>L’idea.</strong> Nelle due tracce compaiono gli stessi prodotti tra numeri, soltanto elencati in ordine diverso.</p>
+<ol class="steps">
+<li>$$\Tr(AB)=\sum_j(AB)_{jj}=\sum_j\sum_l A_{jl}\,B_{lj}$$ la diagonale è fatta degli elementi con riga uguale a colonna, poi si usa la regola del prodotto</li>
+<li>$$=\sum_l\sum_j B_{lj}\,A_{jl}$$ $A_{jl}$ e $B_{lj}$ sono numeri, e i numeri si possono scambiare</li>
+<li>$$=\sum_l(BA)_{ll}=\Tr(BA)$$ è la regola del prodotto letta al contrario</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per la rotazione $R$ e lo scambio $X$ di prima: $\Tr(RX)=-1+1=0$ e $\Tr(XR)=1-1=0$. Con più di due matrici si può solo far girare la fila, $\Tr(ABC)=\Tr(CAB)$: è l’esercizio 2 dell’homework 0.1.</p>
+</details>
+
+<div class="quiz"><p class="q">Una matrice ha traccia 0 e determinante $-1$. Quali sono i suoi autovalori?</p>
+<ul>
+<li>$0$ e $-1$<span class="why">Traccia e determinante non sono gli autovalori: sono la loro somma e il loro prodotto.</span></li>
+<li data-ok>$1$ e $-1$<span class="why">Somma 0, prodotto $-1$. È il caso dello scambio $X$, e di tutte le matrici di Pauli del capitolo 3.</span></li>
+<li>$1$ e $1$<span class="why">Il prodotto sarebbe 1 e la somma 2. È l’identità.</span></li>
+</ul></div>
+</section>
+
+<section id="probabilita">
+<h2>Probabilità: che cosa promette e quanto può sbagliare</h2>
+<p>Lancia una moneta dieci volte: può uscire testa 7 volte, senza scandalo. Lanciala diecimila volte: ne usciranno circa 5000. La <em>frequenza</em>, cioè il numero di teste diviso il numero di lanci, si stabilizza. Il valore a cui si avvicina è la <strong><span class="gl" data-g="probabilita">probabilità</span></strong>. Le regole sono tre.</p>
+<ul>
+<li>Una probabilità sta tra 0 (mai) e 1 (sempre), e le probabilità di tutti gli esiti possibili sommano a 1.</li>
+<li>“Questo <em>oppure</em> quello”, se i due esiti si escludono: si somma. Con un dado, 5 oppure 6 ha probabilità $\frac16+\frac16=\frac13$.</li>
+<li>“Questo <em>e</em> quello”, se i due esiti non si influenzano: si moltiplica. Due sei con due dadi: $\frac16\cdot\frac16=\frac1{36}$.</li>
+</ul>
+<p>Nota una cosa. Le probabilità non sono mai negative, quindi sommandone altre si può solo salire. Se in un esperimento apri una seconda strada e un esito diventa <em>meno</em> probabile, sotto c’è qualcosa che non è una probabilità. Nel <a href="01-crepe.html">capitolo 1</a> succede davvero.</p>
+
+<h3>Media e dispersione</h3>
+<figure class="fx" data-name="Media">
+<div class="fx-tex">\sy{m}{\avg{x}}=\sy{s}{\sum_{k}}\,\sy{p}{p_k}\,\sy{x}{x_k}</div>
+<figcaption>“Ogni risultato pesa quanto è probabile.”</figcaption>
+<dl>
+<dt data-k="m">$\avg{x}$</dt><dd>valor medio di $x$ (<i>mean</i>, <i>average</i>): la media su un numero enorme di ripetizioni</dd>
+<dt data-k="s">$\sum_k$</dt><dd>somma su tutti gli esiti possibili, uno per ogni valore di $k$</dd>
+<dt data-k="p">$p_k$</dt><dd>probabilità dell’esito numero $k$</dd>
+<dt data-k="x">$x_k$</dt><dd>il numero che leggi quando esce l’esito $k$</dd>
+</dl></figure>
+<p>Per un dado la media è $\frac{1+2+3+4+5+6}{6}=3{,}5$, un numero che sul dado non c’è. Il valor medio non è il risultato più probabile e può non uscire mai: ricordalo quando un fisico parlerà di “valore di aspettazione” (<i>expectation value</i>).</p>
+<p>Due esperimenti possono avere la stessa media ed essere molto diversi: uno dà risultati tutti vicini, l’altro sparsi. A misurarlo è la <strong><span class="gl" data-g="varianza">varianza</span></strong> $\sigma^2$, la media degli scarti al quadrato. La sua radice $\sigma$, “sigma”, è la <strong>deviazione standard</strong>: quanto dista dalla media un risultato tipico.</p>
+
+<figure class="fx" data-name="Varianza">
+<div class="fx-tex">\sy{v}{\sigma^2}=\avg{\,\sy{d}{(x-\avg x)^2}\,}=\sy{q}{\avg{x^2}}-\sy{m}{\avg{x}^2}</div>
+<figcaption>“La media dei quadrati meno il quadrato della media.”</figcaption>
+<dl>
+<dt data-k="v">$\sigma^2$</dt><dd>varianza (<i>variance</i>). Vale zero solo se il risultato è sempre lo stesso</dd>
+<dt data-k="d">$(x-\avg x)^2$</dt><dd>scarto dalla media, al quadrato. Senza il quadrato gli scarti positivi e negativi si annullerebbero sempre</dd>
+<dt data-k="q">$\avg{x^2}$</dt><dd>prima si fa il quadrato, poi la media</dd>
+<dt data-k="m">$\avg x^2$</dt><dd>prima si fa la media, poi il quadrato</dd>
+</dl></figure>
+<p>Per una moneta che vale 1 se esce testa (probabilità $p$) e 0 se esce croce: $\avg x=p$ e anche $\avg{x^2}=p$, perché $1^2=1$ e $0^2=0$. Quindi $\sigma^2=p-p^2=p(1-p)$. Se è onesta, $\sigma=0{,}5$.</p>
+
+<details class="proof"><summary>Dimostrazione: le due formule della varianza coincidono</summary>
+<p><strong>L’idea.</strong> Si apre il quadrato e si ricorda che la media è un numero fisso, quindi esce dalle parentesi.</p>
+<ol class="steps">
+<li>$$\avg{(x-m)^2}=\avg{x^2-2mx+m^2},\qquad m=\avg x$$ si apre il quadrato, chiamando $m$ la media</li>
+<li>$$=\avg{x^2}-2m\avg{x}+m^2$$ la media di una somma è la somma delle medie, e i numeri fissi $2m$ e $m^2$ escono</li>
+<li>$$=\avg{x^2}-2m^2+m^2=\avg{x^2}-m^2$$ perché $\avg x=m$</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per il dado $\avg{x^2}=\frac{1+4+9+16+25+36}{6}=15{,}17$ e $\avg x^2=12{,}25$. La varianza è $2{,}92$, la deviazione standard $1{,}71$.</p>
+</details>
+
+<h3>Quanto ti puoi fidare di una media</h3>
+<p>In laboratorio non hai infinite ripetizioni, ne hai $N$. La media che calcoli sbaglia un po’, e la quantità tipica si conosce in anticipo.</p>
+<figure class="fx" data-name="Errore sulla media">
+<div class="fx-tex">\sy{e}{\text{errore sulla media}}=\frac{\sy{s}{\sigma}}{\sy{r}{\sqrt{\sy{N}{N}}}}</div>
+<figcaption>“Per sbagliare la metà servono quattro volte più misure.”</figcaption>
+<dl>
+<dt data-k="e">errore</dt><dd>errore standard (<i>standard error</i>): la distanza tipica tra la media misurata e quella vera. Quando $N$ è grande, circa 68 volte su 100 si sbaglia meno di così</dd>
+<dt data-k="s">$\sigma$</dt><dd>deviazione standard di una singola misura</dd>
+<dt data-k="r">$\sqrt{\;\cdot\;}$</dt><dd>radice quadrata: viene da Pitagora, applicato a scarti indipendenti</dd>
+<dt data-k="N">$N$</dt><dd>numero di misure ripetute nelle stesse condizioni</dd>
+</dl></figure>
+
+<div class="bench" data-w="c00-monete" id="p-monete">
+<h3>Diecimila monete</h3>
+<p>Ogni lancio è estratto a caso con probabilità $p$. La linea gialla è la frequenza osservata, la fascia tratteggiata è la previsione $p\pm\sigma/\sqrt N$. L’asse orizzontale è compresso: ogni tacca vale dieci volte la precedente.</p>
+<ol class="try">
+<li>Lancia qualche moneta alla volta. All’inizio la frequenza fa salti enormi.</li>
+<li>Arriva a 1000 lanci. La fascia si è ristretta a $0{,}500\pm0{,}016$, e la linea quasi sempre ci sta dentro o poco fuori.</li>
+<li>Fai lanciare venti persone insieme. Nessuna ha la stessa storia delle altre, eppure tutte si stringono attorno allo stesso valore.</li>
+</ol></div>
+
+<p>Perché proprio la radice? Perché gli scarti non vanno tutti dalla stessa parte: ogni misura sposta la somma in una direzione che non dipende dalle precedenti.</p>
+<figure class="fig"><svg viewBox="0 0 680 280" role="img" aria-label="Spirale di Teodoro: nove passi di lunghezza uno, ciascuno perpendicolare alla distanza già fatta, portano a distanza tre">
+<g class="sk"><path class="i2" style="opacity:.45" d="M190 150L259.2 117.7"/><path class="i2" style="opacity:.45" d="M190 150L236.4 68.8"/><path class="i2" style="opacity:.45" d="M190 150L189.5 42"/><path class="i2" style="opacity:.45" d="M190 150L135.5 42.3"/><path class="i2" style="opacity:.45" d="M190 150L87.3 66.6"/><path class="i2" style="opacity:.45" d="M190 150L53.3 108.5"/><path class="i2" style="opacity:.45" d="M190 150L37.6 160.2"/><path class="b arr" d="M190 150L240.7 168.5"/><path class="b arr" d="M240.7 168.5L259.2 117.7"/><path class="b arr" d="M259.2 117.7L236.4 68.8"/><path class="b arr" d="M236.4 68.8L189.5 42"/><path class="b arr" d="M189.5 42L135.5 42.3"/><path class="b arr" d="M135.5 42.3L87.3 66.6"/><path class="b arr" d="M87.3 66.6L53.3 108.5"/><path class="b arr" d="M53.3 108.5L37.6 160.2"/><path class="b arr" d="M37.6 160.2L41.2 214.1"/><path class="r arr" d="M190 150L41.2 214.1"/></g>
+<text class="t c" x="221.4" y="182.5">1° passo</text><text class="m fr" x="55.2" y="236.1">√9 = 3 passi</text>
+<text class="h" x="392" y="96">9 passi lunghi 1</text><text class="t" x="392" y="122">ognuno perpendicolare alla</text><text class="t" x="392" y="142">distanza accumulata prima</text><text class="t" x="392" y="182">distanza finale: √9 = 3, non 9</text><text class="t" x="392" y="212">divisa per 9 passi: 3/9 = 1/√9</text></svg>
+<figcaption>Gli scarti di misure indipendenti si compongono come passi perpendicolari: dopo $N$ passi la distanza è $\sqrt N$, perché ogni volta si applica Pitagora. La media divide per $N$, e resta $\frac{\sqrt N}{N}=\frac{1}{\sqrt N}$.</figcaption></figure>
+
+<details class="proof"><summary>Dimostrazione: l’errore sulla media è $\sigma/\sqrt N$</summary>
+<p><strong>L’idea.</strong> Gli scarti dalla media sono a volte positivi e a volte negativi, quindi in parte si cancellano. Quello che resta cresce come $\sqrt N$, più lentamente di $N$.</p>
+<ol class="steps">
+<li>$$\bar x-m=\frac{s_1+s_2+\dots+s_N}{N},\qquad s_j=x_j-m$$ $\bar x$ è la media delle $N$ misure, $s_j$ lo scarto della misura $j$. Ogni scarto ha media zero, e il suo quadrato ha media $\sigma^2$</li>
+<li>$$\avg{(s_1+\dots+s_N)^2}=\sum_j\avg{s_j^2}+\sum_{j\neq k}\avg{s_js_k}$$ si apre il quadrato: i termini di uno scarto con se stesso e i termini misti</li>
+<li>$$\avg{s_js_k}=\avg{s_j}\avg{s_k}=0\cdot0=0$$ misure indipendenti: le probabilità si moltiplicano, quindi la media del prodotto è il prodotto delle medie. È la versione statistica di “perpendicolari”</li>
+<li>$$\avg{(s_1+\dots+s_N)^2}=N\sigma^2$$ restano $N$ termini uguali a $\sigma^2$. La somma tipica vale quindi $\sigma\sqrt N$</li>
+<li>$$\text{errore}=\frac{\sigma\sqrt N}{N}=\frac{\sigma}{\sqrt N}$$ si divide per $N$ come al passo 1</li>
+</ol>
+<p><strong>Con i numeri.</strong> Moneta onesta, $\sigma=0{,}5$. Con 100 lanci l’errore è $0{,}05$, con 10 000 è $0{,}005$: cento volte i lanci, dieci volte la precisione.</p>
+</details>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Dopo cinque teste di fila la croce è più probabile, perché le cose devono pareggiarsi.</span> La moneta non ha memoria. Lo squilibrio iniziale non viene compensato, viene diluito: cinque teste in più pesano molto su dieci lanci e quasi niente su diecimila.</p></div>
+</section>
+
+<section id="onde">
+<h2>Onde e interferenza</h2>
+<p>La luce si propaga come un’onda, e nel capitolo 1 vedrai che anche il singolo fotone è governato da qualcosa che si somma come un’onda. Un’onda sinusoidale si descrive con tre dati.</p>
+
+<figure class="fig"><svg viewBox="0 0 680 262" role="img" aria-label="Un’onda con lunghezza d’onda, ampiezza e fase, e la freccia che la rappresenta">
+<g class="sk"><path class="i2 arr" d="M170 130H640"/><path class="i2" d="M170 52V208"/><path class="b" d="M170 78L175 74L180 71.3L185 70.1L190 70.3L195 72L200 75.2L205 79.7L210 85.4L215 92.2L220 100L225 108.5L230 117.5L235 126.9L240 136.3L245 145.5L250 154.4L255 162.7L260 170.1L265 176.6L270 182L275 186L280 188.7L285 189.9L290 189.7L295 188L300 184.8L305 180.3L310 174.6L315 167.8L320 160L325 151.5L330 142.5L335 133.1L340 123.7L345 114.5L350 105.6L355 97.3L360 89.9L365 83.4L370 78L375 74L380 71.3L385 70.1L390 70.3L395 72L400 75.2L405 79.7L410 85.4L415 92.2L420 100L425 108.5L430 117.5L435 126.9L440 136.3L445 145.5L450 154.4L455 162.7L460 170.1L465 176.6L470 182L475 186L480 188.7L485 189.9L490 189.7L495 188L500 184.8L505 180.3L510 174.6L515 167.8L520 160L525 151.5L530 142.5L535 133.1L540 123.7L545 114.5L550 105.6L555 97.3L560 89.9L565 83.4L570 78L575 74L580 71.3L585 70.1L590 70.3L595 72L600 75.2L605 79.7L610 85.4L615 92.2L620 100"/><path class="i2 dash" d="M170 130L175 120.6L180 111.5L185 102.8L190 94.7L195 87.6L200 81.5L205 76.5L210 72.9L215 70.7L220 70L225 70.7L230 72.9L235 76.5L240 81.5L245 87.6L250 94.7L255 102.8L260 111.5L265 120.6L270 130L275 139.4L280 148.5L285 157.2L290 165.3L295 172.4L300 178.5L305 183.5L310 187.1L315 189.3L320 190L325 189.3L330 187.1L335 183.5L340 178.5L345 172.4L350 165.3L355 157.2L360 148.5L365 139.4L370 130L375 120.6L380 111.5L385 102.8L390 94.7L395 87.6L400 81.5L405 76.5L410 72.9L415 70.7L420 70L425 70.7L430 72.9L435 76.5L440 81.5L445 87.6L450 94.7L455 102.8L460 111.5L465 120.6L470 130L475 139.4L480 148.5L485 157.2L490 165.3L495 172.4L500 178.5L505 183.5L510 187.1L515 189.3L520 190L525 189.3L530 187.1L535 183.5L540 178.5L545 172.4L550 165.3L555 157.2L560 148.5L565 139.4L570 130L575 120.6L580 111.5L585 102.8L590 94.7L595 87.6L600 81.5L605 76.5L610 72.9L615 70.7L620 70"/><path class="i2" d="M186.7 52V28M386.7 52V28"/><path class="i2 arr" d="M286 34H384"/><path class="i2 arr" d="M286 34H190"/><path class="g arr" d="M286.7 130V188"/><path class="r arr" d="M420 226H390"/><path class="i2 dash" d="M386.7 72V220M420 72V220"/>
+<circle class="i2" cx="82" cy="130" r="60"/><path class="b arr" d="M82 130L112 78"/><path class="i2 dash" d="M114 78H168"/><path class="r" d="M106 130A24 24 0 0 0 94 109"/></g>
+<text class="m c" x="286" y="24"><tspan class="mi">λ</tspan></text><text class="m fg" x="296" y="168"><tspan class="mi">A</tspan></text><text class="t fr" x="428" y="231">anticipo dovuto alla fase <tspan class="mi">φ</tspan></text><text class="m fr" x="110" y="122"><tspan class="mi">φ</tspan></text><text class="t c" x="82" y="214">freccia lunga <tspan class="mi">A</tspan></text><text class="t" x="640" y="118"><tspan class="mi">x</tspan></text></svg>
+<figcaption>Lunghezza d’onda $\lambda$, ampiezza $A$, fase $\varphi$. La curva grigia tratteggiata è la stessa onda con fase zero. A sinistra la freccia equivalente: la sua altezza è il valore dell’onda nel punto iniziale.</figcaption></figure>
+
+<figure class="fx" data-name="Onda sinusoidale">
+<div class="fx-tex">\sy{y}{y(x)}=\sy{A}{A}\,\sin\!\Bigl(\frac{\sy{g}{2\pi}\,\sy{x}{x}}{\sy{l}{\lambda}}+\sy{f}{\varphi}\Bigr)</div>
+<figcaption>“L’altezza della punta di una freccia lunga $A$, che fa un giro ogni volta che avanzi di $\lambda$.”</figcaption>
+<dl>
+<dt data-k="y">$y(x)$</dt><dd>quanto è alta l’onda nel punto $x$, in un istante fissato</dd>
+<dt data-k="A">$A$</dt><dd>ampiezza (<i>amplitude</i>): l’altezza massima</dd>
+<dt data-k="g">$2\pi$</dt><dd>un giro intero, in radianti</dd>
+<dt data-k="x">$x$</dt><dd>posizione lungo l’onda</dd>
+<dt data-k="l">$\lambda$</dt><dd>lunghezza d’onda (<i>wavelength</i>): distanza tra due creste. È la stessa lettera degli autovalori, ma non c’entra niente</dd>
+<dt data-k="f">$\varphi$</dt><dd>fase: a che punto del giro si trova la freccia in $x=0$. Aumentarla fa scivolare l’onda all’indietro</dd>
+</dl></figure>
+
+<p>Fissata la <span class="gl" data-g="lunghezza-onda">lunghezza d’onda</span>, restano due dati: ampiezza e fase. Cioè un modulo e un angolo, cioè un numero complesso $A\,e^{i\varphi}$. <strong>Un’onda è una freccia</strong>, e sommare due onde della stessa lunghezza d’onda è sommare due frecce.</p>
+<p>L’occhio e i rivelatori non vedono l’ampiezza, vedono l’energia che arriva, cioè l’<strong>intensità</strong>. L’energia cresce come il quadrato dell’ampiezza: un’onda alta il doppio ne porta il quadruplo. In unità comode $I=|\text{ampiezza}|^2$. Quando due onde si sovrappongono:</p>
+
+<figure class="fx" data-name="Interferenza di due onde">
+<div class="fx-tex">\sy{I}{I}=\bigl|\sy{z1}{A_1e^{i\varphi_1}}+\sy{z2}{A_2e^{i\varphi_2}}\bigr|^{\sy{q}{2}}=\sy{s}{A_1^2+A_2^2}+\sy{int}{2A_1A_2\cos\sy{d}{\Delta\varphi}}</div>
+<figcaption>“Somma le frecce, poi fai il quadrato. Compare un termine in più, che può essere positivo o negativo.”</figcaption>
+<dl>
+<dt data-k="I">$I$</dt><dd>intensità totale, quella che misura un rivelatore</dd>
+<dt data-k="z1">$A_1e^{i\varphi_1}$</dt><dd>la prima onda, come freccia: lunga $A_1$, con angolo $\varphi_1$</dd>
+<dt data-k="z2">$A_2e^{i\varphi_2}$</dt><dd>la seconda onda</dd>
+<dt data-k="q">$^2$</dt><dd>il quadrato si fa alla fine, sulla somma</dd>
+<dt data-k="s">$A_1^2+A_2^2$</dt><dd>le due intensità separate: quello che ti aspetteresti sommando due lampadine</dd>
+<dt data-k="int">$2A_1A_2\cos\Delta\varphi$</dt><dd>il termine di interferenza</dd>
+<dt data-k="d">$\Delta\varphi$</dt><dd>“delta fi”, la differenza di fase $\varphi_2-\varphi_1$. Conta solo questa, non le due fasi prese da sole</dd>
+</dl></figure>
+
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 330" role="img" aria-label="Due onde uguali in fase, sfasate di novanta gradi e in opposizione, con la loro somma">
+<g class="sk"><path class="b" d="M40 60L45 54.4L50 49.2L55 44.9L60 41.8L65 40.2L70 40.2L75 41.8L80 44.9L85 49.2L90 54.4L95 60L100 65.6L105 70.8L110 75.1L115 78.2L120 79.8L125 79.8L130 78.2L135 75.1L140 70.8L145 65.6L150 60L155 54.4L160 49.2L165 44.9L170 41.8L175 40.2L180 40.2L185 41.8L190 44.9L195 49.2L200 54.4L205 60L210 65.6L215 70.8L220 75.1L225 78.2L230 79.8L235 79.8L240 78.2L245 75.1L250 70.8L255 65.6L260 60"/><path class="r" d="M40 116L45 110.4L50 105.2L55 100.9L60 97.8L65 96.2L70 96.2L75 97.8L80 100.9L85 105.2L90 110.4L95 116L100 121.6L105 126.8L110 131.1L115 134.2L120 135.8L125 135.8L130 134.2L135 131.1L140 126.8L145 121.6L150 116L155 110.4L160 105.2L165 100.9L170 97.8L175 96.2L180 96.2L185 97.8L190 100.9L195 105.2L200 110.4L205 116L210 121.6L215 126.8L220 131.1L225 134.2L230 135.8L235 135.8L240 134.2L245 131.1L250 126.8L255 121.6L260 116"/><path class="g" style="stroke-width:3.4" d="M40 190L45 178.7L50 168.4L55 159.8L60 153.6L65 150.4L70 150.4L75 153.6L80 159.8L85 168.4L90 178.7L95 190L100 201.3L105 211.6L110 220.2L115 226.4L120 229.6L125 229.6L130 226.4L135 220.2L140 211.6L145 201.3L150 190L155 178.7L160 168.4L165 159.8L170 153.6L175 150.4L180 150.4L185 153.6L190 159.8L195 168.4L200 178.7L205 190L210 201.3L215 211.6L220 220.2L225 226.4L230 229.6L235 229.6L240 226.4L245 220.2L250 211.6L255 201.3L260 190"/><path class="b" d="M370 60L375 54.4L380 49.2L385 44.9L390 41.8L395 40.2L400 40.2L405 41.8L410 44.9L415 49.2L420 54.4L425 60L430 65.6L435 70.8L440 75.1L445 78.2L450 79.8L455 79.8L460 78.2L465 75.1L470 70.8L475 65.6L480 60L485 54.4L490 49.2L495 44.9L500 41.8L505 40.2L510 40.2L515 41.8L520 44.9L525 49.2L530 54.4L535 60L540 65.6L545 70.8L550 75.1L555 78.2L560 79.8L565 79.8L570 78.2L575 75.1L580 70.8L585 65.6L590 60"/><path class="r" d="M370 96L375 96.8L380 99.2L385 102.9L390 107.7L395 113.2L400 118.8L405 124.3L410 129.1L415 132.8L420 135.2L425 136L430 135.2L435 132.8L440 129.1L445 124.3L450 118.8L455 113.2L460 107.7L465 102.9L470 99.2L475 96.8L480 96L485 96.8L490 99.2L495 102.9L500 107.7L505 113.2L510 118.8L515 124.3L520 129.1L525 132.8L530 135.2L535 136L540 135.2L545 132.8L550 129.1L555 124.3L560 118.8L565 113.2L570 107.7L575 102.9L580 99.2L585 96.8L590 96"/><path class="g" style="stroke-width:3.4" d="M370 170L375 165.2L380 162.4L385 161.8L390 163.5L395 167.4L400 173L405 180.1L410 188L415 196L420 203.6L425 210L430 214.8L435 217.6L440 218.2L445 216.5L450 212.6L455 207L460 199.9L465 192L470 184L475 176.4L480 170L485 165.2L490 162.4L495 161.8L500 163.5L505 167.4L510 173L515 180.1L520 188L525 196L530 203.6L535 210L540 214.8L545 217.6L550 218.2L555 216.5L560 212.6L565 207L570 199.9L575 192L580 184L585 176.4L590 170"/><path class="b" d="M700 60L705 54.4L710 49.2L715 44.9L720 41.8L725 40.2L730 40.2L735 41.8L740 44.9L745 49.2L750 54.4L755 60L760 65.6L765 70.8L770 75.1L775 78.2L780 79.8L785 79.8L790 78.2L795 75.1L800 70.8L805 65.6L810 60L815 54.4L820 49.2L825 44.9L830 41.8L835 40.2L840 40.2L845 41.8L850 44.9L855 49.2L860 54.4L865 60L870 65.6L875 70.8L880 75.1L885 78.2L890 79.8L895 79.8L900 78.2L905 75.1L910 70.8L915 65.6L920 60"/><path class="r" d="M700 116L705 121.6L710 126.8L715 131.1L720 134.2L725 135.8L730 135.8L735 134.2L740 131.1L745 126.8L750 121.6L755 116L760 110.4L765 105.2L770 100.9L775 97.8L780 96.2L785 96.2L790 97.8L795 100.9L800 105.2L805 110.4L810 116L815 121.6L820 126.8L825 131.1L830 134.2L835 135.8L840 135.8L845 134.2L850 131.1L855 126.8L860 121.6L865 116L870 110.4L875 105.2L880 100.9L885 97.8L890 96.2L895 96.2L900 97.8L905 100.9L910 105.2L915 110.4L920 116"/><path class="g" style="stroke-width:3.4" d="M700 190H920"/>
+<path class="b arr" d="M80 296H130"/><path class="r arr" d="M130 296H180"/><path class="b arr" d="M440 306H490"/><path class="r arr" d="M490 306V256"/><path class="g arr" d="M440 306L488 258"/><path class="b arr" d="M790 290H840"/><path class="r arr" d="M840 302H790"/></g>
+<text class="h c" x="150" y="24">in fase</text><text class="h c" x="480" y="24">sfasate di 90°</text><text class="h c" x="810" y="24">in opposizione</text>
+<text class="t" x="196" y="301">frecce allineate: <tspan class="mi">I</tspan> = 4</text><text class="t" x="506" y="290">Pitagora: <tspan class="mi">I</tspan> = 2</text><text class="t" x="854" y="301"><tspan class="mi">I</tspan> = 0</text></svg>
+<figcaption>Due onde uguali di ampiezza 1 (blu e rossa) e la loro somma (verde). Sotto, lo stesso conto con le frecce.</figcaption></figure>
+
+<div class="bench" data-w="c00-onde" id="p-onde">
+<h3>Due onde si incontrano</h3>
+<p>Trascina di lato l’onda magenta per sfasarla, oppure usa il cursore. A sinistra di ogni onda c’è la sua freccia. La curva dell’intensità mostra che cosa misura un rivelatore a ogni sfasamento.</p>
+<ol class="try">
+<li>In fase: l’intensità è 4, il doppio di quella di due onde separate.</li>
+<li>In opposizione: zero. Luce più luce fa buio.</li>
+<li>A 90° l’intensità è 2: le frecce sono perpendicolari e il termine di interferenza si annulla.</li>
+<li>Riduci l’ampiezza della seconda onda a 0,5 e torna in opposizione: il buio non è più completo, resta 0,25.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: da dove viene il termine di interferenza</summary>
+<p><strong>L’idea.</strong> È lo sviluppo di $(a+b)^2=a^2+b^2+2ab$, fatto con le frecce. Il doppio prodotto si porta dietro il coseno dell’angolo tra loro.</p>
+<ol class="steps">
+<li>$$|z_1+z_2|^2=(z_1+z_2)^*(z_1+z_2)$$ è la formula del modulo al quadrato, con $z_1=A_1e^{i\varphi_1}$ e $z_2=A_2e^{i\varphi_2}$</li>
+<li>$$=|z_1|^2+|z_2|^2+z_1^*z_2+z_2^*z_1$$ si aprono le parentesi</li>
+<li>$$z_1^*z_2=A_1A_2\,e^{i\Delta\varphi},\qquad z_2^*z_1=A_1A_2\,e^{-i\Delta\varphi}$$ gli angoli si sottraggono: $\Delta\varphi=\varphi_2-\varphi_1$</li>
+<li>$$e^{i\Delta\varphi}+e^{-i\Delta\varphi}=2\cos\Delta\varphi$$ una freccia più la sua immagine allo specchio: le parti immaginarie si cancellano, quella reale raddoppia</li>
+</ol>
+<p><strong>Con i numeri.</strong> Ampiezze 1 e 1, sfasamento 60°: $1+1+2\cdot0{,}5=3$.</p>
+</details>
+
+<p>Allora perché due lampadine non fanno frange sul muro? Perché le loro fasi cambiano a caso, molto più in fretta di quanto un occhio possa seguire. Il coseno vale un po’ $+1$ e un po’ $-1$, in media zero, e restano le due intensità sommate. Per vedere l’interferenza la differenza di fase deve restare stabile. Si dice che le onde sono <strong>coerenti</strong>, e la parola “coerenza” tornerà nel <a href="04-stati-misti.html">capitolo 4</a>.</p>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Quando due onde si cancellano, l’energia sparisce.</span> Va altrove. Dove le onde sono in opposizione arriva meno energia, dove sono in fase ne arriva di più, e il totale torna. In un interferometro con due uscite, se una è buia l’altra è al massimo.</p></div>
+<div class="key">Prima si sommano le frecce, poi si fa il quadrato.</div>
+<p>In ordine inverso, quadrato e poi somma, si ottiene il mondo classico delle lampadine e delle monete. Quasi tutta la differenza tra fisica classica e fisica quantistica sta in quest’ordine.</p>
+</section>
+
+<section id="logaritmi">
+<h2>Logaritmi in base 2: contare le domande</h2>
+<p>Qualcuno pensa a un numero da 0 a 7. Puoi fare solo domande a cui si risponde sì o no. Quante te ne servono? Tre, se ogni domanda taglia a metà le possibilità: da 8 a 4, a 2, a 1. Il numero di dimezzamenti è il <strong><span class="gl" data-g="logaritmo">logaritmo in base 2</span></strong>, e la risposta a una domanda che taglia a metà vale un <strong><span class="gl" data-g="bit">bit</span></strong> di informazione.</p>
+
+<figure class="fig"><svg viewBox="0 0 680 270" role="img" aria-label="Albero binario con otto foglie: tre domande bastano per individuarne una">
+<g class="sk"><path class="i2" d="M320 34L170 96M320 34L470 96M170 96L95 158M170 96L245 158M470 96L395 158M470 96L545 158M95 158L58 218M95 158L132 218M245 158L208 218M245 158L282 218M395 158L358 218M395 158L432 218M545 158L508 218M545 158L582 218"/><path class="r" d="M320 34L470 96L395 158L432 218" style="stroke-width:3.4"/></g>
+<circle class="fi" cx="320" cy="34" r="5"/><circle class="fr" cx="470" cy="96" r="5"/><circle class="fi" cx="170" cy="96" r="5"/><circle class="fr" cx="395" cy="158" r="5"/><circle class="fi" cx="95" cy="158" r="5"/><circle class="fi" cx="245" cy="158" r="5"/><circle class="fi" cx="545" cy="158" r="5"/>
+<text class="m c" x="58" y="244">0</text><text class="m c" x="132" y="244">1</text><text class="m c" x="208" y="244">2</text><text class="m c" x="282" y="244">3</text><text class="m c" x="358" y="244">4</text><text class="m c fr" x="432" y="244">5</text><text class="m c" x="508" y="244">6</text><text class="m c" x="582" y="244">7</text>
+<text class="t c" x="232" y="56">no</text><text class="t c fr" x="410" y="56">sì</text><text class="t e fr" x="420" y="124">no</text><text class="t fr" x="424" y="188">sì</text><text class="t" x="592" y="70">1ª domanda</text><text class="t" x="592" y="132">2ª domanda</text><text class="t" x="592" y="192">3ª domanda</text></svg>
+<figcaption>Otto possibilità, tre domande. Le risposte che portano a 5 sono sì, no, sì. Scritte con 1 e 0 fanno 101, cioè 5 in base 2.</figcaption></figure>
+
+<figure class="fx" data-name="Logaritmo in base 2">
+<div class="fx-tex">\sy{n}{n}=\sy{l}{\log_{\sy{b}{2}}}\sy{M}{M}\quad\Longleftrightarrow\quad \sy{p}{2^{n}}=\sy{M}{M}</div>
+<figcaption>“Quante volte devo moltiplicare 2 per se stesso per arrivare a $M$?”</figcaption>
+<dl>
+<dt data-k="n">$n$</dt><dd>numero di domande sì/no, cioè di bit. Può non essere intero: è allora la <em>media</em> di domande per partita, quando se ne giocano moltissime insieme</dd>
+<dt data-k="l">$\log$</dt><dd>logaritmo: l’operazione inversa dell’elevare a potenza</dd>
+<dt data-k="b">$2$</dt><dd>la base: ogni domanda ha due risposte. Nella teoria dell’informazione si usa sempre questa</dd>
+<dt data-k="M">$M$</dt><dd>numero di possibilità, tutte ugualmente probabili</dd>
+<dt data-k="p">$2^n$</dt><dd>2 moltiplicato per se stesso $n$ volte. Il doppio segno $\Longleftrightarrow$ vuol dire “è come dire che”</dd>
+</dl></figure>
+
+<div class="bench" data-w="c00-domande" id="p-domande">
+<h3>Pensa a un numero</h3>
+<p>Scegli un numero in silenzio e rispondi alle domande. Il pannello lo trova senza mai sbagliare.</p>
+<ol class="try">
+<li>Con 16 numeri servono 4 domande. Raddoppia a 32: ne serve soltanto una in più.</li>
+<li>Guarda la fila delle tue risposte: è il numero che avevi pensato, scritto in base 2.</li>
+</ol></div>
+
+<div class="table"><table>
+<thead><tr><th>$M$</th><th>1024</th><th>8</th><th>4</th><th>2</th><th>1</th><th>$\frac12$</th><th>$\frac14$</th></tr></thead>
+<tbody><tr><td>$\log_2M$</td><td>10</td><td>3</td><td>2</td><td>1</td><td>0</td><td>$-1$</td><td>$-2$</td></tr></tbody></table></div>
+<p>Le regole vengono da quelle sulle potenze. Siccome $2^m\cdot2^n=2^{m+n}$, il logaritmo trasforma i prodotti in somme: $\log_2(ab)=\log_2a+\log_2b$. E siccome $\frac{1}{2^n}=2^{-n}$, vale $\log_2\frac1M=-\log_2M$. Se la calcolatrice ha solo il logaritmo naturale, $\log_2M=\frac{\ln M}{\ln2}$.</p>
+<p>Un esito di probabilità $p$ è come una possibilità su $\frac1p$, quindi scoprire che è uscito vale $\log_2\frac1p=-\log_2p$ bit. Una carta su otto: 3 bit. Un evento certo: 0 bit, non hai imparato niente. La media di questa quantità è l’<span class="gl" data-g="entropia-shannon">entropia</span>, la protagonista del <a href="11-shannon.html">capitolo 11</a>.</p>
+<div class="quiz"><p class="q">Quante domande sì/no bastano di sicuro per individuare una carta in un mazzo da 52?</p>
+<ul>
+<li>5<span class="why">Con 5 domande si distinguono al massimo $2^5=32$ carte. Non bastano.</span></li>
+<li data-ok>6<span class="why">$2^6=64\ge52$. In effetti $\log_252\approx5{,}70$: per una carta sola si arrotonda all’intero sopra.</span></li>
+<li>26<span class="why">È metà mazzo. Ma ogni domanda dimezza, e a forza di dimezzare si arriva in fondo molto prima.</span></li>
+</ul></div>
+</section>
+
+<section id="simboli">
+<h2>Leggere le formule ad alta voce</h2>
+<p>Una formula che non sai pronunciare resta un disegno. Questa è la lista delle lettere greche e dei simboli che compaiono nel corso. L’esame è in inglese, quindi accanto c’è anche la pronuncia inglese, scritta come la leggeresti in italiano. È approssimata: tra Stati Uniti e Regno Unito cambia.</p>
+<div class="table"><table>
+<thead><tr><th>Lettera</th><th>Nome</th><th>In inglese</th><th>Nel corso di solito è</th></tr></thead>
+<tbody>
+<tr><td>$\alpha$</td><td>alfa</td><td>àlfa</td><td>ampiezza di $|0\rangle$</td></tr>
+<tr><td>$\beta$</td><td>beta</td><td>bèita, bìta</td><td>ampiezza di $|1\rangle$</td></tr>
+<tr><td>$\gamma$</td><td>gamma</td><td>gàma</td><td>una fase globale</td></tr>
+<tr><td>$\delta,\ \Delta$</td><td>delta</td><td>dèlta</td><td>$\delta_{jk}$ vale 1 se $j=k$ e 0 altrimenti; $\Delta$ è una differenza o un’incertezza</td></tr>
+<tr><td>$\varepsilon$</td><td>epsilon</td><td>èpsilon</td><td>una quantità piccola, un errore</td></tr>
+<tr><td>$\eta$</td><td>eta</td><td>èita, ìta</td><td>efficienza di un rivelatore</td></tr>
+<tr><td>$\theta$</td><td>teta</td><td>thèita, thìta</td><td>un angolo, per esempio quello dal polo nord sulla sfera di Bloch</td></tr>
+<tr><td>$\lambda$</td><td>lambda</td><td>làmda</td><td>un autovalore; in ottica, la lunghezza d’onda</td></tr>
+<tr><td>$\mu$</td><td>mi, o mu</td><td>miù</td><td>numero medio di fotoni per impulso</td></tr>
+<tr><td>$\nu$</td><td>ni, o nu</td><td>niù</td><td>frequenza della luce</td></tr>
+<tr><td>$\pi,\ \Pi$</td><td>pi greco</td><td>pài</td><td>$\pi$ è mezzo giro; $\hat\Pi$ è un proiettore, cioè un’ombra</td></tr>
+<tr><td>$\rho$</td><td>ro</td><td>ròu</td><td>matrice densità</td></tr>
+<tr><td>$\sigma$</td><td>sigma</td><td>sìgma</td><td>deviazione standard; con il cappuccio, una matrice di Pauli</td></tr>
+<tr><td>$\tau$</td><td>tau</td><td>tàu, tò</td><td>una durata o un ritardo</td></tr>
+<tr><td>$\varphi,\ \phi,\ \Phi$</td><td>fi</td><td>fài</td><td>una fase o il nome di uno stato; $\varphi$ e $\phi$ sono due grafie della stessa lettera; $|\Phi^\pm\rangle$ sono stati di Bell</td></tr>
+<tr><td>$\chi$</td><td>chi</td><td>kài</td><td>quantità di Holevo</td></tr>
+<tr><td>$\psi,\ \Psi$</td><td>psi</td><td>sài</td><td>lo stato di un sistema; $|\Psi^\pm\rangle$ sono stati di Bell</td></tr>
+<tr><td>$\omega$</td><td>omega</td><td>omèiga, òmiga</td><td>velocità di rotazione di una fase, in radianti al secondo</td></tr>
+</tbody></table></div>
+<div class="table"><table>
+<thead><tr><th>Simbolo</th><th>Si legge</th><th>Vuol dire</th></tr></thead>
+<tbody>
+<tr><td>$|\psi\rangle,\ \langle\psi|$</td><td>ket psi, bra psi</td><td>uno stato scritto in colonna, e lo stesso in riga e coniugato (capitolo 2)</td></tr>
+<tr><td>$\langle\varphi|\psi\rangle$</td><td>braket fi psi</td><td>prodotto scalare: un numero</td></tr>
+<tr><td>$|\psi\rangle\langle\varphi|$</td><td>ket psi bra fi</td><td>una matrice. Punte in fuori: macchina. Punte in dentro: numero</td></tr>
+<tr><td>$z^*$</td><td>zeta stella (<i>z star</i>)</td><td>complesso coniugato</td></tr>
+<tr><td>$\hat A$</td><td>A cappuccio (<i>A hat</i>)</td><td>un operatore, cioè una matrice che agisce sugli stati. Sopra una direzione dello spazio, come $\hat n$, indica un versore</td></tr>
+<tr><td>$\hat A^\dagger$</td><td>A dagger</td><td>matrice trasposta (righe e colonne scambiate) e coniugata</td></tr>
+<tr><td>$\id$</td><td>identità</td><td>la macchina che non fa niente</td></tr>
+<tr><td>$\Tr,\ \det$</td><td>traccia, determinante</td><td>somma e prodotto degli autovalori</td></tr>
+<tr><td>$\avg{\hat A}$</td><td>valor medio di A</td><td>media dei risultati su moltissime ripetizioni</td></tr>
+<tr><td>$\otimes$</td><td>tensore (<i>tensor</i>)</td><td>mette insieme due sistemi (capitolo 6)</td></tr>
+<tr><td>$\oplus$</td><td>più modulo due, o xor</td><td>somma tra bit, con $1\oplus1=0$</td></tr>
+<tr><td>$[\hat A,\hat B],\ \{\hat A,\hat B\}$</td><td>commutatore, anticommutatore</td><td>$\hat A\hat B-\hat B\hat A$ e $\hat A\hat B+\hat B\hat A$</td></tr>
+<tr><td>$\hbar$</td><td>acca tagliato (<i>h-bar</i>)</td><td>costante di Planck $h$ divisa per $2\pi$</td></tr>
+<tr><td>$P(a|x)$</td><td>probabilità di a dato x</td><td>la sbarra singola vuol dire “sapendo che”</td></tr>
+<tr><td>$\equiv,\ \approx,\ \propto$</td><td>uguale per definizione, circa uguale, proporzionale a</td><td>$\propto$: se uno raddoppia, raddoppia anche l’altro</td></tr>
+<tr><td>$\Rightarrow,\ \in,\ \forall$</td><td>quindi, appartiene a, per ogni</td><td>abbreviazioni per collegare le formule</td></tr>
+</tbody></table></div>
+
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nei quaderni la lettera fi indica, a seconda del punto, uno stato, una fase globale o un angolo sulla sfera di Bloch. Qui la fase globale si chiama $\gamma$. Dentro un ket, come in $|\varphi\rangle$, fi è solo il nome di uno stato. Da sola, o in un esponente, è un angolo.</p></div>
+
+<div class="bench" data-w="c00-lettura" id="p-lettura">
+<h3>Allenati a leggere</h3>
+<p>Leggi la formula a voce alta, poi controlla. Molte sono formule dei prossimi capitoli: per ora conta solo saperle pronunciare e intuire di che cosa parlano.</p>
+</div>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li>Un <strong>numero complesso</strong> è una freccia. Sommare: una in coda all’altra. Moltiplicare: le lunghezze si moltiplicano, gli angoli si sommano. $e^{i\varphi}$ è un giro di $\varphi$, e $|z|^2=z^*z$ è la lunghezza al quadrato.</li>
+<li>Il <strong>prodotto scalare</strong> è un’ombra: massimo se due frecce sono allineate, zero se sono perpendicolari.</li>
+<li>Una <strong>matrice</strong> trasforma il piano, e le sue colonne dicono dove finiscono le frecce di base. In genere $AB\neq BA$.</li>
+<li>Un <strong>autovettore</strong> è una direzione che la matrice non gira, l’autovalore è l’allungamento. Traccia e determinante sono somma e prodotto degli autovalori.</li>
+<li>Una media su $N$ misure sbaglia di circa $\sigma/\sqrt N$.</li>
+<li>Le <strong>onde</strong> si sommano come frecce, e l’intensità è il quadrato della somma: può venire più o meno della somma dei quadrati.</li>
+<li>$\log_2M$ è il numero di domande sì/no per scegliere tra $M$ possibilità.</li>
+</ul>
+<div class="quiz"><p class="q">Hai misurato una media con 1000 fotoni e l’errore è troppo grande: lo vuoi dieci volte più piccolo. Quanti fotoni ti servono?</p>
+<ul>
+<li>10 000<span class="why">Dieci volte tanti riducono l’errore di $\sqrt{10}\approx3{,}2$ volte.</span></li>
+<li data-ok>100 000<span class="why">L’errore va come $1/\sqrt N$: per dividerlo per 10 bisogna moltiplicare $N$ per $10^2=100$.</span></li>
+<li>1000, basta misurare meglio<span class="why">Qui l’errore viene dal caso, non dallo strumento. Lo riducono solo altre ripetizioni.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Due strade portano allo stesso rivelatore, con ampiezze $\frac12$ e $-\frac12$. Con quale probabilità scatta?</p>
+<ul>
+<li>$\frac12$<span class="why">È $\frac14+\frac14$: hai fatto prima i quadrati e poi la somma. Vale solo se le due strade non interferiscono.</span></li>
+<li data-ok>$0$<span class="why">Prima si sommano le frecce, $\frac12-\frac12=0$, poi si fa il quadrato. È quello che succede in un interferometro.</span></li>
+<li>$1$<span class="why">Sarebbe il risultato con ampiezze $\frac12$ e $\frac12$: la somma è 1 e il quadrato è 1.</span></li>
+</ul></div>
+<p class="sources">Questo capitolo raccoglie i prerequisiti e non corrisponde a una lezione. Fonti: quaderno di Matteo, foto 8–12; appunti di Mattia, pagine 2–3; homework 0.1, esercizio 2. Per approfondire: Nielsen e Chuang, <i>Quantum Computation and Quantum Information</i>, §2.1 (algebra lineare) e appendice 1 (probabilità); Feynman, <i>Lectures on Physics</i>, vol. I, cap. 6 (probabilità), 22 (numeri complessi e formula di Eulero) e 29 (interferenza); la serie di video <i>Essence of linear algebra</i> di 3Blue1Brown, per vedere le matrici in movimento.</p>
+</section>
+</main>
+</body>
+</html>

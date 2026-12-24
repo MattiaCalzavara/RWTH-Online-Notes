@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stati misti e matrice densità | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/data/gloss-04.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/w/04.js"></script>
+</head>
+<body data-ch="04">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 4, lezione 4</p>
+  <h1>Stati misti e matrice densità</h1>
+  <p class="lead">Finora la sorgente era affidabile: sapevamo sempre quale stato avesse prodotto. Adesso sceglie a caso e non ci dice che cosa ha scelto. Per descriverla un ket non basta più, serve una tabella di numeri.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>distinguere una sovrapposizione da una miscela, e indicare la misura che le separa;</li>
+    <li>costruire la matrice densità di una sorgente e ricavarne probabilità e valori medi;</li>
+    <li>riconoscere se una matrice può essere uno stato, e se lo stato è puro o misto;</li>
+    <li>mettere ogni qubit, puro o misto, al suo posto in una palla;</li>
+    <li>spiegare perché due sorgenti costruite in modo diverso possono essere impossibili da distinguere.</li>
+  </ul>
+</section>
+
+<section id="scatole">
+<h2>Due scatole che rispondono metà e metà</h2>
+<p>Sul tavolo ci sono due scatole nere. Ogni volta che premi il pulsante, da ciascuna esce un qubit. La prima è costruita con cura e produce sempre lo stesso stato, $|+\rangle=\frac1{\sqrt2}(|0\rangle+|1\rangle).$ La seconda contiene una moneta: la lancia, se esce testa emette $|0\rangle,$ se esce croce emette $|1\rangle,$ e non ti dice com’è andata.</p>
+<p>Chiedi a ogni qubit “0 o 1?”. Per la prima scatola la regola di Born dà $|\langle0|+\rangle|^2=\frac12{:}$ metà e metà. Per la seconda esce 0 quando la moneta ha fatto testa: ancora metà e metà. I conteggi sono gli stessi. Sono la stessa scatola?</p>
+
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 356" role="img" aria-label="Due diagrammi ad albero. Nella sovrapposizione lo stato emesso è certo e la misura è casuale, nella miscela lo stato emesso è casuale e la misura è certa. Con la domanda 0 o 1 le statistiche coincidono, con la domanda più o meno no">
+<g class="sk">
+<ellipse class="b" cx="230" cy="74" rx="132" ry="34"/><ellipse class="b" cx="730" cy="74" rx="132" ry="34"/>
+<path class="i arr" d="M230 110V152"/><path class="i arr" d="M214 194L166 238"/><path class="i arr" d="M246 194L294 238"/>
+<path class="i arr" d="M692 110L656 152"/><path class="i arr" d="M768 110L804 152"/><path class="i arr" d="M646 194V238"/><path class="i arr" d="M814 194V238"/>
+<path class="i2 dash" d="M60 290H900"/>
+</g>
+<text class="h c" x="230" y="26">Sovrapposizione</text><text class="h c" x="730" y="26">Miscela statistica</text>
+<text class="m c" x="230" y="81">|<tspan class="mi">ψ</tspan>⟩ = <tspan class="mi">c</tspan>₀|0⟩ + <tspan class="mi">c</tspan>₁|1⟩</text>
+<text class="m c" x="650" y="76">|0⟩</text><text class="m c" x="692" y="94">|1⟩</text><text class="m c" x="728" y="66">|0⟩</text><text class="m c" x="770" y="90">|0⟩</text><text class="m c" x="812" y="72">|1⟩</text>
+<text class="m c" x="230" y="180">|<tspan class="mi">ψ</tspan>⟩</text><text class="m c" x="646" y="180">|0⟩</text><text class="m c" x="814" y="180">|1⟩</text>
+<text class="m e" x="180" y="214">|<tspan class="mi">c</tspan>₀|²</text><text class="m" x="282" y="214">|<tspan class="mi">c</tspan>₁|²</text><text class="m e" x="660" y="130">|<tspan class="mi">c</tspan>₀|²</text><text class="m" x="800" y="130">|<tspan class="mi">c</tspan>₁|²</text>
+<text class="m c" x="158" y="266">0</text><text class="m c" x="302" y="266">1</text><text class="m c" x="646" y="266">0</text><text class="m c" x="814" y="266">1</text>
+<text class="fg" x="264" y="180">sempre lo stesso</text><text class="fg c" x="230" y="266">a caso</text><text class="fg c" x="730" y="180">a caso</text><text class="fg c" x="730" y="266">già deciso</text>
+<text class="t c" x="480" y="80">la sorgente</text><text class="t c" x="480" y="180">lo stato emesso</text><text class="t c" x="480" y="266">misura “0 o 1?”</text>
+<text class="t c" x="480" y="322">misura “+ o −?”</text><text class="fr c" x="230" y="322">sempre + (se c₀ = c₁)</text><text class="fr c" x="730" y="322">metà + e metà −</text>
+</svg><figcaption>Il caso entra in due punti diversi. A sinistra la sorgente fa sempre la stessa cosa e il caso arriva con la misura. A destra il caso è nella sorgente, e la misura legge quello che c’è già. Con la domanda “0 o 1?” i conteggi sono uguali: $|c_0|^2$ e $|c_1|^2.$ (Rielaborato dallo schema <i>Superposition vs statistical mixture</i> del corso; l’ultima riga è aggiunta.)</figcaption></figure>
+
+<div class="bench" data-w="c04-scatole" id="p-scatole">
+<h3>Quale scatola ha la moneta dentro?</h3>
+<p>Le due scatole sono state mescolate. Tu scegli la domanda girando la freccia azzurra: verso $|0\rangle$ chiede “sei in $|0\rangle$?”, verso $|+\rangle$ chiede “sei in $|+\rangle$?”, e così via. Ogni direzione che provi lascia un punto sul grafico.</p>
+<ol class="try">
+<li>Lascia la freccia su $|0\rangle$ e chiedi mille copie. Prova a decidere: non hai niente su cui basarti.</li>
+<li>Gira la freccia su $|+\rangle$ e chiedi 10 copie. Una scatola risponde sempre “sì”, l’altra prima o poi dice “no”.</li>
+<li>Raccogli mille copie a 0°, 45°, 90°, 180° e 270°, poi scegli. I punti di $|+\rangle$ disegnano un’onda (85,4% a 45°, 0% a 270°), quelli della moneta una retta piatta a 50%.</li>
+</ol></div>
+
+<p>La domanda che le separa è “+ o −?”. La prima scatola risponde sempre $+,$ perché $|\langle+|+\rangle|^2=1.$ Per la seconda facciamo la media sui due casi della moneta:</p>
+$$P_+=\underbrace{\tfrac12}_{\text{testa}}|\langle+|0\rangle|^2+\underbrace{\tfrac12}_{\text{croce}}|\langle+|1\rangle|^2=\tfrac12\cdot\tfrac12+\tfrac12\cdot\tfrac12=\tfrac12 .$$
+<p>Basta un solo “−” per sapere che stai guardando la moneta. E se dopo dieci copie sono usciti solo “+”, la moneta ci sarebbe riuscita con probabilità $(\frac12)^{10}\approx0{,}001{:}$ una su mille.</p>
+
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Nel quaderno di Matteo c’è un’analogia: la sovrapposizione è una moneta che gira sul tavolo, la miscela è una moneta ferma coperta da un telo. È utile per ricordare dove sta il caso: nella seconda il risultato c’è già e noi non lo vediamo. Poi si rompe, in due punti. Dello stato $|+\rangle$ sappiamo tutto, non c’è niente di nascosto: è l’esito di <em>una certa</em> domanda a non essere deciso. E nessuna moneta che gira ha una seconda domanda alla quale risponde sempre allo stesso modo, mentre $|+\rangle$ ce l’ha.</p></div>
+
+<h3>Lo stesso esperimento con una lampadina</h3>
+<p>Per la polarizzazione $|+\rangle$ è luce polarizzata a 45°. La scatola con la moneta, che manda fotoni orizzontali o verticali a caso, si comporta come la luce naturale di una lampadina. Un polarizzatore è una domanda sì o no: “sei polarizzato lungo il mio asse?”. Se il suo asse forma un angolo $\alpha$ con l’orizzontale, la luce a 45° passa con probabilità $\cos^2(\alpha-45°),$ quella naturale sempre con probabilità $\frac12.$</p>
+<figure class="fig"><svg viewBox="0 0 680 270" role="img" aria-label="Luce polarizzata a 45 gradi e luce naturale attraverso un polarizzatore a 0, 45 e 135 gradi: la prima passa al 50, 100 e 0 per cento, la seconda sempre al 50 per cento">
+<circle cx="290" cy="152" r="21" class="fm" opacity=".5"/><circle cx="430" cy="152" r="21" class="fm"/><circle cx="290" cy="222" r="21" class="fm" opacity=".5"/><circle cx="430" cy="222" r="21" class="fm" opacity=".5"/><circle cx="570" cy="222" r="21" class="fm" opacity=".5"/>
+<g class="sk"><circle class="i" cx="290" cy="50" r="28"/><circle class="i" cx="430" cy="50" r="28"/><circle class="i" cx="570" cy="50" r="28"/>
+<path class="b" d="M268 50H312"/><path class="b" d="M414 66L446 34"/><path class="b" d="M554 34L586 66"/>
+<path class="r arr" d="M52 152L69 135"/><path class="r arr" d="M52 152L35 169"/>
+<path class="r arr" d="M52 222H76"/><path class="r arr" d="M52 222H28"/><path class="r arr" d="M52 222V198"/><path class="r arr" d="M52 222V246"/><path class="r arr" d="M52 222L69 205"/><path class="r arr" d="M52 222L35 239"/><path class="r arr" d="M52 222L35 205"/><path class="r arr" d="M52 222L69 239"/>
+<circle class="i2" cx="290" cy="152" r="21"/><circle class="i2" cx="430" cy="152" r="21"/><circle class="i2" cx="570" cy="152" r="21"/><circle class="i2" cx="290" cy="222" r="21"/><circle class="i2" cx="430" cy="222" r="21"/><circle class="i2" cx="570" cy="222" r="21"/>
+<path class="i2" d="M20 112H650"/></g>
+<text class="t" x="92" y="47">asse del</text><text class="t" x="92" y="66">polarizzatore</text><text x="92" y="157">a 45°</text><text x="92" y="227">naturale</text>
+<text x="326" y="55">0°</text><text x="466" y="55">45°</text><text x="606" y="55">135°</text>
+<text x="320" y="157">50%</text><text x="460" y="157">100%</text><text x="600" y="157">0%</text><text x="320" y="227">50%</text><text x="460" y="227">50%</text><text x="600" y="227">50%</text>
+</svg><figcaption>Quanta luce passa. Con l’asse a 0° le due sorgenti sembrano uguali; ruotando il polarizzatore, una si accende e si spegne e l’altra resta a metà. Sulla sfera di Bloch gli angoli raddoppiano: 45° di polarizzazione sono 90°.</figcaption></figure>
+
+<h3>Un ket non basta</h3>
+<p>Quale ket scriveresti per la scatola con la moneta? $|+\rangle$ è sbagliato, lo abbiamo appena visto. Anche $|-\rangle,$ $|{+i}\rangle$ e tutti gli altri lo sono.</p>
+<details class="proof"><summary>Dimostrazione: nessun ket descrive la scatola con la moneta</summary>
+<p><strong>L’idea.</strong> Ogni ket ha almeno una domanda alla quale risponde “sì” con certezza: “sei tu?”. La scatola con la moneta non ha nessuna domanda di questo tipo.</p>
+<ol class="steps">
+<li>$$P=|\langle\psi|\psi\rangle|^2=1$$ supponiamo che la scatola sia descritta da un ket $|\psi\rangle=\alpha|0\rangle+\beta|1\rangle.$ Alla domanda “sei in $|\psi\rangle$?” risponderebbe sempre sì</li>
+<li>$$P=\tfrac12|\langle\psi|0\rangle|^2+\tfrac12|\langle\psi|1\rangle|^2$$ ma sappiamo che cosa fa davvero la scatola: metà delle volte emette $|0\rangle,$ metà $|1\rangle$</li>
+<li>$$=\tfrac12\bigl(|\alpha|^2+|\beta|^2\bigr)=\tfrac12$$ perché $\langle\psi|0\rangle=\alpha^*,$ $\langle\psi|1\rangle=\beta^*,$ e lo stato è normalizzato</li>
+</ol>
+<p>$1\neq\frac12{:}$ l’ipotesi era sbagliata. In più abbiamo scoperto che questa scatola risponde “sì” metà delle volte a <em>qualunque</em> domanda. Per esempio con $|\psi\rangle=0{,}6|0\rangle+0{,}8|1\rangle{:}$ $\frac12\cdot0{,}36+\frac12\cdot0{,}64=0{,}5.$</p>
+</details>
+</section>
+
+<section id="ensemble">
+<h2>L’ensemble: la ricetta di una sorgente distratta</h2>
+<p>Scriviamo allora che cosa sappiamo della sorgente: quali stati può emettere e con quale frequenza li sceglie. Questo elenco si chiama <strong><span class="gl" data-g="ensemble">ensemble</span></strong>, in italiano insieme statistico.</p>
+<figure class="fx" data-name="Ensemble">
+<div class="fx-tex">\sy{E}{\mathcal E}=\bigl\{\,\sy{p}{p_n},\ \sy{psi}{|\psi_n\rangle}\,\bigr\},\quad \sy{n}{n=1,\dots,N},\qquad \sy{sum}{\sum_{n=1}^{N}p_n=1}</div>
+<figcaption>“Con probabilità $p_n$ la sorgente prepara lo stato $\psi_n.$”</figcaption>
+<dl>
+<dt data-k="E">$\mathcal E$</dt><dd>l’ensemble: l’elenco completo di stati e probabilità, cioè la ricetta della sorgente</dd>
+<dt data-k="p">$p_n$</dt><dd>probabilità che la sorgente scelga lo stato numero $n.$ È probabilità ordinaria, come quella di un dado: un numero tra 0 e 1</dd>
+<dt data-k="psi">$|\psi_n\rangle$</dt><dd>lo stato numero $n,$ un ket di lunghezza 1</dd>
+<dt data-k="n">$n=1,\dots,N$</dt><dd>$n$ è il numero d’ordine nell’elenco, $N$ è quanti stati ci sono. $N$ può essere qualunque, anche più grande della dimensione $d$ dello spazio</dd>
+<dt data-k="sum">$\sum_n p_n=1$</dt><dd>la sorgente sceglie sempre uno degli stati dell’elenco, quindi le probabilità sommano a 1</dd>
+</dl></figure>
+
+<figure class="fig"><svg viewBox="0 0 680 244" role="img" aria-label="Una sorgente estrae un numero da una ruota, prepara lo stato corrispondente, getta il foglietto con il numero ed emette qubit senza etichetta">
+<g class="sk"><path class="i" d="M24 40H330V172H24z"/><circle class="i" cx="92" cy="106" r="40"/><path class="i" d="M92 66V146M92 106L54 94"/><path class="r" d="M92 63l-7 -13h14z"/><path class="b arr" d="M140 106H184"/><path class="b" d="M190 80H312V132H190z"/><path class="b arr" d="M316 106H376"/><circle class="i" cx="412" cy="106" r="24"/><circle class="i" cx="494" cy="106" r="24"/><circle class="i" cx="576" cy="106" r="24"/><path class="i2 arr" d="M610 106H658"/><path class="r arr dash" d="M250 134V194"/><path class="i" d="M228 200H272L266 234H234z"/></g>
+<text class="t" x="24" y="28">dentro la sorgente</text><text class="m c" x="116" y="112"><tspan class="mi">p</tspan>₁</text><text class="m c" x="73" y="127"><tspan class="mi">p</tspan>₂</text><text class="m c" x="76" y="92"><tspan class="mi">p</tspan>₃</text>
+<text class="m c" x="251" y="113">prepara |<tspan class="mi">ψ</tspan>ₙ⟩</text><text class="m c" x="412" y="113">?</text><text class="m c" x="494" y="113">?</text><text class="m c" x="576" y="113">?</text>
+<text class="t c" x="494" y="162">a noi arrivano qubit senza etichetta</text><text class="fr" x="288" y="222">il foglietto con scritto <tspan class="mi">n</tspan></text></svg>
+<figcaption>La ruota sceglie $n,$ la macchina prepara $|\psi_n\rangle,$ il foglietto con scritto $n$ finisce nel cestino. Ogni qubit è uscito con uno stato preciso, ma l’informazione su quale non viaggia con lui.</figcaption></figure>
+
+<p>Due precisazioni. Gli stati dell’elenco <strong>non devono essere ortogonali</strong>: una sorgente può benissimo scegliere tra $|0\rangle$ e $|+\rangle.$ Proprio per questo $N$ non ha limiti. (Negli appunti di Mattia accanto alla definizione c’è “$N>d$”: va letto come “può anche superare $d$”.)</p>
+<p>E poi i livelli di caso sono due. Le $p_n$ sono ignoranza classica: qualcuno, leggendo il foglietto, saprebbe. Le probabilità di Born restano anche quando lo stato è noto. Quello che osservi in laboratorio è l’effetto combinato, e il prossimo passo è combinarli in un solo oggetto.</p>
+</section>
+
+<section id="nascita">
+<h2>Dal valor medio alla matrice densità</h2>
+<p>Nel <a href="03-osservabili.html">capitolo 3</a> ogni misura è diventata un’<span class="gl" data-g="osservabile">osservabile</span> $\op A,$ una matrice hermitiana che contiene la base di misura e i numeri scritti sullo strumento. Se lo stato è $|\psi\rangle,$ la media dei numeri letti su tante copie è il <span class="gl" data-g="valor-medio">valor medio</span> $\langle\psi|\op A|\psi\rangle.$</p>
+<p>Con una sorgente distratta facciamo la media due volte. Quando esce $|\psi_n\rangle$ i risultati hanno media $\langle\psi_n|\op A|\psi_n\rangle,$ e questo succede con probabilità $p_n{:}$</p>
+$$\langle\op A\rangle_{\mathcal E}=\sum_{n=1}^{N}p_n\,\langle\psi_n|\op A|\psi_n\rangle .$$
+<div class="example"><span class="lab">Esempio: la strada lunga</span>
+<p>Una sorgente emette $|0\rangle$ o $|+\rangle,$ metà e metà. Misuriamo $\op\sigma_x,$ che dà $+1$ per $|+\rangle$ e $-1$ per $|-\rangle.$ Su $|0\rangle$ la media è 0, su $|+\rangle$ è 1. In totale $\frac12\cdot0+\frac12\cdot1=\frac12.$</p></div>
+<p>Funziona, ma per ogni nuova osservabile bisogna rifare tutti gli $N$ conti. Si può spremere dalla sorgente, una volta per tutte, soltanto quello che serve? Sì: riordinando la somma, tutto ciò che riguarda la sorgente si raccoglie in un unico pezzo. È l’<strong>operatore densità</strong> (<i>density operator</i>), o <strong><span class="gl" data-g="matrice-densita">matrice densità</span></strong> quando lo scriviamo come tabella.</p>
+
+<figure class="fx" data-name="Matrice densità">
+<div class="fx-tex">\sy{rho}{\hat\rho}=\sy{sum}{\sum_{n=1}^{N}}\,\sy{p}{p_n}\,\sy{kb}{\ketbra{\psi_n}{\psi_n}}</div>
+<figcaption>“Una tabella per ogni stato possibile, pesata con la sua probabilità, tutte sommate.”</figcaption>
+<dl>
+<dt data-k="rho">$\hat\rho$</dt><dd>“rho”: la matrice densità. Per un qubit è una tabella $2\times2$ di numeri complessi</dd>
+<dt data-k="sum">$\sum_{n=1}^N$</dt><dd>si somma su tutti gli stati che la sorgente può emettere</dd>
+<dt data-k="p">$p_n$</dt><dd>quanto spesso la sorgente emette lo stato $n$</dd>
+<dt data-k="kb">$\ketbra{\psi_n}{\psi_n}$</dt><dd>il ket-bra dello stato $n{:}$ colonna per riga, quindi una matrice. È il proiettore che chiede “sei in $\psi_n$?”</dd>
+</dl></figure>
+
+<p>Ripasso rapido del ket-bra: è una colonna moltiplicata per una riga. Per $|+\rangle$ la colonna è $\frac1{\sqrt2}\binom11$ e la riga $\frac1{\sqrt2}(1\ \ 1),$ quindi $\ketbra++=\frac12\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix}.$ La sorgente dell’esempio ha allora la matrice densità del disegno.</p>
+<figure class="fig"><svg viewBox="0 0 680 186" role="img" aria-label="Metà della tabella di zero più metà della tabella di più dà la tabella con tre quarti, un quarto, un quarto, un quarto">
+<g class="fb"><rect x="86" y="24" width="50" height="50" opacity=".62"/><rect x="306" y="24" width="50" height="50" opacity=".31"/><rect x="356" y="24" width="50" height="50" opacity=".31"/><rect x="306" y="74" width="50" height="50" opacity=".31"/><rect x="356" y="74" width="50" height="50" opacity=".31"/><rect x="526" y="24" width="50" height="50" opacity=".47"/><rect x="576" y="24" width="50" height="50" opacity=".16"/><rect x="526" y="74" width="50" height="50" opacity=".16"/><rect x="576" y="74" width="50" height="50" opacity=".16"/></g>
+<g class="sk"><path class="i" d="M86 24H186V124H86zM136 24V124M86 74H186"/><path class="i" d="M306 24H406V124H306zM356 24V124M306 74H406"/><path class="i" d="M526 24H626V124H526zM576 24V124M526 74H626"/></g>
+<text class="m e" x="74" y="81">½ ×</text><text class="m c" x="246" y="81">+   ½ ×</text><text class="m c" x="466" y="81">=</text>
+<text class="m c" x="111" y="56">1</text><text class="m c" x="161" y="56">0</text><text class="m c" x="111" y="106">0</text><text class="m c" x="161" y="106">0</text>
+<text class="m c" x="331" y="56">½</text><text class="m c" x="381" y="56">½</text><text class="m c" x="331" y="106">½</text><text class="m c" x="381" y="106">½</text>
+<text class="m c" x="551" y="56">¾</text><text class="m c" x="601" y="56">¼</text><text class="m c" x="551" y="106">¼</text><text class="m c" x="601" y="106">¼</text>
+<text class="m c" x="136" y="156">|0⟩⟨0|</text><text class="m c" x="356" y="156">|+⟩⟨+|</text><text class="t c" x="576" y="154">matrice densità</text></svg>
+<figcaption>La matrice densità è una media di tabelle, casella per casella. In alto a sinistra: $\frac12\cdot1+\frac12\cdot\frac12=\frac34.$</figcaption></figure>
+<p>E il valor medio diventa una formula sola, valida per qualunque osservabile. La <span class="gl" data-g="traccia">traccia</span>, scritta $\Tr,$ è la somma dei numeri sulla diagonale.</p>
+
+<figure class="fx" data-name="Valor medio con la matrice densità">
+<div class="fx-tex">\sy{m}{\langle\op A\rangle_{\mathcal E}}=\sy{tr}{\Tr}\bigl[\sy{A}{\op A}\,\sy{rho}{\hat\rho}\bigr]</div>
+<figcaption>“Moltiplica la matrice dello strumento per quella della sorgente e somma la diagonale.”</figcaption>
+<dl>
+<dt data-k="m">$\langle\op A\rangle_{\mathcal E}$</dt><dd>la media dei numeri letti misurando tante copie uscite dalla sorgente $\mathcal E$</dd>
+<dt data-k="tr">$\Tr$</dt><dd>traccia: somma degli elementi sulla diagonale</dd>
+<dt data-k="A">$\op A$</dt><dd>l’osservabile: tutto ciò che riguarda lo strumento</dd>
+<dt data-k="rho">$\hat\rho$</dt><dd>la matrice densità: tutto ciò che riguarda la sorgente</dd>
+</dl></figure>
+
+<details class="proof"><summary>Dimostrazione: come nasce la matrice densità</summary>
+<p><strong>L’idea.</strong> Due mosse: si infila un 1 in mezzo alla formula, poi si scambiano di posto due numeri. L’1 è la <span class="gl" data-g="completezza">relazione di completezza</span> $\sum_{k}\ketbra kk=\id{:}$ i proiettori su una base ortonormale, sommati, sono la matrice identità $\id$ (capitolo 3).</p>
+<ol class="steps">
+<li>$$\langle\op A\rangle_{\mathcal E}=\sum_np_n\langle\psi_n|\op A|\psi_n\rangle$$ la media delle medie</li>
+<li>$$=\sum_np_n\langle\psi_n|\Bigl(\sum_{k=0}^{d-1}\ketbra kk\Bigr)\op A|\psi_n\rangle$$ si infila l’identità, che non cambia niente</li>
+<li>$$=\sum_k\sum_np_n\ \langle\psi_n|k\rangle\ \langle k|\op A|\psi_n\rangle$$ per linearità le somme escono</li>
+<li>$$=\sum_k\sum_np_n\ \langle k|\op A|\psi_n\rangle\ \langle\psi_n|k\rangle$$ $\langle\psi_n|k\rangle$ e $\langle k|\op A|\psi_n\rangle$ sono due numeri, e i numeri si possono scambiare</li>
+<li>$$=\sum_k\langle k|\,\op A\,\Bigl[\sum_np_n\ketbra{\psi_n}{\psi_n}\Bigr]|k\rangle$$ si raccoglie: tra parentesi quadre è rimasta solo la sorgente. La chiamiamo $\hat\rho$</li>
+<li>$$=\sum_{k=0}^{d-1}\langle k|\op A\hat\rho|k\rangle=\Tr[\op A\hat\rho]$$ $\langle k|\cdot|k\rangle$ pesca il $k$-esimo elemento sulla diagonale: la somma è la traccia</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per la sorgente $\{\frac12{:}\,|0\rangle,\ \frac12{:}\,|+\rangle\}$ e $\op A=\op\sigma_x{:}$</p>
+$$\op\sigma_x\hat\rho=\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}\begin{pmatrix}\frac34&amp;\frac14\\[4pt]\frac14&amp;\frac14\end{pmatrix}=\begin{pmatrix}\frac14&amp;\frac14\\[4pt]\frac34&amp;\frac14\end{pmatrix},\qquad\Tr=\tfrac14+\tfrac14=\tfrac12 .$$
+<p>Lo stesso risultato della strada lunga.</p>
+</details>
+
+<div class="bench" data-w="c04-media" id="p-media">
+<h3>Due strade per lo stesso numero</h3>
+<p>Costruisci una sorgente con due stati e guarda nascere la sua matrice densità. In ogni casella il disco ha per area il modulo del numero, la lancetta e il colore sono la fase. Sotto, il valor medio calcolato nei due modi.</p>
+<ol class="try">
+<li>Parti così com’è ($|0\rangle$ e $|+\rangle$ al 50%): entrambe le strade danno 0,50.</li>
+<li>Metti $|+\rangle$ e $|-\rangle$ al 50%. Fuori dalla diagonale i due dischi hanno fasi opposte e si cancellano: resta una tabella con ½ e ½, senza traccia di $|+\rangle.$</li>
+<li>Ora sostituiscili con $|0\rangle$ e $|1\rangle$ al 50%. La matrice è la stessa di prima, anche se gli ingredienti sono altri. Tienilo a mente.</li>
+</ol></div>
+
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>$\hat\rho$ è la scheda tecnica della sorgente. Non racconta come è fatta dentro: dice come risponderà a qualunque misura tu le faccia. Per prevedere non serve altro, e infatti nella formula finale $p_n$ e $|\psi_n\rangle$ non compaiono più da nessuna parte.</p></div>
+</section>
+
+<section id="traccia">
+<h2>La traccia e le sue tre regole</h2>
+<figure class="fx" data-name="Traccia">
+<div class="fx-tex">\sy{tr}{\Tr[\op A]}=\sy{sum}{\sum_{k=0}^{d-1}}\sy{el}{\langle k|\op A|k\rangle}</div>
+<figcaption>“Percorri la diagonale e somma quello che trovi.”</figcaption>
+<dl>
+<dt data-k="tr">$\Tr[\op A]$</dt><dd>la traccia di $\op A{:}$ un numero solo</dd>
+<dt data-k="sum">$\sum_{k=0}^{d-1}$</dt><dd>somma su tutti gli stati di una base ortonormale. $d$ è la dimensione, 2 per il qubit</dd>
+<dt data-k="el">$\langle k|\op A|k\rangle$</dt><dd>l’elemento in riga $k$ e colonna $k$ della matrice</dd>
+</dl></figure>
+<p>La useremo di continuo, con tre regole. È <strong>lineare</strong>: $\Tr[a\op A+b\op B]=a\Tr\op A+b\Tr\op B.$ <strong>Non dipende dalla base</strong> in cui scrivi la matrice; scegliendo la base degli autovettori, si vede che è la somma degli autovalori. Ed è <strong>ciclica</strong>: $\Tr[\op A\op B\op C]=\Tr[\op C\op A\op B].$ Dalla ciclicità segue la scorciatoia più comoda del capitolo: un ket-bra dentro la traccia si richiude in un numero,</p>
+<div class="key">$$\Tr\bigl[\op A\,\ketbra\psi\psi\bigr]=\langle\psi|\op A|\psi\rangle .$$</div>
+<div class="bench" data-w="c04-anello" id="p-anello">
+<h3>L’anello della traccia</h3>
+<p>Tre matrici infilate come perle su un anello. Si parte dall’alto, si legge in senso orario e si calcola la traccia del prodotto.</p>
+<ol class="try">
+<li>Ruota l’anello tre volte: cambia da dove cominci a leggere, la traccia no. Con le matrici di Pauli vale sempre $2i.$</li>
+<li>Scambia due perle: ora l’ordine lungo l’anello è diverso e la traccia diventa $-2i.$ Le rotazioni sono permesse, gli scambi no.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: la traccia è ciclica e non dipende dalla base</summary>
+<p><strong>L’idea.</strong> Scambiare due matrici non si può, scambiare due numeri sì. Infilando un’identità al posto giusto, il prodotto di matrici diventa un prodotto di numeri. (È l’esercizio 2 dell’homework 0.1.)</p>
+<ol class="steps">
+<li>$$\Tr[\op A\op B]=\sum_k\langle k|\op A\op B|k\rangle=\sum_{k,j}\langle k|\op A|j\rangle\,\langle j|\op B|k\rangle$$ definizione, poi si infila $\sum_j\ketbra jj=\id$</li>
+<li>$$=\sum_{k,j}\langle j|\op B|k\rangle\,\langle k|\op A|j\rangle$$ si scambiano due numeri</li>
+<li>$$=\sum_j\langle j|\op B\op A|j\rangle=\Tr[\op B\op A]$$ si toglie l’identità $\sum_k\ketbra kk$</li>
+<li>$$\Tr[(\op A\op B)\,\op C]=\Tr[\op C\,(\op A\op B)]$$ con tre o più matrici si applica il risultato trattando $\op A\op B$ come una matrice sola</li>
+<li>$$\sum_a\langle a|\op A|a\rangle=\sum_{a,k}\langle k|a\rangle\langle a|\op A|k\rangle=\sum_k\langle k|\op A|k\rangle$$ per un’altra base $\{|a\rangle\}{:}$ stesse mosse, e alla fine $\sum_a\ketbra aa=\id.$ Il risultato è lo stesso</li>
+<li>$$\Tr\bigl[\op A\ketbra\psi\psi\bigr]=\sum_k\langle k|\op A|\psi\rangle\langle\psi|k\rangle=\sum_k\langle\psi|k\rangle\langle k|\op A|\psi\rangle=\langle\psi|\op A|\psi\rangle$$ la scorciatoia: scambio di numeri e completezza</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\op\sigma_x\op\sigma_y=i\op\sigma_z,$ quindi $\op\sigma_x\op\sigma_y\op\sigma_z=i\,\id,$ con traccia $2i.$ Invece $\op\sigma_y\op\sigma_x=-i\op\sigma_z,$ e la traccia di $\op\sigma_y\op\sigma_x\op\sigma_z$ è $-2i.$</p>
+</details>
+</section>
+
+<section id="born">
+<h2>La regola di Born diventa una traccia</h2>
+<p>E le probabilità? Una probabilità è il valor medio di una domanda sì o no. Se assegni 1 al sì e 0 al no, la media dei risultati è la frazione di sì. L’osservabile corrispondente è il <span class="gl" data-g="proiettore">proiettore</span> $\op\Pi_k=\ketbra{\lambda_k}{\lambda_k},$ dove $|\lambda_k\rangle$ è lo stato che dà l’esito $k$ con certezza. Quindi non serve una regola nuova:</p>
+<figure class="fx" data-name="Regola di Born come traccia">
+<div class="fx-tex">\sy{P}{P_k}=\sy{tr}{\Tr}\bigl[\sy{Pi}{\op\Pi_k}\,\sy{rho}{\hat\rho}\bigr]=\sy{sand}{\langle\lambda_k|\hat\rho|\lambda_k\rangle}</div>
+<figcaption>“Sovrapponi la domanda allo stato: quanto combaciano è la probabilità del sì.”</figcaption>
+<dl>
+<dt data-k="P">$P_k$</dt><dd>probabilità di ottenere l’esito $k$</dd>
+<dt data-k="tr">$\Tr$</dt><dd>traccia, somma della diagonale</dd>
+<dt data-k="Pi">$\op\Pi_k$</dt><dd>la domanda “è uscito $k$?”: il proiettore $\ketbra{\lambda_k}{\lambda_k}$</dd>
+<dt data-k="rho">$\hat\rho$</dt><dd>lo stato, puro o misto che sia</dd>
+<dt data-k="sand">$\langle\lambda_k|\hat\rho|\lambda_k\rangle$</dt><dd>lo stesso numero scritto a panino: riga, matrice, colonna. È la forma più comoda per i conti a mano</dd>
+</dl></figure>
+<details class="proof"><summary>Dimostrazione: Born come traccia, partendo dall’ensemble</summary>
+<p><strong>L’idea.</strong> Si scrive la vecchia regola di Born per ogni stato della sorgente, si fa la media e si riconosce $\hat\rho$ in mezzo.</p>
+<ol class="steps">
+<li>$$P_k=\sum_np_n\,|\langle\lambda_k|\psi_n\rangle|^2$$ $|\langle\lambda_k|\psi_n\rangle|^2$ è la probabilità di $k$ quando la sorgente ha emesso $|\psi_n\rangle$</li>
+<li>$$=\sum_np_n\,\langle\lambda_k|\psi_n\rangle\langle\psi_n|\lambda_k\rangle$$ $|z|^2=z\,z^*,$ e il coniugato di $\langle\lambda_k|\psi_n\rangle$ è $\langle\psi_n|\lambda_k\rangle$</li>
+<li>$$=\langle\lambda_k|\Bigl(\sum_np_n\ketbra{\psi_n}{\psi_n}\Bigr)|\lambda_k\rangle=\langle\lambda_k|\hat\rho|\lambda_k\rangle$$ si raccoglie: in mezzo c’è $\hat\rho$</li>
+<li>$$=\Tr\bigl[\hat\rho\,\ketbra{\lambda_k}{\lambda_k}\bigr]=\Tr[\op\Pi_k\hat\rho]$$ la scorciatoia della traccia, poi la ciclicità</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\hat\rho=\begin{pmatrix}\frac34&amp;\frac14\\[4pt]\frac14&amp;\frac14\end{pmatrix}$ e la domanda $|+\rangle{:}$ $P_+=\frac12(1\ \ 1)\,\hat\rho\,\binom11=\frac12\bigl(\frac34+\frac14+\frac14+\frac14\bigr)=\frac34.$ Controllo con la ricetta: $\frac12\cdot\frac12+\frac12\cdot1=\frac34.$</p>
+</details>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>In entrambi i quaderni, in questa dimostrazione, la lettera $k$ fa due mestieri: indica l’esito fissato e anche l’indice su cui si somma nella traccia. Conviene usare un’altra lettera per la somma, $\sum_m\langle m|\op\Pi_k\hat\rho|m\rangle.$ Il risultato finale è giusto.</p></div>
+
+<p>Scritta per esteso, la traccia di un prodotto è una somma di prodotti casella per casella: $\Tr[\op\Pi\hat\rho]=\sum_{j,m}\Pi_{jm}\,\rho_{jm}^{*}$ (si usa che $\hat\rho$ è hermitiana, $\rho_{mj}=\rho_{jm}^*$). Sovrapponi le due tabelle, moltiplica, somma. Le caselle sulla diagonale danno la parte che ci si aspetterebbe da una moneta. Quelle fuori aggiungono o tolgono: sono l’interferenza.</p>
+<div class="bench" data-w="c04-born" id="p-born">
+<h3>La probabilità, casella per casella</h3>
+<p>A sinistra la domanda, al centro lo stato, a destra i prodotti (la seconda tabella entra coniugata). Sulla palla la domanda è l’asse azzurro, lo stato la freccia gialla. La barra li somma: prima le caselle sulla diagonale, poi quelle fuori.</p>
+<ol class="try">
+<li>Scegli lo stato $|+\rangle$ e la domanda a $\theta=90°,$ $\phi=0{:}$ 0,50 dalla diagonale più 0,50 dall’interferenza fa certezza. Porta $\phi$ a 180° e l’interferenza toglie tutto.</li>
+<li>Passa a $\frac12\id{:}$ comunque giri la domanda, l’interferenza è zero e la probabilità resta 0,50.</li>
+<li>Con lo stato misto con coerenze, $\theta=90°$ e $\phi=0$ devono dare 0,65; con $\theta=0$ esce 0,75.</li>
+</ol></div>
+
+<h3>Il caso vecchio: un solo stato nella sorgente</h3>
+<p>Se la sorgente emette sempre lo stesso $|\psi\rangle,$ la somma ha un termine solo, $\hat\rho=\ketbra\psi\psi.$ Lo stato si dice <strong><span class="gl" data-g="puro">puro</span></strong> (<i>pure state</i>); altrimenti è <strong><span class="gl" data-g="misto">misto</span></strong> (<i>mixed state</i>). Con uno stato puro le formule nuove tornano quelle vecchie: $\langle\lambda_k|\psi\rangle\langle\psi|\lambda_k\rangle=|\langle\lambda_k|\psi\rangle|^2$ e $\Tr[\op A\ketbra\psi\psi]=\langle\psi|\op A|\psi\rangle.$</p>
+<p>C’è anche un guadagno. Moltiplica $|\psi\rangle$ per una fase globale $e^{i\gamma}{:}$ nel ket-bra compaiono $e^{i\gamma}$ e $e^{-i\gamma},$ che si cancellano. La matrice densità non contiene la fase globale: due ket che descrivono lo stesso stato hanno la stessa $\hat\rho.$</p>
+<div class="quiz"><p class="q">Lo stato $|-\rangle$ è puro. Qual è la sua matrice densità?</p>
+<ul>
+<li>$\frac{1}{\sqrt2}\begin{pmatrix}1&amp;-1\\-1&amp;1\end{pmatrix}$<span class="why">Il fattore $\frac1{\sqrt2}$ compare due volte, una nel ket e una nel bra: insieme fanno $\frac12.$ Così la traccia sarebbe $\sqrt2,$ e le probabilità sommerebbero a 1,41.</span></li>
+<li data-ok>$\frac12\begin{pmatrix}1&amp;-1\\-1&amp;1\end{pmatrix}$<span class="why">Colonna $\frac1{\sqrt2}\binom1{-1}$ per riga $\frac1{\sqrt2}(1\ -\!1).$ La diagonale somma a 1 e il segno meno sta fuori dalla diagonale.</span></li>
+<li>$\begin{pmatrix}\frac12&amp;0\\[4pt]0&amp;\frac12\end{pmatrix}$<span class="why">Questa è la scatola con la moneta. Le probabilità di 0 e 1 sono giuste, ma manca il segno meno, cioè tutto quello che distingue $|-\rangle.$</span></li>
+</ul></div>
+</section>
+
+<section id="coerenze">
+<h2>Leggere la tabella: diagonale e coerenze</h2>
+<p>L’elemento $\rho_{jk}=\langle j|\hat\rho|k\rangle$ sta in riga $j$ e colonna $k.$ Le due diagonali della tabella parlano di cose diverse.</p>
+<figure class="fig"><svg viewBox="0 0 680 236" role="img" aria-label="Matrice densità due per due: sulla diagonale le probabilità di 0 e 1, fuori dalla diagonale le coerenze">
+<rect x="250" y="42" width="86" height="86" class="fb" opacity=".2"/><rect x="336" y="128" width="86" height="86" class="fb" opacity=".2"/><rect x="336" y="42" width="86" height="86" class="fg" opacity=".2"/><rect x="250" y="128" width="86" height="86" class="fg" opacity=".2"/>
+<g class="sk"><path class="i" d="M250 42H422V214H250zM336 42V214M250 128H422"/><path class="b arr" d="M164 62Q206 50 246 62"/><path class="b arr" d="M508 194Q466 206 428 194"/><path class="g arr" d="M508 82Q466 72 428 84"/><path class="g dash" d="M322 142L350 114"/></g>
+<text class="m c" x="293" y="32">⟨0|</text><text class="m c" x="379" y="32">⟨1|</text><text class="m e" x="240" y="92">|0⟩</text><text class="m e" x="240" y="178">|1⟩</text>
+<text class="m c" x="293" y="92"><tspan class="mi">ρ</tspan>₀₀</text><text class="m c" x="384" y="86"><tspan class="mi">ρ</tspan>₀₁</text><text class="m c" x="288" y="184"><tspan class="mi">ρ</tspan>₁₀</text><text class="m c" x="379" y="178"><tspan class="mi">ρ</tspan>₁₁</text>
+<text class="fb" x="28" y="66">probabilità di 0</text><text class="fb" x="516" y="199">probabilità di 1</text><text class="fg" x="516" y="86">coerenze</text><text class="t" x="516" y="108">una è la coniugata</text><text class="t" x="516" y="127">dell’altra</text></svg>
+<figcaption>In blu quello che vedi misurando “0 o 1?”: $\rho_{00}=P_0$ e $\rho_{11}=P_1.$ In verde quello che questa misura non può vedere.</figcaption></figure>
+<p>Gli elementi fuori diagonale si chiamano <strong><span class="gl" data-g="coerenza">coerenze</span></strong> (<i>coherences</i>). Mettiamo a confronto le due scatole dell’inizio, che ora hanno una matrice ciascuna.</p>
+<div class="table"><table>
+<thead><tr><th></th><th>Sovrapposizione: sempre $|+\rangle$</th><th>Miscela: $|0\rangle$ o $|1\rangle,$ testa o croce</th></tr></thead>
+<tbody>
+<tr><td>$\hat\rho$</td><td>$\ketbra++=\begin{pmatrix}\frac12&amp;\frac12\\[4pt]\frac12&amp;\frac12\end{pmatrix}$</td><td>$\frac12\ketbra00+\frac12\ketbra11=\begin{pmatrix}\frac12&amp;0\\[4pt]0&amp;\frac12\end{pmatrix}$</td></tr>
+<tr><td>“0 o 1?”</td><td>$P_0=\frac12,\ P_1=\frac12$</td><td>$P_0=\frac12,\ P_1=\frac12$</td></tr>
+<tr><td>“+ o −?”</td><td>$P_+=1,\ P_-=0$</td><td>$P_+=\frac12,\ P_-=\frac12$</td></tr>
+</tbody></table></div>
+<p>La diagonale è identica: ecco perché la domanda “0 o 1?” non serviva. Tutta la differenza sta nelle due caselle fuori. In generale, per $|\psi\rangle=c_0|0\rangle+c_1|1\rangle$ e per la miscela con le stesse probabilità $|c_0|^2$ e $|c_1|^2,$</p>
+$$\hat\rho_{\text{sovr}}=\begin{pmatrix}|c_0|^2&amp;c_0c_1^*\\c_0^*c_1&amp;|c_1|^2\end{pmatrix},\qquad\hat\rho_{\text{misc}}=\begin{pmatrix}|c_0|^2&amp;0\\0&amp;|c_1|^2\end{pmatrix},$$
+$$P_+^{\text{sovr}}=\tfrac12+\operatorname{Re}(c_0^*c_1),\qquad P_+^{\text{misc}}=\tfrac12 .$$
+<p>Il conto è breve: $\langle+|\hat\rho|+\rangle$ è metà della somma delle quattro caselle. Il termine $\operatorname{Re}(c_0^*c_1),$ la parte reale del prodotto, è l’interferenza. Con $c_0=\frac{\sqrt3}2$ e $c_1=\frac12$ vale $0{,}433,$ e $P_+$ sale a $0{,}933.$</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Accanto alla matrice di $|+\rangle,$ Mattia scrive $\frac1{\sqrt2}$ invece di $\frac12.$ La seconda colonna nei quaderni si chiama “classical” o “classical superposition”. Il nome corretto è <em>miscela statistica</em> (<i>statistical mixture</i>): non c’è nessuna sovrapposizione, solo ignoranza su quale stato sia uscito.</p></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Se una matrice densità è diagonale, lo stato non ha coerenze e basta.</span> Dipende dalla base in cui la scrivi. $\hat\rho=\mathrm{diag}(\frac34,\frac14)$ è diagonale nella base $\{|0\rangle,|1\rangle\},$ ma nella base $\{|+\rangle,|-\rangle\}$ ha $\langle+|\hat\rho|-\rangle=\frac12(\frac34-\frac14)=\frac14.$ Solo $\frac12\id$ resta senza coerenze in ogni base.</p></div>
+</section>
+
+<section id="proprieta">
+<h2>Quando una matrice può essere uno stato</h2>
+<p>Non tutte le tabelle di numeri descrivono una sorgente. Le matrici densità si riconoscono da tre proprietà, e ognuna protegge le probabilità da un’assurdità diversa.</p>
+<figure class="fx" data-name="Proprietà della matrice densità">
+<div class="fx-tex">\sy{h}{\hat\rho^\dagger=\hat\rho}\qquad\sy{t}{\Tr\hat\rho=1}\qquad\sy{pos}{\langle\phi|\hat\rho|\phi\rangle\ge0\ \ \forall\,|\phi\rangle}</div>
+<figcaption>“Probabilità reali, che sommano a 1, mai negative.”</figcaption>
+<dl>
+<dt data-k="h">$\hat\rho^\dagger=\hat\rho$</dt><dd>hermitiana: scambiando righe e colonne e coniugando ($\dagger$) resta uguale. Garantisce che probabilità e valori medi siano numeri reali</dd>
+<dt data-k="t">$\Tr\hat\rho=1$</dt><dd>traccia 1: le probabilità dei due esiti, che stanno sulla diagonale, sommano a 1</dd>
+<dt data-k="pos">$\langle\phi|\hat\rho|\phi\rangle\ge0$</dt><dd>positiva, in breve $\hat\rho\ge0{:}$ per ogni ($\forall$) stato $|\phi\rangle,$ la domanda “sei in $\phi$?” ha probabilità non negativa</dd>
+</dl></figure>
+<p>La terza si dice <strong><span class="gl" data-g="positivo">semidefinita positiva</span></strong> (<i>positive semidefinite</i>). Attenzione: riguarda tutte le domande possibili, non i singoli numeri della tabella. $\ketbra--$ ha due caselle negative ed è perfettamente legittima.</p>
+
+<details class="proof"><summary>Dimostrazione: hermitiana e con traccia 1</summary>
+<p><strong>L’idea.</strong> Ogni ket-bra $\ketbra{\psi_n}{\psi_n}$ ha già queste due proprietà. Fare una media con pesi reali che sommano a 1 non le rovina.</p>
+<ol class="steps">
+<li>$$\hat\rho^\dagger=\sum_np_n^*\bigl(\ketbra{\psi_n}{\psi_n}\bigr)^\dagger=\sum_np_n\ketbra{\psi_n}{\psi_n}=\hat\rho$$ $p_n$ è reale; l’aggiunto di un ket-bra si ottiene scambiando ket e bra, e qui sono uguali</li>
+<li>$$\Tr\hat\rho=\sum_np_n\Tr\bigl[\ketbra{\psi_n}{\psi_n}\bigr]$$ la traccia è lineare</li>
+<li>$$=\sum_np_n\langle\psi_n|\psi_n\rangle=\sum_np_n=1$$ scorciatoia della traccia con $\op A=\id,$ stati normalizzati, probabilità che sommano a 1</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\begin{pmatrix}\frac34&amp;\frac14\\[4pt]\frac14&amp;\frac14\end{pmatrix}{:}$ simmetrica e reale, $\frac34+\frac14=1.$</p>
+</details>
+<details class="proof"><summary>Dimostrazione: positiva, cioè senza autovalori negativi</summary>
+<p><strong>L’idea.</strong> $\langle\phi|\hat\rho|\phi\rangle$ è la probabilità di un sì. È una media, con pesi non negativi, di quadrati.</p>
+<ol class="steps">
+<li>$$\langle\phi|\hat\rho|\phi\rangle=\sum_np_n\langle\phi|\psi_n\rangle\langle\psi_n|\phi\rangle=\sum_n\underbrace{p_n}_{\ge0}\ \underbrace{|\langle\phi|\psi_n\rangle|^2}_{\ge0}\ge0$$ vale per qualunque $|\phi\rangle$</li>
+<li>$$\hat\rho|\lambda_k\rangle=\lambda_k|\lambda_k\rangle\ \Rightarrow\ \lambda_k=\langle\lambda_k|\hat\rho|\lambda_k\rangle\ge0$$ scegliendo come $|\phi\rangle$ un autovettore si vede che gli autovalori non sono negativi</li>
+<li>$$\langle\phi|\hat\rho|\phi\rangle=\sum_k\lambda_k|\langle\phi|\lambda_k\rangle|^2\ge0$$ viceversa, se tutti i $\lambda_k$ sono $\ge0$ lo è anche questa somma. “Positiva” e “autovalori non negativi” sono la stessa cosa, come annota Mattia</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\begin{pmatrix}0{,}5&amp;0{,}6\\0{,}6&amp;0{,}5\end{pmatrix}$ è hermitiana e ha traccia 1, ma $\langle-|\hat\rho|-\rangle=\frac12(0{,}5-0{,}6-0{,}6+0{,}5)=-0{,}1.$ Una probabilità del $-10\%{:}$ non è uno stato.</p>
+</details>
+<details class="proof"><summary>Dimostrazione: le tre proprietà bastano</summary>
+<p><strong>L’idea.</strong> Data una matrice con le tre proprietà, costruiamo una sorgente che la produce: i suoi autovettori, scelti con probabilità uguali agli autovalori.</p>
+<ol class="steps">
+<li>$$\hat\rho=\sum_{k=0}^{d-1}\lambda_k\ketbra{\lambda_k}{\lambda_k},\qquad\langle\lambda_j|\lambda_k\rangle=\delta_{jk}$$ è hermitiana, quindi ha una <span class="gl" data-g="spettrale">decomposizione spettrale</span> con autovettori ortonormali ($\delta_{jk}$ vale 1 se $j=k,$ 0 altrimenti)</li>
+<li>$$\lambda_k\ge0$$ perché è positiva</li>
+<li>$$\sum_k\lambda_k=\Tr\hat\rho=1$$ la traccia è la somma degli autovalori</li>
+<li>$$\mathcal E'=\{\lambda_k,|\lambda_k\rangle\}$$ gli autovalori sono numeri non negativi che sommano a 1, cioè probabilità. Questa sorgente ha per matrice densità proprio $\hat\rho$</li>
+</ol>
+<p>Ogni stato misto si può quindi realizzare con al massimo $d$ stati ortogonali. <strong>Con i numeri</strong>, per la sorgente $\{\frac12{:}\,|0\rangle,\ \frac12{:}\,|+\rangle\}$ gli autovalori sono $0{,}854$ e $0{,}146,$ con autovettori $0{,}924|0\rangle+0{,}383|1\rangle$ e $0{,}383|0\rangle-0{,}924|1\rangle{:}$ ingredienti ortogonali, diversi da quelli di partenza.</p>
+</details>
+
+<p>Per un qubit la positività ha una forma semplice: la coerenza non può essere troppo grande rispetto alla diagonale. La condizione è $\det\hat\rho=\rho_{00}\rho_{11}-|\rho_{01}|^2\ge0,$ cioè $|\rho_{01}|\le\sqrt{\rho_{00}\rho_{11}}.$</p>
+<div class="bench" data-w="c04-regione" id="p-regione">
+<h3>Fin dove può arrivare la coerenza</h3>
+<p>Costruisci una matrice hermitiana con traccia 1 e trascina il punto. In orizzontale c’è la coerenza, $2|\rho_{01}|,$ in verticale la differenza tra le due probabilità. A destra, i due autovalori devono restare tra 0 e 1.</p>
+<ol class="try">
+<li>Con $\rho_{00}=0{,}50$ alza la coerenza: fino a 0,50 va bene, oltre compare una probabilità negativa e il pannello ti dice quale domanda la produrrebbe.</li>
+<li>Porta $\rho_{00}$ verso 1. La coerenza permessa si riduce a zero: se la risposta “0” è certa, non resta niente da far interferire.</li>
+<li>Premi “massima coerenza possibile” con diagonali diverse. Finisci sempre sul bordo, con un autovalore nullo: sono gli stati puri.</li>
+</ol></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Uno schema nel quaderno di Matteo abbina l’osservabile alla sola hermitianità per gli stati puri, e alle tre proprietà per quelli misti. I ruoli sono diversi: un’<strong>osservabile</strong> è una matrice hermitiana, sempre; uno <strong>stato</strong>, puro o misto, è una matrice con tutte e tre le proprietà. $\op\sigma_x$ è un’osservabile e non uno stato: la sua traccia è 0.</p></div>
+<div class="quiz"><p class="q">Quale di queste matrici può essere uno stato?</p>
+<ul>
+<li>$\begin{pmatrix}0{,}6&amp;0{,}2\\0{,}2&amp;0{,}5\end{pmatrix}$<span class="why">La traccia è 1,1: le probabilità di 0 e 1 sommerebbero al 110%.</span></li>
+<li>$\begin{pmatrix}0{,}9&amp;0{,}4\\0{,}4&amp;0{,}1\end{pmatrix}$<span class="why">Traccia 1 e hermitiana, ma $\det=0{,}09-0{,}16=-0{,}07.$ Un autovalore è negativo: troppa coerenza per quella diagonale.</span></li>
+<li data-ok>$\begin{pmatrix}0{,}7&amp;0{,}3i\\-0{,}3i&amp;0{,}3\end{pmatrix}$<span class="why">Traccia 1, gli elementi fuori diagonale sono coniugati, $\det=0{,}21-0{,}09=0{,}12\ge0.$ Autovalori 0,861 e 0,139.</span></li>
+<li>$\begin{pmatrix}0{,}5&amp;0{,}3i\\0{,}3i&amp;0{,}5\end{pmatrix}$<span class="why">Il coniugato di $0{,}3i$ è $-0{,}3i.$ Qui i due elementi sono uguali, quindi la matrice non è hermitiana.</span></li>
+</ul></div>
+</section>
+
+<section id="purezza">
+<h2>Puro o misto? La purezza</h2>
+<p>Ti danno una $\hat\rho.$ Come capisci se dietro c’è un singolo ket? Prova a elevarla al quadrato. Per uno stato puro $\hat\rho^2=|\psi\rangle\langle\psi|\psi\rangle\langle\psi|=\ketbra\psi\psi=\hat\rho{:}$ il numero in mezzo vale 1 e sparisce. Vale anche il viceversa.</p>
+<div class="key">$$\text{puro}\iff\hat\rho^2=\hat\rho,\qquad\text{misto}\iff\hat\rho^2\neq\hat\rho$$</div>
+<details class="proof"><summary>Dimostrazione: se il quadrato è uguale a se stesso, lo stato è puro</summary>
+<p><strong>L’idea.</strong> Gli unici numeri uguali al proprio quadrato sono 0 e 1. Se gli autovalori sono solo 0 e 1 e sommano a 1, ce n’è esattamente uno che vale 1.</p>
+<ol class="steps">
+<li>$$\hat\rho|\lambda_k\rangle=\lambda_k|\lambda_k\rangle\ \Rightarrow\ \hat\rho^2|\lambda_k\rangle=\lambda_k^2|\lambda_k\rangle$$ si applica $\hat\rho$ due volte</li>
+<li>$$\hat\rho^2=\hat\rho\ \Rightarrow\ \lambda_k^2=\lambda_k\ \Rightarrow\ \lambda_k\in\{0,1\}$$ per ogni $k$</li>
+<li>$$\sum_k\lambda_k=1$$ quindi uno solo vale 1, diciamo $\lambda_0,$ e gli altri sono nulli</li>
+<li>$$\hat\rho=1\cdot\ketbra{\lambda_0}{\lambda_0}$$ la decomposizione spettrale ha un termine solo: lo stato è puro</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\ketbra++=\frac12\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix}$ al quadrato dà $\frac14\begin{pmatrix}2&amp;2\\2&amp;2\end{pmatrix},$ cioè di nuovo se stessa: è pura. Invece $\mathrm{diag}(\frac34,\frac14)$ al quadrato dà $\mathrm{diag}(\frac9{16},\frac1{16}){:}$ è mista.</p>
+<p>Per questo il test su $\hat\rho^2$ è più sicuro che contare gli stati dell’elenco. Una sorgente che sceglie tra $|0\rangle$ e $-|0\rangle$ ha $N=2$ ma emette sempre lo stesso stato, ed è pura.</p>
+</details>
+<p>Tra “puro” e “del tutto casuale” ci sono infinite gradazioni. Per misurarle basta un numero, la <strong><span class="gl" data-g="purezza">purezza</span></strong> (<i>purity</i>).</p>
+<figure class="fx" data-name="Purezza">
+<div class="fx-tex">\sy{min}{\frac1d}\ \le\ \sy{tr}{\Tr\hat\rho^2}=\sy{l}{\sum_k\lambda_k^2}\ \le\ \sy{max}{1}</div>
+<figcaption>“Somma i quadrati delle probabilità: più sono concentrate su un solo stato, più ti avvicini a 1.”</figcaption>
+<dl>
+<dt data-k="min">$\frac1d$</dt><dd>il minimo, $\frac12$ per un qubit: si ha per $\hat\rho=\frac1d\id,$ lo stato massimamente misto</dd>
+<dt data-k="tr">$\Tr\hat\rho^2$</dt><dd>la purezza: si moltiplica $\hat\rho$ per se stessa e si somma la diagonale</dd>
+<dt data-k="l">$\sum_k\lambda_k^2$</dt><dd>la stessa cosa, calcolata con gli autovalori $\lambda_k$ di $\hat\rho$</dd>
+<dt data-k="max">$1$</dt><dd>il massimo: si ha solo per gli stati puri</dd>
+</dl></figure>
+<details class="proof"><summary>Dimostrazione: la purezza sta tra 1/d e 1</summary>
+<p><strong>L’idea.</strong> Gli autovalori sono probabilità. La somma dei quadrati è massima quando tutto il peso è su uno solo, minima quando è distribuito in parti uguali.</p>
+<ol class="steps">
+<li>$$\Tr\hat\rho^2=\sum_k\lambda_k^2$$ gli autovalori di $\hat\rho^2$ sono $\lambda_k^2,$ e la traccia è la loro somma</li>
+<li>$$\lambda_k^2\le\lambda_k\ \Rightarrow\ \sum_k\lambda_k^2\le\sum_k\lambda_k=1$$ perché $0\le\lambda_k\le1.$ L’uguaglianza richiede $\lambda_k^2=\lambda_k$ per tutti: stato puro</li>
+<li>$$0\le\sum_{k}\Bigl(\lambda_k-\tfrac1d\Bigr)^2=\sum_k\lambda_k^2-\tfrac2d\sum_k\lambda_k+\tfrac{d}{d^2}=\sum_k\lambda_k^2-\tfrac1d$$ una somma di quadrati non è negativa; si sviluppa e si usa $\sum_k\lambda_k=1.$ L’uguaglianza richiede tutti i $\lambda_k=\frac1d$</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per $\begin{pmatrix}\frac34&amp;\frac14\\[4pt]\frac14&amp;\frac14\end{pmatrix}$ la diagonale di $\hat\rho^2$ è $\frac9{16}+\frac1{16}$ e $\frac1{16}+\frac1{16}{:}$ purezza $\frac{12}{16}=0{,}75.$ Con gli autovalori: $0{,}854^2+0{,}146^2=0{,}75.$</p>
+</details>
+</section>
+
+<section id="palla">
+<h2>Dalla sfera alla palla di Bloch</h2>
+<p>Nel capitolo 2 gli stati puri di un qubit riempivano la superficie della <span class="gl" data-g="bloch">sfera di Bloch</span>. Dove mettiamo quelli misti? Contiamo: una matrice hermitiana $2\times2$ ha quattro numeri reali e la condizione sulla traccia ne fissa uno. Ne restano tre, e tre numeri sono un punto nello spazio. (In dimensione $d$ i numeri reali sono $d^2-1,$ e la figura non è più una palla.)</p>
+<figure class="fx" data-name="Stato di un qubit e vettore di Bloch">
+<div class="fx-tex">\hat\rho=\tfrac12\bigl(\sy{id}{\id}+\sy{r}{\vec r}\cdot\sy{s}{\vec\sigma}\bigr)=\sy{m}{\frac12\begin{pmatrix}1+r_z&amp;r_x-ir_y\\r_x+ir_y&amp;1-r_z\end{pmatrix}}</div>
+<figcaption>“Rumore puro, più una freccia che dice in quale direzione e quanto lo stato si sbilancia.”</figcaption>
+<dl>
+<dt data-k="id">$\id$</dt><dd>la matrice identità. Da sola dà $\frac12\id{:}$ metà e metà a ogni domanda</dd>
+<dt data-k="r">$\vec r$</dt><dd>il <em>vettore di Bloch</em> $(r_x,r_y,r_z){:}$ le coordinate del punto</dd>
+<dt data-k="s">$\vec\sigma$</dt><dd>le tre matrici di Pauli $(\op\sigma_x,\op\sigma_y,\op\sigma_z).$ Il prodotto $\vec r\cdot\vec\sigma$ sta per $r_x\op\sigma_x+r_y\op\sigma_y+r_z\op\sigma_z,$ che è una matrice</dd>
+<dt data-k="m">$\frac12\begin{pmatrix}\cdot&amp;\cdot\\\cdot&amp;\cdot\end{pmatrix}$</dt><dd>la stessa cosa scritta per esteso: $r_z$ sta sulla diagonale, $r_x$ e $r_y$ nelle coerenze</dd>
+</dl></figure>
+<p>Le tre coordinate del <span class="gl" data-g="vettore-bloch">vettore di Bloch</span> si misurano: sono i valori medi delle tre <span class="gl" data-g="pauli">matrici di Pauli</span>, $r_x=\langle\op\sigma_x\rangle,$ $r_y=\langle\op\sigma_y\rangle,$ $r_z=\langle\op\sigma_z\rangle.$ È la ricetta della <span class="gl" data-g="tomografia">tomografia</span>, che userai nel <a href="23-lab-tomografia.html">laboratorio 2</a>. E la positività, tradotta in geometria, diventa</p>
+<div class="key">$$\|\vec r\|\le1$$</div>
+<p>dove $\|\vec r\|=\sqrt{r_x^2+r_y^2+r_z^2}$ è la lunghezza della freccia. Gli stati riempiono una <strong>palla</strong>: sulla superficie i puri, <mark>all’interno i misti</mark>, al centro $\frac12\id,$ lo stato <span class="gl" data-g="massimamente-misto">massimamente misto</span> (<i>maximally mixed state</i>).</p>
+<details class="proof"><summary>Dimostrazione: ogni qubit è un punto della palla di raggio 1</summary>
+<p><strong>L’idea.</strong> Si parte dalla matrice hermitiana più generale e si impongono le altre due proprietà una alla volta: la traccia fissa un coefficiente, la positività limita la lunghezza della freccia.</p>
+<ol class="steps">
+<li>$$\hat\rho=\tfrac12\bigl(r_0\id+r_x\op\sigma_x+r_y\op\sigma_y+r_z\op\sigma_z\bigr)$$ ogni matrice hermitiana $2\times2$ si scrive così, con quattro numeri reali (capitolo 3). Il $\frac12$ davanti è una scelta di comodo</li>
+<li>$$\Tr\hat\rho=\tfrac12\,r_0\Tr\id+0=r_0=1$$ le matrici di Pauli hanno traccia 0, e $\Tr\id=2$</li>
+<li>$$\Tr[\op\sigma_x\hat\rho]=\tfrac12\bigl(0+r_x\Tr[\op\sigma_x^2]+0+0\bigr)=r_x$$ $\op\sigma_x^2=\id,$ mentre il prodotto di due Pauli diverse è $\pm i$ volte la terza, che ha traccia 0. Lo stesso per $y$ e $z{:}$ le coordinate sono valori medi</li>
+<li>$$\det\hat\rho=\tfrac14\bigl[(1+r_z)(1-r_z)-(r_x-ir_y)(r_x+ir_y)\bigr]=\tfrac14\bigl(1-\|\vec r\|^2\bigr)$$ determinante di una matrice $2\times2$</li>
+<li>$$\lambda_+\lambda_-=\det\hat\rho,\qquad\lambda_++\lambda_-=1$$ prodotto e somma dei due autovalori. Se il prodotto è $\ge0$ hanno lo stesso segno, e visto che sommano a 1 non sono negativi. Se il prodotto è negativo, uno dei due lo è</li>
+<li>$$\hat\rho\ge0\iff\|\vec r\|^2\le1$$ quindi la freccia non può essere più lunga di 1</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\vec r=(0{,}3;\,-0{,}4;\,0{,}5)$ dà $\hat\rho=\begin{pmatrix}0{,}75&amp;0{,}15+0{,}2i\\0{,}15-0{,}2i&amp;0{,}25\end{pmatrix},$ con $\|\vec r\|^2=0{,}5$ e $\det\hat\rho=0{,}125.$ Il passo 5 funziona solo in dimensione 2: $\mathrm{diag}(-\frac12,-\frac12,2)$ ha traccia 1 e determinante positivo, eppure due autovalori sono negativi.</p>
+</details>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel quaderno di Matteo il determinante è scritto $\frac14(1-\vec r){:}$ manca il quadrato, $\frac14(1-\|\vec r\|^2).$ La riga successiva, $\vec r^{\,2}\le1,$ è giusta.</p></div>
+<p>La regola di Born resta una proiezione, come nel capitolo 2. Per una misura lungo la direzione $\hat n$ (una freccia lunga 1),</p>
+$$P(\pm\hat n)=\Tr\bigl[\tfrac12(\id\pm\hat n\cdot\vec\sigma)\,\hat\rho\bigr]=\frac{1\pm\hat n\cdot\vec r}2 .$$
+<p>Per ricavarla basta la linearità della traccia, con $\Tr\hat\rho=1,$ $\Tr[\op\sigma_x\hat\rho]=r_x$ e lo stesso per $y$ e $z.$ L’unica novità è che $\vec r$ può essere corta. Se è lunga 0,5, nessuna domanda ha probabilità maggiore del 75%.</p>
+
+<h3>Autovalori e autovettori: il disegno della lezione</h3>
+<p>Prolunga la freccia $\vec r$ da tutte e due le parti finché buca la superficie. I due punti che trovi sono opposti, quindi sono due stati puri ortogonali: sono gli <span class="gl" data-g="autovalore">autovettori</span> di $\hat\rho.$ Gli autovalori dicono quanto sei vicino all’uno o all’altro.</p>
+<figure class="fx" data-name="Autovalori della matrice densità di un qubit">
+<div class="fx-tex">\hat\rho=\sy{lp}{\frac{1+\sy{r}{r}}{2}}\,\sy{kp}{\ketbra{\lambda_+}{\lambda_+}}+\sy{lm}{\frac{1-r}{2}}\,\sy{km}{\ketbra{\lambda_-}{\lambda_-}}</div>
+<figcaption>“Ogni qubit misto equivale a un lancio di moneta truccata tra due stati opposti.”</figcaption>
+<dl>
+<dt data-k="r">$r$</dt><dd>$\|\vec r\|,$ la distanza dal centro della palla: 1 per gli stati puri, 0 al centro</dd>
+<dt data-k="lp">$\frac{1+r}2$</dt><dd>$\lambda_+,$ l’autovalore più grande: la probabilità dello stato dalla parte della freccia</dd>
+<dt data-k="kp">$\ketbra{\lambda_+}{\lambda_+}$</dt><dd>proiettore sullo stato nel punto $\vec r/r$ della superficie</dd>
+<dt data-k="lm">$\frac{1-r}2$</dt><dd>$\lambda_-,$ l’autovalore più piccolo</dd>
+<dt data-k="km">$\ketbra{\lambda_-}{\lambda_-}$</dt><dd>proiettore sullo stato opposto, nel punto $-\vec r/r$</dd>
+</dl></figure>
+<figure class="fig"><svg viewBox="0 0 680 290" role="img" aria-label="Sezione della palla di Bloch: la freccia dello stato prolungata tocca la superficie nei due autostati. A destra lo stesso diametro raddrizzato: lo stato lo divide in due parti lunghe 1 più r e 1 meno r">
+<g class="sk"><circle class="i" cx="172" cy="146" r="112"/><path class="i2 dash" d="M172 146m-112 0a112 30 0 0 1 224 0"/><path class="i2" d="M172 146m-112 0a112 30 0 0 0 224 0"/><path class="i2 dash" d="M86 218L258 74"/><path class="g arr" d="M172 146L224 102"/><circle cx="258" cy="74" r="5" class="fb"/><circle cx="86" cy="218" r="5" class="fb"/><circle cx="172" cy="146" r="3" class="fi"/>
+<path class="i" d="M360 146H640"/><path class="i2" d="M500 138V154"/><circle cx="360" cy="146" r="6" class="fb"/><circle cx="640" cy="146" r="6" class="fb"/><circle cx="584" cy="146" r="7" class="fg"/><path class="r" d="M362 166V176H582V166"/><path class="b" d="M586 166V176H638V166"/></g>
+<text class="m" x="268" y="70">|<tspan class="mi">λ</tspan><tspan dy="6" style="font-size:15px">+</tspan><tspan dy="-6">⟩</tspan></text><text class="m e" x="78" y="244">|<tspan class="mi">λ</tspan><tspan dy="6" style="font-size:15px">−</tspan><tspan dy="-6">⟩</tspan></text><text class="m fg" x="212" y="136"><tspan class="mi">r</tspan></text><text class="t" x="118" y="140">centro</text>
+<text class="h c" x="500" y="66">Il diametro, raddrizzato</text><text class="m c" x="360" y="128">|<tspan class="mi">λ</tspan><tspan dy="6" style="font-size:15px">−</tspan><tspan dy="-6">⟩</tspan></text><text class="m c" x="640" y="128">|<tspan class="mi">λ</tspan><tspan dy="6" style="font-size:15px">+</tspan><tspan dy="-6">⟩</tspan></text><text class="m c" x="584" y="128"><tspan class="mi">ρ</tspan></text><text class="t c" x="500" y="128">centro</text>
+<text class="fr c" x="472" y="202">1 + r = 2 λ₊</text><text class="fb c" x="612" y="202">1 − r = 2 λ₋</text></svg>
+<figcaption>La costruzione disegnata in tutti e due i quaderni. A destra lo stesso segmento visto come una leva: il diametro è lungo 2, e lo stato lo taglia in due pezzi proporzionali agli autovalori. Qui $r=0{,}6,$ quindi $\lambda_+=0{,}8$ e $\lambda_-=0{,}2.$</figcaption></figure>
+<details class="proof"><summary>Dimostrazione: autovalori e autovettori di un qubit misto</summary>
+<p><strong>L’idea.</strong> Si prende la soluzione letta dal disegno e si controlla che sommando i due pezzi torni $\hat\rho.$ Poniamo $\hat n=\vec r/r,$ la direzione della freccia (serve $r\neq0$).</p>
+<ol class="steps">
+<li>$$\op\Pi_\pm=\tfrac12(\id\pm\hat n\cdot\vec\sigma)$$ sono gli stati puri nei punti $\pm\hat n{:}$ è la formula di $\hat\rho$ con una freccia lunga 1. Stanno agli antipodi, quindi sono proiettori su due stati ortogonali $|\lambda_\pm\rangle$</li>
+<li>$$\tfrac{1+r}2\op\Pi_++\tfrac{1-r}2\op\Pi_-=\tfrac12\Bigl(\tfrac{1+r}2+\tfrac{1-r}2\Bigr)\id+\tfrac12\Bigl(\tfrac{1+r}2-\tfrac{1-r}2\Bigr)\hat n\cdot\vec\sigma$$ si raccolgono i termini con $\id$ e quelli con $\hat n\cdot\vec\sigma$</li>
+<li>$$=\tfrac12\bigl(\id+r\,\hat n\cdot\vec\sigma\bigr)=\tfrac12\bigl(\id+\vec r\cdot\vec\sigma\bigr)=\hat\rho$$ la prima parentesi fa 1, la seconda $r,$ e $r\hat n=\vec r$</li>
+<li>$$\hat\rho|\lambda_\pm\rangle=\tfrac{1\pm r}2|\lambda_\pm\rangle$$ applicando la somma a $|\lambda_+\rangle$ sopravvive solo il primo proiettore, applicandola a $|\lambda_-\rangle$ solo il secondo</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per $\vec r=(0{,}3;\,-0{,}4;\,0{,}5){:}$ $r=0{,}707,$ autovalori $0{,}854$ e $0{,}146,$ e $|\lambda_+\rangle$ nel punto con $\theta=45°$ e $\phi=-53°$ (cioè 307°). Il loro prodotto è $0{,}125,$ come il determinante. Se $r=0$ la direzione non esiste: i due autovalori sono uguali e ogni base ortonormale è fatta di autovettori.</p>
+</details>
+<div class="bench" data-w="c04-palla" id="p-palla">
+<h3>Dentro la palla di Bloch</h3>
+<p>Trascina la punta gialla: puoi portarla anche all’interno. Trascinando altrove giri la palla. La retta tratteggiata è il prolungamento che trova i due autostati.</p>
+<ol class="try">
+<li>Riduci solo la distanza dal centro. La retta e i due autostati non si muovono, cambiano solo gli autovalori.</li>
+<li>Premi “Centro”: la retta sparisce, autovalori ½ e ½, purezza minima.</li>
+<li>“Esempio del testo” riporta $\vec r=(0{,}3;-0{,}4;0{,}5){:}$ devi leggere 0,854 e 0,146, purezza 0,750.</li>
+</ol></div>
+<p>In un qubit la purezza è una distanza: dagli autovalori, $\Tr\hat\rho^2=\bigl(\frac{1+r}2\bigr)^2+\bigl(\frac{1-r}2\bigr)^2=\frac{1+r^2}2.$ Vale $\frac12$ al centro e 1 sulla superficie. Con questo in mano possiamo guardare una coerenza che svanisce. Prendiamo $\frac1{\sqrt2}(|0\rangle+e^{i\varphi}|1\rangle),$ il fotone in un interferometro con sfasamento $\varphi,$ e riduciamo le caselle fuori diagonale di un fattore $V$ tra 1 e 0.</p>
+<div class="bench" data-w="c04-coerenza" id="p-coerenza">
+<h3>La coerenza che svanisce</h3>
+<p>A sinistra la matrice, a destra la freccia nella palla, sotto le probabilità di $|+\rangle$ e $|-\rangle$ al variare della fase: sono le frange che si vedono all’uscita di un interferometro.</p>
+<ol class="try">
+<li>Con $V=1$ fai variare la fase: la freccia gira sull’equatore, le probabilità oscillano tra 0 e 1.</li>
+<li>Premi “Lascia svanire la coerenza” e guarda insieme le tre cose: i dischi fuori diagonale si spengono, la freccia si ritira verso il centro, le frange si appiattiscono. La diagonale non si muove mai.</li>
+<li>Con $V=0{,}5{:}$ autovalori 0,75 e 0,25, purezza 0,625.</li>
+</ol></div>
+<p>A un estremo c’è la scatola con $|+\rangle,$ all’altro la scatola con la moneta. In mezzo, tutte le vie di mezzo tra sovrapposizione e miscela. In laboratorio $V$ si chiama <span class="gl" data-g="visibilita">visibilità</span>, e la perdita di coerenza dovuta all’ambiente è la <span class="gl" data-g="decoerenza">decoerenza</span>, di cui parleremo nel <a href="10-canali.html">capitolo 10</a>.</p>
+</section>
+
+<section id="baricentro">
+<h2>Mescolare è fare il baricentro</h2>
+<p>Una sorgente sceglie tra stati puri, che sono punti sulla superficie. Dove finisce la miscela? Nel punto di equilibrio: metti in ogni punto $\vec r_n$ un pesetto $p_n$ e cerca il baricentro.</p>
+<div class="key">$$\vec r=\sum_{n}p_n\,\vec r_n$$</div>
+<p>Il motivo sta in una riga. Ogni coordinata è un valor medio, e il valor medio di una miscela è la media pesata dei valori medi: $r_x=\Tr[\op\sigma_x\hat\rho]=\sum_np_n\Tr[\op\sigma_x\ketbra{\psi_n}{\psi_n}]=\sum_np_n\,(\vec r_n)_x,$ e così per $y$ e $z.$ Per $\{\frac12{:}\,|0\rangle,\ \frac12{:}\,|+\rangle\}{:}$ $\vec r=\frac12(0;0;1)+\frac12(1;0;0)=(\frac12;0;\frac12),$ a metà del segmento che unisce i due punti.</p>
+<div class="bench" data-w="c04-mescola" id="p-mescola">
+<h3>Il mescolatore</h3>
+<p>I dischi numerati sono gli stati nella sorgente: trascinali sulla superficie, la loro area è il peso. Il punto giallo è la miscela.</p>
+<ol class="try">
+<li>Cambia solo il peso: il punto giallo scorre sul segmento tra i due stati.</li>
+<li>Metti i due stati uno opposto all’altro con lo stesso peso. Qualunque coppia tu scelga, il baricentro è il centro.</li>
+<li>Con tre stati prova $\theta=0°;$ $\theta=120°,\phi=0°;$ $\theta=120°,\phi=180°,$ lasciando i tre pesi uguali: tre stati non ortogonali, di nuovo al centro. Li ritroverai nel <a href="11-shannon.html">capitolo 11</a>.</li>
+<li>Torna a due stati: $|0\rangle$ $(\theta=0°)$ con peso 75% e $|1\rangle$ $(\theta=180°)$ con il 25%. Il baricentro è in $(0;\,0;\,0{,}50).$ Premi più volte “Un’altra coppia, stesso baricentro”: quante ricette esistono per quel punto?</li>
+</ol></div>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Un punto dentro la palla non è “una direzione un po’ sfocata”. È un equilibrio tra frecce nette, e lo stesso equilibrio si ottiene in molti modi, come lo stesso baricentro con pesi disposti diversamente. Un punto sulla superficie invece non cade mai all’interno di un segmento tra altri due punti della palla: per ottenerlo c’è un modo solo.</p></div>
+</section>
+
+<section id="ricette">
+<h2>Due ricette diverse, lo stesso stato</h2>
+<p>È l’ultimo punto dell’elenco ufficiale della lezione, e nei quaderni manca. La sorgente A emette $|0\rangle$ con probabilità $\frac34$ e $|1\rangle$ con probabilità $\frac14.$ La sorgente B emette, metà e metà, due stati che non sono nemmeno ortogonali:</p>
+$$|\phi_\pm\rangle=\sqrt{\tfrac34}\,|0\rangle\pm\tfrac12\,|1\rangle .$$
+<p>Calcoliamo le due matrici densità.</p>
+$$\hat\rho_A=\tfrac34\ketbra00+\tfrac14\ketbra11=\begin{pmatrix}\frac34&amp;0\\[4pt]0&amp;\frac14\end{pmatrix}$$
+$$\hat\rho_B=\tfrac12\begin{pmatrix}\frac34&amp;\frac{\sqrt3}4\\[4pt]\frac{\sqrt3}4&amp;\frac14\end{pmatrix}+\tfrac12\begin{pmatrix}\frac34&amp;-\frac{\sqrt3}4\\[4pt]-\frac{\sqrt3}4&amp;\frac14\end{pmatrix}=\begin{pmatrix}\frac34&amp;0\\[4pt]0&amp;\frac14\end{pmatrix}=\hat\rho_A$$
+<p>Le coerenze di $|\phi_+\rangle$ e $|\phi_-\rangle$ hanno segno opposto e nella media si cancellano. Ogni probabilità è $\Tr[\op\Pi\hat\rho]$ e le due $\hat\rho$ sono uguali: <mark>nessuna misura, in nessuna base, può distinguere le due sorgenti</mark>.</p>
+<figure class="fig"><svg viewBox="0 0 680 296" role="img" aria-label="Due sezioni della palla di Bloch. Nella prima i due stati stanno ai poli con pesi tre quarti e un quarto, nella seconda agli estremi di una corda orizzontale con pesi uguali. Il baricentro è lo stesso punto">
+<g class="sk"><circle class="i" cx="170" cy="156" r="105"/><circle class="i" cx="500" cy="156" r="105"/><path class="i2" d="M65 156H275M395 156H605"/><path class="b" d="M170 51V261"/><path class="b" d="M409 103.500H591"/><path class="i2 dash" d="M180 103.500H398"/><circle cx="170" cy="51" r="13" class="fb"/><circle cx="170" cy="261" r="7.500" class="fb"/><circle cx="409" cy="103.500" r="10.600" class="fb"/><circle cx="591" cy="103.500" r="10.600" class="fb"/><circle cx="170" cy="103.500" r="7" class="fr"/><circle cx="500" cy="103.500" r="7" class="fr"/></g>
+<text class="h c" x="60" y="34">Sorgente A</text><text class="h c" x="500" y="34">Sorgente B</text><text class="m" x="192" y="50">|0⟩, peso ¾</text><text class="m" x="186" y="282">|1⟩, peso ¼</text><text class="m e" x="394" y="88">|<tspan class="mi">φ</tspan><tspan dy="6" style="font-size:15px">−</tspan><tspan dy="-6">⟩</tspan>, ½</text><text class="m" x="606" y="92">|<tspan class="mi">φ</tspan><tspan dy="6" style="font-size:15px">+</tspan><tspan dy="-6">⟩</tspan>, ½</text><text class="fr c" x="335" y="128">stesso punto</text></svg>
+<figcaption>Sezione verticale della palla, con $|+\rangle$ a destra. A: i pesi stanno ai poli, e il baricentro è più vicino a $|0\rangle.$ B: i pesi sono uguali e stanno alla stessa quota. In entrambi i casi $\vec r=(0,0,\frac12).$</figcaption></figure>
+<div class="bench" data-w="c04-corde" id="p-corde">
+<h3>Due sorgenti impossibili da distinguere</h3>
+<p>La corda bianca è la sorgente A, quella viola è la sorgente B: trascina un estremo e la corda ruota intorno al punto giallo, con i pesi che si aggiustano da soli. L’asse azzurro è la misura che decidi di fare.</p>
+<ol class="try">
+<li>Parti dall’esempio della lezione e fai la misura lungo $|+\rangle$ ($\chi=90°$): 50% per entrambe. Poi prova $\chi=0°{:}$ 75% per entrambe.</li>
+<li>Inclina la corda a 30°: B diventa $\{0{,}724;\,0{,}276\}$ su altri due stati. La matrice sotto non cambia di una virgola.</li>
+<li>Rimetti la corda a 90° e alza il punto verso la superficie. La corda si accorcia, e a $r_z=1$ resta una ricetta sola: uno stato puro non si ottiene mescolando stati diversi.</li>
+</ol></div>
+<p>Ogni corda della palla che passa per il punto $\vec r$ è una ricetta con due stati puri. I pesi li dà la regola della leva: ogni estremo pesa in proporzione alla distanza del punto dall’<em>altro</em> estremo. Le corde sono infinite, quindi infinite sono le ricette. Con tre o più stati ce ne sono ancora di più.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel quaderno di Matteo c’è scritto, in inglese, che un ensemble può essere descritto da infinite matrici densità diverse. È il contrario: a un ensemble corrisponde <strong>una sola</strong> matrice densità, e a una matrice densità mista corrispondono <strong>infiniti</strong> ensemble. La pagina successiva lo dice giusto.</p></div>
+<figure class="fig"><svg viewBox="0 0 680 206" role="img" aria-label="Tre ricette diverse portano alla stessa matrice densità. Il cammino inverso è sbarrato">
+<g class="sk"><path class="b" d="M20 18H244V60H20zM20 80H244V122H20zM20 142H244V184H20z"/><path class="i arr" d="M250 39Q330 44 398 84"/><path class="i arr" d="M250 101H394"/><path class="i arr" d="M250 163Q330 158 398 118"/><path class="g" d="M402 66H528V136H402z"/><path class="r dash arr" d="M500 142Q440 196 262 178"/><path class="r" d="M388 162L414 196M414 162L388 196"/></g>
+<text class="m c" x="132" y="46">¾ |0⟩,  ¼ |1⟩</text><text class="m c" x="132" y="108">½ |<tspan class="mi">φ</tspan><tspan dy="6" style="font-size:15px">+</tspan><tspan dy="-6">⟩</tspan>,  ½ |<tspan class="mi">φ</tspan><tspan dy="6" style="font-size:15px">−</tspan><tspan dy="-6">⟩</tspan></text><text class="m c" x="132" y="170">⅓, ⅓, ⅓ a quota ½</text><text class="t c" x="465" y="94">una sola</text><text class="t c" x="465" y="116">matrice densità</text><text class="fr" x="440" y="190">da qui non si torna indietro</text></svg>
+<figcaption>Dalla ricetta alla matrice si va sempre. Dalla matrice alla ricetta no: l’informazione su quali stati fossero nella sorgente è andata persa. La terza ricetta usa tre stati alla stessa quota, a 120° l’uno dall’altro.</figcaption></figure>
+<div class="aula"><span class="lab">In aula</span>
+<p>Il messaggio della lezione, nelle note di Matteo, sta in due frasi: tutta l’informazione su un sistema è descritta dalla matrice densità; se ho la matrice densità non posso risalire all’ensemble di partenza. Negli appunti di Mattia sono due frecce, da ensemble a matrice e ritorno, e la seconda è sbarrata.</p></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Se $\hat\rho=\mathrm{diag}(\frac34,\frac14),$ ogni qubit è in $|0\rangle$ o in $|1\rangle,$ solo che non sappiamo quale.</span> Con la stessa ragione qualcuno potrebbe dire “ogni qubit è in $|\phi_+\rangle$ o in $|\phi_-\rangle$”. Da $\hat\rho$ non puoi decidere tra i due racconti. Distinguerli è possibile solo con un’informazione che non sta nel qubit, per esempio il registro con i foglietti della sorgente.</p></div>
+<details class="proof"><summary>Per andare fino in fondo: tutte le ricette di una matrice densità</summary>
+<p><strong>L’idea.</strong> Incorporiamo il peso nel vettore, $|\tilde\psi_n\rangle=\sqrt{p_n}|\psi_n\rangle,$ così $\hat\rho=\sum_n|\tilde\psi_n\rangle\langle\tilde\psi_n|.$ Il teorema dice che due elenchi danno la stessa $\hat\rho$ se e solo se si passa dall’uno all’altro con una matrice $U$ unitaria, cioè con $U^\dagger U=\id$ (le incontrerai nel <a href="05-unitarie.html">capitolo 5</a>): $|\tilde\psi_n\rangle=\sum_mU_{nm}|\tilde\varphi_m\rangle.$ L’elenco più corto si completa con vettori nulli.</p>
+<ol class="steps">
+<li>$$\sum_n|\tilde\psi_n\rangle\langle\tilde\psi_n|=\sum_{m,l}\Bigl(\sum_nU_{nm}U_{nl}^*\Bigr)|\tilde\varphi_m\rangle\langle\tilde\varphi_l|=\sum_m|\tilde\varphi_m\rangle\langle\tilde\varphi_m|$$ se gli elenchi sono legati da $U,$ la parentesi è $(U^\dagger U)_{lm}=\delta_{lm}{:}$ stessa $\hat\rho$</li>
+<li>$$\hat\rho=\sum_{k}|\tilde k\rangle\langle\tilde k|,\qquad|\tilde k\rangle=\sqrt{\lambda_k}|\lambda_k\rangle,\ \lambda_k>0$$ viceversa, si confronta ogni elenco con quello degli autovettori</li>
+<li>$$\langle\chi|\hat\rho|\chi\rangle=\sum_n|\langle\chi|\tilde\psi_n\rangle|^2=0\ \Rightarrow\ \langle\chi|\tilde\psi_n\rangle=0$$ se $|\chi\rangle$ è ortogonale a tutti i $|\tilde k\rangle$ lo è anche a ogni $|\tilde\psi_n\rangle.$ Quindi $|\tilde\psi_n\rangle=\sum_kC_{nk}|\tilde k\rangle$</li>
+<li>$$\hat\rho=\sum_{k,l}\Bigl(\sum_nC_{nk}C_{nl}^*\Bigr)|\tilde k\rangle\langle\tilde l|\ \Rightarrow\ \sum_nC_{nk}C_{nl}^*=\delta_{kl}$$ i ket-bra $|\tilde k\rangle\langle\tilde l|$ sono indipendenti, e il confronto con il passo 2 fissa i coefficienti. Le colonne di $C$ sono ortonormali, e si possono completare fino ad avere una matrice unitaria</li>
+<li>$$U=C\,D^\dagger$$ si fa lo stesso per il secondo elenco, con una matrice $D,$ e si compongono i due passaggi. Il prodotto di unitarie è unitario</li>
+</ol>
+<p><strong>Con i numeri.</strong> Nell’esempio della lezione $\frac1{\sqrt2}|\phi_\pm\rangle=\frac1{\sqrt2}\bigl(\sqrt{\tfrac34}|0\rangle\pm\sqrt{\tfrac14}|1\rangle\bigr),$ quindi $U=\frac1{\sqrt2}\begin{pmatrix}1&amp;1\\1&amp;-1\end{pmatrix}.$ (Schrödinger 1936; Hughston, Jozsa e Wootters 1993; Nielsen e Chuang, teorema 2.6.)</p>
+</details>
+<div class="quiz"><p class="q">Una sorgente manda $|0\rangle$ o $|1\rangle,$ metà e metà. Un’altra manda $|+\rangle$ o $|-\rangle,$ metà e metà. Hai un milione di qubit da ciascuna. Quale misura le distingue?</p>
+<ul>
+<li>Nella base $\{|+\rangle,|-\rangle\}$<span class="why">Metà delle volte la seconda manda $|+\rangle$ e metà $|-\rangle{:}$ anche lei risponde 50 e 50, come la prima.</span></li>
+<li>Alternando le due basi e confrontando i risultati<span class="why">Ogni copia dà 50 e 50 in tutte e due le basi, per entrambe le sorgenti. Non c’è nulla da confrontare.</span></li>
+<li data-ok>Nessuna<span class="why">Hanno entrambe $\hat\rho=\frac12\id.$ Le coerenze di $|+\rangle$ e $|-\rangle$ sono opposte e si cancellano. Questa indistinguibilità è uno dei motivi per cui funziona la crittografia BB84, nel <a href="12-qkd.html">capitolo 12</a>.</span></li>
+</ul></div>
+</section>
+
+<section id="dopo">
+<h2>Che cosa resta dopo la misura</h2>
+<p>Con i ket il collasso era semplice: esce $k,$ lo stato diventa $|\lambda_k\rangle.$ Con $\hat\rho$ i casi sono due, perché puoi leggere l’esito oppure no.</p>
+<figure class="fx" data-name="Stato dopo la misura">
+<div class="fx-tex">\sy{let}{\hat\rho_k}=\frac{\sy{pr}{\op\Pi_k\,\hat\rho\,\op\Pi_k}}{\sy{P}{\Tr[\op\Pi_k\hat\rho]}}\qquad\qquad\sy{nol}{\hat\rho'}=\sy{s}{\sum_k}\op\Pi_k\,\hat\rho\,\op\Pi_k</div>
+<figcaption>“Se leggi l’esito, tieni solo quella parte e la riporti a traccia 1. Se non lo leggi, tieni tutte le parti e perdi solo i collegamenti tra loro.”</figcaption>
+<dl>
+<dt data-k="let">$\hat\rho_k$</dt><dd>lo stato dopo una misura in cui hai <em>letto</em> l’esito $k$</dd>
+<dt data-k="pr">$\op\Pi_k\hat\rho\op\Pi_k$</dt><dd>la parte di $\hat\rho$ compatibile con l’esito $k,$ ritagliata dal proiettore a sinistra e a destra</dd>
+<dt data-k="P">$\Tr[\op\Pi_k\hat\rho]$</dt><dd>la probabilità $P_k$ di quell’esito: dividendo si ripristina la traccia 1</dd>
+<dt data-k="nol">$\hat\rho'$</dt><dd>lo stato dopo una misura avvenuta ma <em>non letta</em></dd>
+<dt data-k="s">$\sum_k$</dt><dd>si somma su tutti gli esiti possibili, perché non sappiamo quale sia uscito</dd>
+</dl></figure>
+<figure class="fig"><svg viewBox="0 0 680 300" role="img" aria-label="A sinistra, leggendo l’esito, lo stato salta a uno dei due poli con probabilità 70 e 30 per cento. A destra, senza leggerlo, la freccia cade sull’asse verticale">
+<g class="sk"><circle class="i" cx="170" cy="162" r="100"/><circle class="i" cx="500" cy="162" r="100"/><path class="i2 dash" d="M170 62V262M500 62V262"/><path class="g arr" d="M170 162L238 123"/><path class="g arr" d="M500 162L568 123"/><path class="r arr" d="M240 114Q232 74 182 62"/><path class="r arr" d="M242 132Q246 222 182 258"/><path class="r arr" d="M562 121H508"/><circle cx="170" cy="62" r="6" class="fr"/><circle cx="170" cy="262" r="6" class="fr"/><circle cx="500" cy="122" r="6" class="fr"/></g>
+<text class="h c" x="170" y="24">Leggo l’esito</text><text class="h c" x="500" y="24">Non lo leggo</text><text class="m c" x="170" y="52">|0⟩</text><text class="m c" x="170" y="290">|1⟩</text><text class="m c" x="500" y="52">|0⟩</text><text class="m c" x="500" y="290">|1⟩</text>
+<text class="fr" x="232" y="72">70%</text><text class="fr" x="250" y="240">30%</text><text class="fr e" x="488" y="118">qui</text><text class="t" x="536" y="164">prima</text><text class="t" x="180" y="120">prima</text></svg>
+<figcaption>Misura lungo z di uno stato con $r_z=0{,}4.$ Leggendo, la freccia salta su un polo e lo stato torna puro. Senza leggere, cade sull’asse: è il baricentro dei due poli con pesi 0,7 e 0,3.</figcaption></figure>
+<p>Nella base della misura il secondo caso è semplicissimo: <strong>la diagonale resta, le coerenze vanno a zero</strong>. Prendi $|+\rangle,$ misuralo lungo z e non guardare il risultato. Da quel momento la sua matrice densità è $\frac12\id,$ quella della moneta: la misura non letta trasforma la prima scatola nella seconda.</p>
+$$\begin{pmatrix}\frac12&amp;\frac12\\[4pt]\frac12&amp;\frac12\end{pmatrix}\ \xrightarrow{\ \text{misura “0 o 1?” non letta}\ }\ \begin{pmatrix}\frac12&amp;0\\[4pt]0&amp;\frac12\end{pmatrix}$$
+<div class="bench" data-w="c04-dopo" id="p-dopo">
+<h3>Leggere o non leggere</h3>
+<p>Scegli uno stato e un asse di misura, poi misura nei due modi. Le tabelle sono scritte nella base della misura, dove si vede che fine fanno le coerenze.</p>
+<ol class="try">
+<li>Misura lo stato misto lungo z senza leggere. La freccia cade sull’asse, la purezza scende da 0,805 a 0,625, le probabilità 75% e 25% non cambiano.</li>
+<li>Riparti e questa volta leggi. La purezza diventa 1: leggere aggiunge informazione. Rimisurando sullo stesso asse esce sempre lo stesso esito.</li>
+<li>Misura $|+\rangle$ lungo x: era già sull’asse e non succede nulla, che tu legga o no.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: lo stato dopo la misura, con e senza lettura</summary>
+<p><strong>L’idea.</strong> Il collasso si applica a ogni stato dell’elenco. L’esito, però, dice qualcosa anche su <em>quale</em> stato era uscito dalla sorgente: le probabilità $p_n$ vanno aggiornate, come si fa con qualunque indizio.</p>
+<ol class="steps">
+<li>$$|\psi_n\rangle\ \to\ \frac{\op\Pi_k|\psi_n\rangle}{\sqrt{P(k|n)}},\qquad P(k|n)=\langle\psi_n|\op\Pi_k|\psi_n\rangle$$ collasso di ogni stato: si tiene la componente lungo l’esito e la si riporta a lunghezza 1. $P(k|n)$ è la probabilità di $k$ se era uscito $|\psi_n\rangle$</li>
+<li>$$P(n|k)=\frac{p_n\,P(k|n)}{P_k}$$ regola di Bayes: probabilità che fosse uscito $|\psi_n\rangle,$ sapendo che l’esito è $k$</li>
+<li>$$\hat\rho_k=\sum_nP(n|k)\,\frac{\op\Pi_k\ketbra{\psi_n}{\psi_n}\op\Pi_k}{P(k|n)}=\frac1{P_k}\sum_np_n\op\Pi_k\ketbra{\psi_n}{\psi_n}\op\Pi_k=\frac{\op\Pi_k\hat\rho\op\Pi_k}{P_k}$$ $P(k|n)$ si semplifica e ricompare $\hat\rho$</li>
+<li>$$\hat\rho'=\sum_kP_k\hat\rho_k=\sum_k\op\Pi_k\hat\rho\op\Pi_k$$ se non leggi, sei di nuovo davanti a una miscela: con probabilità $P_k$ lo stato è $\hat\rho_k$</li>
+<li>$$\langle j|\hat\rho'|l\rangle=\sum_k\langle j|k\rangle\,\rho_{kk}\,\langle k|l\rangle=\begin{cases}\rho_{jj}&amp;j=l\\0&amp;j\neq l\end{cases}$$ nella base della misura, $\op\Pi_k=\ketbra kk$ e $\op\Pi_k\hat\rho\op\Pi_k=\rho_{kk}\ketbra kk{:}$ restano solo gli elementi diagonali</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\hat\rho=\begin{pmatrix}0{,}75&amp;0{,}3\\0{,}3&amp;0{,}25\end{pmatrix}$ (lo stato misto del pannello), misura “0 o 1?”. Leggendo 0, con probabilità 0,75: $\hat\rho_0=\ketbra00.$ Senza leggere: $\hat\rho'=\mathrm{diag}(0{,}75;\,0{,}25).$ Sulla palla: $\vec r=(0{,}6;0;0{,}5)$ diventa $(0;0;0{,}5).$</p>
+</details>
+<p>Attenzione al significato. “Non leggere” non è un atto della mente di chi sperimenta: vuol dire che l’esito è registrato da qualche parte, in uno strumento o in una molecola d’aria urtata, e tu non lo usi. Se nessuna traccia esiste da nessuna parte, la misura non è avvenuta e le coerenze sono intatte, come nei fasci di Stern–Gerlach ricongiunti del <a href="02-qubit.html#collasso">capitolo 2</a>.</p>
+<p>Per ora la miscela nasce dalla distrazione di una sorgente o di chi misura. Nel <a href="06-entanglement.html">capitolo 6</a> troverai una seconda origine, più sorprendente: anche quando di una coppia di qubit sai tutto, ognuno dei due, preso da solo, può essere in uno stato misto.</p>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li>Una sorgente che sceglie a caso è un <strong>ensemble</strong> $\{p_n,|\psi_n\rangle\}.$ Tutto quello che si può prevedere sta nella <strong>matrice densità</strong> $\hat\rho=\sum_np_n\ketbra{\psi_n}{\psi_n}.$</li>
+<li>Valori medi e probabilità sono tracce: $\langle\op A\rangle=\Tr[\op A\hat\rho]$ e $P_k=\Tr[\op\Pi_k\hat\rho].$</li>
+<li>$\hat\rho$ è hermitiana, ha traccia 1 ed è positiva. Ogni matrice con queste proprietà è uno stato possibile. È <strong>puro</strong> se e solo se $\hat\rho^2=\hat\rho.$</li>
+<li>Sovrapposizione e miscela possono avere la stessa diagonale. Le separano le <strong>coerenze</strong>, visibili solo in un’altra base.</li>
+<li>Un qubit è un punto nella <strong>palla di Bloch</strong>, $\hat\rho=\frac12(\id+\vec r\cdot\vec\sigma)$ con $\|\vec r\|\le1,$ autovalori $\frac{1\pm r}2.$ La miscela è il baricentro degli stati che la compongono.</li>
+<li>Ricette diverse possono dare la stessa $\hat\rho,$ e allora sono <strong>indistinguibili</strong> con qualunque misura.</li>
+<li>Una misura letta dà uno stato proiettato, una misura non letta cancella le coerenze nella sua base.</li>
+</ul>
+<div class="quiz"><p class="q">Un qubit ha vettore di Bloch lungo $r=0{,}6.$ Qual è la sua purezza?</p>
+<ul>
+<li>0,60<span class="why">Questa è la distanza dal centro. La purezza parte da ½ anche quando $r=0.$</span></li>
+<li>0,36<span class="why">È $r^2.$ Manca il resto della formula: una purezza sotto ½ per un qubit è impossibile.</span></li>
+<li data-ok>0,68<span class="why">$\frac{1+r^2}2=\frac{1{,}36}2=0{,}68.$ Controllo con gli autovalori: $0{,}8^2+0{,}2^2=0{,}64+0{,}04=0{,}68.$</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Prepari $|0\rangle,$ qualcuno lo misura nella base $\{|+\rangle,|-\rangle\}$ e non ti dice l’esito. In che stato è il qubit per te?</p>
+<ul>
+<li>$|0\rangle,$ visto che non hai letto niente<span class="why">La misura è avvenuta comunque, e un esito è stato registrato. Le coerenze di $|0\rangle$ nella base $\{|+\rangle,|-\rangle\}$ non ci sono più.</span></li>
+<li>$|+\rangle$ o $|-\rangle,$ quindi un ket<span class="why">È uno dei due, ma non sai quale: un ket solo non lo descrive. Serve la matrice densità.</span></li>
+<li data-ok>$\frac12\id$<span class="why">$\frac12\ketbra++\,+\,\frac12\ketbra--=\frac12\id.$ Sulla palla, la freccia verso il polo nord cade sull’asse x, cioè al centro. Ora anche la domanda “0 o 1?” risponde a caso.</span></li>
+</ul></div>
+<p class="sources">Fonti: lezione 4 del 10 marzo 2026; quaderno di Matteo, foto 13–17; appunti di Mattia, pagina 3; schema <i>Superposition vs statistical mixture</i>; homework 0.1, esercizio 2. Lettura consigliata dal corso: Benenti, Casati, Strini, <i>Principles of Quantum Computation and Information</i>, vol. II, cap. 5. Per approfondire: Nielsen e Chuang, <i>Quantum Computation and Quantum Information</i>, §2.4; E. Schrödinger, <i>Proc. Camb. Phil. Soc.</i> 32, 446 (1936); L. P. Hughston, R. Jozsa, W. K. Wootters, <i>Phys. Lett. A</i> 183, 14 (1993).</p>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riconoscere l’entanglement | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/data/gloss-08.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/w/08.js"></script>
+</head>
+<body data-ch="08">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 8, lezione 8</p>
+  <h1>Riconoscere l’entanglement</h1>
+  <p class="lead">Una sorgente ti consegna coppie di particelle. Sono entangled o soltanto correlate? Dipende da quello che sai di loro: a ogni livello di conoscenza corrisponde uno strumento, con le sue certezze e i suoi silenzi.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>decidere se uno stato puro è entangled guardando una sola delle due parti, e riscriverlo con la decomposizione di Schmidt;</li>
+    <li>dire che cosa possono preparare due persone lontane con dadi e telefono, e che cosa no;</li>
+    <li>applicare a mano il criterio di Peres a una matrice 4×4, fino agli autovalori;</li>
+    <li>spiegare perché uno stato può essere entangled senza violare la CHSH;</li>
+    <li>usare un testimone di entanglement e sapere che cosa significa quando tace.</li>
+  </ul>
+</section>
+
+<section id="quale">
+<h2>Una domanda, più strumenti</h2>
+<p>Nel <a href="07-bell.html">capitolo 7</a> l’entanglement si è fatto riconoscere nel modo più clamoroso, violando la disuguaglianza CHSH. È un segnale severo: se compare, nessuna spiegazione locale regge. Se non compare, però, non sappiamo che cosa concludere. Serve una cassetta di strumenti più completa.</p>
+<p>La domanda è sempre la stessa. Abbiamo una coppia di sistemi, A nelle mani di Alice e B nelle mani di Bob, descritta da una matrice densità ${\op\rho_{AB}}\text{.}$ È <span class="gl" data-g="separabile">separabile</span> o è <span class="gl" data-g="entanglement">entangled</span>? Quale strumento conviene prendere dipende da che cosa sai della coppia.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 326" role="img" aria-label="Mappa: purezza della parte per gli stati puri, trasposta parziale per la matrice densità completa, testimone o CHSH con poche misure">
+<g class="sk"><rect class="i" x="16" y="130" width="140" height="66" rx="6"/><path class="i2 arr" d="M160 163L212 56"/><path class="i2 arr" d="M160 163L212 163"/><path class="i2 arr" d="M160 163L212 270"/><rect class="b" x="440" y="22" width="220" height="68" rx="6"/><path class="i2 arr" d="M386 56L434 56"/><path class="i2" d="M664 56L690 56M690 39L690 73"/><path class="g arr" d="M690 39L716 39"/><path class="i arr" d="M690 73L716 73"/><rect class="b" x="440" y="129" width="220" height="68" rx="6"/><path class="i2 arr" d="M386 163L434 163"/><path class="i2" d="M664 163L690 163M690 146L690 180"/><path class="g arr" d="M690 146L716 146"/><path class="i arr" d="M690 180L716 180"/><rect class="b" x="440" y="236" width="220" height="68" rx="6"/><path class="i2 arr" d="M386 270L434 270"/><path class="i2" d="M664 270L690 270M690 253L690 287"/><path class="g arr" d="M690 253L716 253"/><path class="r arr" d="M690 287L716 287"/></g>
+<text class="c" x="300" y="52">conosco lo stato</text><text class="c" x="300" y="73">ed è puro</text><text class="h c" x="550" y="48">purezza di una parte</text><text class="m c" x="550" y="74">Tr <tspan class="mi">ρ</tspan><tspan dy="5" style="font-size:13px">A</tspan><tspan dy="-12" style="font-size:13px">2</tspan><tspan dy="7"> &lt; 1 ?</tspan></text><text class="fg" x="726" y="44">sì: entangled</text><text class="" x="726" y="79">no: prodotto</text><text class="c" x="300" y="159">conosco tutta la</text><text class="c" x="300" y="180">matrice densità</text><text class="h c" x="550" y="155">trasposta parziale</text><text class="m c" x="550" y="181">un autovalore &lt; 0 ?</text><text class="fg" x="726" y="151">sì: entangled</text><text class="" x="726" y="186">no: separabile (due qubit)</text><text class="c" x="300" y="266">ho solo le medie di</text><text class="c" x="300" y="287">poche misure</text><text class="h c" x="550" y="262">testimone, CHSH</text><text class="m c" x="550" y="288">⟨<tspan class="mi">W</tspan>⟩ &lt; 0 ?   |<tspan class="mi">S</tspan>| &gt; 2 ?</text><text class="fg" x="726" y="258">sì: entangled</text><text class="fr" x="726" y="293">no: non lo so</text><text class="h c" x="86" y="158">Una coppia</text><text class="m c" x="86" y="183"><tspan class="mi">ρ</tspan><tspan dy="5" style="font-size:13px">AB</tspan></text>
+</svg><figcaption>Quale strumento usare dipende da quello che sai. I primi due, per due qubit, rispondono sempre. L’ultimo sa dire soltanto di sì.</figcaption></figure>
+<p>Il capitolo segue questa mappa dall’alto in basso. Due notazioni tornano di continuo: le etichette ${|00\rangle,|01\rangle,|10\rangle,|11\rangle}$ hanno sempre Alice a sinistra e Bob a destra, e le matrici 4×4 sono scritte in quest’ordine.</p>
+</section>
+
+<section id="puri">
+<h2>Stati puri: basta guardare una parte</h2>
+<p>Partiamo dal caso facile: la coppia è in uno stato puro ${|\psi\rangle_{AB}}\text{,}$ cioè la conosciamo nel modo più completo possibile. Se è un prodotto, $|\psi\rangle_{AB}=|\varphi_1\rangle_A\otimes|\varphi_2\rangle_B$, ogni parte ha un ket tutto suo. Se è entangled, nessuna delle due ce l’ha. Quindi si può interrogare una parte sola, con la <span class="gl" data-g="traccia-parziale">traccia parziale</span> del <a href="06-entanglement.html#traccia-parziale">capitolo 6</a>, e chiedere quanto è <span class="gl" data-g="purezza">pura</span>.</p>
+
+<figure class="fx" data-name="Criterio per gli stati puri">
+<div class="fx-tex">\sy{psi}{|\psi\rangle_{AB}}\ \text{entangled}\ \sy{iff}{\Longleftrightarrow}\ \sy{tr}{\Tr\bigl[\sy{ra}{\op\rho_A}^{\,2}\bigr]}\sy{lt}{\lt 1},\qquad\op\rho_A=\sy{tb}{\Tr_B}\bigl[\,\sy{proj}{|\psi\rangle_{AB}\langle\psi|}\,\bigr]</div>
+<figcaption>“Se la coppia è in uno stato puro, è entangled esattamente quando una sua parte, da sola, è mista.”</figcaption>
+<dl>
+<dt data-k="psi">$|\psi\rangle_{AB}$</dt><dd>lo stato della coppia. Deve essere puro, altrimenti il criterio non vale</dd>
+<dt data-k="iff">$\Longleftrightarrow$</dt><dd>“se e solo se”: il criterio risponde sempre, sia sì sia no</dd>
+<dt data-k="ra">$\op\rho_A$</dt><dd>matrice densità ridotta di Alice: tutto ciò che può scoprire da sola</dd>
+<dt data-k="tr">$\Tr[\op\rho_A^{\,2}]$</dt><dd>purezza della parte di Alice. Quella di Bob dà lo stesso numero</dd>
+<dt data-k="lt">$\lt 1$</dt><dd>parte mista. Se vale 1, la parte è pura e la coppia è un prodotto. Per un qubit il minimo è $\frac12$</dd>
+<dt data-k="tb">$\Tr_B$</dt><dd>traccia parziale: dimentica Bob</dd>
+<dt data-k="proj">$|\psi\rangle_{AB}\langle\psi|$</dt><dd>matrice densità di uno stato puro: il proiettore sul suo ket</dd>
+</dl></figure>
+
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Della coppia sai tutto, eppure di Alice da sola non sai tutto. L’informazione che manca non è andata persa: sta nel legame tra le due parti, e quel legame non si vede guardandone una sola.</p></div>
+
+<details class="proof"><summary>Dimostrazione: se lo stato è un prodotto, la parte di Alice è pura</summary>
+<p><strong>L’idea.</strong> In un prodotto dimenticare Bob non toglie niente ad Alice: il pezzo di Bob esce dal conto come un fattore 1.</p>
+<ol class="steps">
+<li>$$\op\rho_A=\Tr_B\bigl[|\psi\rangle_{AB}\langle\psi|\bigr]=\Tr_B\bigl[|\varphi_1\rangle\langle\varphi_1|\otimes|\varphi_2\rangle\langle\varphi_2|\bigr]$$ si sostituisce ${|\psi\rangle_{AB}=|\varphi_1\rangle|\varphi_2\rangle}$</li>
+<li>$$=|\varphi_1\rangle\langle\varphi_1|\cdot\Tr\bigl[|\varphi_2\rangle\langle\varphi_2|\bigr]$$ la traccia parziale agisce solo sul fattore di Bob</li>
+<li>$$=|\varphi_1\rangle\langle\varphi_1|\cdot\langle\varphi_2|\varphi_2\rangle=|\varphi_1\rangle\langle\varphi_1|$$ la traccia è ciclica, e gli stati sono normalizzati</li>
+<li>$$\op\rho_A^{\,2}=|\varphi_1\rangle\langle\varphi_1|\varphi_1\rangle\langle\varphi_1|=\op\rho_A\ \Rightarrow\ \Tr\op\rho_A^{\,2}=1$$ è un proiettore, quindi uno stato puro</li>
+</ol>
+<p>Letta al contrario: se la purezza è minore di 1, lo stato non è un prodotto. L’altra metà del criterio (parte pura, allora prodotto) arriva tra poco, come conseguenza della <a href="#schmidt">decomposizione di Schmidt</a>.</p>
+<p><strong>Con i numeri.</strong> ${|+\rangle|1\rangle}$ dà $\op\rho_A=\frac12\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix}$, il cui quadrato è se stesso: purezza 1.</p>
+</details>
+
+<h3>L’esempio della lezione: le torte sono entangled?</h3>
+<p>Riprendiamo la coppia di torte dei capitoli <a href="06-entanglement.html#torte">6</a> e <a href="07-bell.html">7</a>, con “buona” ${=|0\rangle}$ e “cattiva” ${=|1\rangle}\text{:}$</p>
+$$|\psi\rangle_{AB}=\tfrac12|11\rangle-\sqrt{\tfrac38}\,\bigl(|01\rangle+|10\rangle\bigr).$$
+<p>La traccia parziale si calcola un esito di Bob alla volta, con la formula scritta a lezione:</p>
+$$\op\rho_A=\sum_{k=0}^{d_B-1}{}_B\langle k|\psi\rangle_{AB}\langle\psi|k\rangle_B .$$
+<p>Il pezzo ${}_B\langle k|\psi\rangle_{AB}$ è un ket di Alice: quello che le resta quando Bob trova ${k}\text{,}$ con lunghezza al quadrato uguale alla probabilità di quell’esito. Qui ${d_B=2}\text{,}$ quindi i pezzi sono due.</p>
+<ol>
+<li>I due ket parziali sono ${}_B\langle0|\psi\rangle=-\sqrt{\frac38}\,|1\rangle_A$ e ${}_B\langle1|\psi\rangle=\frac12|1\rangle_A-\sqrt{\frac38}\,|0\rangle_A$.</li>
+<li>Si sommano i loro proiettori: $$\op\rho_A=\tfrac38|1\rangle\langle1|+\Bigl(\tfrac12|1\rangle-\sqrt{\tfrac38}|0\rangle\Bigr)\Bigl(\tfrac12\langle1|-\sqrt{\tfrac38}\langle0|\Bigr)=\frac18\begin{pmatrix}3&amp;-\sqrt6\\-\sqrt6&amp;5\end{pmatrix}.$$</li>
+<li>La purezza è la somma dei quadrati degli elementi: $\Tr\op\rho_A^{\,2}=\frac{9+6+6+25}{64}=\frac{46}{64}\approx0{,}719$. È minore di 1, quindi le torte sono entangled. Non al massimo: uno stato di Bell dà ${\frac12}\text{.}$</li>
+</ol>
+<div class="example"><span class="lab">Scorciatoia per un qubit</span>
+<p>Uno stato puro ha un solo autovalore diverso da zero, quindi determinante nullo. Basta controllare quello: ${\det\op\rho_A=\frac{3\cdot5-6}{64}=\frac{9}{64}\ne0}\text{,}$ dunque la parte è mista. Le due strade sono la stessa, perché per una matrice 2×2 con traccia 1 vale ${\Tr\op\rho^{\,2}=1-2\det\op\rho}\text{.}$ Infatti ${1-\frac{18}{64}=\frac{46}{64}}\text{.}$</p></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel quaderno di Matteo (foto 34 e 35) la matrice ridotta di Alice è chiamata ${\Tr_A[\op\rho_{AB}]}\text{:}$ il pedice giusto è B, perché si dimentica Bob. Lo stato vi compare con 0 e 1 scambiati rispetto a qui, e infatti 5 e 3 sono scambiati sulla diagonale. L’entanglement non cambia: è la stessa coppia con le etichette rinominate.</p></div>
+<div class="aula"><span class="lab">In aula</span>
+<p>Nel quaderno di Matteo c’è una frase da leggere con attenzione: <i>if I have a pure state, there is no entanglement</i>. Il soggetto sottinteso è lo stato di <em>una parte</em>. La coppia nel singoletto è in uno stato puro ed è entangled al massimo. È la metà di Alice, da sola, a non essere pura.</p></div>
+</section>
+
+<section id="schmidt">
+<h2>La decomposizione di Schmidt: raddrizzare la tabella</h2>
+<p>Le ampiezze di uno stato puro di due sistemi riempiono una tabella: una riga per ogni stato di base di Alice, una colonna per ogni stato di base di Bob, $\psi_{ab}$ nell’incrocio. Di solito la tabella è piena, e non si capisce bene chi è legato a chi. Ma le basi le scegliamo noi. Se Alice e Bob ruotano ciascuno la propria, si può sempre arrivare a una tabella in cui ogni riga ha <em>un solo</em> partner.</p>
+<figure class="fig"><svg viewBox="0 0 680 236" role="img" aria-label="A sinistra una tabella tre per quattro piena, a destra la stessa tabella con tre soli dischi sulla diagonale">
+<g class="sk"><rect class="i2" x="70" y="50" width="48" height="48"/><circle class="fb" cx="94.0" cy="74.0" r="19.3"/><rect class="i2" x="118" y="50" width="48" height="48"/><circle class="fb" cx="142.0" cy="74.0" r="13.8"/><rect class="i2" x="166" y="50" width="48" height="48"/><circle class="fb" cx="190.0" cy="74.0" r="5.5"/><rect class="i2" x="214" y="50" width="48" height="48"/><circle class="fb" cx="238.0" cy="74.0" r="12.0"/><rect class="i2" x="70" y="98" width="48" height="48"/><circle class="fb" cx="94.0" cy="122.0" r="10.1"/><rect class="i2" x="118" y="98" width="48" height="48"/><circle class="fb" cx="142.0" cy="122.0" r="4.6"/><rect class="i2" x="166" y="98" width="48" height="48"/><circle class="fb" cx="190.0" cy="122.0" r="15.6"/><rect class="i2" x="214" y="98" width="48" height="48"/><circle class="fb" cx="238.0" cy="122.0" r="13.8"/><rect class="i2" x="70" y="146" width="48" height="48"/><circle class="fb" cx="94.0" cy="170.0" r="7.4"/><rect class="i2" x="118" y="146" width="48" height="48"/><circle class="fb" cx="142.0" cy="170.0" r="17.5"/><rect class="i2" x="166" y="146" width="48" height="48"/><circle class="fb" cx="190.0" cy="170.0" r="11.0"/><rect class="i2" x="214" y="146" width="48" height="48"/><circle class="fb" cx="238.0" cy="170.0" r="9.2"/><rect class="i2" x="430" y="50" width="48" height="48"/><circle class="fg" cx="454.0" cy="74.0" r="20.6"/><rect class="i2" x="478" y="50" width="48" height="48"/><rect class="i2" x="526" y="50" width="48" height="48"/><rect class="i2" x="574" y="50" width="48" height="48"/><rect class="i2" x="430" y="98" width="48" height="48"/><rect class="i2" x="478" y="98" width="48" height="48"/><circle class="fg" cx="502.0" cy="122.0" r="10.8"/><rect class="i2" x="526" y="98" width="48" height="48"/><rect class="i2" x="574" y="98" width="48" height="48"/><rect class="i2" x="430" y="146" width="48" height="48"/><rect class="i2" x="478" y="146" width="48" height="48"/><rect class="i2" x="526" y="146" width="48" height="48"/><circle class="fg" cx="550.0" cy="170.0" r="5.3"/><rect class="i2" x="574" y="146" width="48" height="48"/><path class="r arr" d="M286 122L396 122"/></g>
+<text class="m e" x="60" y="81.0">|0⟩</text><text class="m e" x="422" y="81.0"><tspan class="mi">a</tspan><tspan dy="5" style="font-size:13px">1</tspan></text><text class="m e" x="60" y="129.0">|1⟩</text><text class="m e" x="422" y="129.0"><tspan class="mi">a</tspan><tspan dy="5" style="font-size:13px">2</tspan></text><text class="m e" x="60" y="177.0">|2⟩</text><text class="m e" x="422" y="177.0"><tspan class="mi">a</tspan><tspan dy="5" style="font-size:13px">3</tspan></text><text class="m c" x="94.0" y="38">|0⟩</text><text class="m c" x="454.0" y="38"><tspan class="mi">b</tspan><tspan dy="5" style="font-size:13px">1</tspan></text><text class="m c" x="142.0" y="38">|1⟩</text><text class="m c" x="502.0" y="38"><tspan class="mi">b</tspan><tspan dy="5" style="font-size:13px">2</tspan></text><text class="m c" x="190.0" y="38">|2⟩</text><text class="m c" x="550.0" y="38"><tspan class="mi">b</tspan><tspan dy="5" style="font-size:13px">3</tspan></text><text class="m c" x="238.0" y="38">|3⟩</text><text class="m c" x="598.0" y="38"><tspan class="mi">b</tspan><tspan dy="5" style="font-size:13px">4</tspan></text><text class="t c" x="341" y="88">ognuno ruota</text><text class="t c" x="341" y="107">la propria base</text><text class="t c" x="166" y="224">tutto legato con tutto</text><text class="t c" x="526" y="224">a ogni riga il suo partner</text>
+</svg><figcaption>La tabella delle ampiezze di uno stato puro, prima e dopo aver scelto le basi giuste. La colonna in più di Bob resta vuota: i termini sono al massimo quanti gli stati della parte più piccola.</figcaption></figure>
+
+<figure class="fx" data-name="Decomposizione di Schmidt">
+<div class="fx-tex">\sy{psi}{|\psi\rangle_{AB}}=\sy{sum}{\sum_{k=1}^{r}}\,\sy{c}{\sqrt{\sy{l}{\lambda_k}}}\;\sy{a}{|a_k\rangle_A}\,\sy{b}{|b_k\rangle_B}</div>
+<figcaption>“Con le basi giuste, uno stato puro è un elenco di coppie: ogni stato di Alice con un solo partner di Bob.”</figcaption>
+<dl>
+<dt data-k="psi">$|\psi\rangle_{AB}$</dt><dd>uno stato puro qualunque di due sistemi, anche di dimensioni diverse</dd>
+<dt data-k="sum">$\sum_{k=1}^{r}$</dt><dd>una somma sola, invece delle due (su $a$ e su $b$) della tabella piena. Il numero di termini non nulli $r$ si chiama <span class="gl" data-g="rango-schmidt">rango di Schmidt</span></dd>
+<dt data-k="l">$\lambda_k$</dt><dd>peso della coppia ${k}\text{:}$ la probabilità di trovarla. È un autovalore di $\op\rho_A$ e anche di ${\op\rho_B}\text{.}$ I pesi sommano a 1</dd>
+<dt data-k="c">$\sqrt{\lambda_k}$</dt><dd>coefficiente di Schmidt: l’ampiezza della coppia ${k}\text{,}$ reale e positiva</dd>
+<dt data-k="a">$|a_k\rangle_A$</dt><dd>stati di Alice, a due a due ortogonali: gli autovettori di $\op\rho_A$</dd>
+<dt data-k="b">$|b_k\rangle_B$</dt><dd>i rispettivi partner di Bob, anche loro ortogonali: gli autovettori di $\op\rho_B$ con gli stessi autovalori</dd>
+</dl></figure>
+
+<p>Il nome completo è <span class="gl" data-g="schmidt">decomposizione di Schmidt</span> (<i>Schmidt decomposition</i>). Prova prima a trovarla a mano.</p>
+
+<div class="bench" data-w="c08-raddrizza" id="p-raddrizza">
+<h3>Raddrizza la tabella</h3>
+<p>Le due bussole sono le basi di Alice e di Bob: trascinale, oppure usa i cursori. I dischi nella tabella sono le ampiezze riscritte nelle basi scelte, con sotto la probabilità di ogni casella.</p>
+<ol class="try">
+<li>Parti dallo stato dell’homework e cerca di svuotare le due caselle scure. La soluzione è Alice a 45° e Bob a 30°, con pesi 75% e 25%.</li>
+<li>Con “prodotto” resta piena una casella sola: un unico termine, niente entanglement.</li>
+<li>Con ${|\Phi^+\rangle}$ gira Alice e Bob dello stesso angolo, qualunque. La tabella resta dritta: quando i pesi sono uguali le basi di Schmidt non sono uniche.</li>
+</ol></div>
+
+<p>Dalla forma di Schmidt si leggono subito quattro fatti.</p>
+<ul>
+<li>Le due parti hanno <strong>gli stessi autovalori</strong>, ${\op\rho_A=\sum_k\lambda_k|a_k\rangle\langle a_k|}$ e ${\op\rho_B=\sum_k\lambda_k|b_k\rangle\langle b_k|}\text{,}$ quindi la stessa purezza. È indifferente quale delle due si guarda.</li>
+<li>Un termine solo vuol dire stato <strong>prodotto</strong>. Due o più vogliono dire <strong>entangled</strong>.</li>
+<li>Pesi tutti uguali, tanti quanti gli stati della parte più piccola, vogliono dire entanglement <strong>massimo</strong>. Per due qubit sono $\frac12$ e $\frac12$.</li>
+<li>Una misura di quanto lo stato è entangled è l’entropia dei pesi, ${-\sum_k\lambda_k\log_2\lambda_k}\text{:}$ 0 bit per un prodotto, 1 bit per uno stato di Bell. Che cosa sia un’entropia lo vedrai nel <a href="11-shannon.html">capitolo 11</a>.</li>
+</ul>
+
+<details class="proof"><summary>Dimostrazione: ogni stato puro ha la sua forma di Schmidt</summary>
+<p><strong>L’idea.</strong> La tabella delle ampiezze è una matrice. L’algebra lineare dice che ogni matrice è una rotazione, seguita da uno stiramento lungo gli assi, seguito da un’altra rotazione: è la <span class="gl" data-g="svd">decomposizione ai valori singolari</span> (<i>singular value decomposition</i>, SVD), la stessa che si usa per comprimere immagini. Una rotazione tocca ad Alice, l’altra a Bob, e lo stiramento sono i coefficienti di Schmidt.</p>
+<ol class="steps">
+<li>$$|\psi\rangle_{AB}=\sum_{a,b}\psi_{ab}\,|a\rangle|b\rangle$$ la tabella $\psi_{ab}$ forma una matrice ${\Psi}\text{,}$ con $d_A$ righe e $d_B$ colonne</li>
+<li>$$\Psi=U\,D\,V^\dagger\quad\Rightarrow\quad\psi_{ab}=\sum_kU_{ak}\,s_k\,V^*_{bk}$$ SVD: $U$ e $V$ sono unitarie, $D$ ha solo numeri $s_k\ge0$ sulla diagonale. Nella seconda scrittura si è usato ${(V^\dagger)_{kb}=V^*_{bk}}$</li>
+<li>$$|\psi\rangle_{AB}=\sum_ks_k\Bigl(\sum_aU_{ak}|a\rangle\Bigr)\Bigl(\sum_bV^*_{bk}|b\rangle\Bigr)=\sum_ks_k\,|a_k\rangle|b_k\rangle$$ si scambia l’ordine delle somme: quella su $a$ riguarda solo Alice, quella su $b$ solo Bob</li>
+<li>$$\langle a_k|a_l\rangle=\sum_aU^*_{ak}U_{al}=(U^\dagger U)_{kl}=\delta_{kl}$$ i nuovi stati sono ortonormali perché le colonne di una matrice unitaria lo sono. Vale lo stesso per i ${|b_k\rangle}\text{.}$ Il simbolo $\delta_{kl}$ è 1 se ${k=l}$ e 0 altrimenti</li>
+<li>$$1=\langle\psi|\psi\rangle=\sum_ks_k^2\quad\Rightarrow\quad\lambda_k=s_k^2$$ i quadrati sommano a 1: sono probabilità</li>
+<li>$$\op\rho_A=\sum_{k,l}\sqrt{\lambda_k\lambda_l}\,|a_k\rangle\langle a_l|\,\langle b_l|b_k\rangle=\sum_k\lambda_k|a_k\rangle\langle a_k|$$ traccia su Bob: i termini con ${k\ne l}$ spariscono perché i partner sono ortogonali. I $\lambda_k$ sono dunque gli autovalori di ${\op\rho_A}\text{,}$ e ripetendo il conto su Alice, di $\op\rho_B$</li>
+</ol>
+<p><strong>Senza la SVD.</strong> È la strada chiesta dall’homework 1, e in pratica dimostra anche la SVD.</p>
+<ol class="steps">
+<li>$$\op\rho_A=\sum_k\lambda_k|a_k\rangle\langle a_k|$$ è hermitiana e positiva: ha una base ortonormale di autovettori, con $\lambda_k\ge0$</li>
+<li>$$|\psi\rangle_{AB}=\sum_k|a_k\rangle\otimes|\tilde b_k\rangle,\qquad|\tilde b_k\rangle={}_A\langle a_k|\psi\rangle_{AB}$$ si inserisce ${\sum_k|a_k\rangle\langle a_k|=\id}$ sul lato di Alice. $|\tilde b_k\rangle$ è ciò che resta a Bob quando Alice trova ${a_k}\text{:}$ per ora né normalizzato né, a priori, ortogonale agli altri</li>
+<li>$$\op\rho_A=\sum_{k,l}\langle\tilde b_l|\tilde b_k\rangle\,|a_k\rangle\langle a_l|$$ si ricalcola la traccia su Bob con questa scrittura</li>
+<li>$$\langle\tilde b_l|\tilde b_k\rangle=\lambda_k\,\delta_{kl}$$ le due espressioni di $\op\rho_A$ devono coincidere, e nella prima i termini fuori diagonale sono zero. Che i partner di Bob siano ortogonali <em>è</em> il fatto che $\op\rho_A$ sia diagonale</li>
+<li>$$|b_k\rangle=\frac{|\tilde b_k\rangle}{\sqrt{\lambda_k}}\quad(\lambda_k\gt0)$$ si normalizza. Se ${\lambda_k=0}$ non si può dividere, ma allora ${|\tilde b_k\rangle=0}$ e quel termine non c’è</li>
+</ol>
+<p>Il passo 5 è anche la ricetta da usare all’esame: diagonalizza ${\op\rho_A}\text{,}$ poi trova ogni partner con ${{}_A\langle a_k|\psi\rangle}\text{.}$</p>
+<p><strong>Con i numeri.</strong> Le torte: gli autovalori di $\frac18\begin{pmatrix}3&amp;-\sqrt6\\-\sqrt6&amp;5\end{pmatrix}$ sono ${\frac{4\pm\sqrt7}{8}}\text{,}$ cioè ${0{,}831}$ e ${0{,}169}\text{.}$ La somma è 1 e il prodotto è ${\frac{9}{64}}\text{,}$ come deve. I coefficienti di Schmidt sono ${0{,}911}$ e ${0{,}411}\text{.}$</p>
+</details>
+
+<details class="proof"><summary>Dimostrazione: se la parte di Alice è pura, la coppia è un prodotto</summary>
+<p><strong>L’idea.</strong> È la metà che mancava al criterio. Se la parte di Alice è pura c’è un solo peso, quindi un solo termine nella forma di Schmidt. Vale in qualunque dimensione.</p>
+<ol class="steps">
+<li>$$\Tr\op\rho_A^{\,2}=\sum_k\lambda_k^2$$ con gli stati $|a_k\rangle$ come base, $\op\rho_A$ è diagonale</li>
+<li>$$\sum_k\lambda_k^2\le\sum_k\lambda_k=1$$ perché ${0\le\lambda_k\le1}$ dà ${\lambda_k^2\le\lambda_k}\text{.}$ L’uguaglianza richiede ${\lambda_k^2=\lambda_k}$ per ogni ${k}\text{,}$ cioè pesi tutti 0 oppure 1</li>
+<li>$$\Tr\op\rho_A^{\,2}=1\ \Rightarrow\ \lambda_1=1\ \Rightarrow\ |\psi\rangle_{AB}=|a_1\rangle|b_1\rangle$$ la somma è 1, quindi un solo peso vale 1: resta un prodotto</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per ${\frac12(|00\rangle-|01\rangle+|10\rangle-|11\rangle)}$ la parte di Alice è $\frac12\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix}$, con purezza 1. L’unico autovettore con peso è ${|+\rangle}\text{,}$ e il suo partner è ${}_A\langle+|\psi\rangle=\frac{1}{\sqrt2}(|0\rangle-|1\rangle)=|-\rangle$. Lo stato era ${|+\rangle|-\rangle}\text{,}$ scritto in modo da non farsi riconoscere.</p>
+</details>
+
+<div class="bench" data-w="c08-schmidt" id="p-schmidt">
+<h3>La forma di Schmidt di uno stato qualsiasi</h3>
+<p>A sinistra le quattro ampiezze di uno stato puro di due qubit: trascina una lancetta per cambiarne modulo e fase, le altre si adattano per tenere il totale a 1. A destra la stessa tabella nelle basi di Schmidt. Sotto, ciò che vede ciascuna parte.</p>
+<ol class="try">
+<li>Con le torte leggi pesi 0,831 e 0,169, purezza 0,719, concurrence 0,75. L’entropia è 0,656 bit.</li>
+<li>Premi più volte “A caso”: due frecce che puntano in direzioni diverse ma sono lunghe uguali. È il segno geometrico di “stessi autovalori”.</li>
+<li>Parti da “Prodotto” e muovi una sola ampiezza. Appena le due righe non sono più proporzionali compare il secondo termine.</li>
+</ol></div>
+
+<div class="example" id="hw1"><span class="lab">Dall’homework 1, esercizio 1</span>
+<p>Lo stato è $|\phi\rangle=\frac{1}{\sqrt2}\bigl[\,|00\rangle+\cos2\theta\,|10\rangle+\sin2\theta\,|11\rangle\,\bigr]$ con ${0\le\theta\le\frac\pi2}\text{.}$ Chiamiamo $|\beta\rangle=\cos2\theta|0\rangle+\sin2\theta|1\rangle$. Allora $|\phi\rangle=\frac{1}{\sqrt2}(|0\rangle|0\rangle+|1\rangle|\beta\rangle)$: quando Alice è in $|0\rangle$ Bob è in ${|0\rangle}\text{,}$ quando Alice è in $|1\rangle$ Bob è in ${|\beta\rangle}\text{.}$ Le matrici ridotte sono</p>
+$$\op\rho_A=\frac12\begin{pmatrix}1&amp;\cos2\theta\\\cos2\theta&amp;1\end{pmatrix},\qquad\op\rho_B=\frac12\begin{pmatrix}1+\cos^22\theta&amp;\sin2\theta\cos2\theta\\\sin2\theta\cos2\theta&amp;\sin^22\theta\end{pmatrix}.$$
+<p>Hanno gli stessi autovalori, $\cos^2\theta$ e ${\sin^2\theta}\text{.}$ Gli autovettori di $\op\rho_A$ sono ${|+\rangle}$ e ${|-\rangle}\text{.}$ I partner si trovano con ${}_A\langle\pm|\phi\rangle=\frac12(|0\rangle\pm|\beta\rangle)$, la somma e la differenza di due frecce lunghe 1, e il disegno dice subito che sono perpendicolari.</p>
+<figure class="fig"><svg viewBox="0 0 680 250" role="img" aria-label="Un rombo con lati ket 0 e ket beta, separati da un angolo due theta, e le due diagonali perpendicolari">
+<g class="sk"><path class="b arr" d="M70.0 226.0L235.0 226.0"/><path class="b arr" d="M70.0 226.0L152.5 83.1"/><path class="i2 dash" d="M235.0 226.0L317.5 83.1M152.5 83.1L317.5 83.1"/><path class="g" d="M70.0 226.0L317.5 83.1"/><path class="r" d="M152.5 83.1L235.0 226.0"/><path class="i2" d="M116 226A46 46 0 0 0 93.0 186.2"/><path class="i2" d="M182.5 161.1L189.0 172.3L200.2 165.8"/></g>
+<text class="m" x="245" y="234">|0⟩</text><text class="m e" x="144" y="75">|<tspan class="mi">β</tspan>⟩</text><text class="m" x="124" y="217">2<tspan class="mi">θ</tspan></text><text class="fg h" x="380" y="96">semidiagonale lunga: cos <tspan class="mi">θ</tspan></text><text class="t" x="380" y="118">è il partner di |+⟩, direzione |<tspan class="mi">b</tspan>₁⟩</text><text class="fr h" x="380" y="160">semidiagonale corta: sin <tspan class="mi">θ</tspan></text><text class="t" x="380" y="182">è il partner di |−⟩, direzione |<tspan class="mi">b</tspan>₂⟩</text>
+</svg><figcaption>L’homework in un disegno, con ${\theta=30°}\text{.}$ I lati sono i due stati di Bob, le diagonali sono la loro somma e la loro differenza. In un rombo le diagonali sono sempre perpendicolari.</figcaption></figure>
+$$|\phi\rangle=\cos\theta\,|+\rangle\otimes\underbrace{\bigl(\cos\theta|0\rangle+\sin\theta|1\rangle\bigr)}_{|b_1\rangle}+\sin\theta\,|-\rangle\otimes\underbrace{\bigl(\sin\theta|0\rangle-\cos\theta|1\rangle\bigr)}_{|b_2\rangle}$$
+<p>Lo stato è un prodotto solo per ${\theta=0}$ e ${\theta=90°}\text{,}$ massimamente entangled a ${\theta=45°}\text{,}$ dove è ${|\Phi^+\rangle}\text{.}$ A 30° i pesi sono 0,75 e 0,25, la concurrence $\sin2\theta$ è 0,866. I conti completi, domanda per domanda, sono negli <a href="../esercizi.html">esercizi svolti</a>.</p></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nella soluzione di Mattia i due partner di Bob sono scambiati: ${|+\rangle}$ è abbinato a ${\sin\theta|0\rangle-\cos\theta|1\rangle}\text{.}$ Le due coppie di autovettori prese da sole sono giuste, ma lo stato che ne esce è ortogonale a quello di partenza. Diagonalizzare $\op\rho_A$ e $\op\rho_B$ separatamente non dice chi va con chi, né con quale segno. Lo dice ${{}_A\langle a_k|\psi\rangle}\text{.}$ Alla fine conviene sempre riaprire le parentesi e controllare di ritrovare lo stato.</p></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Ogni stato si può scrivere in forma di Schmidt.</span> Vale per gli stati <em>puri</em> e per <em>due</em> sistemi. Per uno stato misto non c’è una tabella di ampiezze da raddrizzare, e con tre qubit in generale non esiste una somma singola di prodotti di stati ortogonali.</p></div>
+</section>
+
+<section id="misti">
+<h2>Stati misti: dadi e telefono</h2>
+<p>In laboratorio la coppia non è mai in uno stato perfettamente puro. E per gli stati misti il criterio appena visto smette di funzionare. Prendi i guanti del capitolo 6 e il singoletto:</p>
+$$\op\rho_\text{guanti}=\tfrac12|01\rangle\langle01|+\tfrac12|10\rangle\langle10|,\qquad|\Psi^-\rangle=\tfrac{1}{\sqrt2}\bigl(|01\rangle-|10\rangle\bigr).$$
+<p>In entrambi i casi la parte di Alice è ${\frac12\id}\text{,}$ con purezza ${\frac12}\text{.}$ Ma i guanti si preparano lanciando una moneta, il singoletto no. Una parte può essere mista perché è legata all’altra, oppure perché chi ha preparato la coppia ha tirato a sorte. Guardando Alice non si distinguono i due casi.</p>
+<p>Serve una definizione che parta da come lo stato si può <em>preparare</em>. È quella che Werner ha proposto nel 1989.</p>
+
+<figure class="fx" data-name="Stato separabile">
+<div class="fx-tex">\sy{r}{\op\rho_{AB}}=\sy{sum}{\sum_{n=1}^{N}}\,\sy{p}{p_n}\;\sy{a}{\op\rho_A^{(n)}}\sy{t}{\otimes}\sy{b}{\op\rho_B^{(n)}},\qquad\sy{c}{p_n\ge0,\quad\sum_np_n=1}</div>
+<figcaption>“Esce il numero ${n}\text{;}$ Alice prepara la sua parte, Bob la propria, seguendo la riga $n$ delle istruzioni.”</figcaption>
+<dl>
+<dt data-k="r">$\op\rho_{AB}$</dt><dd>stato della coppia. Se si può scrivere così è separabile. Se <em>nessuna</em> scrittura di questo tipo esiste, è entangled</dd>
+<dt data-k="sum">$\sum_{n=1}^{N}$</dt><dd>miscela di $N$ casi, uno per ogni faccia del dado</dd>
+<dt data-k="p">$p_n$</dt><dd>probabilità che esca $n$</dd>
+<dt data-k="a">$\op\rho_A^{(n)}$</dt><dd>stato che Alice prepara quando esce ${n}\text{,}$ puro o misto</dd>
+<dt data-k="t">$\otimes$</dt><dd>dato ${n}\text{,}$ le due preparazioni sono indipendenti: nessun legame oltre al numero</dd>
+<dt data-k="b">$\op\rho_B^{(n)}$</dt><dd>stato che Bob prepara quando esce $n$</dd>
+<dt data-k="c">$p_n\ge0$</dt><dd>sono probabilità ordinarie. Se si ammettessero pesi negativi, qualunque stato si scriverebbe così</dd>
+</dl></figure>
+
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 230" role="img" aria-label="Due laboratori separati collegati soltanto da un telefono; al centro un dado">
+<g class="sk"><rect class="i" x="30" y="40" width="260" height="140" rx="4"/><rect class="i" x="670" y="40" width="260" height="140" rx="4"/><circle class="i2" cx="110" cy="110" r="38"/><path class="i2" d="M72 110a38 10 0 0 0 76 0"/><path class="i2 dash" d="M72 110a38 10 0 0 1 76 0"/><path class="b arr" d="M110 110L110 73"/><circle class="i2" cx="750" cy="110" r="38"/><path class="i2" d="M712 110a38 10 0 0 0 76 0"/><path class="i2 dash" d="M712 110a38 10 0 0 1 76 0"/><path class="g arr" d="M750 110L750 147"/><rect class="i" x="455" y="84" width="50" height="50" rx="7"/><circle class="fi" cx="468" cy="97" r="3.6"/><circle class="fi" cx="492" cy="97" r="3.6"/><circle class="fi" cx="468" cy="109" r="3.6"/><circle class="fi" cx="492" cy="109" r="3.6"/><circle class="fi" cx="468" cy="121" r="3.6"/><circle class="fi" cx="492" cy="121" r="3.6"/><path class="i2 arr" d="M451 109C420 109 410 82 380 96S330 122 298 110"/><path class="i2 arr" d="M509 109C540 109 550 82 580 96S630 122 662 110"/><path class="r dash" d="M330 24L330 196M630 24L630 196"/></g>
+<text class="h fb" x="44" y="30">Laboratorio di Alice</text><text class="h fg" x="684" y="30">Laboratorio di Bob</text><text class="m" x="168" y="104">prepara</text><text class="m" x="168" y="130"><tspan class="mi">ρ</tspan><tspan dy="5" style="font-size:13px">A</tspan><tspan dy="-13" style="font-size:13px">(n)</tspan></text><text class="m" x="808" y="104">prepara</text><text class="m" x="808" y="130"><tspan class="mi">ρ</tspan><tspan dy="5" style="font-size:13px">B</tspan><tspan dy="-13" style="font-size:13px">(n)</tspan></text><text class="c" x="480" y="64">esce <tspan class="mi">n</tspan> con probabilità <tspan class="mi">p</tspan><tspan dy="4" style="font-size:12px">n</tspan></text><text class="t c" x="480" y="164">poi il numero viene dimenticato</text><text class="t c fr" x="480" y="216">oltre i tratteggi passano solo telefonate, nessun sistema quantistico</text>
+</svg><figcaption>Come si fabbrica un qualunque stato separabile: un dado, due telefonate, due preparazioni indipendenti.</figcaption></figure>
+<p>Tutto quello che Alice e Bob possono fare in questa situazione ha un nome: <strong><span class="gl" data-g="locc">LOCC</span></strong>, operazioni locali e comunicazione classica (<i>local operations and classical communication</i>). Ciascuno può trasformare, misurare, scartare il proprio sistema, aggiungerne altri, e raccontare all’altra persona i risultati al telefono. Quello che non possono fare è scambiarsi sistemi quantistici, o farli incontrare.</p>
+<p>Ogni stato separabile si prepara con LOCC: basta seguire la formula. Ed è vero anche il contrario, <mark>partendo da uno stato senza entanglement, dadi e telefono non ne creano</mark>. Per crearlo serve un’operazione che agisca sui due sistemi insieme, come il CNOT che fabbrica gli stati di Bell.</p>
+
+<details class="proof"><summary>Dimostrazione: con LOCC non si crea entanglement</summary>
+<p><strong>L’idea.</strong> Ogni mossa locale trasforma un prodotto in un prodotto. Il telefono fa solo dipendere le mosse da numeri già estratti, cioè allunga l’elenco delle istruzioni.</p>
+<ol class="steps">
+<li>$$\op\rho=\sum_np_n\,\op\rho_A^{(n)}\otimes\op\rho_B^{(n)}$$ si parte da uno stato separabile qualunque, per esempio ${|00\rangle}\text{,}$ che ha un termine solo</li>
+<li>$$\op\rho_A^{(n)}\ \longrightarrow\ \op\rho_A^{(n,k)}\quad\text{con probabilità }q_{k|n}$$ Alice agisce sul proprio sistema. Se misura, ottiene l’esito $k$ con una probabilità che dipende da ${n}\text{.}$ Se applica una porta, l’esito è uno solo. Il termine $n$ è un prodotto, quindi la parte di Bob non cambia</li>
+<li>$$\op\rho\ \longrightarrow\ \sum_{n,k}p_n\,q_{k|n}\;\op\rho_A^{(n,k)}\otimes\op\rho_B^{(n)}$$ è di nuovo una miscela di prodotti. L’etichetta ora è la coppia ${(n,k)}\text{,}$ i pesi $p_nq_{k|n}$ sono positivi e sommano a 1</li>
+<li>$$\op\rho_B^{(n)}\ \longrightarrow\ \op\rho_B^{(n,k)}$$ Alice telefona $k$ e Bob sceglie che cosa fare in base a quel numero. Ogni termine resta un prodotto</li>
+<li>Si ripete quante volte si vuole, a ruoli scambiati. Dopo ogni mossa lo stato ha ancora la forma del passo 1</li>
+</ol>
+<p><strong>Con un esempio.</strong> Da ${|00\rangle}\text{,}$ Alice applica $\op H$ e misura: metà delle volte ha ${|0\rangle}\text{,}$ metà ${|1\rangle}\text{.}$ Telefona l’esito e Bob, se è 0, ribalta il proprio qubit. Il risultato è $\frac12|01\rangle\langle01|+\frac12|10\rangle\langle10|$: i guanti, e non si può andare oltre.</p>
+</details>
+
+<h3>Fin dove arrivano dadi e telefono</h3>
+<p>Con LOCC si ottengono correlazioni perfette lungo un asse: è il caso dei guanti. Si può averle perfette lungo tutti e tre? Indichiamo con ${E_{xx}=\avg{\op\sigma_x\otimes\op\sigma_x}}$ la media del prodotto dei risultati $\pm1$ quando Alice e Bob misurano entrambi lungo ${x}\text{,}$ e in modo analogo $E_{yy}$ ed ${E_{zz}}\text{.}$</p>
+
+<figure class="fx" data-name="Limite sulle correlazioni degli stati separabili">
+<div class="fx-tex">\sy{x}{|E_{xx}|}+\sy{y}{|E_{yy}|}+\sy{z}{|E_{zz}|}\ \sy{le}{\le}\ \sy{u}{1}\qquad\text{per ogni stato separabile}</div>
+<figcaption>“Chi ha solo dadi e telefono dispone di una unità di correlazione, da dividere tra i tre assi.”</figcaption>
+<dl>
+<dt data-k="x">$|E_{xx}|$</dt><dd>quanto sono legati i risultati quando entrambi misurano lungo ${x}\text{:}$ 0 per nulla, 1 del tutto. Il valore assoluto tratta allo stesso modo “sempre uguali” e “sempre opposti”</dd>
+<dt data-k="y">$|E_{yy}|$</dt><dd>lo stesso lungo $y$</dd>
+<dt data-k="z">$|E_{zz}|$</dt><dd>lo stesso lungo $z$</dd>
+<dt data-k="le">$\le$</dt><dd>vale per tutti gli stati separabili di due qubit. Chi supera il limite è entangled</dd>
+<dt data-k="u">$1$</dt><dd>il singoletto arriva a 3: opposto su tutti e tre gli assi</dd>
+</dl></figure>
+
+<details class="proof"><summary>Dimostrazione: il limite è 1</summary>
+<p><strong>L’idea.</strong> In un prodotto ogni qubit ha la propria freccia di Bloch, lunga al massimo 1. Una freccia non può puntare a fondo lungo tre assi perpendicolari insieme. Mescolare più casi fa solo delle medie.</p>
+<ol class="steps">
+<li>$$E_{ii}=\avg{\op\sigma_i\otimes\op\sigma_i}=a_i\,b_i$$ per un prodotto di due qubit con vettori di Bloch $\vec a$ e ${\vec b}\text{:}$ la media di un prodotto di risultati indipendenti è il prodotto delle medie</li>
+<li>$$\sum_i|a_ib_i|\le\sqrt{\sum_ia_i^2}\,\sqrt{\sum_ib_i^2}=|\vec a|\,|\vec b|\le1$$ disuguaglianza di Cauchy–Schwarz: il prodotto scalare di due frecce non supera il prodotto delle lunghezze</li>
+<li>$$\sum_i\Bigl|\sum_np_n\,a_i^{(n)}b_i^{(n)}\Bigr|\le\sum_np_n\sum_i|a_i^{(n)}b_i^{(n)}|\le\sum_np_n=1$$ per una miscela: il valore assoluto di una media non supera la media dei valori assoluti</li>
+</ol>
+<p><strong>Con i numeri.</strong> ${\vec a=(0{,}6;0;0{,}8)}$ e ${\vec b=-\vec a}\text{:}$ le tre correlazioni sono ${-0{,}36}\text{,}$ $0$ e ${-0{,}64}\text{,}$ e la somma dei valori assoluti è 1.</p>
+</details>
+
+<div class="bench" data-w="c08-locc" id="p-locc">
+<h3>Che cosa si può fare al telefono</h3>
+<p>Alice e Bob vogliono risultati opposti lungo tutti gli assi, come il singoletto. A ogni giro il dado sceglie un asse e un verso, Alice prepara quella direzione e Bob l’opposta. Poi una verifica misura entrambi lungo un asse sorteggiato. La striscia colorata è la correlazione prevista lungo x, y e z, il triangolo è quella misurata.</p>
+<ol class="try">
+<li>Lascia il dado equo e fai 3000 giri: circa −0,33 su ciascun asse, somma 1.</li>
+<li>Trucca il dado con i due cursori. Quello che guadagni su un asse lo perdi sugli altri: la striscia cambia colori ma non lunghezza. Con z al 100% hai i guanti.</li>
+<li>Togli il telefono: la correlazione sparisce. Infine fai passare i due qubit per la stessa porta: la somma salta a 3.</li>
+</ol></div>
+<div class="aula"><span class="lab">In aula</span>
+<p>Così negli appunti: per preparare questi stati <i>Bob and Alice need to communicate</i>, e <i>we cannot create entanglement with LOCC</i>. Per crearlo serve un’operazione globale (<i>global</i>), cioè sui due sistemi insieme.</p></div>
+
+<h3>Perché decidere è difficile</h3>
+<p>Per dire “separabile” basta mostrare <em>una</em> miscela di prodotti. Per dire “entangled” bisogna escluderle <em>tutte</em>, e sono infinite: dal capitolo 4 sai che la stessa matrice densità ha infinite ricette. E le ricette ingannano. Mescola a metà due stati massimamente entangled:</p>
+$$\tfrac12|\Phi^+\rangle\langle\Phi^+|+\tfrac12|\Phi^-\rangle\langle\Phi^-|=\tfrac12|00\rangle\langle00|+\tfrac12|11\rangle\langle11| .$$
+<p>A destra c’è una moneta che dice ad Alice e Bob “preparate entrambi 0” oppure “preparate entrambi 1”: lo stato è separabile, anche se la ricetta a sinistra usava solo stati di Bell. Per sistemi grandi il problema è NP-difficile (Gurvits, 2003), quindi non ci si aspetta un algoritmo efficiente che decida sempre. Servono dei test, cioè proprietà facili da calcolare che ogni stato separabile deve avere.</p>
+<div class="quiz"><p class="q">Di una coppia di qubit sai soltanto che la parte di Alice ha purezza ${\frac12}\text{.}$ Che cosa puoi concludere?</p>
+<ul>
+<li>È massimamente entangled<span class="why">Solo se sai che la coppia è in uno stato puro. Anche i guanti danno ${\frac12}\text{,}$ e sono separabili.</span></li>
+<li>È separabile<span class="why">Anche il singoletto dà ${\frac12}\text{,}$ ed è entangled.</span></li>
+<li data-ok>Niente, finché non so se la coppia è pura<span class="why">Il criterio della parte mista vale solo per stati puri della coppia. Per gli altri serve uno strumento diverso.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Alice e Bob partono da $|00\rangle$ e hanno un telefono, misure e porte locali, e tutto il tempo che vogliono. Quale stato possono ottenere?</p>
+<ul>
+<li>Il singoletto<span class="why">Richiederebbe correlazioni la cui somma è 3. Con LOCC non si supera 1.</span></li>
+<li data-ok>Una miscela a metà di ${|{+}{+}\rangle}$ e ${|{-}{-}\rangle}$<span class="why">Basta una moneta e una telefonata. Lungo x i risultati saranno sempre uguali, lungo y e z del tutto scorrelati.</span></li>
+<li>Le torte<span class="why">Sono uno stato puro con purezza della parte 0,719: entangled, quindi fuori portata.</span></li>
+</ul></div>
+</section>
+
+<section id="trasposta">
+<h2>Trasposta e trasposta parziale</h2>
+<p>Il test più potente nasce da un’operazione che sembra innocua. La <strong>trasposta</strong> (<i>transpose</i>) di una matrice si ottiene scambiando righe e colonne:</p>
+$$\op A=\sum_{j,k}A_{jk}\,|j\rangle\langle k|\qquad\Longrightarrow\qquad\op A^T=\sum_{j,k}A_{kj}\,|j\rangle\langle k| .$$
+<p>Rispetto all’aggiunto $\op A^\dagger$ manca la coniugazione. Attenzione: la trasposta dipende dalla base in cui si scrive la matrice. Noi useremo sempre ${|0\rangle,|1\rangle}\text{.}$</p>
+<p>Che cosa fa a un qubit? La matrice densità è $\op\rho=\frac12(\id+x\,\op\sigma_x+y\,\op\sigma_y+z\,\op\sigma_z)$, con ${(x,y,z)}$ vettore di Bloch. Trasponendo, $\op\sigma_x$ e $\op\sigma_z$ restano uguali, mentre $\op\sigma_y=\begin{pmatrix}0&amp;-i\\i&amp;0\end{pmatrix}$ cambia segno. Quindi $y$ diventa ${-y}\text{.}$</p>
+<figure class="fig"><svg viewBox="0 0 680 244" role="img" aria-label="La palla di Bloch vista dall’alto e di fronte: la trasposta riflette la componente y">
+<g class="sk"><circle class="i" cx="170" cy="118" r="82"/><circle class="i" cx="510" cy="118" r="82"/><path class="i2" d="M170 26L170 210"/><path class="r dash" d="M66 118L274 118"/><path class="g arr" d="M170 118L215.0 64.4"/><path class="g arr" style="stroke-dasharray:6 4" d="M170 118L215.0 171.6"/><path class="i2 arr" d="M229.0 76.4Q249.0 118 229.0 159.6"/><path class="i2" d="M510 26L510 210M418 118L602 118"/><path class="g arr" d="M510 118L555.0 86.0"/></g>
+<text class="m" x="282" y="124"><tspan class="mi">x</tspan></text><text class="m c" x="170" y="20"><tspan class="mi">y</tspan></text><text class="m" x="610" y="124"><tspan class="mi">x</tspan></text><text class="m c" x="510" y="20"><tspan class="mi">z</tspan></text><text class="m e" x="188" y="88"><tspan class="mi">r</tspan></text><text class="m e" x="190" y="162"><tspan class="mi">r</tspan>′</text><text class="m" x="521" y="78" style="font-size:16px"><tspan class="mi">r</tspan> = <tspan class="mi">r</tspan>′</text><text class="t c" x="170" y="234">vista dall’alto: y cambia segno</text><text class="t c" x="510" y="234">vista di fronte: x e z non cambiano</text>
+</svg><figcaption>Che cosa fa la trasposta a un qubit solo: uno specchio posato sul piano xz (in rosso, visto di taglio). Una freccia dentro la palla resta dentro la palla.</figcaption></figure>
+<p>La trasposta di uno stato è ancora uno stato: gli autovalori non cambiano, perché ${\det(\op M^T-\lambda\id)=\det(\op M-\lambda\id)}\text{.}$ Fin qui, niente di strano. Ora però mettiamo lo specchio davanti a Bob e lasciamo Alice com’è.</p>
+
+<figure class="fx" data-name="Trasposta parziale">
+<div class="fx-tex">\sy{o}{\op\rho}=\sum_{\sy{ia}{a,a'}}\sum_{\sy{ib}{b,b'}}\sy{r}{\rho_{ab,\,a'b'}}\,|a\rangle\langle a'|\otimes|b\rangle\langle b'|\ \ \Rightarrow\ \ \sy{ot}{\op\rho^{\,T_B}}=\sum_{a,a'}\sum_{b,b'}\rho_{a\sy{sw}{b'},\,a'\sy{sw}{b}}\,|a\rangle\langle a'|\otimes|b\rangle\langle b'|</div>
+<figcaption>“Scambia riga e colonna, ma soltanto per la cifra di Bob.”</figcaption>
+<dl>
+<dt data-k="o">$\op\rho$</dt><dd>matrice densità della coppia</dd>
+<dt data-k="ia">$a,a'$</dt><dd>cifre di Alice: $a$ nell’etichetta della riga, $a'$ in quella della colonna. Non si toccano</dd>
+<dt data-k="ib">$b,b'$</dt><dd>cifre di Bob, $b$ nella riga e $b'$ nella colonna</dd>
+<dt data-k="r">$\rho_{ab,\,a'b'}$</dt><dd>elemento nella riga $|ab\rangle$ e nella colonna $\langle a'b'|$</dd>
+<dt data-k="ot">$\op\rho^{\,T_B}$</dt><dd>trasposta parziale rispetto a Bob (<i>partial transpose</i>). Per un prodotto, ${(\op A\otimes\op B)^{T_B}=\op A\otimes\op B^T}$</dd>
+<dt data-k="sw">$b'\leftrightarrow b$</dt><dd>l’unico scambio: la cifra di Bob passa dalla riga alla colonna e viceversa</dd>
+</dl></figure>
+
+<p>Con la <span class="gl" data-g="trasposta-parziale">trasposta parziale</span> gli indici confondono, i blocchi no. La matrice 4×4 si divide in quattro blocchi 2×2: la posizione del blocco è la cifra di Alice, la posizione dentro il blocco è la cifra di Bob.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 256" role="img" aria-label="Tre griglie quattro per quattro numerate da 1 a 16: originale, trasposta parziale su Bob, trasposta parziale su Alice">
+<g class="sk"><rect class="i2" x="74" y="48" width="42" height="42"/><rect class="i2" x="116" y="48" width="42" height="42"/><rect class="i2" x="158" y="48" width="42" height="42"/><rect class="i2" x="200" y="48" width="42" height="42"/><rect class="i2" x="74" y="90" width="42" height="42"/><rect class="i2" x="116" y="90" width="42" height="42"/><rect class="i2" x="158" y="90" width="42" height="42"/><rect class="i2" x="200" y="90" width="42" height="42"/><rect class="i2" x="74" y="132" width="42" height="42"/><rect class="i2" x="116" y="132" width="42" height="42"/><rect class="i2" x="158" y="132" width="42" height="42"/><rect class="i2" x="200" y="132" width="42" height="42"/><rect class="i2" x="74" y="174" width="42" height="42"/><rect class="i2" x="116" y="174" width="42" height="42"/><rect class="i2" x="158" y="174" width="42" height="42"/><rect class="i2" x="200" y="174" width="42" height="42"/><path class="i" d="M74 48h168v168h-168zM158 48v168M74 132h168"/><rect class="i2" x="398" y="48" width="42" height="42"/><rect class="i2" x="440" y="48" width="42" height="42"/><rect class="i2" x="482" y="48" width="42" height="42"/><rect class="i2" x="524" y="48" width="42" height="42"/><rect class="i2" x="398" y="90" width="42" height="42"/><rect class="i2" x="440" y="90" width="42" height="42"/><rect class="i2" x="482" y="90" width="42" height="42"/><rect class="i2" x="524" y="90" width="42" height="42"/><rect class="i2" x="398" y="132" width="42" height="42"/><rect class="i2" x="440" y="132" width="42" height="42"/><rect class="i2" x="482" y="132" width="42" height="42"/><rect class="i2" x="524" y="132" width="42" height="42"/><rect class="i2" x="398" y="174" width="42" height="42"/><rect class="i2" x="440" y="174" width="42" height="42"/><rect class="i2" x="482" y="174" width="42" height="42"/><rect class="i2" x="524" y="174" width="42" height="42"/><path class="i" d="M398 48h168v168h-168zM482 48v168M398 132h168"/><rect class="i2" x="722" y="48" width="42" height="42"/><rect class="i2" x="764" y="48" width="42" height="42"/><rect class="i2" x="806" y="48" width="42" height="42"/><rect class="i2" x="848" y="48" width="42" height="42"/><rect class="i2" x="722" y="90" width="42" height="42"/><rect class="i2" x="764" y="90" width="42" height="42"/><rect class="i2" x="806" y="90" width="42" height="42"/><rect class="i2" x="848" y="90" width="42" height="42"/><rect class="i2" x="722" y="132" width="42" height="42"/><rect class="i2" x="764" y="132" width="42" height="42"/><rect class="i2" x="806" y="132" width="42" height="42"/><rect class="i2" x="848" y="132" width="42" height="42"/><rect class="i2" x="722" y="174" width="42" height="42"/><rect class="i2" x="764" y="174" width="42" height="42"/><rect class="i2" x="806" y="174" width="42" height="42"/><rect class="i2" x="848" y="174" width="42" height="42"/><path class="i" d="M722 48h168v168h-168zM806 48v168M722 132h168"/><path class="i2 arr" d="M262 132L378 132"/></g>
+<text class="m c " x="95.0" y="76.0" style="font-size:18px">1</text><text class="m c " x="137.0" y="76.0" style="font-size:18px">2</text><text class="m c " x="179.0" y="76.0" style="font-size:18px">3</text><text class="m c " x="221.0" y="76.0" style="font-size:18px">4</text><text class="m c " x="95.0" y="118.0" style="font-size:18px">5</text><text class="m c " x="137.0" y="118.0" style="font-size:18px">6</text><text class="m c " x="179.0" y="118.0" style="font-size:18px">7</text><text class="m c " x="221.0" y="118.0" style="font-size:18px">8</text><text class="m c " x="95.0" y="160.0" style="font-size:18px">9</text><text class="m c " x="137.0" y="160.0" style="font-size:18px">10</text><text class="m c " x="179.0" y="160.0" style="font-size:18px">11</text><text class="m c " x="221.0" y="160.0" style="font-size:18px">12</text><text class="m c " x="95.0" y="202.0" style="font-size:18px">13</text><text class="m c " x="137.0" y="202.0" style="font-size:18px">14</text><text class="m c " x="179.0" y="202.0" style="font-size:18px">15</text><text class="m c " x="221.0" y="202.0" style="font-size:18px">16</text><text class="m c" x="158" y="32"><tspan class="mi">ρ</tspan></text><text class="t c" x="158" y="242">la matrice, a blocchi</text><text class="m c " x="419.0" y="76.0" style="font-size:18px">1</text><text class="m c fr" x="461.0" y="76.0" style="font-size:18px">5</text><text class="m c " x="503.0" y="76.0" style="font-size:18px">3</text><text class="m c fr" x="545.0" y="76.0" style="font-size:18px">7</text><text class="m c fr" x="419.0" y="118.0" style="font-size:18px">2</text><text class="m c " x="461.0" y="118.0" style="font-size:18px">6</text><text class="m c fr" x="503.0" y="118.0" style="font-size:18px">4</text><text class="m c " x="545.0" y="118.0" style="font-size:18px">8</text><text class="m c " x="419.0" y="160.0" style="font-size:18px">9</text><text class="m c fr" x="461.0" y="160.0" style="font-size:18px">13</text><text class="m c " x="503.0" y="160.0" style="font-size:18px">11</text><text class="m c fr" x="545.0" y="160.0" style="font-size:18px">15</text><text class="m c fr" x="419.0" y="202.0" style="font-size:18px">10</text><text class="m c " x="461.0" y="202.0" style="font-size:18px">14</text><text class="m c fr" x="503.0" y="202.0" style="font-size:18px">12</text><text class="m c " x="545.0" y="202.0" style="font-size:18px">16</text><text class="m c" x="482" y="32"><tspan class="mi">ρ</tspan><tspan dy="-8" style="font-size:14px">T</tspan><tspan dy="4" style="font-size:11px">B</tspan></text><text class="t c" x="482" y="242">trasponi dentro ogni blocco</text><text class="m c " x="743.0" y="76.0" style="font-size:18px">1</text><text class="m c " x="785.0" y="76.0" style="font-size:18px">2</text><text class="m c fb" x="827.0" y="76.0" style="font-size:18px">9</text><text class="m c fb" x="869.0" y="76.0" style="font-size:18px">10</text><text class="m c " x="743.0" y="118.0" style="font-size:18px">5</text><text class="m c " x="785.0" y="118.0" style="font-size:18px">6</text><text class="m c fb" x="827.0" y="118.0" style="font-size:18px">13</text><text class="m c fb" x="869.0" y="118.0" style="font-size:18px">14</text><text class="m c fb" x="743.0" y="160.0" style="font-size:18px">3</text><text class="m c fb" x="785.0" y="160.0" style="font-size:18px">4</text><text class="m c " x="827.0" y="160.0" style="font-size:18px">11</text><text class="m c " x="869.0" y="160.0" style="font-size:18px">12</text><text class="m c fb" x="743.0" y="202.0" style="font-size:18px">7</text><text class="m c fb" x="785.0" y="202.0" style="font-size:18px">8</text><text class="m c " x="827.0" y="202.0" style="font-size:18px">15</text><text class="m c " x="869.0" y="202.0" style="font-size:18px">16</text><text class="m c" x="806" y="32"><tspan class="mi">ρ</tspan><tspan dy="-8" style="font-size:14px">T</tspan><tspan dy="4" style="font-size:11px">A</tspan></text><text class="t c" x="806" y="242">scambia i blocchi fuori diagonale</text><text class="m e" x="64" y="76" style="font-size:16px">|00⟩</text><text class="m e" x="64" y="118" style="font-size:16px">|01⟩</text><text class="m e" x="64" y="160" style="font-size:16px">|10⟩</text><text class="m e" x="64" y="202" style="font-size:16px">|11⟩</text><text class="t c" x="318" y="118">specchio su Bob</text><text class="t c" x="644" y="124">oppure</text><text class="t c" x="644" y="144">su Alice</text>
+</svg><figcaption>I numeri da 1 a 16 servono a seguire le caselle. In colore quelle che si sono spostate. La diagonale non si muove mai, quindi la traccia resta 1.</figcaption></figure>
+<p>Per esempio l’elemento ${|01\rangle\langle10|}\text{,}$ che vale ${-\frac12}$ nel singoletto, con $T_B$ diventa ${|00\rangle\langle11|}\text{:}$ si scambiano il secondo 1 e il secondo 0. Dal centro della matrice passa all’angolo.</p>
+
+<div class="bench" data-w="c08-trasposta" id="p-trasposta">
+<h3>Lo specchio su Bob</h3>
+<p>Tocca una casella per vedere dove la manda ${T_B}\text{,}$ poi applica l’operazione e segui le caselle in volo. L’area dei dischi è il modulo, la lancetta la fase. A destra gli autovalori della matrice che stai guardando.</p>
+<ol class="try">
+<li>Con il singoletto applica ${T_B}\text{:}$ da ${(1,0,0,0)}$ gli autovalori diventano tre volte ½ e una volta −½. Applicalo ancora: si torna al punto di partenza.</li>
+<li>Prova $T$ su tutti e due: nessun autovalore cambia. È lo specchio su <em>metà</em> della coppia a creare il problema.</li>
+<li>Passa a guanti, prodotto e “separabile a caso” (ogni tocco ne estrae uno nuovo). Con $T_B$ non compare mai un autovalore negativo. Con le torte sì, −0,38.</li>
+<li>Con “separabile a caso” applica $T_A$ e poi ${T}\text{:}$ arrivi a ${T_B}\text{.}$ Le due matrici sono una la trasposta dell’altra, con gli stessi autovalori. Per singoletto, guanti e torte, che hanno solo numeri reali, coincidono.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: il risultato non dipende dalla base di Bob, né da quale parte si traspone</summary>
+<p><strong>L’idea.</strong> La matrice ${\op\rho^{\,T_B}}$ dipende dalla base scelta, i suoi autovalori no. Ed è sugli autovalori che si basa il test.</p>
+<ol class="steps">
+<li>$$\op X\otimes\op Y\ \to\ \op X\otimes\op V\op Y\op V^\dagger$$ un cambio di base di Bob è un’unitaria $\op V$ sul suo lato. Ogni matrice della coppia è una somma di termini ${\op X\otimes\op Y}\text{,}$ quindi basta guardarne uno</li>
+<li>$$(\op V\op Y\op V^\dagger)^T=(\op V^\dagger)^T\,\op Y^T\,\op V^T=\op V^*\,\op Y^T\,(\op V^*)^\dagger$$ la trasposta di un prodotto inverte l’ordine, e ${(\op V^\dagger)^T=\op V^*}$</li>
+<li>$$\op\rho^{\,T_B}\ \to\ (\id\otimes\op V^*)\,\op\rho^{\,T_B}\,(\id\otimes\op V^*)^\dagger$$ sommando tutti i termini: le due trasposte parziali sono legate da un’unitaria, quindi hanno gli stessi autovalori</li>
+<li>$$\op\rho^{\,T_A}=\bigl(\op\rho^{\,T_B}\bigr)^T$$ trasporre tutto equivale a trasporre Alice e poi Bob, e trasporre Bob due volte non fa nulla. La trasposta completa non cambia gli autovalori, dunque $T_A$ e $T_B$ danno lo stesso responso</li>
+</ol>
+<p><strong>Con i numeri.</strong> Il singoletto dà ${\frac12,\frac12,\frac12,-\frac12}$ in qualunque base, con $T_A$ o con ${T_B}\text{.}$</p>
+</details>
+</section>
+
+<section id="peres">
+<h2>Il criterio di Peres</h2>
+<p>Nel 1996 Asher Peres osservò che per gli stati separabili lo specchio su una sola parte è innocuo, e che quindi, quando rompe qualcosa, lo stato non era separabile.</p>
+
+<figure class="fx" data-name="Criterio di Peres (PPT)">
+<div class="fx-tex">\sy{sep}{\op\rho_{AB}\text{ separabile}}\ \sy{imp}{\Longrightarrow}\ \sy{pos}{\op\rho_{AB}^{\,T_B}\ge0},\qquad\sy{neg}{\op\rho_{AB}^{\,T_B}\not\ge0}\ \Longrightarrow\ \sy{ent}{\op\rho_{AB}\text{ entangled}}</div>
+<figcaption>“Se la trasposta parziale ha anche un solo autovalore negativo, lo stato è entangled.”</figcaption>
+<dl>
+<dt data-k="sep">separabile</dt><dd>miscela di prodotti: preparabile con dadi e telefono</dd>
+<dt data-k="imp">$\Longrightarrow$</dt><dd>una sola direzione. Il ritorno vale soltanto per due qubit, o per un qubit e un qutrit</dd>
+<dt data-k="pos">$\op\rho_{AB}^{\,T_B}\ge0$</dt><dd>la trasposta parziale è positiva, cioè non ha autovalori negativi. In inglese <i>positive partial transpose</i>, da cui la sigla PPT</dd>
+<dt data-k="neg">$\not\ge0$</dt><dd>c’è almeno un autovalore negativo</dd>
+<dt data-k="ent">entangled</dt><dd>nessuna miscela di prodotti può dare questo stato</dd>
+</dl></figure>
+
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Se la coppia si descrive con un elenco di istruzioni separate, puoi mettere davanti allo specchio tutte le istruzioni di Bob: ottieni un altro elenco lecito, solo diverso. Se le due parti non hanno descrizioni separate, specchiarne una sola può produrre un oggetto impossibile. Il singoletto specchiato avrebbe risultati opposti lungo x e z e uguali lungo y, e nessuna coppia di qubit si comporta così.</p></div>
+
+<details class="proof"><summary>Dimostrazione del criterio di Peres</summary>
+<p><strong>L’idea.</strong> La trasposta di uno stato di Bob è ancora uno stato di Bob. Quindi una miscela di prodotti diventa una miscela di prodotti, che non può avere autovalori negativi.</p>
+<ol class="steps">
+<li>$$\op\rho_{AB}=\sum_np_n\,\op\rho_A^{(n)}\otimes\op\rho_B^{(n)}$$ ipotesi: lo stato è separabile</li>
+<li>$$\op\rho_{AB}^{\,T_B}=\sum_np_n\,\op\rho_A^{(n)}\otimes\bigl(\op\rho_B^{(n)}\bigr)^T$$ la trasposta parziale è lineare e agisce solo sul fattore di Bob</li>
+<li>$$\det\bigl(\op M^T-\lambda\id\bigr)=\det\bigl(\op M-\lambda\id\bigr)$$ una matrice e la sua trasposta hanno gli stessi autovalori: $(\op\rho_B^{(n)})^T$ è ancora positiva</li>
+<li>$$\op\rho_A^{(n)}\otimes\bigl(\op\rho_B^{(n)}\bigr)^T\ge0$$ gli autovalori di un prodotto tensore sono i prodotti degli autovalori, e i prodotti di numeri non negativi sono non negativi</li>
+<li>$$\langle\phi|\op\rho_{AB}^{\,T_B}|\phi\rangle=\sum_np_n\,\langle\phi|\cdots|\phi\rangle\ge0\quad\text{per ogni }|\phi\rangle$$ una somma con pesi $p_n\ge0$ di operatori positivi è positiva</li>
+<li>Quindi separabile implica ${\op\rho_{AB}^{\,T_B}\ge0}\text{.}$ Se invece compare un autovalore negativo, l’ipotesi del passo 1 è falsa: lo stato è entangled</li>
+</ol>
+<p><strong>Con i numeri.</strong> I guanti sono una matrice diagonale: $T_B$ non cambia nulla e gli autovalori restano ${\frac12,\frac12,0,0}\text{.}$ Per il singoletto i due ${-\frac12}$ vanno negli angoli, dove la diagonale è 0: il blocco $\begin{pmatrix}0&amp;-\frac12\\-\frac12&amp;0\end{pmatrix}$ ha autovalori ${\pm\frac12}\text{.}$</p>
+</details>
+
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">${\op\rho^{\,T_B}\lt0}$ vuol dire che tutti gli autovalori sono negativi.</span> È la scrittura usata negli appunti, ma significa “ne ha almeno uno”. Tutti negativi è impossibile: la diagonale non si muove, quindi la somma degli autovalori resta 1. E un autovalore negativo non è una probabilità negativa osservata in laboratorio: ${\op\rho^{\,T_B}}$ è un oggetto da calcolare, che per uno stato entangled non corrisponde a nessuna sorgente reale.</p></div>
+
+<h3>E se non ci sono autovalori negativi?</h3>
+<p>Per due qubit, e per un qubit con un qutrit, vale anche il viceversa: trasposta parziale positiva vuol dire separabile. Lo hanno dimostrato Michał, Paweł e Ryszard Horodecki, sempre nel 1996. In questi casi il criterio risponde sempre, e lo si trova chiamato <span class="gl" data-g="ppt">criterio di Peres–Horodecki</span>. Con sistemi più grandi (due qutrit, o un qubit con un sistema a quattro livelli) esistono stati entangled che passano il test. Si dicono <i><span class="gl" data-g="bound-entangled">bound entangled</span></i>: il loro entanglement c’è, ma con operazioni LOCC non se ne può ricavare nessuna coppia di Bell.</p>
+<p>Il viceversa si può vedere con un disegno, per le miscele dei quattro stati di Bell. Uno stato di questa famiglia è individuato da tre numeri, le correlazioni ${(E_{xx},E_{yy},E_{zz})}\text{,}$ cioè da un punto nello spazio.</p>
+<figure class="fig"><svg viewBox="0 0 680 346" role="img" aria-label="Tetraedro con i quattro stati di Bell nei vertici e, al suo interno, un ottaedro">
+<g class="sk"><path style="fill:color-mix(in srgb,var(--green) 15%,transparent);stroke:none" d="M302.6 199.9L348.9 163.3L250.0 67.3Z"/><path style="fill:color-mix(in srgb,var(--green) 15%,transparent);stroke:none" d="M302.6 199.9L348.9 163.3L250.0 284.7Z"/><path style="fill:color-mix(in srgb,var(--green) 15%,transparent);stroke:none" d="M302.6 199.9L151.1 188.7L250.0 67.3Z"/><path style="fill:color-mix(in srgb,var(--green) 15%,transparent);stroke:none" d="M302.6 199.9L151.1 188.7L250.0 284.7Z"/><path class="g" style="stroke-width:1.8" d="M348.9 163.3L302.6 199.9"/><path class="g" style="stroke-width:1.8" d="M250.0 67.3L302.6 199.9"/><path class="g" style="stroke-width:1.8" d="M250.0 67.3L348.9 163.3"/><path class="g" style="stroke-width:1.8" d="M250.0 284.7L302.6 199.9"/><path class="g" style="stroke-width:1.8" d="M250.0 284.7L348.9 163.3"/><path class="g" style="stroke-width:1.8" d="M151.1 188.7L302.6 199.9"/><path class="g" style="stroke-width:1.8" d="M151.1 188.7L250.0 67.3"/><path class="g" style="stroke-width:1.8" d="M151.1 188.7L250.0 284.7"/><path class="g dash" style="stroke-width:1.1" d="M197.4 152.1L348.9 163.3"/><path class="g dash" style="stroke-width:1.1" d="M197.4 152.1L250.0 67.3"/><path class="g dash" style="stroke-width:1.1" d="M197.4 152.1L250.0 284.7"/><path class="g dash" style="stroke-width:1.1" d="M197.4 152.1L151.1 188.7"/><path class="i" d="M296.3 30.7L203.7 104.0"/><path class="i" d="M203.7 104.0L401.5 295.9"/><path class="i" d="M296.3 30.7L401.5 295.9"/><path class="i" d="M98.5 273.5L203.7 104.0"/><path class="i2 dash" d="M98.5 273.5L296.3 30.7"/><path class="i" d="M98.5 273.5L401.5 295.9"/><path class="r" d="M98.5 273.5L250.0 176.0"/><circle class="fr" cx="199.5" cy="208.5" r="4.5"/><circle class="fi" cx="250.0" cy="176.0" r="4"/></g>
+<text class="m e" x="190" y="94">|Φ<tspan dy="-7" style="font-size:14px">+</tspan><tspan dy="7">⟩</tspan></text><text class="m " x="308" y="23">|Φ<tspan dy="-7" style="font-size:14px">−</tspan><tspan dy="7">⟩</tspan></text><text class="m c" x="397" y="322">|Ψ<tspan dy="-7" style="font-size:14px">+</tspan><tspan dy="7">⟩</tspan></text><text class="m e" x="85" y="287">|Ψ<tspan dy="-7" style="font-size:14px">−</tspan><tspan dy="7">⟩</tspan></text><text class="h" x="466" y="104">tetraedro</text><text class="t" x="466" y="126">tutti gli stati possibili</text><text class="h fg" x="466" y="168">ottaedro</text><text class="t" x="466" y="190">i separabili</text><text class="h fr" x="466" y="232">stati di Werner</text><text class="t" x="466" y="254">dal vertice al centro: escono</text><text class="t" x="466" y="274">dalla zona entangled a un terzo</text><text class="t" x="466" y="294">della distanza dal centro</text>
+</svg><figcaption>Le miscele dei quattro stati di Bell, disegnate usando come coordinate le tre correlazioni lungo x, y e z. I quattro angoli che sporgono dall’ottaedro sono le zone entangled, una per ogni stato di Bell.</figcaption></figure>
+
+<details class="proof"><summary>Dimostrazione: per due qubit la trasposta parziale decide sempre</summary>
+<p><strong>L’idea.</strong> Gli stati riempiono un tetraedro. La trasposta parziale lo specchia, perché cambia segno a ${E_{yy}}\text{.}$ Uno stato passa il test se sta in entrambi i tetraedri, l’originale e lo specchiato. La loro parte comune è un ottaedro, e l’ottaedro è fatto tutto di miscele di guanti.</p>
+<p><strong>Per le miscele di stati di Bell</strong> la dimostrazione è completa.</p>
+<ol class="steps">
+<li>$$\op\rho=\tfrac14\Bigl(\id+c_x\,\op\sigma_x\otimes\op\sigma_x+c_y\,\op\sigma_y\otimes\op\sigma_y+c_z\,\op\sigma_z\otimes\op\sigma_z\Bigr)$$ ogni stato di Bell ha questa forma, con ${c_i=\pm1}$ (la tabella è nel <a href="06-entanglement.html#singoletto">capitolo 6</a>). Mescolando, i $c_i$ si mediano e coincidono con le correlazioni $E_{ii}$</li>
+<li>$$1+c_x-c_y+c_z,\quad1-c_x+c_y+c_z,\quad1+c_x+c_y-c_z,\quad1-c_x-c_y-c_z$$ sono i quattro autovalori di $\op\rho$ moltiplicati per 4, nell’ordine per ${\Phi^+,\Phi^-,\Psi^+,\Psi^-}\text{.}$ Lo stato esiste se sono tutti ${\ge0}\text{:}$ quattro facce, un tetraedro</li>
+<li>$$\op\rho^{\,T_B}:\quad c_y\to-c_y$$ la trasposta su Bob cambia segno solo a ${\op\sigma_y}\text{.}$ Gli autovalori diventano quelli del passo 2 con ${-c_y}$ al posto di $c_y$</li>
+<li>$$\pm c_x\pm c_y\pm c_z\le1\quad\Longleftrightarrow\quad|c_x|+|c_y|+|c_z|\le1$$ le quattro condizioni di $\op\rho$ e le quattro di ${\op\rho^{\,T_B}}$ insieme coprono tutte le otto scelte di segni. È l’ottaedro con vertici a $\pm1$ sui tre assi</li>
+<li>$$(0,0,-1):\ \tfrac12|01\rangle\langle01|+\tfrac12|10\rangle\langle10|$$ il vertice in basso sono i guanti. Gli altri cinque sono la stessa cosa con risultati uguali o opposti lungo ${x}\text{,}$ $y$ o ${z}\text{:}$ tutti separabili</li>
+<li>Ogni punto dell’ottaedro è una miscela dei sei vertici, cioè una miscela di miscele di prodotti: separabile. Quindi trasposta parziale positiva implica separabile</li>
+</ol>
+<p><strong>Per uno stato qualunque</strong> di due qubit, o di un qubit e un qutrit, serve un risultato che qui citiamo senza dimostrarlo, il teorema di Størmer e Woronowicz.</p>
+<ol class="steps">
+<li>Se $\op\rho$ è entangled esiste un testimone, cioè un operatore $\op W$ con $\Tr[\op W\op\rho]\lt0$ e media non negativa su tutti i separabili (è il tema della <a href="#testimoni">sezione sui testimoni</a>)</li>
+<li>$$\op W=\op P+\op Q^{\,T_B},\qquad\op P\ge0,\ \op Q\ge0$$ teorema di Størmer–Woronowicz: in dimensione 2×2 e 2×3 ogni testimone si scrive così. In dimensioni maggiori è falso, ed è lì che il criterio smette di decidere</li>
+<li>$$\Tr[\op W\op\rho]=\Tr[\op P\op\rho]+\Tr[\op Q\,\op\rho^{\,T_B}]$$ si è spostata la trasposta parziale da un fattore all’altro, cosa sempre lecita dentro la traccia</li>
+<li>Se ${\op\rho^{\,T_B}\ge0}$ i due addendi sono non negativi, contro il passo 1. Dunque uno stato entangled ha per forza una trasposta parziale con un autovalore negativo</li>
+</ol>
+<p><strong>Con i numeri.</strong> Il punto a metà strada tra ${\Phi^+}$ e ${\Psi^-}$ è ${(0,-1,0)}\text{,}$ un vertice dell’ottaedro. Due stati massimamente entangled, mescolati a metà, danno uno stato separabile.</p>
+</details>
+<div class="quiz"><p class="q">Due qutrit sono in uno stato misto la cui trasposta parziale non ha autovalori negativi. Che cosa sai?</p>
+<ul>
+<li>Lo stato è separabile<span class="why">Sarebbe così per due qubit. Per due qutrit esistono stati entangled che superano il test.</span></li>
+<li>Lo stato è entangled<span class="why">Il segnale di entanglement è un autovalore negativo, che qui non c’è.</span></li>
+<li data-ok>Non basta per decidere<span class="why">In dimensione 3×3 il criterio è a senso unico: solo il “sì, è entangled” è certo.</span></li>
+</ul></div>
+</section>
+
+<section id="werner">
+<h2>Gli stati di Werner, dall’inizio alla fine</h2>
+<p>Gli <span class="gl" data-g="werner">stati di Werner</span> sono l’esercizio svolto a lezione, e il modello più usato per una sorgente imperfetta. Una macchina dovrebbe emettere singoletti. Con probabilità $p$ però sbaglia, ed emette due qubit del tutto casuali. Quanto rumore può sopportare l’entanglement prima di sparire?</p>
+
+<figure class="fx" data-name="Stati di Werner">
+<div class="fx-tex">\sy{r}{\op\rho_W}=\sy{un}{(1-p)}\,\sy{s}{|\Psi^-\rangle\langle\Psi^-|}+\sy{p}{p}\;\sy{id}{\frac{\id}{4}},\qquad\sy{ran}{0\le p\le1}</div>
+<figcaption>“Una frazione ${1-p}$ di singoletti, una frazione $p$ di rumore bianco.”</figcaption>
+<dl>
+<dt data-k="r">$\op\rho_W$</dt><dd>stato di Werner di due qubit</dd>
+<dt data-k="un">$1-p$</dt><dd>frazione di coppie buone</dd>
+<dt data-k="s">$|\Psi^-\rangle\langle\Psi^-|$</dt><dd>il singoletto, massimamente entangled</dd>
+<dt data-k="p">$p$</dt><dd>frazione di rumore: il peso dello stato del tutto casuale</dd>
+<dt data-k="id">$\frac{\id}{4}$</dt><dd>rumore bianco: i quattro esiti sono equiprobabili in ogni base. È ${\frac{\id_A}{2}\otimes\frac{\id_B}{2}}\text{,}$ un prodotto, quindi separabile</dd>
+<dt data-k="ran">$0\le p\le1$</dt><dd>da singoletto perfetto a puro rumore</dd>
+</dl></figure>
+
+<div class="table"><table>
+<thead><tr><th>Convenzione</th><th>Peso del singoletto</th><th>Peso del rumore</th><th>Entangled se</th></tr></thead>
+<tbody>
+<tr><td>lezione, appunti, questo capitolo</td><td>${1-p}$</td><td>$p$</td><td>${p\lt\frac23}$</td></tr>
+<tr><td>articolo di Peres e molti libri</td><td>$v$ (o ${x}\text{,}$ o ancora $p$)</td><td>${1-v}$</td><td>${v\gt\frac13}$</td></tr>
+</tbody></table></div>
+<p>Sono la stessa affermazione. Quando leggi una soglia per gli stati di Werner controlla sempre a chi appartiene la lettera.</p>
+
+<h3>Il conto</h3>
+<p><strong>La matrice.</strong> Da $|\Psi^-\rangle=\frac{1}{\sqrt2}(|01\rangle-|10\rangle)$ il proiettore ha $\frac12$ sulla diagonale nelle posizioni $|01\rangle$ e ${|10\rangle}\text{,}$ e ${-\frac12}$ fuori. Aggiungendo $\frac p4$ su tutta la diagonale e raccogliendo ${\frac14}\text{:}$</p>
+$$\op\rho_W=\frac14\left(\begin{array}{cc|cc}p&amp;0&amp;0&amp;0\\0&amp;2-p&amp;2p-2&amp;0\\\hline0&amp;2p-2&amp;2-p&amp;0\\0&amp;0&amp;0&amp;p\end{array}\right).$$
+<p>Un controllo: ${\frac{1-p}{2}+\frac p4=\frac{2-p}{4}}$ al centro della diagonale, ${-\frac{1-p}{2}=\frac{2p-2}{4}}$ fuori.</p>
+<p><strong>La trasposta parziale.</strong> Si traspone dentro ogni blocco. I due elementi ${2p-2}$ passano dal centro agli angoli:</p>
+$$\op\rho_W^{\,T_B}=\frac14\left(\begin{array}{cc|cc}p&amp;0&amp;0&amp;2p-2\\0&amp;2-p&amp;0&amp;0\\\hline0&amp;0&amp;2-p&amp;0\\2p-2&amp;0&amp;0&amp;p\end{array}\right).$$
+<p><strong>Gli autovalori.</strong> Le due righe centrali sono già diagonali e danno ${\frac{2-p}{4}}$ due volte. Le righe esterne formano il blocco $\frac14\begin{pmatrix}p&amp;2p-2\\2p-2&amp;p\end{pmatrix}$, i cui autovalori sono ${\frac14\bigl[p\pm(2p-2)\bigr]}\text{:}$ uno è ${\frac{3p-2}{4}}\text{,}$ l’altro è di nuovo ${\frac{2-p}{4}}\text{.}$</p>
+
+<figure class="fx" data-name="Entanglement degli stati di Werner">
+<div class="fx-tex">\sy{l}{\lambda_{\min}}\bigl(\op\rho_W^{\,T_B}\bigr)=\frac{\sy{n}{3p-2}}{\sy{q}{4}}\lt0\quad\sy{iff}{\Longleftrightarrow}\quad\sy{s}{p\lt\tfrac23}</div>
+<figcaption>“Lo stato resta entangled finché il rumore è meno di due terzi.”</figcaption>
+<dl>
+<dt data-k="l">$\lambda_{\min}$</dt><dd>il più piccolo degli autovalori della trasposta parziale. Gli altri tre valgono ${\frac{2-p}{4}}$ e sono sempre positivi</dd>
+<dt data-k="n">$3p-2$</dt><dd>vale ${-2}$ senza rumore e ${+1}$ con solo rumore. Attraversa lo zero a ${p=\frac23}$</dd>
+<dt data-k="q">$4$</dt><dd>il fattore raccolto all’inizio. Non sposta la soglia, ma serve perché gli autovalori sommino a 1</dd>
+<dt data-k="iff">$\Longleftrightarrow$</dt><dd>vale nei due sensi perché si tratta di due qubit</dd>
+<dt data-k="s">$p\lt\frac23$</dt><dd>cioè più di un terzo di singoletti</dd>
+</dl></figure>
+<figure class="fig"><svg viewBox="0 0 680 280" role="img" aria-label="I quattro autovalori della trasposta parziale in funzione del rumore: uno attraversa lo zero a due terzi">
+<g class="sk"><path class="i arr" d="M90 254L90 32"/><path class="i arr" d="M90 150L622 150"/><path class="b" d="M90 55.0L590 102.5"/><path class="r" d="M90 245.0L590 102.5"/><path class="i2 dash" d="M423.3 64.5L423.3 229.8"/><circle class="fr" cx="423.3" cy="150" r="4.5"/><path class="i2" d="M85 55.0L95 55.0"/><path class="i2" d="M85 102.5L95 102.5"/><path class="i2" d="M85 245.0L95 245.0"/><path class="i2" d="M590 145L590 155"/></g>
+<text class="m e" x="80" y="61">½</text><text class="m e" x="80" y="108">¼</text><text class="m e" x="80" y="251">−½</text><text class="m e" x="80" y="156">0</text><text class="m c" x="439" y="174">⅔</text><text class="m c" x="590" y="174">1</text><text class="m" x="630" y="156"><tspan class="mi">p</tspan></text><text class="fb" x="250" y="55">tre autovalori: (2 − <tspan class="mi">p</tspan>)/4</text><text class="fr" x="262" y="218">il quarto: (3<tspan class="mi">p</tspan> − 2)/4</text><text class="t c" x="190" y="264">entangled</text><text class="t c" x="520" y="264">separabile</text>
+</svg><figcaption>Gli autovalori di ${\op\rho_W^{\,T_B}}$ al crescere del rumore. Uno solo cambia segno, e lo fa a ${p=\frac23}\text{.}$</figcaption></figure>
+
+<details class="proof"><summary>Il conto della lezione, con il determinante</summary>
+<p><strong>L’idea.</strong> Gli autovalori sono le radici di ${\det(\op M-\lambda\id)=0}\text{.}$ Conviene lavorare con ${\op M=4\op\rho_W^{\,T_B}}\text{,}$ senza frazioni, e dividere per 4 alla fine.</p>
+<ol class="steps">
+<li>$$\det(\op M-\lambda\id)=(p-\lambda)^2(2-p-\lambda)^2-(2p-2)^2(2-p-\lambda)^2$$ la matrice ha elementi solo sulla diagonale e sull’antidiagonale esterna: due soli prodotti non nulli, il secondo con il segno meno</li>
+<li>$$=(2-p-\lambda)^2\bigl[(p-\lambda)^2-(2p-2)^2\bigr]=0$$ si raccoglie il fattore comune</li>
+<li>$$\lambda_{1,2}=2-p$$ dal primo fattore, due volte</li>
+<li>$$p-\lambda=\pm(2p-2)\ \Rightarrow\ \lambda_3=2-p,\quad\lambda_4=3p-2$$ dalla parentesi quadra: con il segno ${+}$ viene ${\lambda=p-2p+2}\text{,}$ con il segno ${-}$ viene ${\lambda=p+2p-2}$</li>
+<li>$$\tfrac{2-p}{4},\ \tfrac{2-p}{4},\ \tfrac{2-p}{4},\ \tfrac{3p-2}{4}$$ dividendo per 4. La somma è ${\frac{6-3p+3p-2}{4}=1}\text{,}$ come deve</li>
+</ol>
+<p><strong>Con i numeri.</strong> ${p=0{,}5}\text{:}$ tre autovalori a ${0{,}375}$ e uno a ${-0{,}125}\text{.}$ Entangled, con metà delle coppie rovinate.</p>
+</details>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>In entrambi i quaderni gli autovalori finali sono scritti ${2-p}$ e ${3p-2}\text{:}$ sono quelli di ${4\op\rho_W^{\,T_B}}\text{,}$ manca il fattore ${\frac14}\text{.}$ Nel polinomio di Mattia manca anche un quadrato, su ${(2-p-\lambda)}$ nel secondo termine. La soglia $\frac23$ non ne risente. La nota di Matteo su $\varepsilon$ (poi rinominato $p$) come peso di una miscela <i>fully coherent</i> va rovesciata: è il peso dello stato massimamente misto, senza alcuna coerenza.</p></div>
+
+<details class="proof"><summary>Dimostrazione: con due terzi di rumore bastano un dado e un telefono</summary>
+<p><strong>L’idea.</strong> Per la metà “separabile” del risultato non serve il teorema di Horodecki. Si può esibire la ricetta: è il dado equo del pannello LOCC.</p>
+<ol class="steps">
+<li>$$\op\rho_\text{dado}=\tfrac16\sum_{\vec n}|\vec n\rangle\langle\vec n|\otimes|{-\vec n}\rangle\langle{-\vec n}|$$ $\vec n$ è una delle sei direzioni ${\pm x,\pm y,\pm z}\text{.}$ Alice prepara il qubit lungo ${\vec n}\text{,}$ Bob lungo ${-\vec n}$</li>
+<li>$$|\vec n\rangle\langle\vec n|\otimes|{-\vec n}\rangle\langle{-\vec n}|=\tfrac14(\id+\op\sigma_n)\otimes(\id-\op\sigma_n)$$ matrice densità di un qubit con vettore di Bloch ${\vec n}\text{.}$ $\op\sigma_n$ è la matrice di Pauli lungo $\vec n$</li>
+<li>$$\tfrac12\bigl[\vec n\bigr]+\tfrac12\bigl[-\vec n\bigr]=\tfrac14\bigl(\id-\op\sigma_n\otimes\op\sigma_n\bigr)$$ sommando i due versi dello stesso asse i termini con una sola $\op\sigma_n$ si cancellano</li>
+<li>$$\op\rho_\text{dado}=\tfrac14\Bigl(\id-\tfrac13\sum_{i=x,y,z}\op\sigma_i\otimes\op\sigma_i\Bigr)$$ media sui tre assi</li>
+<li>$$\op\rho_W=\tfrac14\Bigl(\id-(1-p)\sum_{i=x,y,z}\op\sigma_i\otimes\op\sigma_i\Bigr)$$ perché $|\Psi^-\rangle\langle\Psi^-|=\frac14(\id-\sum_i\op\sigma_i\otimes\op\sigma_i)$. I due stati coincidono quando ${1-p=\frac13}$</li>
+<li>Per ${p\gt\frac23}$ si aggiunge altro rumore, cioè qualche giro in cui ciascuno prepara uno stato a caso: ancora LOCC</li>
+</ol>
+<p><strong>Con i numeri.</strong> Lungo $z$ il dado dà risultati sempre opposti quando esce l’asse ${z}\text{,}$ una volta su tre, e scorrelati negli altri casi: la media è ${-\frac13}\text{.}$ Lo stato di Werner con ${p=\frac23}$ dà ${-(1-\frac23)=-\frac13}\text{,}$ la stessa.</p>
+</details>
+</section>
+
+<section id="regimi">
+<h2>Entangled senza violare la CHSH</h2>
+<p>Con lo stesso stato possiamo rispondere alla domanda rimasta aperta: ogni stato entangled viola una disuguaglianza di Bell? Prendiamo la <span class="gl" data-g="chsh">CHSH</span>, con il suo limite classico 2 e il massimo quantistico ${2\sqrt2}\text{.}$ Il rumore bianco ha correlazione zero in qualunque direzione, quindi non contribuisce mai a ${S}\text{.}$ Restano i singoletti, che arrivano al massimo a $2\sqrt2$ e pesano ${1-p}\text{.}$</p>
+
+<figure class="fx" data-name="CHSH massima per gli stati di Werner">
+<div class="fx-tex">\sy{s}{S_{\max}}(\op\rho_W)=\sy{t}{2\sqrt2}\;\sy{v}{(1-p)}\sy{g}{\gt2}\quad\Longleftrightarrow\quad p\lt\sy{so}{1-\tfrac{1}{\sqrt2}}\approx0{,}293</div>
+<figcaption>“Il rumore accorcia tutte le correlazioni dello stesso fattore, e $S$ con loro.”</figcaption>
+<dl>
+<dt data-k="s">$S_{\max}$</dt><dd>il valore più alto della CHSH che si può ottenere scegliendo al meglio le quattro direzioni di misura</dd>
+<dt data-k="t">$2\sqrt2$</dt><dd>il massimo per il singoletto, circa 2,83: il limite di Tsirelson</dd>
+<dt data-k="v">$1-p$</dt><dd>frazione di singoletti. Il rumore contribuisce zero</dd>
+<dt data-k="g">$\gt2$</dt><dd>violazione: nessun modello a variabili nascoste locali</dd>
+<dt data-k="so">$1-\frac{1}{\sqrt2}$</dt><dd>soglia di rumore. In termini di singoletti ne servono più del 70,7%</dd>
+</dl></figure>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 176" role="img" aria-label="Righello del rumore p: fino a 0,293 viola la CHSH, fino a due terzi è entangled, oltre è separabile">
+<g class="sk"><rect class="fm" x="80" y="70" width="234.3" height="44"/><rect class="fp" x="314.3" y="70" width="299.0" height="44"/><path class="i" d="M80 70H880V114H80zM314.3 60V124M613.3 60V124"/><path class="g" d="M80 138L610.3 138"/><path class="r" d="M80 156L311.3 156"/></g>
+<text class="h c" x="197" y="98">viola la CHSH</text><text class="h c" x="464" y="98">entangled, CHSH rispettata</text><text class="h c" x="747" y="98">separabile</text><text class="m c" x="80" y="28" style="font-size:17px">0</text><text class="t c" x="80" y="50">1</text><text class="m c" x="314" y="28" style="font-size:17px">1 − 1/√2 ≈ 0,293</text><text class="t c" x="314" y="50">1/√2 ≈ 0,707</text><text class="m c" x="613" y="28" style="font-size:17px">⅔ ≈ 0,667</text><text class="t c" x="613" y="50">⅓ ≈ 0,333</text><text class="m c" x="880" y="28" style="font-size:17px">1</text><text class="t c" x="880" y="50">0</text><text class="m e" x="62" y="28"><tspan class="mi">p</tspan></text><text class="t e" x="66" y="50">1 − p</text><text class="fg" x="621" y="143">Peres e concurrence rispondono sì fin qui</text><text class="fr" x="322" y="161">CHSH risponde sì fin qui</text>
+</svg><figcaption>I tre regimi degli stati di Werner. Sopra il rumore $p$ usato a lezione, sotto il peso ${1-p}$ del singoletto, che molti libri chiamano $v$ o, con la stessa lettera, ${p}\text{.}$</figcaption></figure>
+
+<div class="bench" data-w="c08-werner" id="p-werner">
+<h3>Tre spie, due soglie</h3>
+<p>Aumenta il rumore, con il cursore o trascinando il pallino bianco. Le tre spie sono tre strumenti applicati allo stesso stato: la trasposta parziale, la concurrence e la miglior CHSH possibile.</p>
+<ol class="try">
+<li>A ${p=0}$ sono tutte accese: ${\lambda_{\min}=-0{,}5}\text{,}$ ${C=1}\text{,}$ ${S_{\max}=2{,}828}\text{.}$</li>
+<li>Supera ${p=0{,}293}\text{.}$ La CHSH si spegne, le altre due restano accese.</li>
+<li>Fermati a ${p=0{,}5}\text{:}$ ${S_{\max}=1{,}414}\text{,}$ eppure ${\lambda_{\min}=-0{,}125}\text{.}$ Uno stato entangled che la CHSH non può scoprire, con nessuna scelta di direzioni.</li>
+<li>A ${p=\frac23}$ si spengono insieme Peres e concurrence, perché per due qubit danno sempre lo stesso verdetto. Negli stati di Werner sono legati anche i numeri: ${C=-2\lambda_{\min}}$ finché $\lambda_{\min}$ è negativo.</li>
+</ol></div>
+
+<div class="table"><table>
+<thead><tr><th>Rumore $p$</th><th>Singoletti ${1-p}$</th><th>$\lambda_{\min}$</th><th>$C$</th><th>$S_{\max}$</th><th>Entangled</th><th>Viola la CHSH</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>1</td><td>−0,5</td><td>1</td><td>2,828</td><td>sì</td><td>sì</td></tr>
+<tr><td>0,2</td><td>0,8</td><td>−0,35</td><td>0,7</td><td>2,263</td><td>sì</td><td>sì</td></tr>
+<tr><td>0,293</td><td>0,707</td><td>−0,280</td><td>0,561</td><td>2</td><td>sì</td><td>al limite, no</td></tr>
+<tr><td>0,5</td><td>0,5</td><td>−0,125</td><td>0,25</td><td>1,414</td><td>sì</td><td>no</td></tr>
+<tr><td>0,667</td><td>0,333</td><td>0</td><td>0</td><td>0,943</td><td>no</td><td>no</td></tr>
+<tr><td>1</td><td>0</td><td>0,25</td><td>0</td><td>0</td><td>no</td><td>no</td></tr>
+</tbody></table></div>
+<p>La conclusione di Werner è più forte di così. Per ${p\ge\frac12}$ costruì un modello a variabili nascoste locali che riproduce i risultati di tutte le misure proiettive su questi stati, compresi quelli con ${\frac12\le p\lt\frac23}\text{,}$ che sono entangled. In quella zona il silenzio non è un difetto della CHSH: con misure proiettive nessuna disuguaglianza di Bell può essere violata. Entanglement e non località sono quindi due proprietà diverse. Per gli stati puri vanno insieme, perché ogni stato puro entangled viola la CHSH con direzioni opportune (Gisin, 1991). Per i misti no.</p>
+<p>La posizione del confine oggi è nota con buona precisione: per misure proiettive i modelli locali arrivano fino a circa il 68,7% di singoletti, e sopra il 69,6% qualche disuguaglianza è violata, mentre la CHSH se ne accorge solo oltre il 70,7%.</p>
+
+<details class="proof"><summary>Dimostrazione: il massimo della CHSH per uno stato qualunque di due qubit</summary>
+<p><strong>L’idea.</strong> Le correlazioni di uno stato stanno in una tabella 3×3. Cercare le quattro direzioni migliori diventa un problema di frecce, che si risolve un pezzo alla volta. È il criterio usato dai pannelli di questo capitolo (R., P. e M. Horodecki, 1995).</p>
+<ol class="steps">
+<li>$$E(\vec a,\vec b)=\vec a\cdot T\vec b,\qquad T_{ij}=\Tr[\op\rho\;\op\sigma_i\otimes\op\sigma_j]$$ correlazione lungo due direzioni qualunque: si sviluppano ${\op\sigma_a=\sum_ia_i\op\sigma_i}$ e ${\op\sigma_b=\sum_jb_j\op\sigma_j}$</li>
+<li>$$S=\vec a_1\cdot T(\vec b_1+\vec b_2)+\vec a_2\cdot T(\vec b_1-\vec b_2)$$ si raccolgono le due direzioni di Alice nei quattro termini della CHSH</li>
+<li>$$\vec b_1+\vec b_2=2\cos\varphi\;\vec c,\qquad\vec b_1-\vec b_2=2\sin\varphi\;\vec c\,'$$ somma e differenza di due frecce lunghe 1 sono perpendicolari: ancora le diagonali di un rombo. $2\varphi$ è l’angolo tra $\vec b_1$ e ${\vec b_2}\text{,}$ mentre $\vec c$ e ${\vec c\,'}$ sono lunghe 1</li>
+<li>$$\max_{\vec a_1,\vec a_2}S=2\bigl(\cos\varphi\,|T\vec c\,|+\sin\varphi\,|T\vec c\,'|\bigr)$$ il prodotto scalare è massimo quando $\vec a_1$ punta lungo $T\vec c$ e $\vec a_2$ lungo ${T\vec c\,'}$</li>
+<li>$$\max_{\varphi}S=2\sqrt{|T\vec c\,|^2+|T\vec c\,'|^2}$$ perché ${x\cos\varphi+y\sin\varphi}$ ha massimo ${\sqrt{x^2+y^2}}$</li>
+<li>$$S_{\max}=2\sqrt{u_1+u_2}$$ ${|T\vec c\,|^2=\vec c\cdot T^TT\vec c}\text{.}$ Su due direzioni perpendicolari la somma è massima quando sono i due autovettori di $T^TT$ con gli autovalori più grandi, $u_1$ e $u_2$</li>
+</ol>
+<p><strong>Con i numeri.</strong> Werner: ${T=-(1-p)\id}\text{,}$ quindi ${u_1=u_2=(1-p)^2}$ e ${S_{\max}=2\sqrt2(1-p)}\text{.}$ Stato puro con concurrence ${C}\text{:}$ gli autovalori sono ${1,C^2,C^2}\text{,}$ quindi ${S_{\max}=2\sqrt{1+C^2}}\text{,}$ maggiore di 2 appena ${C\gt0}\text{.}$ Le torte, con ${C=0{,}75}\text{,}$ arrivano a 2,5.</p>
+</details>
+<div class="quiz"><p class="q">Una sorgente produce stati di Werner con metà singoletti e metà rumore. Quale affermazione è vera?</p>
+<ul>
+<li>È entangled, quindi con le direzioni giuste viola la CHSH<span class="why">Il massimo su tutte le direzioni è ${2\sqrt2\cdot0{,}5\approx1{,}41}\text{.}$ Non c’è scelta che superi 2.</span></li>
+<li>Non viola la CHSH, quindi è separabile<span class="why">Il silenzio della CHSH non prova nulla. L’autovalore minimo della trasposta parziale è ${-0{,}125}\text{.}$</span></li>
+<li data-ok>È entangled e non viola la CHSH<span class="why">${p=0{,}5}$ è tra 0,293 e 0,667: la zona di mezzo.</span></li>
+</ul></div>
+</section>
+
+<section id="testimoni">
+<h2>Testimoni di entanglement</h2>
+<p>Il criterio di Peres ha un costo: serve tutta la matrice ${\op\rho_{AB}}\text{.}$ Ricostruirla in laboratorio, con la <a href="23-lab-tomografia.html">tomografia</a>, richiede per due qubit nove combinazioni di basi. Si può certificare l’entanglement misurando meno?</p>
+<p>Lo hai già fatto. Nel pannello del telefono il limite era 1 e il singoletto lo superava. Riscriviamo quella regola in modo che il segnale sia un numero negativo: $\op W=\id+\op\sigma_x\otimes\op\sigma_x+\op\sigma_y\otimes\op\sigma_y+\op\sigma_z\otimes\op\sigma_z$ ha media almeno 0 su ogni stato separabile, e ${1-3=-2}$ sul singoletto. È un <strong><span class="gl" data-g="witness">testimone di entanglement</span></strong> (<i>entanglement witness</i>).</p>
+
+<figure class="fx" data-name="Testimone di entanglement">
+<div class="fx-tex">\sy{m}{\avg{\op W}}=\sy{tr}{\Tr[\op W\op\sigma]}\sy{pos}{\ge0}\ \ \sy{all}{\text{per ogni }\op\sigma\text{ separabile}},\qquad\Tr[\op W\sy{r}{\op\rho}]\sy{neg}{\lt0}\ \ \text{per qualche }\op\rho</div>
+<figcaption>“Un’osservabile che sui separabili non scende mai sotto zero: se la media è negativa, l’entanglement è certo.”</figcaption>
+<dl>
+<dt data-k="m">$\avg{\op W}$</dt><dd>media dei risultati su molte coppie. $\op W$ è hermitiano, quindi si può misurare</dd>
+<dt data-k="tr">$\Tr[\op W\op\sigma]$</dt><dd>la stessa media calcolata con la matrice densità $\op\sigma$ (qui $\op\sigma$ è uno stato, non una matrice di Pauli)</dd>
+<dt data-k="pos">$\ge0$</dt><dd>nessun falso allarme, su nessun separabile</dd>
+<dt data-k="all">per ogni</dt><dd>è la condizione da dimostrare quando si propone un $\op W$</dd>
+<dt data-k="r">$\op\rho$</dt><dd>uno stato entangled che questo testimone sa riconoscere. Altri gli sfuggiranno</dd>
+<dt data-k="neg">$\lt0$</dt><dd>l’allarme. Per quel che dice la prima condizione, $\op\rho$ non può essere separabile</dd>
+</dl></figure>
+
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>È un metal detector. Se suona, il metallo c’è. Se tace, può esserci comunque qualcosa che quell’apparecchio non rileva. L’analogia si ferma qui: un testimone è tarato su certi stati, e per ogni stato entangled se ne può costruire uno che lo rileva.</p></div>
+
+<h3>La geometria: un muro dritto</h3>
+<p>Mescolare due stati separabili dà uno stato separabile. In termini geometrici, l’insieme dei separabili è <span class="gl" data-g="convesso">convesso</span>: il segmento tra due suoi punti resta dentro. E la media di $\op W$ è lineare: l’equazione ${\Tr[\op W\op\rho]=0}$ descrive un muro piatto, un iperpiano, che divide gli stati in due. Un testimone è un muro che lascia tutti i separabili dalla stessa parte.</p>
+<figure class="fig"><svg viewBox="0 0 680 342" role="img" aria-label="Insieme di tutti gli stati, dentro la regione convessa dei separabili e una retta che la lascia tutta da una parte">
+<g class="sk"><ellipse class="i" cx="330" cy="170" rx="290" ry="145"/><path class="g" style="fill:color-mix(in srgb,var(--green) 13%,transparent)" d="M452.6 38.6Q300 30 143.6 58.9Q85 140 67.2 231.3Q240 290 429.2 306.3Q500 172 452.6 38.6Z"/><path class="r" d="M506 6L460 334"/><path class="r arr" d="M485 156L520 161"/><circle class="fr" cx="565" cy="150" r="5.5"/><circle class="fi" cx="68" cy="152" r="5.5"/><circle class="fg" cx="250" cy="180" r="5.5"/></g>
+<text class="h fg" x="190" y="130">stati separabili</text><text class="t" x="262" y="186">una miscela di prodotti</text><text class="m" x="576" y="156"><tspan class="mi">ρ</tspan>₁</text><text class="m" x="60" y="136"><tspan class="mi">ρ</tspan>₂</text><text class="fr" x="516" y="26">⟨<tspan class="mi">W</tspan>⟩ &lt; 0</text><text class="fr e" x="492" y="26">⟨<tspan class="mi">W</tspan>⟩ &gt; 0</text><text class="t" x="528" y="188">entangled</text><text class="t" x="528" y="206">e scoperto</text><text class="t e" x="640" y="330">tutti gli stati</text>
+</svg><figcaption>Disegno qualitativo: il vero spazio degli stati di due qubit ha 15 dimensioni. Il muro rosso scopre $\rho_1$ ma non dice niente di ${\rho_2}\text{,}$ che pure è fuori dalla regione verde.</figcaption></figure>
+<p>Se un punto sta fuori da un insieme convesso e chiuso, tra i due si può sempre far passare un muro dritto: è il teorema di Hahn–Banach. Quindi <em>per ogni</em> stato entangled esiste un testimone. Ma il muro è dritto e la zona dei separabili ha molti lati, dunque nessun testimone li scopre tutti.</p>
+
+<div class="bench" data-w="c08-testimone" id="p-testimone">
+<h3>Sposta il muro</h3>
+<p>Il triangolo è una fetta esatta dello spazio degli stati: in orizzontale ${E_{xx}=-E_{yy}}\text{,}$ in verticale ${E_{zz}}\text{.}$ La zona verde sono i separabili. Trascina lo stato ${\op\rho}\text{,}$ oppure muovilo lungo una famiglia con il cursore del rumore. Il muro è l’equazione ${\avg{\op W}=0}\text{,}$ la zona gialla è dove l’allarme suona.</p>
+<ol class="try">
+<li>Con la famiglia di Werner aumenta ${p}\text{:}$ il muro dell’homework smette di suonare a ${p=0{,}67}\text{,}$ proprio all’uscita dalla zona entangled.</li>
+<li>Passa alla famiglia “homework”: lo stato corre lungo il bordo e l’allarme suona fino a ${p=1}$ escluso.</li>
+<li>Scegli il muro della CHSH: è un testimone valido, ma lontano dalla zona verde. Con Werner a ${p=0{,}5}$ tace, benché lo stato sia entangled.</li>
+<li>Trascina $\op\rho$ nell’angolo di ${\Phi^-}\text{:}$ il muro dell’homework tace. Giralo a 153° e riappoggialo.</li>
+<li>Avvicina il muro al centro finché taglia il verde: non è più un testimone, perché darebbe falsi allarmi.</li>
+</ol></div>
+
+<h3>Come si costruisce un testimone</h3>
+<p>C’è una ricetta che usa la decomposizione di Schmidt. Uno stato prodotto può somigliare a uno stato entangled solo fino a un certo punto, e quel punto è il peso di Schmidt più grande.</p>
+<figure class="fx" data-name="Testimone tarato su uno stato puro">
+<div class="fx-tex">\sy{w}{\op W_\psi}=\sy{l}{\lambda_1}\,\sy{i}{\id}-\sy{p}{|\psi\rangle\langle\psi|}\qquad\Rightarrow\qquad\avg{\op W_\psi}=\lambda_1-\sy{f}{\langle\psi|\op\rho|\psi\rangle}</div>
+<figcaption>“L’allarme suona quando lo stato somiglia a $\psi$ più di quanto possa fare qualunque prodotto.”</figcaption>
+<dl>
+<dt data-k="w">$\op W_\psi$</dt><dd>testimone costruito apposta per gli stati vicini a $|\psi\rangle$</dd>
+<dt data-k="l">$\lambda_1$</dt><dd>il più grande dei pesi di Schmidt di ${|\psi\rangle}\text{.}$ Vale $\frac12$ per uno stato di Bell, 0,831 per le torte</dd>
+<dt data-k="i">$\id$</dt><dd>identità: contribuisce sempre 1 alla media</dd>
+<dt data-k="p">$|\psi\rangle\langle\psi|$</dt><dd>proiettore sullo stato entangled desiderato</dd>
+<dt data-k="f">$\langle\psi|\op\rho|\psi\rangle$</dt><dd>fedeltà: quanto lo stato vero $\op\rho$ somiglia a ${|\psi\rangle}\text{,}$ da 0 a 1</dd>
+</dl></figure>
+
+<details class="proof"><summary>Dimostrazione: un prodotto somiglia a $\psi$ al massimo per $\lambda_1$</summary>
+<p><strong>L’idea.</strong> Nella forma di Schmidt lo stato è un elenco di coppie. Un prodotto può puntare tutto sulla coppia più probabile, ma non su più coppie insieme.</p>
+<ol class="steps">
+<li>$$\langle a,b|\psi\rangle=\sum_k\sqrt{\lambda_k}\;x_k\,y_k,\qquad x_k=\langle a|a_k\rangle,\ y_k=\langle b|b_k\rangle$$ sovrapposizione tra il prodotto $|a\rangle|b\rangle$ e $|\psi\rangle$ in forma di Schmidt</li>
+<li>$$|\langle a,b|\psi\rangle|\le\sqrt{\lambda_1}\sum_k|x_k||y_k|$$ ogni coefficiente è al massimo $\sqrt{\lambda_1}$</li>
+<li>$$\sum_k|x_k||y_k|\le\sqrt{\sum_k|x_k|^2}\sqrt{\sum_k|y_k|^2}\le1$$ Cauchy–Schwarz. Le somme dei quadrati sono al massimo 1, perché $|a\rangle$ e $|b\rangle$ sono lunghi 1</li>
+<li>$$\langle\psi|\op\sigma|\psi\rangle\le\lambda_1\ \text{ per ogni separabile}\ \Rightarrow\ \avg{\op W_\psi}\ge0$$ per i prodotti è il quadrato del passo 2. Per le miscele, separabili anche con componenti miste, la fedeltà è una media di numeri che non superano $\lambda_1$</li>
+<li>$$\langle\psi|\op W_\psi|\psi\rangle=\lambda_1-1\lt0$$ su $|\psi\rangle$ stesso la media è negativa appena ${\lambda_1\lt1}\text{,}$ cioè appena è entangled</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per ${|\Phi^+\rangle}$ la soglia è ${\frac12}\text{:}$ il prodotto $|00\rangle$ ha fedeltà esattamente ${\frac12}\text{.}$ Nessun prodotto fa meglio.</p>
+</details>
+
+<details class="proof"><summary>Dimostrazione: dalla trasposta parziale al testimone</summary>
+<p><strong>L’idea.</strong> Se conosci già lo stato e Peres ha trovato un autovalore negativo, il suo autovettore ti regala il testimone giusto.</p>
+<ol class="steps">
+<li>$$\op\rho^{\,T_B}|\eta\rangle=\lambda_{\min}|\eta\rangle,\qquad\lambda_{\min}\lt0$$ $|\eta\rangle$ è l’autovettore, di lunghezza 1, dell’autovalore negativo</li>
+<li>$$\Tr[\op X^{\,T_B}\,\op Y]=\Tr[\op X\,\op Y^{\,T_B}]$$ basta controllarlo sui prodotti: $\Tr[\op A\op C]\Tr[\op B^T\op D]=\Tr[\op A\op C]\Tr[\op B\op D^T]$, perché una matrice e la sua trasposta hanno la stessa traccia</li>
+<li>$$\op W=\bigl(|\eta\rangle\langle\eta|\bigr)^{T_B}\ \Rightarrow\ \Tr[\op W\op\rho]=\langle\eta|\op\rho^{\,T_B}|\eta\rangle=\lambda_{\min}\lt0$$ si sposta la trasposta parziale sullo stato</li>
+<li>$$\Tr[\op W\op\sigma]=\langle\eta|\op\sigma^{\,T_B}|\eta\rangle\ge0$$ per ogni separabile, perché la sua trasposta parziale è positiva</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per gli stati di Werner ${|\eta\rangle=|\Phi^+\rangle}$ e $\op W=\frac14(\id+\sum_i\op\sigma_i\otimes\op\sigma_i)$: il testimone da cui siamo partiti, diviso per 4. La sua media su $\op\rho_W$ è ${\frac{3p-2}{4}}\text{.}$</p>
+</details>
+
+<div class="example" id="hw3"><span class="lab">Dall’homework 1, esercizio 3</span>
+<p>L’operatore proposto è $\op W=\id-\op\sigma_x\otimes\op\sigma_x+\op\sigma_y\otimes\op\sigma_y-\op\sigma_z\otimes\op\sigma_z$, da usare con ${|\Phi^+\rangle}\text{,}$ che ha correlazioni ${+1,-1,+1}\text{.}$</p>
+<p><strong>È negativo su ${|\Phi^+\rangle}\text{.}$</strong> ${\avg{\op W}=1-1-1-1=-2}\text{.}$</p>
+<p><strong>Non è mai negativo sui separabili.</strong> Per un prodotto con vettori di Bloch $\vec a$ e $\vec b$ la media è ${1-a_xb_x+a_yb_y-a_zb_z=1-\vec a\cdot\vec b\,'}\text{,}$ dove ${\vec b\,'=(b_x,-b_y,b_z)}$ è $\vec b$ allo specchio. Due frecce lunghe al massimo 1 hanno prodotto scalare al massimo 1, quindi la media è almeno 0. Per una miscela è una media di numeri non negativi. Si riconosce anche la ricetta di prima: $\op W=4\bigl(\frac12\id-|\Phi^+\rangle\langle\Phi^+|\bigr)$.</p>
+<p><strong>Su quali stati suona.</strong> La famiglia è $\op\rho_w=(1-p)|\Phi^+\rangle\langle\Phi^+|+\frac p2\bigl(|00\rangle\langle00|+|11\rangle\langle11|\bigr)$. Su $|00\rangle$ e $|11\rangle$ la media è 0, quindi ${\avg{\op W}=-2(1-p)}\text{:}$ negativa per ogni ${p\lt1}\text{.}$</p>
+<p><strong>Il confronto con Peres.</strong> La trasposta parziale ha autovalori ${\frac12,\frac12,\pm\frac{1-p}{2}}\text{.}$ Il più piccolo è negativo per ogni ${p\lt1}\text{:}$ stesso intervallo, e ${\avg{\op W}=4\lambda_{\min}}\text{.}$ Questa famiglia non perde l’entanglement a due terzi come quella di Werner, perché qui il disturbo rovina solo la fase tra $|00\rangle$ e $|11\rangle$ e lascia intatta la correlazione lungo z. Il pedice $w$ non sta per Werner. Lo svolgimento completo è negli <a href="../esercizi.html">esercizi svolti</a>.</p></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Il testo dell’homework chiama $\op W$ testimone “per ${|\Psi^+\rangle}$”: è un refuso per ${|\Phi^+\rangle}\text{,}$ perché su ${|\Psi^+\rangle}$ la media è ${+2}\text{.}$ Nella soluzione di Mattia la media sui prodotti viene sempre 4, perché $\op W$ è stato portato fuori dal suo posto: $\Tr[\op W|\phi\rangle\langle\phi|]$ è ${\langle\phi|\op W|\phi\rangle}\text{,}$ con l’operatore in mezzo, e non ${\Tr\op W}\text{.}$ Basta provare con ${|00\rangle}\text{,}$ che dà 0.</p></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">${\avg{\op W}\ge0}\text{,}$ quindi lo stato è separabile.</span> Il singoletto è entangled al massimo e questo $\op W$ gli assegna ${+2}\text{.}$ Attenzione anche al singolo risultato: su $|00\rangle$ una misura di $\op W$ può dare ${-2}\text{,}$ metà delle volte. Conta la media, non un clic.</p></div>
+
+<h3>In laboratorio</h3>
+<p>$\op W$ è una somma di prodotti, quindi non serve un apparato che tocchi le due particelle insieme. Alice e Bob misurano entrambi lungo x, poi entrambi lungo y, poi entrambi lungo z, e sommano le tre medie. Tre impostazioni invece di nove. Con $N$ coppie per asse, la media lungo un asse ha un’incertezza ${\sqrt{(1-E^2)/N}}\text{,}$ e le tre incertezze si sommano in quadratura.</p>
+<div class="bench" data-w="c08-lab" id="p-lab">
+<h3>Certificare con pochi conteggi</h3>
+<p>La sorgente emette stati di Werner con rumore ${p}\text{,}$ che in un esperimento vero non conosceresti. Il testimone è ${1+E_{xx}+E_{yy}+E_{zz}}\text{.}$ Le righe bianche sono le previsioni, le barre i conteggi simulati.</p>
+<ol class="try">
+<li>Con ${p=0{,}45}$ e 1000 coppie per asse ottieni circa ${-0{,}65\pm0{,}05}\text{:}$ più di dieci deviazioni standard sotto zero. La miglior CHSH possibile, 1,56, non avrebbe detto niente.</li>
+<li>Porta $p$ a 0,62 con 100 coppie e misura più volte: a volte il numero è negativo, a volte no. Con 10 000 coppie il dubbio sparisce.</li>
+<li>Con ${p=0{,}7}$ lo stato è separabile e la media vera è ${+0{,}1}\text{.}$ Con 100 coppie il numero esce negativo circa una volta su quattro, per caso. Con 10 000 non succede più.</li>
+</ol></div>
+<p>Anche la CHSH è un testimone: ${2\,\id-\op S}\text{,}$ con $\op S$ l’operatore della CHSH, ha media non negativa su ogni separabile, perché dadi e telefono sono un modello locale. È un muro valido ma più arretrato. In cambio certifica una cosa in più: la violazione regge anche se non ti fidi dei tuoi strumenti, mentre il testimone presuppone che Alice e Bob misurino davvero lungo x, y e z.</p>
+</section>
+
+<section id="verdetto">
+<h2>Separabile o entangled?</h2>
+<p>Otto sorgenti, cinque strumenti. L’abilità non sta nel fare il conto, che qui fa il pannello, ma nel sapere quale lettura permette di concludere qualcosa.</p>
+<div class="bench" data-w="c08-verdetto" id="p-verdetto">
+<h3>Il banco delle verifiche</h3>
+<p>Per ogni coppia accendi gli strumenti che ti servono, il meno possibile, poi dai il tuo verdetto. Le letture si accumulano nella tabella.</p>
+<ol class="try">
+<li>Sulla coppia 1 bastano due purezze. Sulla 3 le stesse due letture non dicono niente: perché?</li>
+<li>Sulla coppia 4 prova prima la CHSH, poi la trasposta parziale.</li>
+<li>Prima di toccare gli strumenti, prova a indovinare la 6 e la 7. Sono le due che ingannano di più.</li>
+</ol></div>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<div class="table"><table>
+<thead><tr><th>Strumento</th><th>Che cosa serve</th><th>Quando dice sì</th><th>Quando dice no</th></tr></thead>
+<tbody>
+<tr><td>Purezza di una parte, ${\Tr\op\rho_A^{\,2}\lt1}$</td><td>sapere che la coppia è in uno stato puro</td><td>entangled</td><td>prodotto</td></tr>
+<tr><td>Trasposta parziale, $\lambda_{\min}\lt0$</td><td>tutta la matrice densità</td><td>entangled</td><td>separabile, per 2×2 e 2×3. Altrimenti non si sa</td></tr>
+<tr><td>Testimone, $\avg{\op W}\lt0$</td><td>poche medie, strumenti affidabili</td><td>entangled</td><td>non si sa</td></tr>
+<tr><td>CHSH, $|S|\gt2$</td><td>quattro correlazioni</td><td>entangled, e nessun modello locale</td><td>non si sa</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>Schmidt</strong>: ogni stato puro di due sistemi è ${\sum_k\sqrt{\lambda_k}|a_k\rangle|b_k\rangle}\text{.}$ Un termine è un prodotto, due o più sono entanglement. I partner si trovano con ${{}_A\langle a_k|\psi\rangle}\text{.}$</li>
+<li><strong>Separabile</strong> vuol dire preparabile con dadi e telefono. Le operazioni LOCC non creano entanglement.</li>
+<li><strong>Trasposta parziale</strong>: si traspone dentro ogni blocco 2×2. Un autovalore negativo prova l’entanglement.</li>
+<li><strong>Werner</strong>, con rumore ${p}\text{:}$ entangled per ${p\lt\frac23}\text{,}$ viola la CHSH solo per ${p\lt1-\frac{1}{\sqrt2}\approx0{,}293}\text{.}$ In mezzo c’è entanglement senza violazione.</li>
+</ul>
+<div class="quiz"><p class="q">La matrice densità di due qubit è $\op\rho=\begin{pmatrix}0{,}1&amp;0&amp;0&amp;0\\0&amp;0{,}4&amp;0{,}3&amp;0\\0&amp;0{,}3&amp;0{,}4&amp;0\\0&amp;0&amp;0&amp;0{,}1\end{pmatrix}$. È entangled?</p>
+<ul>
+<li>No: i suoi autovalori sono 0,7 e tre volte 0,1, tutti positivi<span class="why">Gli autovalori di $\op\rho$ sono sempre positivi, per qualunque stato. Quelli da controllare sono gli autovalori della trasposta parziale.</span></li>
+<li data-ok>Sì: nella trasposta parziale il blocco degli angoli è $\begin{pmatrix}0{,}1&amp;0{,}3\\0{,}3&amp;0{,}1\end{pmatrix}$<span class="why">I suoi autovalori sono ${0{,}1\pm0{,}3}\text{,}$ cioè 0,4 e ${-0{,}2}\text{.}$ Uno è negativo.</span></li>
+<li>Non si può dire senza sapere come è stata preparata<span class="why">La matrice densità contiene tutto ciò che si può sapere della coppia, e per due qubit la trasposta parziale decide sempre.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Misuri il testimone dell’homework su una sorgente sconosciuta e trovi ${\avg{\op W}=+2{,}00\pm0{,}03}\text{.}$ Che cosa scrivi sul quaderno?</p>
+<ul>
+<li>“La sorgente produce stati separabili”<span class="why">Il testimone non può certificare la separabilità, mai.</span></li>
+<li data-ok>“Nessuna conclusione. Provo un altro testimone”<span class="why">Anche ${|\Psi^-\rangle}\text{,}$ ${|\Psi^+\rangle}$ e ${|\Phi^-\rangle}\text{,}$ massimamente entangled, danno ${+2}\text{.}$ Un testimone tarato su di loro potrebbe suonare.</span></li>
+<li>“Ho sbagliato i conti: la media di $\op W$ non può essere positiva”<span class="why">Può andare da ${-2}$ a ${+2}\text{.}$</span></li>
+</ul></div>
+<p class="sources">Fonti: lezione 8 del 24 marzo 2026; quaderno di Matteo, foto 34–38; appunti di Mattia, pagina 5; homework 1, esercizi 1 e 3, con le due soluzioni. La decomposizione di Schmidt viene dall’homework, non dalla lezione; la parte sui testimoni era indicata a lezione come facoltativa. Per approfondire: R., P., M. e K. Horodecki, <i>Quantum entanglement</i>, Rev. Mod. Phys. 81, 865 (2009), la lettura consigliata a lezione; Nielsen e Chuang, <i>Quantum Computation and Quantum Information</i>, §2.5 (Schmidt); A. Peres, Phys. Rev. Lett. 77, 1413 (1996); M., P. e R. Horodecki, Phys. Lett. A 223, 1 (1996), per il viceversa e i testimoni; P. Horodecki, Phys. Lett. A 232, 333 (1997), per gli stati entangled che passano il test; M., P. e R. Horodecki, Phys. Rev. Lett. 80, 5239 (1998), per il bound entanglement; R. F. Werner, Phys. Rev. A 40, 4277 (1989); R., P. e M. Horodecki, Phys. Lett. A 200, 340 (1995), per il massimo della CHSH; N. Gisin, Phys. Lett. A 154, 201 (1991); B. M. Terhal, Phys. Lett. A 271, 319 (2000), per il nome “witness”; L. Gurvits, STOC 2003, per la difficoltà del problema; S. Designolle e altri, Phys. Rev. Research 5, 043059 (2023), per la soglia dei modelli locali.</p>
+</section>
+</main>
+</body>
+</html>

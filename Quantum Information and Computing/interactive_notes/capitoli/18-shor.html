@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trasformata di Fourier e algoritmo di Shor | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/data/gloss-18.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/circuit.js"></script>
+<script src="../js/w/18.js"></script>
+</head>
+<body data-ch="18">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 18, lezione 18</p>
+  <h1>Trasformata di Fourier e algoritmo di Shor</h1>
+  <p class="lead">Moltiplicare due numeri primi richiede un istante, ritrovarli a partire dal prodotto può essere impossibile in pratica. L’algoritmo di Shor traduce i fattori in un ritmo, e usa l’interferenza per ascoltarlo.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>ridurre la ricerca dei fattori alla ricerca di un periodo, e farlo a mano con 15 e 21;</li>
+    <li>spiegare la trasformata di Fourier come somma di frecce che girano;</li>
+    <li>disegnare il circuito della QFT, contarne le porte e dire che cosa si può leggere alla fine;</li>
+    <li>seguire l’algoritmo di Shor stato per stato, fino alle frazioni continue;</li>
+    <li>dire quanto costa, con che probabilità riesce e a che punto sono gli esperimenti.</li>
+  </ul>
+</section>
+
+<section id="lucchetto">
+<h2>Un lucchetto fatto con due numeri primi</h2>
+<p>Quanto fa ${53\cdot61}$? Con carta e penna ci vuole un minuto: 3233. Ora al contrario: di quali due primi è il prodotto 3233? Devi provare 2, 3, 5, 7 e così via, fino a 53. La moltiplicazione è una strada in discesa, la <strong>fattorizzazione</strong> (<i>factoring</i>) è la stessa strada in salita.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 270" role="img" aria-label="Una chiave con i due primi 53 e 61, un lucchetto con il loro prodotto 3233. Dalla chiave al lucchetto è facile, il contrario è difficile">
+<g class="sk"><circle class="i" cx="96" cy="120" r="40"/><circle class="i2" cx="84" cy="120" r="11"/><path class="i" d="M136 112H300M136 128H236v26h20v-26h14v20h18v-20H300V112"/><path class="b arr" d="M352 92H640"/><path class="r dash arr" d="M640 156H352"/><path class="i" d="M690 96h176v112H690z"/><path class="i" d="M722 96V70a56 52 0 0 1 112 0V96"/><circle class="i" cx="778" cy="140" r="11"/><path class="i" d="M778 151V178"/></g>
+<text class="m c" x="216" y="84"><tspan class="mi">p</tspan> = 53,&#160; <tspan class="mi">q</tspan> = 61</text><text class="t c" x="190" y="196">la chiave: due numeri primi</text><text class="h c fb" x="496" y="78">moltiplicare</text><text class="t c" x="496" y="116">53 · 61, un istante</text><text class="h c fr" x="496" y="180">scomporre</text><text class="t c" x="496" y="200">cercare i divisori</text><text class="m c" x="778" y="234"><tspan class="mi">N</tspan> = 3233</text><text class="t c" x="778" y="258">il lucchetto, pubblico</text></svg>
+<figcaption>Chi conosce $p$ e $q$ calcola $N$ con una moltiplicazione. Chi conosce solo $N$ deve cercare i divisori. Qui ne bastano 16 tentativi, con 617 cifre no.</figcaption></figure>
+<p>Su questa asimmetria si regge il sistema <strong>RSA</strong>, dalle iniziali di Rivest, Shamir e Adleman. Chi vuole ricevere messaggi segreti sceglie due primi enormi, $p$ e $q$, li tiene per sé e pubblica il prodotto ${N=pq}$. Il numero $N$ è un lucchetto aperto lasciato in piazza: chiunque può chiuderlo su un messaggio, ma per riaprirlo servono $p$ e $q$. Oggi $N$ ha di solito 2048 bit, cioè 617 cifre decimali.</p>
+<p>Quanto è ripida la salita? Il miglior metodo classico noto richiede un numero di operazioni che cresce più di ogni polinomio nel numero di bit: la formula è nel <a href="16-calcolo.html#complessita">capitolo 16</a>. Nel 2020 un numero di 829 bit ha richiesto circa 2700 anni di lavoro di un singolo processore, divisi tra moltissime macchine. Il record, a dicembre 2026, è di 896 bit: circa 30 anni di lavoro di una scheda grafica, divisi tra circa duemila schede. Per arrivare a 2048 bit la stessa fatica andrebbe moltiplicata ancora per decine di miliardi.</p>
+<p>Nel 1994 Peter Shor mostrò che un computer quantistico può farlo in un numero <em>polinomiale</em> di passi. La strada passa da una domanda che con i fattori sembra non avere legami: ogni quanto si ripete una certa sequenza di numeri?</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 250" role="img" aria-label="Schema dell’algoritmo: scegli a, calcola il MCD, passo quantistico che dà k, frazioni continue che danno r, fattori. Due frecce tornano indietro in caso di insuccesso">
+<g class="sk"><path class="i" d="M20 40h128v84h-128z"/><path class="i" d="M186 40h128v84h-128z"/><rect class="fm" x="352" y="28" width="150" height="108"/><path class="r" d="M352 28h150v108h-150z"/><path class="i" d="M540 40h150v84h-150z"/><path class="i" d="M728 40h212v84h-212z"/><path class="i arr" d="M148 82H182"/><path class="i arr" d="M314 82H348"/><path class="i arr" d="M502 82H536"/><path class="i arr" d="M690 82H724"/><path class="g arr" d="M250 124V186"/><path class="i2 dash arr" d="M600 124V156Q600 166 590 166H440Q430 166 430 156V140"/><path class="i2 dash arr" d="M834 124V206Q834 216 824 216H94Q84 216 84 206V128"/></g>
+<text class="h c" x="84" y="68">scegli a</text><text class="t c" x="84" y="88">a caso tra</text><text class="t c" x="84" y="108">2 e N − 1</text><text class="h c" x="250" y="78">MCD(a, N)</text><text class="t c" x="250" y="98">con Euclide</text><text class="h c" x="427" y="68">trova k</text><text class="t c" x="427" y="88">sovrapposizione,</text><text class="t c" x="427" y="108">QFT, misura</text><text class="h c" x="615" y="68">trova r</text><text class="t c" x="615" y="88">frazioni</text><text class="t c" x="615" y="108">continue</text><text class="h c" x="834" y="78">fattori</text><text class="t c" x="834" y="98">MCD(aʳᐟ² ± 1, N)</text><text class="t c" x="250" y="204">se non è 1 hai finito</text><text class="t c" x="515" y="186">verifica fallita: ripeti</text><text class="t c" x="560" y="238">r dispari oppure a<tspan dy="-6" style="font-size:12px">r/2</tspan><tspan dy="6"> ≡ −1: cambia a</tspan></text><text class="t c fr" x="427" y="20">quantistico</text></svg>
+<figcaption>L’algoritmo intero. Solo il riquadro evidenziato gira su un computer quantistico. Tutto il resto lo fa un computer normale, in fretta.</figcaption></figure>
+<p>Percorriamo lo schema un riquadro alla volta. Prima la parte classica, che è aritmetica da orologio. Poi lo strumento quantistico, la trasformata di Fourier. Infine li mettiamo insieme.</p>
+</section>
+
+<section id="orologio">
+<h2>Contare su un orologio</h2>
+<p>Sono le 10. Tra 7 ore saranno le 5, non le 17: su un quadrante di 12 ore, arrivati a 12 si ricomincia. Fare i conti così si chiama <strong><span class="gl" data-g="modulo-n">aritmetica modulare</span></strong> (<i>modular arithmetic</i>). Il numero di ore può essere uno qualsiasi, lo chiamiamo $N$.</p>
+<p>Scriviamo ${A\bmod N}$ per il <em>resto</em> della divisione di $A$ per $N$: l’ora segnata alla fine, da $0$ a ${N-1}$. Scriviamo ${A\equiv B\pmod N}$, “$A$ è congruo a $B$ modulo $N$”, quando $A$ e $B$ segnano la stessa ora, cioè quando ${A-B}$ è un multiplo di $N$. Per esempio ${49\equiv4\pmod{15}}$.</p>
+<figure class="fig"><svg viewBox="0 0 680 336" role="img" aria-label="Un filo lungo 49 avvolto su un orologio di 15 ore: tre giri completi e poi si ferma sul 4">
+<g class="sk"><path class="i2" d="M28 60H300"/><path class="i2" d="M28 51V69"/><path class="i2" d="M33.6 56V64"/><path class="i2" d="M39.1 56V64"/><path class="i2" d="M44.7 56V64"/><path class="i2" d="M50.2 56V64"/><path class="i2" d="M55.8 56V64"/><path class="i2" d="M61.3 56V64"/><path class="i2" d="M66.9 56V64"/><path class="i2" d="M72.4 56V64"/><path class="i2" d="M78 56V64"/><path class="i2" d="M83.5 56V64"/><path class="i2" d="M89.1 56V64"/><path class="i2" d="M94.6 56V64"/><path class="i2" d="M100.2 56V64"/><path class="i2" d="M105.7 56V64"/><path class="i2" d="M111.3 51V69"/><path class="i2" d="M116.8 56V64"/><path class="i2" d="M122.4 56V64"/><path class="i2" d="M127.9 56V64"/><path class="i2" d="M133.5 56V64"/><path class="i2" d="M139 56V64"/><path class="i2" d="M144.6 56V64"/><path class="i2" d="M150.1 56V64"/><path class="i2" d="M155.7 56V64"/><path class="i2" d="M161.2 56V64"/><path class="i2" d="M166.8 56V64"/><path class="i2" d="M172.3 56V64"/><path class="i2" d="M177.9 56V64"/><path class="i2" d="M183.4 56V64"/><path class="i2" d="M189 56V64"/><path class="i2" d="M194.5 51V69"/><path class="i2" d="M200.1 56V64"/><path class="i2" d="M205.6 56V64"/><path class="i2" d="M211.2 56V64"/><path class="i2" d="M216.7 56V64"/><path class="i2" d="M222.3 56V64"/><path class="i2" d="M227.8 56V64"/><path class="i2" d="M233.4 56V64"/><path class="i2" d="M238.9 56V64"/><path class="i2" d="M244.5 56V64"/><path class="i2" d="M250 56V64"/><path class="i2" d="M255.6 56V64"/><path class="i2" d="M261.1 56V64"/><path class="i2" d="M266.7 56V64"/><path class="i2" d="M272.2 56V64"/><path class="i2" d="M277.8 51V69"/><path class="i2" d="M283.3 56V64"/><path class="i2" d="M288.9 56V64"/><path class="i2" d="M294.4 56V64"/><path class="i2" d="M300 56V64"/><path class="r" d="M28 60H300" style="stroke-width:4"/><path class="r arr" d="M470 112L475 112L479.9 112.4L484.9 113.3L489.7 114.6L494.5 116.3L499.1 118.4L503.5 120.9L507.7 123.8L511.7 127L515.3 130.6L518.7 134.5L521.7 138.7L524.4 143.1L526.7 147.8L528.6 152.6L530.1 157.7L531.1 162.8L531.7 168.1L531.9 173.4L531.6 178.7L530.8 183.9L529.6 189.1L527.9 194.2L525.8 199.2L523.3 204L520.4 208.5L517.1 212.8L513.4 216.8L509.3 220.5L505 223.9L500.4 226.9L495.5 229.4L490.4 231.6L485.1 233.3L479.7 234.6L474.1 235.4L468.5 235.7L462.9 235.5L457.3 234.9L451.7 233.8L446.3 232.2L440.9 230.1L435.8 227.6L430.9 224.6L426.2 221.2L421.9 217.5L417.8 213.3L414.2 208.8L410.9 204L408 198.9L405.6 193.6L403.6 188L402.1 182.3L401.1 176.5L400.5 170.6L400.5 164.7L401 158.7L402.1 152.8L403.6 147L405.6 141.3L408.1 135.8L411.1 130.6L414.5 125.5L418.3 120.8L422.6 116.4L427.2 112.4L432.2 108.8L437.5 105.6L443 102.9L448.8 100.6L454.7 98.8L460.9 97.6L467.1 96.9L473.3 96.7L479.6 97L485.9 97.9L492 99.3L498.1 101.3L503.9 103.7L509.6 106.7L515 110.1L520 114L524.8 118.4L529.2 123.1L533.1 128.2L536.6 133.7L539.7 139.4L542.3 145.4L544.3 151.6L545.8 158L546.8 164.5L547.2 171.1L547 177.7L546.3 184.3L545 190.8L543.1 197.2L540.7 203.4L537.8 209.4L534.3 215.2L530.4 220.7L526 225.8L521.1 230.5L515.9 234.8L510.3 238.7L504.4 242.1L498.2 245L491.7 247.3L485.1 249.1L478.3 250.3L471.4 250.9L464.5 250.9L457.6 250.4L450.7 249.2L443.9 247.5L437.3 245.2L430.9 242.3L424.8 238.8L418.9 234.9L413.4 230.4L408.3 225.5L403.6 220.2L399.4 214.4L395.7 208.3L392.5 201.9L389.9 195.3L387.8 188.4L386.3 181.3L385.4 174.1L385.2 166.9L385.6 159.6L386.6 152.4L388.2 145.3L390.4 138.3L393.2 131.5L396.6 125L400.5 118.8L405 112.9L410 107.4L415.4 102.3L421.3 97.7L427.5 93.7L434.1 90.1L441 87.2L448.1 84.8L455.4 83L462.9 81.9L470.5 81.4L478.1 81.5L485.6 82.4L493.1 83.8L500.4 85.9L507.6 88.6L514.5 91.9L521.1 95.9L527.4 100.3L533.3 105.3L538.8 110.9L543.7 116.8L548.2 123.2L552.1 130L555.4 137.1L558.1 144.4L560.2 152L561.6 159.7L562.3 167.6L562.4 175.5L561.8 183.4L560.5 191.2L558.6 199L556 206.5L552.7 213.8L548.9 220.8L544.4 227.5L539.4 233.8L533.8 239.6L527.8 245L521.2 249.8L514.3 254.1L507.1 257.8L499.5 260.8L491.7 263.2L483.7 264.9L475.5 266L467.3 266.3L459.1 265.9L450.9 264.8L442.8 263L434.9 260.6L427.2 257.4L419.7 253.6L412.7 249.2L406 244.2L399.7 238.6L394 232.5L388.7 225.9L384.1 218.8L380 211.4L376.6 203.6L373.9 195.6L371.9 187.3L370.5 178.9L369.9 170.3L370.1 161.8L370.9 153.2L372.5 144.8L374.8 136.5L377.9 128.4L381.6 120.6L385.9 113.1L390.9 106L396.5 99.3L402.7 93.1L409.4 87.5L416.6 82.5L424.1 78L432.1 74.2L440.3 71.2L448.9 68.8L457.6 67.1L466.4 66.2L475.3 66.1L484.1 66.7L493 68.1L501.6 70.3L510.1 73.1L518.4 76.7L526.3 81L533.8 86L540.9 91.6L547.4 97.8L553.5 104.5L559 111.8L563.8 119.5L568 127.6L571.4 136.1L574.1 144.8L576.1 153.8L577.3 162.9L577.8 172.1L577.4 181.3"/><circle class="i" cx="470" cy="170" r="122"/><path class="i" d="M470 54L470 42"/><path class="i" d="M517.2 64L522.1 53.1"/><path class="i" d="M556.2 92.4L565.1 84.4"/><path class="i" d="M580.3 134.2L591.7 130.4"/><path class="i" d="M585.4 182.1L597.3 183.4"/><path class="i" d="M570.5 228L580.9 234"/><path class="i" d="M538.2 263.8L545.2 273.6"/><path class="i" d="M494.1 283.5L496.6 295.2"/><path class="i" d="M445.9 283.5L443.4 295.2"/><path class="i" d="M401.8 263.8L394.8 273.6"/><path class="i" d="M369.5 228L359.1 234"/><path class="i" d="M354.6 182.1L342.7 183.4"/><path class="i" d="M359.7 134.2L348.3 130.4"/><path class="i" d="M383.8 92.4L374.9 84.4"/><path class="i" d="M422.8 64L417.9 53.1"/></g>
+<text class="t c" x="28" y="88">0</text><text class="t c" x="111.3" y="88">15</text><text class="t c" x="194.5" y="88">30</text><text class="t c" x="277.8" y="88">45</text><text class="m c" x="300" y="42">49</text><text class="m c" x="470" y="31">0</text><text class="m c" x="529" y="43.5">1</text><text class="m c" x="577.8" y="79">2</text><text class="m c" x="607.9" y="131.2">3</text><text class="m c fr" x="614.2" y="191.2">4</text><text class="m c" x="595.6" y="248.5">5</text><text class="m c" x="555.2" y="293.3">6</text><text class="m c" x="500.1" y="317.8">7</text><text class="m c" x="439.9" y="317.8">8</text><text class="m c" x="384.8" y="293.3">9</text><text class="m c" x="344.4" y="248.5">10</text><text class="m c" x="325.8" y="191.2">11</text><text class="m c" x="332.1" y="131.2">12</text><text class="m c" x="362.2" y="79">13</text><text class="m c" x="411" y="43.5">14</text><text class="h" x="28" y="150">49 = 3 · 15 + 4</text><text class="t" x="28" y="178">tre giri completi</text><text class="t" x="28" y="200">e quattro ore ancora</text><text class="m fr" x="28" y="246">49 mod 15 = 4</text></svg>
+<figcaption>Prendi la retta dei numeri e avvolgila su un orologio con ${N=15}$ ore. Il numero 49 fa tre giri e si ferma sul 4: contano solo le ore, i giri si dimenticano.</figcaption></figure>
+<p>La regola che rende comodi i conti è che si può passare al resto <em>in qualunque momento</em>. Infatti $(A+uN)(B+vN)=AB+N(\dots)$: aggiungere giri interi a un fattore aggiunge giri interi al prodotto. Quindi per calcolare ${7^3\bmod15}$ basta ${7^2=49\to4}$, poi ${4\cdot7=28\to13}$. I numeri non diventano mai grandi.</p>
+<p>Ci serve un secondo attrezzo, il <strong>massimo comun divisore</strong>, ${{\text{MCD}(a,N)}}$ (<i>greatest common divisor</i>, gcd). L’<strong>algoritmo di Euclide</strong> lo trova in fretta anche per numeri di centinaia di cifre: dividi, tieni il resto, ripeti. L’ultimo resto diverso da zero è la risposta.</p>
+<div class="example"><span class="lab">Esempio</span>
+<p>${{\text{MCD}(50,15)}}$: ${50=3\cdot15+5}$, poi ${15=3\cdot5+0}$. L’ultimo resto non nullo è 5. Se il risultato è 1, i due numeri non hanno fattori in comune e si dicono <em>primi tra loro</em>.</p></div>
+<h3>Moltiplicare sempre per lo stesso numero</h3>
+<p>Parti da 1 e moltiplica ogni volta per 7, sull’orologio a 15 ore: 1, 7, 4, 13, 1, 7, 4, 13… La sequenza ${a^x\bmod N}$ gira in tondo.</p>
+<figure class="fig"><svg viewBox="0 0 680 132" role="img" aria-label="La sequenza 1, 7, 4, 13 si ripete ogni quattro passi">
+<g class="sk"><rect class="fm" x="66" y="52" width="50" height="44"/><path class="i" d="M66 52h50v44h-50z"/><rect class="fm" x="116" y="52" width="50" height="44"/><path class="i" d="M116 52h50v44h-50z"/><rect class="fm" x="166" y="52" width="50" height="44"/><path class="i" d="M166 52h50v44h-50z"/><rect class="fm" x="216" y="52" width="50" height="44"/><path class="i" d="M216 52h50v44h-50z"/><path class="i" d="M266 52h50v44h-50z"/><path class="i" d="M316 52h50v44h-50z"/><path class="i" d="M366 52h50v44h-50z"/><path class="i" d="M416 52h50v44h-50z"/><rect class="fm" x="466" y="52" width="50" height="44"/><path class="i" d="M466 52h50v44h-50z"/><rect class="fm" x="516" y="52" width="50" height="44"/><path class="i" d="M516 52h50v44h-50z"/><rect class="fm" x="566" y="52" width="50" height="44"/><path class="i" d="M566 52h50v44h-50z"/><rect class="fm" x="616" y="52" width="50" height="44"/><path class="i" d="M616 52h50v44h-50z"/><path class="g arr" d="M135.0 28H93.0"/><path class="g arr" d="M247.0 28H289.0"/><path class="g" d="M91.0 18V46M291.0 18V46"/></g>
+<text class="m c" x="91" y="81">1</text><text class="t c" x="91" y="118">0</text><text class="m c" x="141" y="81">7</text><text class="t c" x="141" y="118">1</text><text class="m c" x="191" y="81">4</text><text class="t c" x="191" y="118">2</text><text class="m c" x="241" y="81">13</text><text class="t c" x="241" y="118">3</text><text class="m c" x="291" y="81">1</text><text class="t c" x="291" y="118">4</text><text class="m c" x="341" y="81">7</text><text class="t c" x="341" y="118">5</text><text class="m c" x="391" y="81">4</text><text class="t c" x="391" y="118">6</text><text class="m c" x="441" y="81">13</text><text class="t c" x="441" y="118">7</text><text class="m c" x="491" y="81">1</text><text class="t c" x="491" y="118">8</text><text class="m c" x="541" y="81">7</text><text class="t c" x="541" y="118">9</text><text class="m c" x="591" y="81">4</text><text class="t c" x="591" y="118">10</text><text class="m c" x="641" y="81">13</text><text class="t c" x="641" y="118">11</text><text class="m c fg" x="191" y="35"><tspan class="mi">r</tspan> = 4</text><text class="t e" x="60" y="72">7ˣ</text><text class="t e" x="60" y="91">mod 15</text><text class="t e" x="56" y="118">x</text></svg>
+<figcaption>Le potenze di 7 sull’orologio a 15 ore. Dopo il primo ritorno a 1 il disegno si ripete identico: il passo della ripetizione è il periodo $r$.</figcaption></figure>
+<figure class="fx" data-name="Ordine di a modulo N">
+<div class="fx-tex">\sy{a}{a}^{\,\sy{x}{x}+\sy{r}{r}}\ \sy{c}{\equiv}\ a^{x}\ \sy{N}{(\mathrm{mod}\ N)},\qquad \sy{o}{a^{r}\equiv1}</div>
+<figcaption>“Ogni $r$ passi si torna allo stesso punto dell’orologio.”</figcaption>
+<dl>
+<dt data-k="a">$a$</dt><dd>la base: il numero per cui si moltiplica ogni volta. Deve essere primo con $N$</dd>
+<dt data-k="x">$x$</dt><dd>quante volte si è moltiplicato</dd>
+<dt data-k="r">$r$</dt><dd>il periodo, chiamato anche <em>ordine</em> (<i>order</i>) di $a$ modulo $N$: il più piccolo numero di passi, maggiore di zero, che riporta a 1</dd>
+<dt data-k="c">${\equiv}$</dt><dd>segnano la stessa ora: la differenza è un multiplo di $N$</dd>
+<dt data-k="N">${\bmod N}$</dt><dd>l’orologio ha $N$ ore. $N$ è il numero da scomporre</dd>
+<dt data-k="o">${a^r\equiv1}$</dt><dd>si parte da ${a^0=1}$, quindi tornare al punto di partenza vuol dire tornare a 1</dd>
+</dl></figure>
+<div class="bench" data-w="c18-orologio" id="p-orologio">
+<h3>L’orologio a N ore</h3>
+<p>Ogni freccia è una moltiplicazione per $a$. Le ore in grigio scuro hanno un fattore in comune con $N$. Puoi cambiare $a$ anche cliccando un numero sul quadrante.</p>
+<ol class="try">
+<li>Con ${N=15}$ e ${a=7}$ premi “Tutto il giro”: quattro salti, ${r=4}$.</li>
+<li>Metti ${N=21}$ e ${a=2}$: 1, 2, 4, 8, 16, 11, e di nuovo 1. Il periodo è 6.</li>
+<li>Torna a ${N=15}$ e prova ${a=6}$. Il giro non passa più da 1: 6 e 15 hanno in comune il 3, e tutte le potenze di 6 sono multipli di 3.</li>
+<li>Con ${N=47}$ e ${a=5}$ servono 46 passi. Su un orologio di 617 cifre anche $r$ può avere centinaia di cifre: percorrere tutto il giro è fuori discussione.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: se ${{\text{MCD}(a,N)}=1}$ si torna sempre a 1</summary>
+<p><strong>L’idea.</strong> Le ore sono in numero finito, quindi prima o poi una si ripete. Se ogni salto si può disfare, la prima a ripetersi è per forza quella di partenza.</p>
+<ol class="steps">
+<li>$$au\equiv av\ \Rightarrow\ N\ \text{divide}\ a(u-v)\ \Rightarrow\ N\ \text{divide}\ u-v\ \Rightarrow\ u\equiv v$$ $a$ non ha fattori in comune con $N$, quindi tutti i fattori di $N$ stanno in ${u-v}$. In parole: davanti a una congruenza si può semplificare $a$</li>
+<li>$$a^i\equiv a^j\quad\text{con } 0\le i\lt j$$ deve succedere, perché le potenze sono infinite e le ore sono $N$</li>
+<li>$$a^{i}\equiv a^{j}\ \Rightarrow\ a^{i-1}\equiv a^{j-1}\ \Rightarrow\cdots\Rightarrow\ 1\equiv a^{\,j-i}$$ si semplifica $a$ per $i$ volte, con il passo 1. Quindi si torna a 1 dopo ${j-i}$ passi. Il più piccolo numero di passi con questa proprietà è $r$.&nbsp;$\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> ${a=6}$, ${N=15}$: ${6\cdot1\equiv6}$ e ${6\cdot6=36\equiv6}$. Due ore diverse, 1 e 6, finiscono nello stesso posto: il salto non si può disfare, e infatti la sequenza 1, 6, 6, 6… non torna a 1.</p>
+</details>
+<h3>Il lucchetto RSA sull’orologio</h3>
+<p>Ora possiamo dire come si chiude il lucchetto. Il messaggio è un numero $m$ minore di $N$ (più avanti la lettera $m$ servirà ad altro). Per cifrarlo si calcola ${c=m^e\bmod N}$, con un esponente $e$ pubblico: nel pannello è 3. Per decifrarlo si calcola ${c^d\bmod N}$, e l’esponente segreto $d$ si ricava facilmente da $p$ e $q$.</p>
+<div class="bench" data-w="c18-rsa" id="p-rsa">
+<h3>RSA in miniatura</h3>
+<p>In alto i messaggi possibili, in basso i numeri cifrati. Cifrare vuol dire seguire una linea dall’alto in basso. Senza $d$, per tornare su bisogna provarle tutte.</p>
+<ol class="try">
+<li>${N=33}$ e ${m=4}$: il cifrato è 31, perché ${4^3=64=33+31}$.</li>
+<li>Premi “Scomponi $N$”. Conosciuti 3 e 11, il calcolo di $d$ è immediato e ${31^7\bmod33}$ ridà 4.</li>
+<li>Prova ${N=85}$. Le linee sembrano mischiate a caso, eppure ognuna si percorre anche al contrario.</li>
+</ol></div>
+<details class="proof"><summary>Approfondimento: perché con $p$ e $q$ il lucchetto si apre</summary>
+<p><strong>L’idea.</strong> Le potenze di $m$ girano in tondo. Si sceglie $d$ in modo che ${e\cdot d}$ passi equivalgano a un numero intero di giri più uno: si finisce esattamente su $m$.</p>
+<ol class="steps">
+<li>$$\Phi=(p-1)(q-1)$$ è quanti numeri da 1 a $N$ sono primi con ${N=pq}$: si tolgono i $q$ multipli di $p$ e i $p$ multipli di $q$, e si rimette quello contato due volte, $N$ stesso</li>
+<li>$$m^{\Phi}\equiv1\pmod N\qquad\text{se }\text{MCD}(m,N)=1$$ moltiplicare per $m$ rimescola questi ${\Phi}$ numeri senza confonderne due (è il passo 1 della dimostrazione precedente). Il loro prodotto quindi non cambia, ma ha acquistato un fattore ${m^\Phi}$: semplificando resta ${m^\Phi\equiv1}$</li>
+<li>$$e\,d=1+s\,\Phi$$ si sceglie $d$ così, con $s$ intero. Si trova con l’algoritmo di Euclide, purché ${{\text{MCD}(e,\Phi)}=1}$</li>
+<li>$$c^d\equiv m^{ed}=m\cdot(m^{\Phi})^s\equiv m\pmod N$$ e il messaggio ricompare. (Vale anche quando $m$ è un multiplo di $p$ o di $q$: si ripete il conto separatamente modulo $p$ e modulo $q$.)&nbsp;$\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> ${p=3}$, ${q=11}$, ${\Phi=20}$, ${e=3}$: ${3\cdot7=21=1+20}$, quindi ${d=7}$. Per ${m=4}$, ${c=31\equiv-2}$ e $(-2)^7=-128=-4\cdot33+4\equiv4$.</p>
+</details>
+</section>
+
+<section id="riduzione">
+<h2>Dal periodo ai fattori</h2>
+<p>Che cosa c’entra il giro sull’orologio con i divisori di $N$? Basta riscrivere ${a^r\equiv1}$ come ${a^r-1\equiv0}$ e ricordare che una differenza di quadrati si scompone: ${u^2-1=(u-1)(u+1)}$. Se $r$ è pari, prendi ${u=a^{r/2}}$.</p>
+<figure class="fx" data-name="Dal periodo ai fattori">
+<div class="fx-tex">\sy{m}{\bigl(a^{\sy{h}{r/2}}-1\bigr)}\,\sy{p}{\bigl(a^{r/2}+1\bigr)}\ \sy{z}{\equiv0\ (\mathrm{mod}\ N)}\quad\Rightarrow\quad \sy{g}{\text{MCD}(a^{r/2}\pm1,\,N)}</div>
+<figcaption>“A metà del giro c’è un numero il cui quadrato è 1. I suoi due vicini contengono i fattori di $N$.”</figcaption>
+<dl>
+<dt data-k="m">${a^{r/2}-1}$</dt><dd>il vicino di sotto. Non è un multiplo di $N$, altrimenti il giro sarebbe durato ${r/2}$ passi e non $r$</dd>
+<dt data-k="p">${a^{r/2}+1}$</dt><dd>il vicino di sopra. Se anche questo non è un multiplo di $N$, siamo a posto</dd>
+<dt data-k="h">${r/2}$</dt><dd>metà del periodo: per questo $r$ deve essere pari</dd>
+<dt data-k="z">${\equiv0}$</dt><dd>il prodotto è un multiplo di $N$</dd>
+<dt data-k="g">${{\text{MCD}(\cdot,N)}}$</dt><dd>estrae da ciascun vicino la parte in comune con $N$, con l’algoritmo di Euclide</dd>
+</dl></figure>
+<figure class="fig"><svg viewBox="0 0 680 228" role="img" aria-label="Due scatole: la prima contiene il mattone 7, la seconda due mattoni 3. Insieme contengono i mattoni 3 e 7 del numero 21">
+<g class="sk"><path class="i" d="M36 92V190H232V92"/><path class="i" d="M268 92V190H464V92"/><rect class="fb" x="84" y="146" width="100" height="38" style="fill-opacity:.22"/><path class="b" d="M84 146h100v38h-100z"/><rect class="fg" x="290" y="146" width="68" height="38" style="fill-opacity:.22"/><path class="g" d="M290 146h68v38h-68z"/><rect class="fi2" x="374" y="146" width="68" height="38" style="fill-opacity:.22"/><path class="i2" d="M374 146h68v38h-68z"/><path class="i" d="M508 92V190H654V92"/><rect class="fg" x="520" y="146" width="58" height="38" style="fill-opacity:.22"/><path class="g" d="M520 146h58v38h-58z"/><rect class="fb" x="584" y="146" width="58" height="38" style="fill-opacity:.22"/><path class="b" d="M584 146h58v38h-58z"/></g>
+<text class="m c" x="134" y="172">7</text><text class="m c" x="324" y="172">3</text><text class="m c" x="408" y="172">3</text><text class="m c" x="134" y="40"><tspan class="mi">a</tspan><tspan dy="-7" style="font-size:14px">r/2</tspan><tspan dy="7"> − 1 = 7</tspan></text><text class="m c" x="366" y="40"><tspan class="mi">a</tspan><tspan dy="-7" style="font-size:14px">r/2</tspan><tspan dy="7"> + 1 = 9</tspan></text><text class="t c" x="134" y="214">MCD(7, 21) = 7</text><text class="t c" x="366" y="214">MCD(9, 21) = 3</text><text class="h c" x="250" y="74">7 · 9 = 63 = 3 · 21</text><text class="m c" x="549" y="172">3</text><text class="m c" x="613" y="172">7</text><text class="m c" x="581" y="40"><tspan class="mi">N</tspan> = 21</text><text class="t c" x="581" y="214">i mattoni cercati</text></svg>
+<figcaption>${N=21}$, ${a=2}$, ${r=6}$, quindi ${a^{r/2}=8}$. Il prodotto delle due scatole è un multiplo di 21, perciò i mattoni 3 e 7 stanno da qualche parte. Nessuna scatola li contiene tutti e due, e il MCD tira fuori quello che c’è.</figcaption></figure>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>I fattori primi di $N$ sono mattoni. Due scatole, insieme, li contengono tutti, e nessuna delle due li contiene tutti da sola. Allora ognuna ne contiene almeno uno. Il MCD con $N$ apre la scatola e tiene solo i mattoni che ci interessano.</p></div>
+<div class="example"><span class="lab">Esempio: scomporre 15</span>
+<p>Prendi ${a=7}$. Il periodo è ${r=4}$, quindi ${a^{r/2}=49\equiv4}$. I due vicini sono 3 e 5: ${{\text{MCD}(3,15)}=3}$ e ${{\text{MCD}(5,15)}=5}$. Senza passare al resto verrebbe lo stesso: ${{\text{MCD}(48,15)}=3}$ e ${{\text{MCD}(50,15)}=5}$.</p></div>
+<p>La ricetta completa, per $N$ dispari e non potenza di un primo (i due casi esclusi si riconoscono subito con un computer normale):</p>
+<ol>
+<li>scegli a caso $a$ tra $2$ e ${N-1}$ e calcola ${{\text{MCD}(a,N)}}$. Se non è 1, hai già un fattore;</li>
+<li>trova il periodo $r$ di ${a^x\bmod N}$;</li>
+<li>se $r$ è dispari, o se ${a^{r/2}\equiv-1\pmod N}$, cambia $a$ e ricomincia;</li>
+<li>altrimenti ${\text{MCD}(a^{r/2}-1,N)}$ e ${\text{MCD}(a^{r/2}+1,N)}$ sono due fattori di $N$, diversi da 1 e da $N$.</li>
+</ol>
+<div class="bench" data-w="c18-fattorizza" id="p-fattorizza">
+<h3>Fattorizza tu</h3>
+<p>Scegli una base e fai un passo alla volta. Ogni casella è una base $a$: dopo averla provata, il simbolo dice com’è andata.</p>
+<ol class="try">
+<li>${N=21}$, ${a=2}$: arriva fino ai fattori 7 e 3.</li>
+<li>Prova ${a=4}$ e poi ${a=5}$. La prima ha periodo dispari, la seconda ha ${5^3\equiv20\equiv-1}$. Sono i due modi di fallire.</li>
+<li>“Prova tutte le basi” con ${N=21}$: riesce la metà. Con ${N=15}$ riescono tre su quattro.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: i due MCD sono fattori veri</summary>
+<p><strong>L’idea.</strong> Se un numero divide un prodotto senza dividere nessuno dei due fattori, i suoi primi sono spartiti tra i due.</p>
+<ol class="steps">
+<li>$$N\ \text{divide}\ (y-1)(y+1),\qquad y=a^{r/2}\bmod N$$ perché ${y^2\equiv a^r\equiv1}$</li>
+<li>$$N\ \text{non divide}\ y-1$$ altrimenti ${a^{r/2}\equiv1}$, e il periodo sarebbe al più ${r/2}$. Quindi ${\text{MCD}(y-1,N)}\neq N$</li>
+<li>$$N\ \text{non divide}\ y+1$$ è l’ipotesi ${a^{r/2}\not\equiv-1}$. Quindi ${\text{MCD}(y+1,N)}\neq N$</li>
+<li>$$\text{MCD}(y-1,N)=1\ \Rightarrow\ N\ \text{divide}\ y+1$$ se ${y-1}$ non avesse mattoni di $N$, starebbero tutti in ${y+1}$, contro il passo 3. Quindi quel MCD è maggiore di 1. Scambiando i ruoli, vale lo stesso per l’altro.&nbsp;$\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> ${N=21}$, ${a=2}$, ${r=6}$, ${y=8}$. ${7\cdot9=63=3\cdot21}$. ${{\text{MCD}(7,21)}=7}$ e ${{\text{MCD}(9,21)}=3}$. Il metodo dà un fattore, che in generale non è detto sia primo: se serve, si riapplica.</p>
+</details>
+<h3>Quante basi funzionano</h3>
+<p>Chiama $m$, come negli appunti, quanti primi distinti dividono $N$. Allora una base scelta a caso tra quelle prime con $N$ riesce con probabilità almeno ${1-\frac1{2^{m-1}}}$. Per ${N=pq}$ è almeno metà: dopo dieci basi, la probabilità di averle sbagliate tutte è minore di uno su mille.</p>
+<details class="proof"><summary>Dimostrazione: almeno metà delle basi va bene</summary>
+<p><strong>L’idea.</strong> Un orologio di $15$ ore equivale a due orologi, uno di $3$ ore e uno di $5$: chi conosce le due ore piccole conosce quella grande (è il <em>teorema cinese dei resti</em>). Si fallisce solo se tutti gli orologi piccoli hanno in comune una certa proprietà, e con più orologi la coincidenza è più rara.</p>
+<ol class="steps">
+<li>$$N=P_1P_2\cdots P_m,\qquad P_i=\text{potenza di un primo dispari}$$ scegliere $a$ a caso equivale a scegliere a caso e in modo indipendente i resti ${a_i=a\bmod P_i}$. Chiama ${r_i}$ il periodo di ${a_i}$ sull’orologio ${P_i}$. Il periodo $r$ è il minimo comune multiplo degli ${r_i}$</li>
+<li>$$r_i=2^{d_i}\cdot\text{(numero dispari)}$$ ${d_i}$ dice quante volte ${r_i}$ si può dividere per 2</li>
+<li>$$r\ \text{dispari}\ \Rightarrow\ d_1=\dots=d_m=0$$ se un solo ${r_i}$ fosse pari, lo sarebbe anche $r$</li>
+<li>$$a^{r/2}\equiv-1\ \Rightarrow\ d_1=\dots=d_m$$ su ogni orologio ${a_i^{r/2}\equiv-1\neq1}$, quindi ${r_i}$ divide $r$ ma non ${r/2}$: contiene tutti i 2 di $r$. Questo vale per ogni $i$</li>
+<li>$$\text{Prob}(d_i=d)\le\tfrac12\quad\text{per ogni } d$$ gli elementi primi con ${P_i}$ sono le potenze ${g^0,g^1,g^2,\dots}$ di uno solo di loro (teorema classico sulle potenze di primi dispari) e sono in numero pari, cioè ${2^h}$ per un numero dispari. Metà degli esponenti è dispari, e dà ${d_i=h}$. Se ${h\ge2}$, un quarto è divisibile per 2 e non per 4, e dà ${d_i=h-1}$. E così via, fino a ${d_i=0}$, che raccoglie i multipli di ${2^h}$: una parte su ${2^h}$. Nessun valore supera ${\frac12}$</li>
+<li>$$\text{Prob}(\text{fallire})\le\text{Prob}(d_2=d_1,\dots,d_m=d_1)\le\Bigl(\tfrac12\Bigr)^{m-1}$$ fissato ${d_1}$, ognuno degli altri ${m-1}$ deve indovinare lo stesso valore.&nbsp;$\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> ${N=15}$. Modulo 3, ${d_1}$ vale 0 o 1, con probabilità ${\frac12}$ ciascuno. Modulo 5, ${d_2}$ vale 0, 1, 2 con probabilità $\frac14,\frac14,\frac12$. Coincidono con probabilità $\frac12\cdot\frac14+\frac12\cdot\frac14=\frac14$: riescono 6 basi su 8. Per ${N=21}$ entrambi valgono 0 o 1, e riescono 6 basi su 12: il limite del 50% è raggiunto.</p>
+</details>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Negli appunti di Mattia la probabilità ${1-\frac1{2^{m-1}}}$ è giusta, ma $m$ non è definito: è il numero di primi distinti che dividono $N$. Su alcuni libri, e in alcune ristampe di Nielsen e Chuang (teorema 5.3), si legge ${1-\frac1{2^m}}$: lo smentisce ${N=21}$, dove riesce solo metà delle basi. Il costo classico $\exp(n^{1/3}\log^{2/3}n)$ è chiamato “exponential”: la crescita è molto rapida, ma il termine esatto è <em>sub-esponenziale</em>, perché cresce meno di qualunque ${c^n}$ con ${c\gt1}$.</p></div>
+<p>Tutti i passi tranne uno sono veloci su un computer normale. Quello che resta è trovare $r$. Nessuno conosce un metodo classico veloce, e non stupisce: chi lo avesse saprebbe anche scomporre $N$. Ci serve un modo di scoprire ogni quanto una sequenza si ripete senza percorrerla tutta.</p>
+<div class="quiz"><p class="q">${N=35}$, ${a=2}$. Il periodo è ${r=12}$ e ${2^6=64\equiv29}$. Che cosa fai adesso?</p>
+<ul>
+<li>${{\text{MCD}(29,35)}}$<span class="why">Vale 1. I fattori non stanno in ${a^{r/2}}$, che è primo con $N$ come lo è $a$, ma nei suoi due vicini.</span></li>
+<li data-ok>${{\text{MCD}(28,35)}}$ e ${{\text{MCD}(30,35)}}$<span class="why">Valgono 7 e 5, e ${7\cdot5=35}$.</span></li>
+<li>Cambio base, perché 29 non è 1<span class="why">${a^{r/2}}$ non può mai essere 1, per definizione di periodo. Bisogna cambiare solo se è $-1$, cioè 34.</span></li>
+</ul></div>
+</section>
+
+<section id="frecce">
+<h2>Ascoltare un ritmo: frecce che girano</h2>
+<p>Come si scopre ogni quanto si ripete qualcosa? Pensa a un’altalena. Se spingi una volta per ogni oscillazione, le spinte si sommano e l’altalena sale. Se spingi a un ritmo diverso, una spinta aiuta e la successiva frena, e nel complesso non succede niente. Per trovare il ritmo di un’altalena che non vedi, prova tutti i ritmi e guarda quale risponde. Si chiama <em>risonanza</em>.</p>
+<p>In matematica la spinta è una freccia, cioè un numero complesso di lunghezza 1 (<a href="00-attrezzi.html#complessi">capitolo 0</a>). Prendi una lista di $Q$ numeri ${v_0,v_1,\dots,v_{Q-1}}$. Fai girare una lancetta a velocità costante, in modo che compia $k$ giri completi lungo tutta la lista. A ogni posizione $x$ prendi la lancetta com’è in quel momento, allungala di ${v_x}$, e metti tutte queste frecce una in coda all’altra. Se la lista si ripete con lo stesso ritmo della lancetta, le frecce puntano tutte dalla stessa parte.</p>
+<figure class="fx" data-name="Trasformata di Fourier discreta">
+<div class="fx-tex">\sy{vk}{\tilde v_k}=\sy{n}{\frac1{\sqrt Q}}\,\sy{s}{\sum_{x=0}^{Q-1}}\ \sy{e}{e^{\,2\pi i\,\sy{f}{\frac{x\,\sy{k}{k}}{Q}}}}\ \sy{v}{v_x}</div>
+<figcaption>“Gira a velocità $k$, somma le frecce, guarda quanto sei andato lontano.”</figcaption>
+<dl>
+<dt data-k="vk">${\tilde v_k}$</dt><dd>quanto ritmo $k$ c’è nella lista: un numero complesso. Conta soprattutto la sua lunghezza</dd>
+<dt data-k="n">${\frac1{\sqrt Q}}$</dt><dd>normalizzazione: fa sì che la somma dei quadrati resti la stessa prima e dopo</dd>
+<dt data-k="s">${\sum_x}$</dt><dd>metti in fila le frecce di tutte le posizioni $x$</dd>
+<dt data-k="e">${e^{2\pi i\,\cdot}}$</dt><dd>lancetta di lunghezza 1. L’esponente dice quanti giri ha fatto: ${2\pi}$ è un giro intero</dd>
+<dt data-k="f">${\frac{xk}{Q}}$</dt><dd>giri compiuti arrivando alla posizione $x$</dd>
+<dt data-k="k">$k$</dt><dd>la frequenza: numero di giri completi lungo tutta la lista, da $0$ a ${Q-1}$</dd>
+<dt data-k="v">${v_x}$</dt><dd>il numero che sta alla posizione $x$</dd>
+</dl></figure>
+<p>È la <strong>trasformata di Fourier discreta</strong> (<i>discrete Fourier transform</i>, DFT). Tutto quello che segue si basa su un fatto solo.</p>
+<figure class="fig"><svg viewBox="0 0 680 250" role="img" aria-label="Otto frecce: allineate danno somma otto, girate di venti gradi l’una dall’altra danno cinque e sette, girate di quarantacinque gradi si chiudono in un ottagono">
+<g class="sk"><path class="b arr" d="M20 132L44.5 132"/><path class="b arr" d="M46 132L70.5 132"/><path class="b arr" d="M72 132L96.5 132"/><path class="b arr" d="M98 132L122.5 132"/><path class="b arr" d="M124 132L148.5 132"/><path class="b arr" d="M150 132L174.5 132"/><path class="b arr" d="M176 132L200.5 132"/><path class="b arr" d="M202 132L226.5 132"/><path class="b arr" d="M290 192L314.1 196.3"/><path class="b arr" d="M315.6 196.5L339.7 192.3"/><path class="b arr" d="M341.2 192L362.4 179.8"/><path class="b arr" d="M363.7 179L379.5 160.2"/><path class="b arr" d="M380.4 159.1L388.8 136.1"/><path class="b arr" d="M389.3 134.7L389.3 110.2"/><path class="b arr" d="M389.3 108.7L381 85.6"/><path class="b arr" d="M380.4 84.2L364.7 65.5"/><path class="r dash arr" d="M290 192L363.7 64.3"/><path class="b arr" d="M560 190L602.5 190"/><path class="b arr" d="M604 190L634.1 159.9"/><path class="b arr" d="M635.1 158.9L635.1 116.4"/><path class="b arr" d="M635.1 114.9L605.1 84.8"/><path class="b arr" d="M604 83.8L561.5 83.8"/><path class="b arr" d="M560 83.8L529.9 113.8"/><path class="b arr" d="M528.9 114.9L528.9 157.4"/><path class="b arr" d="M528.9 158.9L558.9 188.9"/><path class="r dash arr" d="M20 148H226"/></g>
+<text class="h c" x="124" y="26">giri interi</text><text class="h c" x="356" y="26">quasi interi</text><text class="h c" x="582" y="26">tutt’altro</text><text class="t c" x="124" y="236">somma 8</text><text class="t c" x="356" y="236">somma 5,7</text><text class="t c" x="582" y="236">somma 0</text></svg>
+<figcaption>Le stesse otto frecce, una in coda all’altra. Se ognuna è girata di 45° rispetto alla precedente la fila si chiude e la somma è zero. Se tutte puntano nella stessa direzione la somma è massima.</figcaption></figure>
+<figure class="fx" data-name="Frecce equispaziate si annullano">
+<div class="fx-tex">\sy{m}{\frac1Q}\sum_{x=0}^{Q-1}\sy{e}{e^{\,2\pi i\frac{xk}{Q}}}=\begin{cases}\sy{u}{1}&\text{se }k\text{ è un multiplo di }Q\\[2pt]\sy{z}{0}&\text{altrimenti}\end{cases}</div>
+<figcaption>“O puntano tutte dalla stessa parte, o si annullano del tutto.”</figcaption>
+<dl>
+<dt data-k="m">${\frac1Q}$</dt><dd>divide per il numero di frecce: 1 vuol dire “tutte d’accordo”</dd>
+<dt data-k="e">${e^{2\pi i\frac{xk}Q}}$</dt><dd>la freccia numero $x$: ognuna è ruotata di ${\frac kQ}$ di giro rispetto alla precedente</dd>
+<dt data-k="u">$1$</dt><dd>se ${\frac kQ}$ è intero, tra una freccia e l’altra c’è un numero intero di giri: sono parallele</dd>
+<dt data-k="z">$0$</dt><dd>altrimenti la fila si chiude in un poligono e torna al punto di partenza</dd>
+</dl></figure>
+<details class="proof"><summary>Dimostrazione: perché la fila si chiude</summary>
+<p><strong>L’idea.</strong> Se ruoti tutta la fila di una freccia, ottieni le stesse frecce in altro ordine, quindi la stessa somma. Ma una freccia che resta uguale quando la ruoti può essere solo quella nulla.</p>
+<ol class="steps">
+<li>$$\omega=e^{2\pi i\frac kQ},\qquad S=1+\omega+\omega^2+\dots+\omega^{Q-1}$$ ${\omega}$ è la rotazione tra una freccia e la successiva, $S$ la somma cercata</li>
+<li>$$\omega S=\omega+\omega^2+\dots+\omega^{Q}=S-1+\omega^Q$$ moltiplicare per ${\omega}$ fa ruotare tutto di un passo</li>
+<li>$$\omega^Q=e^{2\pi ik}=1$$ dopo $Q$ passi si sono fatti $k$ giri interi. Quindi ${\omega S=S}$, cioè ${(\omega-1)S=0}$</li>
+<li>$$\omega\neq1\ \Rightarrow\ S=0,\qquad \omega=1\ \Rightarrow\ S=Q$$ il secondo caso si ha solo quando $k$ è un multiplo di $Q$.&nbsp;$\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> ${Q=4}$, ${k=1}$: ${1+i-1-i=0}$. Con ${k=2}$: ${1-1+1-1=0}$. Con ${k=4}$: ${1+1+1+1=4}$.</p>
+</details>
+<p>Adesso prendi una lista particolare, un <strong>pettine</strong>: vale 1 in una posizione ogni $r$, a partire da ${b_0}$, e 0 altrove. Restano solo le frecce dei denti. Tra un dente e il successivo la lancetta fa ${\frac{kr}{Q}}$ giri. Se è un numero intero le frecce si allineano: succede quando $k$ è un multiplo di ${Q/r}$.</p>
+<div class="bench" data-w="c18-frecce" id="p-frecce">
+<h3>Il pettine e la lancetta</h3>
+<p>In alto il pettine, con la direzione della lancetta su ogni dente. A sinistra le stesse frecce messe in fila, a destra il risultato per tutte le frequenze.</p>
+<ol class="try">
+<li>Con ${r=8}$ premi “Scorri le frequenze”. La fila resta chiusa e si distende di colpo a ${k=8,16,24\dots}$: picchi a distanza ${64/8}$.</li>
+<li>Fermati su un picco e muovi ${b_0}$. Le frecce ruotano tutte insieme, il grafico a destra non cambia altezza: la trasformata non sente quando la musica è cominciata.</li>
+<li>Metti ${r=6}$. Ora ${64/6=10{,}67}$ non è intero: i picchi cadono sugli interi più vicini e si allargano un po’.</li>
+</ol></div>
+<p>La seconda prova è la chiave di tutto. Spostare il pettine di ${b_0}$ moltiplica ogni freccia per la stessa rotazione ${e^{2\pi ikb_0/Q}}$. È una fase, e le fasi non cambiano le lunghezze. <mark>Uno spostamento prima della trasformata diventa una fase dopo.</mark></p>
+<div class="quiz"><p class="q">Un pettine con ${r=8}$ dentro ${Q=64}$ posizioni. Sposti tutti i denti di 3 posti. Dove vanno i picchi della trasformata?</p>
+<ul>
+<li>Si spostano anche loro di 3 posti<span class="why">Le frecce ruotano, ma la condizione per allinearsi, ${\frac{kr}Q}$ intero, non contiene ${b_0}$.</span></li>
+<li data-ok>Restano in 0, 8, 16, … con la stessa altezza<span class="why">Cambia solo la fase di ogni picco, di ${\frac{3k}{64}}$ di giro.</span></li>
+<li>La distanza tra i picchi diventa ${8-3=5}$<span class="why">La distanza dipende solo dal passo: ${Q/r=64/8=8}$.</span></li>
+</ul></div>
+</section>
+
+<section id="qft">
+<h2>La trasformata su un registro di qubit</h2>
+<p>D’ora in poi $q$ è un numero di qubit, non più un primo. Un registro di $q$ qubit ha ${Q=2^q}$ stati di base $|0\rangle,|1\rangle,\dots,|Q-1\rangle$ e altrettante ampiezze (<a href="16-calcolo.html#registro">capitolo 16</a>). Le ampiezze sono proprio una lista di $Q$ numeri complessi. La <strong><span class="gl" data-g="qft">trasformata di Fourier quantistica</span></strong> (<i>quantum Fourier transform</i>, QFT) è la porta che le sostituisce con la loro DFT. Basta dire che cosa fa a ogni stato di base.</p>
+<figure class="fx" data-name="Trasformata di Fourier quantistica">
+<div class="fx-tex">\sy{U}{\text{QFT}}\,\sy{x}{|x\rangle}=\sy{n}{\frac1{\sqrt Q}}\,\sy{s}{\sum_{k=0}^{Q-1}}\ \sy{e}{e^{\,2\pi i\frac{xk}{Q}}}\ \sy{k}{|k\rangle}</div>
+<figcaption>“Il numero $x$ diventa una sovrapposizione di tutti i $k$, con una lancetta che fa $x$ giri lungo il registro.”</figcaption>
+<dl>
+<dt data-k="U">${\text{QFT}}$</dt><dd>una trasformazione unitaria sull’intero registro</dd>
+<dt data-k="x">${|x\rangle}$</dt><dd>il numero in ingresso, scritto in binario sui $q$ qubit</dd>
+<dt data-k="n">${\frac1{\sqrt Q}}$</dt><dd>ampiezza di ogni termine: sono $Q$, tutti con la stessa probabilità ${\frac1Q}$</dd>
+<dt data-k="s">${\sum_k}$</dt><dd>tutti i numeri del registro, insieme</dd>
+<dt data-k="e">${e^{2\pi i\frac{xk}Q}}$</dt><dd>la fase: passando da un $k$ al successivo la lancetta avanza di ${\frac xQ}$ di giro</dd>
+<dt data-k="k">${|k\rangle}$</dt><dd>il numero in uscita</dd>
+</dl></figure>
+<p>Su uno stato qualunque ${\sum_x\psi_x|x\rangle}$ si applica la linearità: le ampiezze in uscita sono $\tilde\psi_k=\frac1{\sqrt Q}\sum_xe^{2\pi ixk/Q}\,\psi_x$, cioè la DFT di quelle in ingresso. Per ${q=1}$ e per ${q=2}$ la matrice è</p>
+$$\text{QFT}_2=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}=\op H,\qquad \text{QFT}_4=\frac12\begin{pmatrix}1&1&1&1\\1&i&-1&-i\\1&-1&1&-1\\1&-i&-1&i\end{pmatrix}.$$
+<p>Su un qubit è la porta di <span class="gl" data-g="hadamard">Hadamard</span>. Su due, la colonna $x$ (contando da 0) è una lancetta che gira di $x$ quarti di giro a ogni riga.</p>
+<p>Una nota sui simboli: qui $N$ è sempre il numero da scomporre e ${Q=2^q}$ la grandezza del registro. Negli appunti e in molti libri la QFT è scritta con ${N=2^n}$, da ${|j\rangle}$ a ${|k\rangle}$. È la stessa formula.</p>
+<details class="proof"><summary>Dimostrazione: la QFT è unitaria, e la sua inversa gira al contrario</summary>
+<p><strong>L’idea.</strong> Le colonne sono lancette a velocità diverse. Due colonne diverse, confrontate, danno una lancetta che gira a velocità diversa da zero, e quella si annulla.</p>
+<ol class="steps">
+<li>$$\langle x'|\text{QFT}^\dagger\text{QFT}|x\rangle=\sum_{k}\frac{e^{-2\pi i\frac{x'k}Q}}{\sqrt Q}\,\frac{e^{2\pi i\frac{xk}Q}}{\sqrt Q}$$ prodotto scalare tra la colonna $x'$, coniugata, e la colonna $x$</li>
+<li>$$=\frac1Q\sum_{k=0}^{Q-1}e^{2\pi i\frac{(x-x')k}Q}$$ si raccolgono gli esponenti</li>
+<li>$$=\begin{cases}1&x=x'\\0&x\neq x'\end{cases}$$ è il fatto sulle frecce equispaziate: ${x-x'}$ è compreso tra ${-(Q-1)}$ e ${Q-1}$, e lì l’unico multiplo di $Q$ è zero. Colonne lunghe 1 e perpendicolari: la matrice è unitaria (<a href="05-unitarie.html#lunghezze">capitolo 5</a>).&nbsp;$\blacksquare$</li>
+</ol>
+<p><strong>L’inversa</strong> di un’unitaria è l’aggiunta, quindi ha la stessa formula con ${e^{-2\pi i\,xk/Q}}$. In termini di liste: $v_x=\frac1{\sqrt Q}\sum_ke^{-2\pi i\,xk/Q}\,\tilde v_k$.</p>
+<p><strong>Con i numeri.</strong> Colonne 1 e 2 di ${\text{QFT}_4}$: $\frac14\bigl(1\cdot1+(-i)(-1)+(-1)(1)+(i)(-1)\bigr)=\frac14(1+i-1-i)=0$.</p>
+</details>
+<h3>Che cosa si può leggere</h3>
+<p>Una DFT classica consegna $Q$ numeri scritti su un foglio. La QFT li mette nelle ampiezze, e le ampiezze non si leggono. Misurando il registro esce un solo $k$, estratto con probabilità ${|\tilde\psi_k|^2}$, e lo stato è perso.</p>
+<div class="aula"><span class="lab">In aula</span>
+<p>Accanto al circuito, negli appunti di Mattia c’è questa avvertenza: per conoscere tutta la trasformata bisognerebbe ricostruire ${|\tilde\psi\rangle}$ con una <a href="23-lab-tomografia.html">tomografia</a>, misurando nelle tre basi di Pauli. Aggiungiamo noi il motivo per cui non conviene: il numero di misure cresce esponenzialmente con i qubit e cancella ogni vantaggio.</p></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">La QFT calcola la trasformata di Fourier molto più in fretta di un computer normale.</span> La calcola, ma non te la dà. È utile solo quando la risposta sta in pochi picchi, così che anche un singolo $k$ dica qualcosa. Uno stato periodico è esattamente questo caso.</p></div>
+
+<h3>Ogni qubit è una lancetta</h3>
+<p>La formula ha $Q$ termini, e sembra complicatissima da costruire. Scriviamo $k$ in binario, $k=2^{q-1}k_{q-1}+\dots+2k_1+k_0$. L’esponenziale di una somma è un prodotto di esponenziali, uno per ogni bit di $k$, e la somma enorme si spezza in $q$ pezzi separati.</p>
+<p>Ci serve una scrittura compatta, la <strong>frazione binaria</strong>: ${0.x_2x_1x_0}$ vale $\frac{x_2}2+\frac{x_1}4+\frac{x_0}8$. È la solita scrittura con la virgola, in base 2, e qui usiamo il punto come nei libri. Per esempio $0.011=\frac14+\frac18=\frac38$.</p>
+<figure class="fx" data-name="Forma prodotto della QFT">
+<div class="fx-tex">\text{QFT}|x\rangle=\sy{a}{\tfrac{|0\rangle+e^{2\pi i\,0.x_0}|1\rangle}{\sqrt2}}\sy{t}{\otimes}\sy{b}{\tfrac{|0\rangle+e^{2\pi i\,0.x_1x_0}|1\rangle}{\sqrt2}}\otimes\sy{d}{\cdots}\otimes\sy{c}{\tfrac{|0\rangle+e^{2\pi i\,0.x_{q-1}\dots x_1x_0}|1\rangle}{\sqrt2}}</div>
+<figcaption>“Un qubit alla volta, ciascuno a metà tra 0 e 1, ciascuno con la sua lancetta.”</figcaption>
+<dl>
+<dt data-k="a">primo fattore</dt><dd>il qubit in uscita ${k_{q-1}}$, il più significativo. La sua fase dipende solo dall’ultimo bit di $x$: è $0$ oppure mezzo giro</dd>
+<dt data-k="b">secondo fattore</dt><dd>il qubit ${k_{q-2}}$. La fase è un multiplo di un quarto di giro e dipende dagli ultimi due bit</dd>
+<dt data-k="c">ultimo fattore</dt><dd>il qubit ${k_0}$. La fase è ${\frac xQ}$ di giro e contiene tutti i bit di $x$</dd>
+<dt data-k="t">${\otimes}$</dt><dd>prodotto tensore: i qubit sono affiancati e indipendenti</dd>
+<dt data-k="d">${\cdots}$</dt><dd>gli altri qubit: ogni volta un bit di $x$ in più, e una lancetta due volte più lenta</dd>
+</dl></figure>
+<figure class="fig"><svg viewBox="0 0 680 268" role="img" aria-label="Tre quadranti con le lancette a 180, 270 e 135 gradi">
+<g class="sk"><circle class="i" cx="120" cy="122" r="62"/><path class="i2" d="M176 122L182 122"/><path class="i2" d="M159.6 82.4L163.8 78.2"/><path class="i2" d="M120 66L120 60"/><path class="i2" d="M80.4 82.4L76.2 78.2"/><path class="i2" d="M64 122L58 122"/><path class="i2" d="M80.4 161.6L76.2 165.8"/><path class="i2" d="M120 178L120 184"/><path class="i2" d="M159.6 161.6L163.8 165.8"/><path class="i2 dash" d="M120 122H182"/><path class="r arr" d="M120 122L67 122"/><path class="g" d="M142 122L141.7 118.6L140.9 115.2L139.6 112L137.8 109.1L135.6 106.4L132.9 104.2L130 102.4L126.8 101.1L123.4 100.3L120 100L116.6 100.3L113.2 101.1L110 102.4L107.1 104.2L104.4 106.4L102.2 109.1L100.4 112L99.1 115.2L98.3 118.6L98 122"/><circle class="i" cx="340" cy="122" r="62"/><path class="i2" d="M396 122L402 122"/><path class="i2" d="M379.6 82.4L383.8 78.2"/><path class="i2" d="M340 66L340 60"/><path class="i2" d="M300.4 82.4L296.2 78.2"/><path class="i2" d="M284 122L278 122"/><path class="i2" d="M300.4 161.6L296.2 165.8"/><path class="i2" d="M340 178L340 184"/><path class="i2" d="M379.6 161.6L383.8 165.8"/><path class="i2 dash" d="M340 122H402"/><path class="r arr" d="M340 122L340 175"/><path class="g" d="M362 122L361.4 116.9L359.6 112L356.7 107.7L352.9 104.2L348.4 101.7L343.4 100.3L338.3 100.1L333.2 101.1L328.5 103.2L324.4 106.4L321.2 110.5L319.1 115.2L318.1 120.3L318.3 125.4L319.7 130.4L322.2 134.9L325.7 138.7L330 141.6L334.9 143.4L340 144"/><circle class="i" cx="560" cy="122" r="62"/><path class="i2" d="M616 122L622 122"/><path class="i2" d="M599.6 82.4L603.8 78.2"/><path class="i2" d="M560 66L560 60"/><path class="i2" d="M520.4 82.4L516.2 78.2"/><path class="i2" d="M504 122L498 122"/><path class="i2" d="M520.4 161.6L516.2 165.8"/><path class="i2" d="M560 178L560 184"/><path class="i2" d="M599.6 161.6L603.8 165.8"/><path class="i2 dash" d="M560 122H622"/><path class="r arr" d="M560 122L522.5 84.5"/><path class="g" d="M582 122L581.8 119.4L581.4 116.9L580.6 114.4L579.6 112L578.3 109.8L576.7 107.7L574.9 105.8L572.9 104.2L570.7 102.8L568.4 101.7L566 100.8L563.4 100.3L560.9 100L558.3 100.1L555.7 100.4L553.2 101.1L550.8 102L548.5 103.2L546.4 104.7L544.4 106.4"/></g>
+<text class="m c" x="120" y="42">|<tspan class="mi">k</tspan><tspan dy="4" style="font-size:12px">2</tspan><tspan dy="-4">⟩</tspan></text><text class="h c" x="120" y="212">180°</text><text class="t c" x="120" y="236">mezzo giro</text><text class="t c" x="120" y="256">a ogni unità di x</text><text class="m c" x="340" y="42">|<tspan class="mi">k</tspan><tspan dy="4" style="font-size:12px">1</tspan><tspan dy="-4">⟩</tspan></text><text class="h c" x="340" y="212">270°</text><text class="t c" x="340" y="236">un quarto di giro</text><text class="t c" x="340" y="256">a ogni unità di x</text><text class="m c" x="560" y="42">|<tspan class="mi">k</tspan><tspan dy="4" style="font-size:12px">0</tspan><tspan dy="-4">⟩</tspan></text><text class="h c" x="560" y="212">135°</text><text class="t c" x="560" y="236">un ottavo di giro</text><text class="t c" x="560" y="256">a ogni unità di x</text></svg>
+<figcaption>La trasformata di ${|3\rangle}$ su 3 qubit: tre lancette indipendenti, come secondi, minuti e ore. La prima fa mezzo giro a ogni unità di $x$, quindi per ${x=3}$ ne ha fatto uno e mezzo.</figcaption></figure>
+<p>Due conseguenze. Uno stato di base, trasformato, non ha <span class="gl" data-g="entanglement">entanglement</span>: è una fila di qubit sull’equatore della <a href="02-qubit.html#bloch">sfera di Bloch</a>. E per costruirlo basta saper girare le lancette una alla volta.</p>
+<div class="bench" data-w="c18-lancette" id="p-lancette">
+<h3>Secondi, minuti e ore</h3>
+<p>Un quadrante per ogni qubit in uscita, dal più significativo al meno significativo. L’angolo è la fase davanti a ${|1\rangle}$.</p>
+<ol class="try">
+<li>Con 3 qubit e ${x=3}$ gli angoli sono 180°, 270° e 135°, come nel disegno.</li>
+<li>“Conta da 0 in su”: la prima lancetta scatta di mezzo giro, la seconda di un quarto, la terza di un ottavo.</li>
+<li>Sotto ci sono le ampiezze di tutti i $k$. Con ${x=1}$ il colore percorre la ruota una volta sola, con ${x=7}$ sembra girare all’indietro: sette ottavi in avanti sono un ottavo indietro.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: la forma prodotto</summary>
+<p><strong>L’idea.</strong> Sommare su tutti i numeri $k$ vuol dire sommare su ogni bit separatamente, e l’esponenziale si divide tra i bit.</p>
+<ol class="steps">
+<li>$$\text{QFT}|x\rangle=\frac1{\sqrt{2^q}}\sum_{k_{q-1}=0}^1\cdots\sum_{k_0=0}^1e^{2\pi i\,x\frac{\sum_\ell2^\ell k_\ell}{2^q}}\,|k_{q-1}\rangle\cdots|k_0\rangle$$ si scrive $k=\sum_\ell2^\ell k_\ell$, con ${\ell}$ che va da $0$ a ${q-1}$, e ${|k\rangle}$ come fila di qubit</li>
+<li>$$=\bigotimes_{\ell=q-1}^{0}\Bigl(\tfrac1{\sqrt2}\sum_{k_\ell=0}^1e^{2\pi i\,x\frac{2^\ell k_\ell}{2^q}}|k_\ell\rangle\Bigr)$$ ${e^{A+B}=e^Ae^B}$: ogni pezzo contiene un bit solo, e le somme si separano come in ${(a+b)(c+d)}$</li>
+<li>$$=\bigotimes_{\ell=q-1}^{0}\tfrac1{\sqrt2}\bigl(|0\rangle+e^{2\pi i\,\frac{x}{2^{q-\ell}}}|1\rangle\bigr)$$ per ${k_\ell=0}$ l’esponenziale vale 1. Le fasi sono $e^{\pi ix},\ e^{\frac{\pi i}2x},\ e^{\frac{\pi i}4x},\dots$, come negli appunti di Mattia</li>
+<li>$$\frac{x}{2^{s}}=\text{intero}+0.x_{s-1}\dots x_1x_0$$ dividere per ${2^s}$ sposta la virgola di $s$ posti. La parte intera sono giri completi e non conta.&nbsp;$\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> ${q=3}$, ${x=3=011}$: le fasi sono ${0.1=\frac12}$, ${0.11=\frac34}$, ${0.011=\frac38}$ di giro.</p>
+</details>
+</section>
+
+<section id="circuito">
+<h2>Un circuito con pochissime porte</h2>
+<p>Costruiamo la lancetta più ricca, quella con fase ${0.x_2x_1x_0}$, partendo dal qubit ${|x_2\rangle}$. La porta di Hadamard fa già metà del lavoro, perché</p>
+$$\op H|x_2\rangle=\tfrac1{\sqrt2}\bigl(|0\rangle+(-1)^{x_2}|1\rangle\bigr)=\tfrac1{\sqrt2}\bigl(|0\rangle+e^{2\pi i\,0.x_2}|1\rangle\bigr).$$
+<p>Mancano le cifre successive. Il bit ${x_1}$ deve aggiungere un quarto di giro se vale 1, niente se vale 0. “Se” vuol dire porta controllata. Il bit ${x_0}$, allo stesso modo, aggiunge un ottavo di giro. La porta che gira la lancetta è</p>
+<figure class="fx" data-name="Rotazione di fase della QFT">
+<div class="fx-tex">\sy{R}{\op R_{\sy{s}{s}}}=\begin{pmatrix}\sy{u}{1}&0\\0&\sy{e}{e^{2\pi i/2^s}}\end{pmatrix}</div>
+<figcaption>“Lascia stare ${|0\rangle}$ e gira ${|1\rangle}$ di un giro diviso per ${2^s}$.”</figcaption>
+<dl>
+<dt data-k="R">${\op R_s}$</dt><dd>porta di fase. ${\op R_1=\op Z}$ (mezzo giro), ${\op R_2=\op S}$ (un quarto), ${\op R_3=\op T}$ (un ottavo)</dd>
+<dt data-k="s">$s$</dt><dd>quale cifra binaria della fase si sta scrivendo</dd>
+<dt data-k="u">$1$</dt><dd>l’ampiezza di ${|0\rangle}$ non cambia</dd>
+<dt data-k="e">${e^{2\pi i/2^s}}$</dt><dd>rotazione dell’ampiezza di ${|1\rangle}$: conta perché è una fase relativa</dd>
+</dl></figure>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 258" role="img" aria-label="Circuito della QFT su tre qubit: H, R2 e R3 controllate sul primo filo, H e R2 sul secondo, H sul terzo, poi scambio del primo e del terzo">
+<g class="sk"><path class="i" d="M78 60H740"/><path class="i" d="M78 128H740"/><path class="i" d="M78 196H740"/><rect class="fp" x="107" y="39" width="46" height="42"/><path class="i" d="M107 39h46v42h-46z"/><path class="i" d="M215 128V81"/><circle class="fi" cx="215" cy="128" r="5"/><rect class="fp" x="192" y="39" width="46" height="42"/><path class="i" d="M192 39h46v42h-46z"/><path class="i" d="M300 196V81"/><circle class="fi" cx="300" cy="196" r="5"/><rect class="fp" x="277" y="39" width="46" height="42"/><path class="i" d="M277 39h46v42h-46z"/><rect class="fp" x="377" y="107" width="46" height="42"/><path class="i" d="M377 107h46v42h-46z"/><path class="i" d="M485 196V149"/><circle class="fi" cx="485" cy="196" r="5"/><rect class="fp" x="462" y="107" width="46" height="42"/><path class="i" d="M462 107h46v42h-46z"/><rect class="fp" x="562" y="175" width="46" height="42"/><path class="i" d="M562 175h46v42h-46z"/><path class="b" d="M670 52l16 16M686 52l-16 16"/><path class="b" d="M670 188l16 16M686 188l-16 16"/><path class="b" d="M678 60V196"/><path class="i2 dash" d="M345 26V228M530 26V228M628 26V228"/></g>
+<text class="h c" x="130" y="66">H</text><text class="h c" x="215" y="66">R<tspan dy="4" style="font-size:12px">2</tspan></text><text class="h c" x="300" y="66">R<tspan dy="4" style="font-size:12px">3</tspan></text><text class="h c" x="400" y="134">H</text><text class="h c" x="485" y="134">R<tspan dy="4" style="font-size:12px">2</tspan></text><text class="h c" x="585" y="202">H</text><text class="m e" x="70" y="66">|<tspan class="mi">x</tspan><tspan dy="4" style="font-size:12px">2</tspan><tspan dy="-4">⟩</tspan></text><text class="m e" x="70" y="134">|<tspan class="mi">x</tspan><tspan dy="4" style="font-size:12px">1</tspan><tspan dy="-4">⟩</tspan></text><text class="m e" x="70" y="202">|<tspan class="mi">x</tspan><tspan dy="4" style="font-size:12px">0</tspan><tspan dy="-4">⟩</tspan></text><text class="m" x="750" y="66">|0⟩ + <tspan class="mi">e</tspan><tspan dy="-9" style="font-size:15px">2π<tspan class="mi" style="font-size:15px">i</tspan> 0.</tspan><tspan class="mi" style="font-size:15px">x</tspan><tspan dy="3" style="font-size:11px">0</tspan><tspan dy="-3" style="font-size:2px">&#160;</tspan><tspan dy="9">|1⟩</tspan></text><text class="m" x="750" y="134">|0⟩ + <tspan class="mi">e</tspan><tspan dy="-9" style="font-size:15px">2π<tspan class="mi" style="font-size:15px">i</tspan> 0.</tspan><tspan class="mi" style="font-size:15px">x</tspan><tspan dy="3" style="font-size:11px">1</tspan><tspan dy="-3" style="font-size:2px">&#160;</tspan><tspan class="mi" style="font-size:15px">x</tspan><tspan dy="3" style="font-size:11px">0</tspan><tspan dy="-3" style="font-size:2px">&#160;</tspan><tspan dy="9">|1⟩</tspan></text><text class="m" x="750" y="202">|0⟩ + <tspan class="mi">e</tspan><tspan dy="-9" style="font-size:15px">2π<tspan class="mi" style="font-size:15px">i</tspan> 0.</tspan><tspan class="mi" style="font-size:15px">x</tspan><tspan dy="3" style="font-size:11px">2</tspan><tspan dy="-3" style="font-size:2px">&#160;</tspan><tspan class="mi" style="font-size:15px">x</tspan><tspan dy="3" style="font-size:11px">1</tspan><tspan dy="-3" style="font-size:2px">&#160;</tspan><tspan class="mi" style="font-size:15px">x</tspan><tspan dy="3" style="font-size:11px">0</tspan><tspan dy="-3" style="font-size:2px">&#160;</tspan><tspan dy="9">|1⟩</tspan></text><text class="t c" x="215" y="244">primo filo: 3 porte</text><text class="t c" x="437" y="244">secondo: 2 porte</text><text class="t c" x="581" y="244">terzo: 1</text><text class="t c fb" x="678" y="244">scambio</text></svg>
+<figcaption>La QFT su 3 qubit. Il cerchietto pieno è un controllo: la rotazione avviene solo se quel bit vale 1. Prima dello scambio, il filo in alto porta la lancetta ${0.x_2x_1x_0}$, che va letta in basso.</figcaption></figure>
+<p>Finito il primo filo si passa al secondo, che ha bisogno di una cifra in meno, e così via. L’ultimo filo vuole solo una Hadamard. L’ordine non è a piacere: ogni qubit deve fare da controllo mentre contiene ancora il suo bit, cioè prima di ricevere la propria ${\op H}$.</p>
+<p>Resta un dettaglio facile da dimenticare. La lancetta più ricca si è formata sul filo di ${x_2}$, il più significativo, ma nella formula sta sul qubit ${k_0}$, il meno significativo. L’uscita è in ordine rovesciato. Si rimedia con qualche scambio finale, o semplicemente rietichettando i fili.</p>
+<div class="bench" data-w="c18-circuito" id="p-circuito">
+<h3>Il circuito, porta per porta</h3>
+<p>Muovi il cursore del circuito per vedere le lancette nascere. Sotto ogni quadrante la fase è scritta in frazione binaria di giro.</p>
+<ol class="try">
+<li>Con 3 qubit e ${x=5=101}$ avanza di una colonna alla volta. Sul filo 1 la fase passa da ${0.100}$ a ${0.100}$ (la ${\op R_2}$ non scatta, perché ${x_1=0}$) e poi a ${0.101}$.</li>
+<li>Spegni “Scambi finali” e prova ${x=1}$: la sovrapposizione con la QFT esatta non è più 1. Le lancette ci sono, ma sui fili sbagliati.</li>
+<li>Passa a “un pettine”. Con 3 qubit entrano i numeri 1 e 5, a distanza ${r=4}$. Escono solo ${k=0,2,4,6}$, i multipli di ${8/4}$, con probabilità 25%.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: il circuito realizza la forma prodotto</summary>
+<p><strong>L’idea.</strong> Ogni porta controllata aggiunge una cifra alla fase. Si controlla un filo alla volta.</p>
+<ol class="steps">
+<li>$$|x_{s-1}\rangle\ \xrightarrow{\op H}\ \tfrac1{\sqrt2}\bigl(|0\rangle+e^{2\pi i\frac{x_{s-1}}2}|1\rangle\bigr)$$ se ${x_{s-1}=0}$ la fase è $1$, se è $1$ la fase è ${e^{i\pi}=-1}$: è la definizione di ${\op H}$</li>
+<li>$$\xrightarrow{\ \op R_2\text{ se }x_{s-2}=1\ }\ \tfrac1{\sqrt2}\bigl(|0\rangle+e^{2\pi i\left(\frac{x_{s-1}}2+\frac{x_{s-2}}4\right)}|1\rangle\bigr)$$ la rotazione vale ${e^{2\pi i/4}}$ quando il bit è 1, e niente quando è 0: in entrambi i casi è ${e^{2\pi i\,x_{s-2}/4}}$</li>
+<li>$$\xrightarrow{\ \op R_3,\dots,\op R_s\ }\ \tfrac1{\sqrt2}\bigl(|0\rangle+e^{2\pi i\,0.x_{s-1}x_{s-2}\dots x_0}|1\rangle\bigr)$$ l’ultima rotazione, controllata da ${x_0}$, è ${\op R_s}$. In formula: $e^{\frac{\pi i x}{2^{s-1}}}|1\rangle=\op R_s^{\,x_0}\op R_{s-1}^{\,x_1}\cdots\op R_2^{\,x_{s-2}}(-1)^{x_{s-1}}|1\rangle$</li>
+<li>$$s=q,\ q-1,\ \dots,\ 1$$ si ripete per ogni filo. Si ottengono tutti i fattori della forma prodotto, sui fili in ordine rovesciato. Gli scambi li rimettono a posto.&nbsp;$\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> ${x=3=011}$ su 3 qubit. Filo di ${x_2=0}$: ${\op H}$ dà fase 0, poi ${\op R_2}$ scatta, perché ${x_1=1}$, e aggiunge 90°, poi ${\op R_3}$ scatta, perché ${x_0=1}$, e aggiunge 45°. Totale 135°, la lancetta di ${k_0}$.</p>
+</details>
+<h3>Contare le porte</h3>
+<p>Il primo filo usa $q$ porte, il secondo ${q-1}$, l’ultimo una. In totale</p>
+<div class="key">$$q+(q-1)+\dots+1=\frac{q(q+1)}2\ \text{ porte},\ \text{ più }\ \lfloor q/2\rfloor\ \text{ scambi}$$</div>
+<p>(${\lfloor\cdot\rfloor}$ vuol dire “arrotonda per difetto”.) Cresce come ${q^2}$, cioè come ${\log^2Q}$. Il miglior algoritmo classico, la <i>fast Fourier transform</i> (FFT), richiede circa ${Q\log_2Q=q\,2^q}$ operazioni.</p>
+<div class="table"><table>
+<thead><tr><th>Qubit $q$</th><th>Lunghezza della lista $Q$</th><th>Porte della QFT</th><th>Operazioni della FFT, circa</th></tr></thead>
+<tbody>
+<tr><td>3</td><td>8</td><td>6 + 1 scambio</td><td>24</td></tr>
+<tr><td>10</td><td>1024</td><td>55 + 5 scambi</td><td>10 mila</td></tr>
+<tr><td>30</td><td>un miliardo</td><td>465 + 15 scambi</td><td>32 miliardi</td></tr>
+</tbody></table></div>
+<p>Il confronto va letto con prudenza: la FFT consegna tutti i $Q$ numeri, la QFT un solo campione. Le rotazioni piccolissime, poi, si possono omettere quasi senza danno: Coppersmith ha mostrato nel 1994 che ne bastano dell’ordine di ${q\log q}$.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nella pagina di Mattia ci sono alcune sviste. La dimensione è ${2^n}$, non ${2^n-1}$ (che è l’ultimo indice). Nella formula con le ${\op R}$ l’esponente a sinistra è ${\frac{\pi ij}{2^{k-1}}}$, non ${\frac{\pi ij}{2^k}}$, e nella riga dopo manca un fattore ${\frac1{\sqrt2}}$. L’ultima rotazione sul filo ${j_{n-1}}$ è ${\op R_n}$, non ${\op R_{n-1}}$: con tre qubit si arriva a ${\op R_3}$. E manca l’inversione dell’ordine in uscita. Nel suo disegno, poi, i fili sono capovolti rispetto a qui: ${|j_0\rangle}$ sta in alto.</p></div>
+<div class="quiz"><p class="q">Quante porte servono per la QFT su 10 qubit, scambi esclusi?</p>
+<ul>
+<li>10, una Hadamard per qubit<span class="why">Le Hadamard sono 10, ma mancano le rotazioni controllate. Senza, i fattori non dipenderebbero dagli altri bit.</span></li>
+<li data-ok>55<span class="why">${\frac{10\cdot11}2=55}$: 10 Hadamard e 45 rotazioni, una per ogni coppia di qubit.</span></li>
+<li>1024, una per ogni ampiezza<span class="why">È il costo di chi scrive le ampiezze una per una. Il circuito ne muove ${2^{10}}$ insieme, con porte su uno o due qubit.</span></li>
+</ul></div>
+</section>
+
+<section id="shor">
+<h2>L’algoritmo di Shor, stato per stato</h2>
+<p>Torniamo al problema: dati $a$ e $N$, primi tra loro, trovare il periodo $r$ di ${a^x\bmod N}$. Servono due <span class="gl" data-g="registro">registri</span>.</p>
+<ul>
+<li>Il registro $X$ contiene l’esponente $x$. Ha $q=\lceil\log_2N^2\rceil$ qubit, dove ${\lceil\cdot\rceil}$ vuol dire “arrotonda per eccesso”. Così ${Q=2^q}$ è almeno ${N^2}$, e il registro contiene moltissimi periodi.</li>
+<li>Il registro $Y$ contiene il risultato ${a^x\bmod N}$. Gli bastano ${n=\lceil\log_2N\rceil}$ qubit.</li>
+</ul>
+<p>Per ${N=15}$: ${n=4}$, ${q=8}$, ${Q=256}$. Per ${N=21}$: ${n=5}$, ${q=9}$, ${Q=512}$.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 390" role="img" aria-label="Circuito di Shor: registro X con Hadamard, registro Y che contiene il numero 1, blocco V a su entrambi, misura di Y, QFT su X e misura di X">
+<g class="sk"><path class="i" d="M72 66H786"/><path class="i" d="M72 108H786"/><path class="i" d="M72 176H786"/><path class="i" d="M72 238H540"/><path class="i" d="M72 280H540"/><path class="i" d="M72 322H540"/><rect class="fp" x="130" y="48" width="40" height="36"/><path class="b" d="M130 48h40v36h-40z"/><rect class="fp" x="786" y="47" width="42" height="38"/><path class="i" d="M786 47h42v38h-42z"/><path class="i2" d="M794 75a13 13 0 0 1 26 0M807 75l9 -17"/><path class="i2" d="M828 63H868M828 69H868"/><rect class="fp" x="130" y="90" width="40" height="36"/><path class="b" d="M130 90h40v36h-40z"/><rect class="fp" x="786" y="89" width="42" height="38"/><path class="i" d="M786 89h42v38h-42z"/><path class="i2" d="M794 117a13 13 0 0 1 26 0M807 117l9 -17"/><path class="i2" d="M828 105H868M828 111H868"/><rect class="fp" x="130" y="158" width="40" height="36"/><path class="b" d="M130 158h40v36h-40z"/><rect class="fp" x="786" y="157" width="42" height="38"/><path class="i" d="M786 157h42v38h-42z"/><path class="i2" d="M794 185a13 13 0 0 1 26 0M807 185l9 -17"/><path class="i2" d="M828 173H868M828 179H868"/><rect class="fp" x="540" y="219" width="42" height="38"/><path class="i" d="M540 219h42v38h-42z"/><path class="i2" d="M548 247a13 13 0 0 1 26 0M561 247l9 -17"/><path class="i2" d="M582 235H622M582 241H622"/><rect class="fp" x="540" y="261" width="42" height="38"/><path class="i" d="M540 261h42v38h-42z"/><path class="i2" d="M548 289a13 13 0 0 1 26 0M561 289l9 -17"/><path class="i2" d="M582 277H622M582 283H622"/><rect class="fp" x="540" y="303" width="42" height="38"/><path class="i" d="M540 303h42v38h-42z"/><path class="i2" d="M548 331a13 13 0 0 1 26 0M561 331l9 -17"/><path class="i2" d="M582 319H622M582 325H622"/><rect class="fp" x="130" y="304" width="40" height="36"/><path class="b" d="M130 304h40v36h-40z"/><rect class="fp" x="280" y="42" width="150" height="304"/><path class="i" d="M280 42h150v304h-150z"/><rect class="fp" x="664" y="42" width="84" height="158"/><path class="i" d="M664 42h84v158h-84z"/><path class="i2 dash" d="M108 24V356M232 24V356M486 24V356M644 24V356"/><path class="g" d="M884 50q14 0 14 14V106q0 14 10 14q-10 0 -10 14V178q0 14 -14 14"/></g>
+<text class="h c" x="150" y="72">H</text><text class="m e" x="64" y="72">|0⟩</text><text class="h c" x="150" y="114">H</text><text class="m e" x="64" y="114">|0⟩</text><text class="h c" x="150" y="182">H</text><text class="m e" x="64" y="182">|0⟩</text><text class="m e" x="64" y="244">|0⟩</text><text class="m e" x="64" y="286">|0⟩</text><text class="m e" x="64" y="328">|0⟩</text><text class="h c" x="150" y="328">X</text><text class="m c" x="100" y="146">⋮</text><text class="m c" x="355" y="176">|<tspan class="mi">x</tspan>⟩|<tspan class="mi">y</tspan>⟩</text><text class="m c" x="355" y="200">↓</text><text class="m c" x="355" y="226">|<tspan class="mi">x</tspan>⟩|<tspan class="mi">y</tspan>·<tspan class="mi">a</tspan><tspan dy="-7" class="mi" style="font-size:14px">x</tspan><tspan dy="7">⟩</tspan></text><text class="t c" x="355" y="252">modulo N</text><text class="h c" x="355" y="74">V<tspan dy="4" style="font-size:12px">a</tspan></text><text class="h c" x="706" y="127">QFT</text><text class="m c" x="108" y="376"><tspan class="mi">ψ</tspan><tspan dy="4" style="font-size:12px">0</tspan></text><text class="m c" x="232" y="376"><tspan class="mi">ψ</tspan><tspan dy="4" style="font-size:12px">1</tspan></text><text class="m c" x="486" y="376"><tspan class="mi">ψ</tspan><tspan dy="4" style="font-size:12px">2</tspan></text><text class="m c" x="644" y="376"><tspan class="mi">ψ</tspan><tspan dy="4" style="font-size:12px">3</tspan></text><text class="m" x="916" y="127"><tspan class="mi">k</tspan></text><text class="h" x="8" y="28">registro X</text><text class="h" x="8" y="216">registro Y</text><text class="t" x="656" y="284">un valore</text><text class="t" x="656" y="304">a caso tra gli r</text></svg>
+<figcaption>Il circuito della lezione. Il registro $X$ ha $q$ qubit, il registro $Y$ ne ha $n$. I doppi fili dopo le misure portano bit classici.</figcaption></figure>
+<h3>Da ${\psi_0}$ a ${\psi_2}$: tutta la sequenza in uno stato</h3>
+<p>Si parte da tutti zeri. Le Hadamard portano il registro $X$ nella sovrapposizione di tutti i suoi numeri, la porta ${\op X}$ mette nel registro $Y$ il numero 1:</p>
+$$|\psi_1\rangle=\frac1{\sqrt Q}\sum_{x=0}^{Q-1}|x\rangle|1\rangle .$$
+<p>Poi agisce il blocco ${\op V_a}$, che moltiplica il contenuto di $Y$ per ${a^x}$, modulo $N$. È l’<strong>esponenziazione modulare</strong> (<i>modular exponentiation</i>), la parte più costosa del circuito:</p>
+$$\op V_a|x\rangle|y\rangle=|x\rangle|y\,a^x\bmod N\rangle,\qquad |\psi_2\rangle=\frac1{\sqrt Q}\sum_{x=0}^{Q-1}|x\rangle|a^x\bmod N\rangle .$$
+<p>Lo stato contiene l’intera sequenza, ma misurandolo adesso uscirebbe un solo $x$ a caso con il suo valore. È la solita trappola del <a href="16-calcolo.html#parallelismo">parallelismo quantistico</a>.</p>
+<details class="proof"><summary>Approfondimento: com’è fatto il blocco ${\op V_a}$</summary>
+<p><strong>L’idea.</strong> Per calcolare ${a^{1000}}$ non servono mille moltiplicazioni. Si eleva al quadrato più volte, ${a,a^2,a^4,a^8\dots}$, e si moltiplicano solo le potenze che servono, lette nelle cifre binarie dell’esponente.</p>
+<ol class="steps">
+<li>$$a^x=a^{x_0}\,(a^2)^{x_1}\,(a^4)^{x_2}\cdots\bigl(a^{2^{q-1}}\bigr)^{x_{q-1}}$$ si scrive $x$ in binario: ogni bit accende o spegne un fattore</li>
+<li>$$\op U_c|y\rangle=|c\,y\bmod N\rangle$$ moltiplicare per un numero $c$ primo con $N$ rimescola le ore senza confonderne due, quindi è una permutazione degli stati di base, cioè un’unitaria. (Per ${y\ge N}$ si lascia tutto com’è)</li>
+<li>$$\op V_a=\prod_{i=0}^{q-1}\bigl(\op U_{a^{2^i}}\text{ controllata da }x_i\bigr)$$ una moltiplicazione controllata per ogni qubit di $X$. I numeri ${a^{2^i}\bmod N}$ si calcolano prima, con un computer normale.&nbsp;$\blacksquare$</li>
+</ol>
+<figure class="fig"><svg viewBox="0 0 680 300" role="img" aria-label="Tre qubit di controllo comandano le moltiplicazioni per a, a alla seconda e a alla quarta sul registro Y">
+<g class="sk"><path class="i" d="M66 40H600"/><path class="i" d="M66 80H600"/><path class="i" d="M66 120H600"/><path class="i" d="M66 226H600"/><path class="i2" d="M78 236l10 -20"/><path class="i" d="M170 120V190"/><circle class="fi" cx="170" cy="120" r="5.5"/><rect class="fp" x="124" y="190" width="92" height="72"/><path class="b" d="M124 190h92v72h-92z"/><path class="i" d="M310 80V190"/><circle class="fi" cx="310" cy="80" r="5.5"/><rect class="fp" x="264" y="190" width="92" height="72"/><path class="b" d="M264 190h92v72h-92z"/><path class="i" d="M450 40V190"/><circle class="fi" cx="450" cy="40" r="5.5"/><rect class="fp" x="404" y="190" width="92" height="72"/><path class="b" d="M404 190h92v72h-92z"/></g>
+<text class="h c" x="170" y="221">· a</text><text class="t c" x="170" y="245">modulo N</text><text class="t c" x="170" y="286">se x₀ = 1</text><text class="h c" x="310" y="221">· a²</text><text class="t c" x="310" y="245">modulo N</text><text class="t c" x="310" y="286">se x₁ = 1</text><text class="h c" x="450" y="221">· a⁴</text><text class="t c" x="450" y="245">modulo N</text><text class="t c" x="450" y="286">se x₂ = 1</text><text class="m e" x="56" y="46">|<tspan class="mi">x</tspan><tspan dy="4" style="font-size:12px">2</tspan><tspan dy="-4">⟩</tspan></text><text class="m e" x="56" y="86">|<tspan class="mi">x</tspan><tspan dy="4" style="font-size:12px">1</tspan><tspan dy="-4">⟩</tspan></text><text class="m e" x="56" y="126">|<tspan class="mi">x</tspan><tspan dy="4" style="font-size:12px">0</tspan><tspan dy="-4">⟩</tspan></text><text class="m e" x="56" y="232">|<tspan class="mi">y</tspan>⟩</text><text class="t c" x="84" y="260">n fili</text><text class="m c" x="555" y="170">· · ·</text><text class="m" x="608" y="232">|<tspan class="mi">ya</tspan><tspan dy="-7" class="mi" style="font-size:14px">x</tspan><tspan dy="7">⟩</tspan></text></svg>
+<figcaption>Dentro ${\op V_a}$. Ogni bit di $x$ decide se eseguire una moltiplicazione. Per ${x=5=101_2}$ agiscono la prima e la terza: ${a\cdot a^4=a^5}$.</figcaption></figure>
+<p><strong>Quanto costa.</strong> ${q\approx2n}$ moltiplicazioni tra numeri di $n$ bit, ciascuna con circa ${n^2}$ porte: in tutto dell’ordine di ${n^3}$. Il circuito va ridisegnato per ogni $a$, come annota Mattia. Gli ausiliari usati per i riporti vanno <a href="17-porte.html#k-controlli">ripuliti</a>, altrimenti rovinano l’interferenza.</p>
+<p><strong>Con i numeri.</strong> ${N=15}$, ${a=7}$, ${x=5=101_2}$: $7^1\cdot7^4\equiv7\cdot1=7$. E infatti $7^5=16807=1120\cdot15+7$.</p>
+</details>
+<h3>Lo stato ${\psi_3}$: il pettine</h3>
+<p>Misuriamo il registro $Y$. Esce uno degli $r$ valori della sequenza, per esempio ${a^{b_0}\bmod N}$, con ${b_0}$ compreso tra $0$ e ${r-1}$. Lo stato <a href="02-qubit.html#collasso">collassa</a> sui soli $x$ compatibili con quel valore. E quali sono? Tutti quelli che distano da ${b_0}$ un numero intero di periodi.</p>
+<figure class="fx" data-name="Stato periodico di Shor">
+<div class="fx-tex">|\psi_3\rangle=\sy{n}{\frac1{\sqrt M}}\ \sy{s}{\sum_{t=0}^{M-1}}\ \sy{x}{|\sy{b}{b_0}+\sy{tr}{t\,r}\rangle}\ \sy{y}{|a^{b_0}\bmod N\rangle}</div>
+<figcaption>“Un dente ogni $r$ posti, a partire da un punto che non conosciamo.”</figcaption>
+<dl>
+<dt data-k="n">${\frac1{\sqrt M}}$</dt><dd>i denti sono $M$, tutti con la stessa ampiezza. Se $r$ divide $Q$, ${M=Q/r}$</dd>
+<dt data-k="s">${\sum_t}$</dt><dd>$t$ è il numero del dente</dd>
+<dt data-k="x">${|b_0+tr\rangle}$</dt><dd>registro $X$: gli esponenti che danno tutti lo stesso resto</dd>
+<dt data-k="b">${b_0}$</dt><dd>il primo dente. È casuale, cambia a ogni esecuzione, e la misura di $Y$ non ce lo dice</dd>
+<dt data-k="tr">${t\,r}$</dt><dd>$t$ periodi interi: $a^{b_0+tr}\equiv a^{b_0}(a^r)^t\equiv a^{b_0}$</dd>
+<dt data-k="y">${|a^{b_0}\bmod N\rangle}$</dt><dd>registro $Y$: il valore misurato, ormai fissato</dd>
+</dl></figure>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>È come scegliere a caso una nota in una melodia che si ripete e segnare tutti i momenti in cui la si sente. Non sai quale nota sia uscita, ma i segni sono distanziati di un ritornello esatto.</p></div>
+<p>Il periodo è lì, eppure non si può leggere. Misurando $X$ adesso uscirebbe ${b_0+tr}$, un dente a caso. Ripetendo tutto, ${b_0}$ sarebbe diverso, e dalla differenza tra due esiti non si ricaverebbe nulla. Serve qualcosa che cancelli ${b_0}$ e conservi $r$. È quello che fa la trasformata di Fourier.</p>
+<h3>La QFT cancella lo spostamento</h3>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 222" role="img" aria-label="A sinistra denti a distanza r che partono da b0. A destra, dopo la QFT, picchi a distanza Q su r che partono da zero">
+<g class="sk"><path class="i arr" d="M34 176H440"/><path class="i arr" d="M34 176V34"/><path class="i arr" d="M552 176H926"/><path class="i arr" d="M552 176V34"/><path class="b arr" d="M458 104H530"/><path class="i2" d="M44 176v5"/><path class="i2" d="M56 176v5"/><path class="i2" d="M68 176v5"/><path class="i2" d="M80 176v5"/><path class="i2" d="M92 176v5"/><path class="i2" d="M104 176v5"/><path class="i2" d="M116 176v5"/><path class="i2" d="M128 176v5"/><path class="i2" d="M140 176v5"/><path class="i2" d="M152 176v5"/><path class="i2" d="M164 176v5"/><path class="i2" d="M176 176v5"/><path class="i2" d="M188 176v5"/><path class="i2" d="M200 176v5"/><path class="i2" d="M212 176v5"/><path class="i2" d="M224 176v5"/><path class="i2" d="M236 176v5"/><path class="i2" d="M248 176v5"/><path class="i2" d="M260 176v5"/><path class="i2" d="M272 176v5"/><path class="i2" d="M284 176v5"/><path class="i2" d="M296 176v5"/><path class="i2" d="M308 176v5"/><path class="i2" d="M320 176v5"/><path class="i2" d="M332 176v5"/><path class="i2" d="M344 176v5"/><path class="i2" d="M356 176v5"/><path class="i2" d="M368 176v5"/><path class="i2" d="M380 176v5"/><path class="i2" d="M392 176v5"/><path class="i2" d="M404 176v5"/><path class="i2" d="M416 176v5"/><path class="r" d="M80 176V84" style="stroke-width:3"/><circle class="fr" cx="80" cy="84" r="4"/><path class="r" d="M176 176V84" style="stroke-width:3"/><circle class="fr" cx="176" cy="84" r="4"/><path class="r" d="M272 176V84" style="stroke-width:3"/><circle class="fr" cx="272" cy="84" r="4"/><path class="r" d="M368 176V84" style="stroke-width:3"/><circle class="fr" cx="368" cy="84" r="4"/><path class="g arr" d="M128 62H84"/><path class="g arr" d="M128 62H172"/><path class="g arr" d="M224 62H180"/><path class="g arr" d="M224 62H268"/><path class="b" d="M562 176V84" style="stroke-width:3"/><circle class="fb" cx="562" cy="84" r="4"/><path class="b" d="M646 176V84" style="stroke-width:3"/><circle class="fb" cx="646" cy="84" r="4"/><path class="b" d="M730 176V84" style="stroke-width:3"/><circle class="fb" cx="730" cy="84" r="4"/><path class="b" d="M814 176V84" style="stroke-width:3"/><circle class="fb" cx="814" cy="84" r="4"/><path class="g arr" d="M604 62H566"/><path class="g arr" d="M604 62H642"/></g>
+<text class="m c" x="80" y="206"><tspan class="mi">b</tspan><tspan dy="4" style="font-size:12px">0</tspan></text><text class="m c" x="176" y="206"><tspan class="mi">b</tspan><tspan dy="4" style="font-size:12px">0</tspan><tspan dy="-4"> + </tspan><tspan class="mi">r</tspan></text><text class="m c" x="272" y="206"><tspan class="mi">b</tspan><tspan dy="4" style="font-size:12px">0</tspan><tspan dy="-4"> + 2</tspan><tspan class="mi">r</tspan></text><text class="m c" x="368" y="206"><tspan class="mi">b</tspan><tspan dy="4" style="font-size:12px">0</tspan><tspan dy="-4"> + 3</tspan><tspan class="mi">r</tspan></text><text class="m c fg" x="128" y="52"><tspan class="mi">r</tspan></text><text class="m c fg" x="224" y="52"><tspan class="mi">r</tspan></text><text class="m c" x="562" y="206">0</text><text class="m c" x="646" y="206"><tspan class="mi">Q</tspan>/<tspan class="mi">r</tspan></text><text class="m c" x="730" y="206">2<tspan class="mi">Q</tspan>/<tspan class="mi">r</tspan></text><text class="m c" x="814" y="206">3<tspan class="mi">Q</tspan>/<tspan class="mi">r</tspan></text><text class="m c fg" x="604" y="52"><tspan class="mi">Q</tspan>/<tspan class="mi">r</tspan></text><text class="h c" x="494" y="92">QFT</text><text class="t" x="330" y="28">registro X, prima</text><text class="t" x="800" y="28">dopo</text><text class="m" x="444" y="196"><tspan class="mi">x</tspan></text><text class="m" x="934" y="196"><tspan class="mi">k</tspan></text></svg>
+<figcaption>I due disegni della lezione. Il pettine parte da un punto ${b_0}$ che non conosciamo. Dopo la QFT i picchi partono sempre da zero, e la loro distanza ${Q/r}$ contiene il periodo.</figcaption></figure>
+<p>Come negli appunti, supponiamo per ora che $r$ divida $Q$ esattamente. Siccome ${Q=2^q}$, vuol dire che anche $r$ è una potenza di 2.</p>
+<figure class="fx" data-name="Stato di Shor dopo la QFT">
+<div class="fx-tex">\text{QFT}\ \frac1{\sqrt M}\sum_{t}|b_0+tr\rangle=\sy{n}{\frac1{\sqrt r}}\ \sy{s}{\sum_{m=0}^{r-1}}\ \sy{f}{e^{\,2\pi i\frac{m\,b_0}{r}}}\ \sy{k}{\Bigl|\,m\frac Qr\Bigr\rangle}</div>
+<figcaption>“Restano solo i multipli di ${Q/r}$. Il punto di partenza è finito in una fase.”</figcaption>
+<dl>
+<dt data-k="n">${\frac1{\sqrt r}}$</dt><dd>i picchi sono $r$, tutti con probabilità ${\frac1r}$</dd>
+<dt data-k="s">${\sum_m}$</dt><dd>$m$ è il numero del picco, da $0$ a ${r-1}$</dd>
+<dt data-k="f">${e^{2\pi i\,mb_0/r}}$</dt><dd>l’unica traccia di ${b_0}$: una fase, che non cambia le probabilità di $k$</dd>
+<dt data-k="k">${|mQ/r\rangle}$</dt><dd>registro $X$: la misura dà ${k=mQ/r}$, con $m$ a caso</dd>
+</dl></figure>
+<details class="proof"><summary>Dimostrazione: la QFT del pettine</summary>
+<p><strong>L’idea.</strong> È il conto del pannello con le frecce. Tra un dente e l’altro la lancetta fa ${\frac{kr}Q=\frac kM}$ giri, e la somma sopravvive solo se sono interi.</p>
+<ol class="steps">
+<li>$$\frac1{\sqrt M}\sum_{t=0}^{M-1}\frac1{\sqrt Q}\sum_{k=0}^{Q-1}e^{2\pi i\frac{(b_0+tr)k}Q}|k\rangle$$ si applica la definizione a ogni dente</li>
+<li>$$=\frac1{\sqrt{MQ}}\sum_{k=0}^{Q-1}e^{2\pi i\frac{b_0k}Q}\Bigl(\sum_{t=0}^{M-1}e^{2\pi i\frac{tk}M}\Bigr)|k\rangle$$ si raccoglie ciò che non dipende da $t$, e si usa ${\frac rQ=\frac1M}$</li>
+<li>$$\sum_{t=0}^{M-1}e^{2\pi i\frac{tk}M}=\begin{cases}M&k=mM\\0&\text{altrimenti}\end{cases}$$ frecce equispaziate, con $M$ al posto di $Q$</li>
+<li>$$=\frac{M}{\sqrt{MQ}}\sum_{m=0}^{r-1}e^{2\pi i\frac{b_0\,mM}Q}|mM\rangle=\frac1{\sqrt r}\sum_{m=0}^{r-1}e^{2\pi i\frac{mb_0}r}\Bigl|m\frac Qr\Bigr\rangle$$ si tengono solo i ${k=mM}$ minori di $Q$, cioè $r$ valori di $m$, e si usa ${M=Q/r}$.&nbsp;$\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> ${Q=8}$, ${r=4}$, ${b_0=1}$: $\frac1{\sqrt2}(|1\rangle+|5\rangle)$ diventa $\frac12(|0\rangle+i|2\rangle-|4\rangle-i|6\rangle)$. Sono i 25% della terza prova del pannello del circuito.</p>
+</details>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>A lezione la QFT è definita con ${e^{+2\pi i\dots}}$ e poi, dentro Shor, applicata con ${e^{-2\pi i\dots}}$, che è la QFT inversa. Non è un errore di sostanza: i picchi sono gli stessi, cambia solo il segno delle fasi. Molti libri usano l’inversa, come faremo nella <a href="19-grover.html">stima di fase</a>.</p></div>
+<h3>Leggere il periodo</h3>
+<p>Misuri $k$ e conosci $Q$. Il rapporto ${\frac kQ=\frac mr}$ è una frazione con $r$ al denominatore. Riducila ai minimi termini e leggi. Per ${N=15}$, ${a=7}$, ${Q=256}$ i picchi distano 64:</p>
+<div class="table"><table>
+<thead><tr><th>Esito $k$</th><th>Probabilità</th><th>${k/Q}$</th><th>Candidato</th><th>Verifica</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>25%</td><td>$0$</td><td>nessuno</td><td>si ripete</td></tr>
+<tr><td>64</td><td>25%</td><td>${\frac14}$</td><td>4</td><td>${7^4\equiv1}$, giusto</td></tr>
+<tr><td>128</td><td>25%</td><td>${\frac24=\frac12}$</td><td>2</td><td>${7^2\equiv4}$, sbagliato</td></tr>
+<tr><td>192</td><td>25%</td><td>${\frac34}$</td><td>4</td><td>${7^4\equiv1}$, giusto</td></tr>
+</tbody></table></div>
+<p>Se $m$ e $r$ hanno un fattore in comune la frazione si semplifica, e il candidato è solo un divisore di $r$. Qui una esecuzione su due dà subito la risposta. L’algoritmo è probabilistico, ma <mark>un candidato troppo piccolo si riconosce sempre, con un solo conto</mark>: basta calcolare ${a^r\bmod N}$.</p>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">L’algoritmo di Shor prova tutti i divisori in parallelo.</span> Non prova nessun divisore. Mette in sovrapposizione gli esponenti $x$, e l’interferenza fa emergere una proprietà dell’intera sequenza, il periodo.</p></div>
+<div class="quiz"><p class="q">E se non si misurasse affatto il registro $Y$?</p>
+<ul>
+<li>L’algoritmo fallirebbe, perché non si formerebbe il pettine<span class="why">Senza misura lo stato è una somma di $r$ pettini, uno per ogni valore di $Y$. Gli stati di $Y$ sono ortogonali, quindi i pettini non interferiscono tra loro, e ognuno dà gli stessi picchi.</span></li>
+<li data-ok>Le probabilità di $k$ sarebbero identiche<span class="why">Che qualcuno legga $Y$ o no, la statistica di $X$ è la stessa: è la regola dello <a href="06-entanglement.html#segnale">nessun segnale a distanza</a>. La misura serve a rendere il ragionamento più semplice.</span></li>
+<li>I picchi sparirebbero, perché ${b_0}$ resta indeterminato<span class="why">${b_0}$ compare solo in una fase, e i picchi hanno la stessa posizione per ogni ${b_0}$.</span></li>
+</ul></div>
+</section>
+
+<section id="frazioni">
+<h2>Quando il periodo non entra un numero intero di volte</h2>
+<p>Con ${N=21}$ e ${a=2}$ il periodo è 6, e ${512/6=85{,}33}$. I picchi ideali starebbero in 85,33 e 170,67, ma la misura dà solo interi. Le frecce quasi allineate danno una somma quasi massima, quindi la probabilità si concentra sugli interi più vicini.</p>
+<figure class="fx" data-name="Distribuzione esatta dell’esito di Shor">
+<div class="fx-tex">\sy{P}{P(k)}=\frac1{Q^2}\ \sy{b}{\sum_{b=0}^{r-1}}\ \Bigl|\ \sy{t}{\sum_{t=0}^{M_b-1}}\ \sy{e}{e^{\,2\pi i\frac{k\,t\,r}{Q}}}\ \Bigr|^{2}</div>
+<figcaption>“Per ogni punto di partenza somma le frecce del pettine, poi somma le probabilità.”</figcaption>
+<dl>
+<dt data-k="P">${P(k)}$</dt><dd>probabilità di leggere $k$ nel registro $X$, valida per qualunque $r$</dd>
+<dt data-k="b">${\sum_b}$</dt><dd>gli $r$ esiti possibili del registro $Y$. Sono casi distinguibili, quindi si sommano le probabilità e non le ampiezze</dd>
+<dt data-k="t">${\sum_t}$</dt><dd>i denti del pettine che parte da $b$. Sono ${M_b}$, cioè ${Q/r}$ arrotondato per eccesso o per difetto</dd>
+<dt data-k="e">${e^{2\pi i\,ktr/Q}}$</dt><dd>la freccia del dente $t$. Si allineano se ${\frac{kr}Q}$ è vicino a un intero</dd>
+</dl></figure>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Accanto a ${Q/r}$, negli appunti di Mattia, c’è “Integer because ${Q=2^q}$”. Non basta: serve anche che $r$ sia una potenza di 2, che lì è l’ipotesi di partenza. Lo schizzo per il caso generale, con archi larghi, è indicativo: i picchi veri sono strettissimi. Per ${N=21}$ l’esito 85 ha probabilità 11,4%, 86 ha 2,9%, 87 lo 0,5%.</p></div>
+<p>Ora ${k/Q}$ non è esattamente ${m/r}$. Misurando 427 si ha $\frac{427}{512}=0{,}83398$, che non somiglia a niente. Quale frazione semplice c’è nascosta dietro? Lo dice un metodo antico, le <strong><span class="gl" data-g="frazioni-continue">frazioni continue</span></strong> (<i>continued fractions</i>): separa la parte intera, rovescia il resto, ripeti.</p>
+$$\frac{427}{512}=\cfrac1{1+\cfrac{85}{427}}=\cfrac1{1+\cfrac1{5+\cfrac{2}{85}}}\qquad\text{e, trascurando il piccolo }\tfrac2{85},\qquad\cfrac1{1+\cfrac15}=\frac56 .$$
+<figure class="fig"><svg viewBox="0 0 680 384" role="img" aria-label="Rettangolo 512 per 427 riempito con un quadrato di lato 427, cinque di lato 85 e una striscia di quadratini di lato 2">
+<g class="sk"><rect class="fb" x="56" y="20" width="333.1" height="333.1" style="fill-opacity:.2"/><path class="b" d="M56 20h333.1v333.1h-333.1z"/><rect class="fg" x="389.1" y="20" width="66.3" height="66.3" style="fill-opacity:.2"/><path class="g" d="M389.1 20h66.3v66.3h-66.3z"/><rect class="fg" x="389.1" y="86.3" width="66.3" height="66.3" style="fill-opacity:.2"/><path class="g" d="M389.1 86.3h66.3v66.3h-66.3z"/><rect class="fg" x="389.1" y="152.6" width="66.3" height="66.3" style="fill-opacity:.2"/><path class="g" d="M389.1 152.6h66.3v66.3h-66.3z"/><rect class="fg" x="389.1" y="218.9" width="66.3" height="66.3" style="fill-opacity:.2"/><path class="g" d="M389.1 218.9h66.3v66.3h-66.3z"/><rect class="fg" x="389.1" y="285.2" width="66.3" height="66.3" style="fill-opacity:.2"/><path class="g" d="M389.1 285.2h66.3v66.3h-66.3z"/><rect class="fr" x="389.1" y="351.5" width="65.5" height="1.6"/></g>
+<text class="m c" x="255.7" y="377.1">512</text><text class="m c" x="30" y="186.5">427</text><text class="m c" x="222.5" y="194.5" style="font-size:40px">1</text><text class="m c" x="422.2" y="193.8" style="font-size:30px">5</text><text class="h" x="478" y="40">512 = 1 · 427 + 85</text><text class="h" x="478" y="120">427 = 5 · 85 + 2</text><text class="t" x="478" y="62">un quadrato grande</text><text class="t" x="478" y="142">cinque quadrati medi</text><text class="h" x="478" y="200">85 = 42 · 2 + 1</text><text class="t" x="478" y="222">42 quadratini, qui</text><text class="t" x="478" y="242">una riga sottile</text><text class="h" x="478" y="300">2 = 2 · 1</text><text class="t" x="478" y="322">e non avanza niente</text></svg>
+<figcaption>Un rettangolo ${512\times427}$ riempito ogni volta con i quadrati più grandi possibile. Contandoli si legge la frazione continua: 1, 5, 42, 2. Dopo i cinque quadrati medi avanza pochissimo, ed è il segno che ${\frac56}$ è già un’ottima approssimazione.</figcaption></figure>
+<p>Troncando a ogni livello si ottengono frazioni via via più precise, le <strong>convergenti</strong>: per 427/512 sono $0,\ 1,\ \frac56,\ \frac{211}{253},\ \frac{427}{512}$. Si tiene l’ultima con denominatore minore di $N$, perché sappiamo che ${r\lt N}$. Qui è ${\frac56}$, quindi ${r=6}$.</p>
+<figure class="fx" data-name="Precisione che garantisce il periodo">
+<div class="fx-tex">\Bigl|\,\sy{k}{\frac kQ}-\sy{m}{\frac mr}\,\Bigr|\le\sy{u}{\frac1{2Q}}\le\sy{n}{\frac1{2N^2}}</div>
+<figcaption>“Con un registro abbastanza lungo c’è una sola frazione possibile, e le frazioni continue la trovano.”</figcaption>
+<dl>
+<dt data-k="k">${\frac kQ}$</dt><dd>quello che si misura</dd>
+<dt data-k="m">${\frac mr}$</dt><dd>quello che si cerca: una frazione con denominatore minore di $N$</dd>
+<dt data-k="u">${\frac1{2Q}}$</dt><dd>arrotondando all’intero più vicino si sbaglia al massimo di mezzo posto su $Q$</dd>
+<dt data-k="n">${\frac1{2N^2}}$</dt><dd>grazie alla scelta ${Q\ge N^2}$. Ecco perché il registro $X$ ha il doppio dei qubit di $Y$</dd>
+</dl></figure>
+<div class="bench" data-w="c18-frazioni" id="p-frazioni">
+<h3>Riempire il rettangolo</h3>
+<p>Il rettangolo è largo $Q$ e alto $k$. Riempilo con i quadrati più grandi possibile, poi fai lo stesso con quello che avanza. A destra, le frazioni con denominatore minore di 21 che cadono vicino a ${k/Q}$: la fascia gialla è l’errore ammesso.</p>
+<ol class="try">
+<li>“427 su 512”: 1 quadrato grande, 5 medi, poi 42 minuscoli. Un numero grande nella lista vuol dire che l’approssimazione precedente era già ottima.</li>
+<li>“53 su 64”: nella fascia ci sono sia ${\frac56}$ sia ${\frac{14}{17}}$. Con 6 qubit non si può decidere.</li>
+<li>“220 su 512”: un esito lontano dai picchi. Il metodo restituisce comunque una frazione, ${\frac37}$, ma fuori dalla fascia gialla. La verifica la scarta: ${2^7\equiv2}$, non 1.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: la frazione è unica, e le frazioni continue la trovano</summary>
+<p><strong>L’idea.</strong> Due frazioni diverse con denominatori piccoli non possono essere troppo vicine. Se la finestra è più stretta della loro distanza minima, ne contiene una sola.</p>
+<ol class="steps">
+<li>$$\Bigl|\frac mr-\frac{m'}{r'}\Bigr|=\frac{|mr'-m'r|}{rr'}\ge\frac1{rr'}\gt\frac1{N^2}$$ il numeratore è un intero diverso da zero, e i denominatori sono minori di $N$</li>
+<li>$$\Bigl|\frac mr-\frac{m'}{r'}\Bigr|\le\frac1{2Q}+\frac1{2Q}=\frac1Q\le\frac1{N^2}$$ se stessero entrambe entro ${\frac1{2Q}}$ da ${\frac kQ}$. Contraddice il passo 1: la frazione è una sola</li>
+<li>$$z=\frac kQ,\qquad \frac mr=[c_0;c_1,\dots,c_j]=\frac{h_j}{s_j}$$ resta da vedere che è una convergente di $z$. La si sviluppa in frazione continua: ${h_i/s_i}$ sono le sue convergenti, con ${h_i=c_ih_{i-1}+h_{i-2}}$, ${s_i=c_is_{i-1}+s_{i-2}}$, e vale $h_{j-1}s_j-h_js_{j-1}=(-1)^j$. Se ${z=\frac mr}$ non c’è altro da dire. Altrimenti si sceglie $j$ pari o dispari in modo che ${(-1)^j}$ abbia il segno di ${z-\frac mr}$: si può sempre, scrivendo l’ultima cifra ${c_j}$ come ${(c_j-1)+\frac11}$ o viceversa</li>
+<li>$$z=\frac{\lambda h_j+h_{j-1}}{\lambda s_j+s_{j-1}}\quad\Rightarrow\quad z-\frac{h_j}{s_j}=\frac{(-1)^j}{s_j(\lambda s_j+s_{j-1})}$$ la prima uguaglianza definisce ${\lambda}$, la seconda è una sottrazione</li>
+<li>$$s_j(\lambda s_j+s_{j-1})=\frac1{|z-\frac mr|}\gt2s_j^2\quad\Rightarrow\quad\lambda\gt2-\frac{s_{j-1}}{s_j}\ge1$$ si usa $|z-\frac mr|\le\frac1{2N^2}\lt\frac1{2r^2}$ e ${s_j\le r}$</li>
+<li>$$z=[c_0;c_1,\dots,c_j,\lambda]$$ siccome ${\lambda\gt1}$, l’algoritmo applicato a $z$ produce prima ${c_0,\dots,c_j}$ e poi prosegue con le cifre di ${\lambda}$. Quindi ${\frac mr}$ è una delle convergenti.&nbsp;$\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\frac{427}{512}-\frac56=0{,}00065$, minore di $\frac1{2\cdot512}=0{,}00098$. La frazione più vicina a ${\frac56}$ con denominatore minore di 21 è ${\frac{16}{19}}$, a distanza ${\frac1{114}=0{,}0088}$: nove volte l’errore ammesso.</p>
+</details>
+<p>Un esito lontano dai picchi, molto raro, può anche dare un multiplo di $r$, e il multiplo passa la verifica. Per questo, quando un candidato funziona, si provano anche i suoi divisori.</p>
+<p>Adesso i pezzi ci sono tutti, e l’algoritmo si può eseguire dall’inizio alla fine.</p>
+<div class="bench" data-w="c18-lab" id="p-lab">
+<h3>Il laboratorio di Shor</h3>
+<p>La distribuzione è calcolata esattamente, con $Q$ potenza di 2 e almeno pari a ${N^2}$. Puoi eseguire l’algoritmo oppure scegliere tu un esito, cliccando un picco, e seguire la parte classica fino ai fattori.</p>
+<ol class="try">
+<li>${N=21}$, ${a=2}$, ${k=427}$: la frazione continua dà ${\frac56}$, il periodo è 6 e i fattori sono 7 e 3.</li>
+<li>Clicca il picco a 171. Esce ${\frac13}$: il candidato 3 non va, il doppio sì. L’esito 0 invece non dice niente.</li>
+<li>“Esegui 100 volte”: circa 32 esecuzioni danno subito $r$, e i cerchietti si posano sulla previsione.</li>
+<li>${N=15}$ con ${a=14}$: il periodo si trova, ma ${14\equiv-1}$ e la base fallisce lo stesso. Il computer quantistico ha fatto il suo dovere, è la base a essere sfortunata.</li>
+</ol></div>
+</section>
+
+<section id="costo">
+<h2>Quante volte bisogna provare, e quanto costa</h2>
+<p>Ci sono due sorteggi. Il primo è la base $a$: ne riesce almeno metà. Il secondo è l’esito $k$, che deve cadere vicino a un picco e corrispondere a un $m$ senza fattori in comune con $r$. La probabilità di riuscire si può stimare dal basso.</p>
+<details class="proof"><summary>Dimostrazione: ogni picco raccoglie almeno il 40% della sua parte</summary>
+<p><strong>L’idea.</strong> Nel caso peggiore il picco cade a metà tra due interi. Allora la fila di frecce si incurva a semicerchio, e la distanza tra i due capi è il diametro: ${\frac2\pi}$ della lunghezza dell’arco.</p>
+<ol class="steps">
+<li>$$\varepsilon=\frac{kr}Q-m,\qquad|\varepsilon|\le\frac r{2Q}$$ $k$ è l’intero più vicino a ${mQ/r}$. ${\varepsilon}$ è la frazione di giro in più tra un dente e l’altro</li>
+<li>$$\Bigl|\sum_{t=0}^{M-1}e^{2\pi i\varepsilon t}\Bigr|=\frac{|\sin\pi M\varepsilon|}{|\sin\pi\varepsilon|}$$ somma di $M$ frecce, ciascuna ruotata di ${\varepsilon}$ giri rispetto alla precedente</li>
+<li>$$|\sin\pi u|\ge2|u|\ \text{per}\ |u|\le\tfrac12,\qquad|\sin\pi\varepsilon|\le\pi|\varepsilon|$$ la prima perché il seno sta sopra la corda, la seconda perché sta sotto la tangente. Si applica con ${u=M\varepsilon}$, che è al massimo ${\frac12}$ quando ${M=Q/r}$</li>
+<li>$$\frac{|\sin\pi M\varepsilon|}{|\sin\pi\varepsilon|}\ge\frac{2M}\pi\ \Rightarrow\ P(k)\ge\frac r{Q^2}\cdot\frac{4M^2}{\pi^2}\approx\frac4{\pi^2}\cdot\frac1r$$ ci sono $r$ punti di partenza $b$, e ${M\approx Q/r}$ (l’errore è meno di un dente su almeno $N$).&nbsp;$\blacksquare$</li>
+</ol>
+<p><strong>Con i numeri.</strong> ${\frac4{\pi^2}=0{,}405}$. Per ${N=21}$ il picco vicino a 85,33 vale ${0{,}114}$, contro un massimo di ${\frac16=0{,}167}$: è il 68%, sopra il minimo garantito.</p>
+</details>
+<p>Quanti $m$ tra $0$ e ${r-1}$ sono primi con $r$? Per ${r=6}$ solo 1 e 5, un terzo. Per $r$ grandi la frazione diminuisce, ma con una lentezza estrema: bastano ${O(\log\log N)}$ ripetizioni, in pratica una manciata. E gli esiti sfortunati non sono sprecati: se uno dà 2 e un altro dà 3, il minimo comune multiplo è 6.</p>
+<div class="table"><table>
+<thead><tr><th>Passo</th><th>Dove gira</th><th>Costo, con $N$ di $n$ bit</th></tr></thead>
+<tbody>
+<tr><td>MCD, frazioni continue, verifica</td><td>computer normale</td><td>da ${O(n^2)}$ a ${O(n^3)}$ operazioni</td></tr>
+<tr><td>Sovrapposizione</td><td>quantistico</td><td>${q\approx2n}$ porte ${\op H}$</td></tr>
+<tr><td>Esponenziazione modulare ${\op V_a}$</td><td>quantistico</td><td>${O(n^3)}$ porte</td></tr>
+<tr><td>QFT</td><td>quantistico</td><td>${O(n^2)}$ porte</td></tr>
+</tbody></table></div>
+<p>Il collo di bottiglia è l’aritmetica, non la trasformata. In tutto ${O(n^3)}$ porte: raddoppiare la lunghezza di $N$ costa 8 volte tanto. Con il metodo classico, passare da 1024 a 2048 bit costa circa un miliardo di volte tanto.</p>
+<div class="bench" data-w="c18-tempi" id="p-tempi">
+<h3>Quanto ci vuole</h3>
+<p>In verticale il tempo in secondi: ogni tacca vale un milione di volte la precedente. La curva classica parte dal calcolo del 2020 (RSA-250: 829 bit, 2700 anni-processore) e segue la formula di crescita, senza le correzioni. Con le schede grafiche di oggi sarebbe più bassa, ma altrettanto ripida. Quella quantistica usa la stima di Gidney e Ekerå, circa ${0{,}3\,n^3}$ porte di Toffoli eseguite una dopo l’altra. Contano gli ordini di grandezza.</p>
+<ol class="try">
+<li>A 2048 bit, con una Toffoli ogni 10 µs, servono circa 7 ore. L’articolo, contando anche il resto, ne dichiara 8.</li>
+<li>Porta i processori classici a un miliardo. La curva scende di nove ordini di grandezza e a 2048 bit restano più di seicentomila anni.</li>
+<li>Rallenta la macchina quantistica di cento volte, a 1 ms: un mese. Il vantaggio non dipende dalla velocità, ma da come cresce il costo.</li>
+</ol></div>
+<p>Un’ultima precisazione. Nessuno ha dimostrato che un metodo classico veloce non esista. Il vantaggio di Shor è rispetto al miglior metodo <em>conosciuto</em>, dopo decenni di tentativi.</p>
+<div class="quiz"><p class="q">Con ${N=15}$, ${a=7}$ e ${Q=256}$ misuri ${k=128}$. Che cosa concludi?</p>
+<ul>
+<li>${r=2}$<span class="why">È il candidato, ma va controllato: ${7^2=49\equiv4\neq1}$. Era ${\frac24}$ semplificata in ${\frac12}$.</span></li>
+<li data-ok>Il candidato è 2, non funziona, e $r$ è probabilmente un suo multiplo<span class="why">Provi 4: ${7^4\equiv1}$. Oppure ripeti e combini i risultati con il minimo comune multiplo.</span></li>
+<li>C’è stato un errore nel circuito<span class="why">128 è uno dei quattro esiti previsti, con probabilità 25%. L’algoritmo è probabilistico anche quando tutto funziona.</span></li>
+</ul></div>
+</section>
+
+<section id="esperimenti">
+<h2>Fin dove siamo arrivati</h2>
+<p>Il più piccolo numero su cui l’algoritmo ha senso è 15. È stato scomposto per la prima volta nel <strong>2001</strong>, con la risonanza magnetica nucleare: sette nuclei di una molecola in soluzione, a temperatura ambiente, facevano da qubit. Il risultato è uno dei classici del settore, ma il segnale cala esponenzialmente con il numero di nuclei e la strada si è chiusa lì.</p>
+<p>Il pannello ripercorre quel circuito, con base ${a=7}$: tre qubit per $x$, quattro per $y$. Tre bastano perché si sa già che ${r=4}$. È un circuito <em>compilato</em>: per ${x_0}$ si moltiplica per 7, per ${x_1}$ per ${7^2\equiv4}$, e per ${x_2}$ non serve nulla perché ${7^4\equiv1}$.</p>
+<div class="bench" data-w="c18-nmr" id="p-nmr">
+<h3>Scomporre 15 con sette qubit</h3>
+<p>Le prime tre righe sono $x$, le altre quattro $y$, che parte da 1. Il pannello simula lo stato completo, senza rumore. Il disegno scorre di lato seguendo il cursore.</p>
+<ol class="try">
+<li>Porta il cursore a 9 colonne: sotto ogni $x$ compare ${7^x\bmod15}$, cioè 1, 7, 4, 13 ripetuti due volte.</li>
+<li>Arriva in fondo: restano ${k=0,2,4,6}$ con 25% ciascuno. I multipli di 2 su 8 posti vogliono dire ${r=8/2=4}$.</li>
+</ol></div>
+<p>I due articoli consigliati a lezione riguardano lo stesso problema: usare meno qubit. <strong>Parker e Plenio</strong> (2000) partono da un’idea già nota, che riprendono da Griffiths e Niu e da Mosca ed Ekert: il registro $X$ si può ridurre a <em>un solo</em> qubit, misurato e riusato $q$ volte. Il motivo è che nella QFT le porte controllate hanno bisogno del bit di controllo solo come istruzione, “gira” o “non girare”, e quell’istruzione può arrivare da una misura già fatta. Il loro risultato è un altro: il registro $Y$ può partire da uno stato completamente misto, e l’algoritmo resta efficiente.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 256" role="img" aria-label="Un solo qubit di controllo usato tre volte: ogni volta si prepara, controlla una moltiplicazione, viene ruotato secondo i risultati già ottenuti e misurato">
+<g class="sk"><path class="i" d="M60 190H920"/><path class="i2" d="M72 200l10 -20"/><path class="i" d="M80 64H276"/><rect class="fp" x="90" y="46" width="32" height="36"/><path class="b" d="M90 46h32v36h-32z"/><path class="i" d="M148 64V164"/><circle class="fi" cx="148" cy="64" r="5.5"/><rect class="fp" x="112" y="164" width="72" height="52"/><path class="b" d="M112 164h72v52h-72z"/><rect class="fp" x="232" y="46" width="32" height="36"/><path class="b" d="M232 46h32v36h-32z"/><rect class="fp" x="276" y="45" width="42" height="38"/><path class="i" d="M276 45h42v38h-42z"/><path class="i2" d="M284 73a13 13 0 0 1 26 0M297 73l9 -17"/><path class="i" d="M370 64H566"/><rect class="fp" x="380" y="46" width="32" height="36"/><path class="b" d="M380 46h32v36h-32z"/><path class="i" d="M438 64V164"/><circle class="fi" cx="438" cy="64" r="5.5"/><rect class="fp" x="402" y="164" width="72" height="52"/><path class="b" d="M402 164h72v52h-72z"/><rect class="fp" x="458" y="46" width="56" height="36"/><path class="r" d="M458 46h56v36h-56z"/><rect class="fp" x="522" y="46" width="32" height="36"/><path class="b" d="M522 46h32v36h-32z"/><rect class="fp" x="566" y="45" width="42" height="38"/><path class="i" d="M566 45h42v38h-42z"/><path class="i2" d="M574 73a13 13 0 0 1 26 0M587 73l9 -17"/><path class="i" d="M660 64H856"/><rect class="fp" x="670" y="46" width="32" height="36"/><path class="b" d="M670 46h32v36h-32z"/><path class="i" d="M728 64V164"/><circle class="fi" cx="728" cy="64" r="5.5"/><rect class="fp" x="692" y="164" width="72" height="52"/><path class="b" d="M692 164h72v52h-72z"/><rect class="fp" x="748" y="46" width="56" height="36"/><path class="r" d="M748 46h56v36h-56z"/><rect class="fp" x="812" y="46" width="32" height="36"/><path class="b" d="M812 46h32v36h-32z"/><rect class="fp" x="856" y="45" width="42" height="38"/><path class="i" d="M856 45h42v38h-42z"/><path class="i2" d="M864 73a13 13 0 0 1 26 0M877 73l9 -17"/><path class="r dash arr" d="M297 84V122H486V86"/><path class="r dash arr" d="M587 84V122H776V86"/></g>
+<text class="m e" x="74" y="70">|0⟩</text><text class="h c" x="106" y="70">H</text><text class="h c" x="148" y="196">· a⁴</text><text class="h c" x="248" y="70">H</text><text class="m c" x="297" y="36"><tspan class="mi">k</tspan><tspan dy="4" style="font-size:12px">0</tspan></text><text class="m e" x="364" y="70">|0⟩</text><text class="h c" x="396" y="70">H</text><text class="h c" x="438" y="196">· a²</text><text class="t c" x="486" y="69">gira</text><text class="h c" x="538" y="70">H</text><text class="m c" x="587" y="36"><tspan class="mi">k</tspan><tspan dy="4" style="font-size:12px">1</tspan></text><text class="m e" x="654" y="70">|0⟩</text><text class="h c" x="686" y="70">H</text><text class="h c" x="728" y="196">· a</text><text class="t c" x="776" y="69">gira</text><text class="h c" x="828" y="70">H</text><text class="m c" x="877" y="36"><tspan class="mi">k</tspan><tspan dy="4" style="font-size:12px">2</tspan></text><text class="t c fr" x="366" y="142">k₀ decide l’angolo</text><text class="t c fr" x="655" y="142">k₀ e k₁ decidono</text><text class="m e" x="52" y="196">|1⟩</text><text class="t" x="924" y="69"></text><text class="t c" x="480" y="244">registro Y: 4 qubit, sempre gli stessi</text></svg>
+<figcaption>Un solo qubit in alto, misurato e riusato. Ogni giro dà un bit di $k$, dal meno significativo in su. La QFT si riduce a piccole rotazioni decise da bit classici già letti.</figcaption></figure>
+<p><strong>Monz e colleghi</strong> (2016) hanno realizzato questo schema con cinque ioni di calcio in una trappola: quattro per $Y$ e uno riciclato. Hanno di nuovo scomposto 15, ma con moltiplicazioni costruite in modo da potersi estendere a numeri più grandi.</p>
+<p>E dopo il 15? Per 21 ci sono esperimenti con fotoni (2012) e con processori superconduttori (2021), entrambi su circuiti compilati. Compilare vuol dire semplificare il circuito usando informazioni che, in un caso vero, non avresti. Portata all’estremo, l’idea svuota l’esperimento: chi conosce già i fattori può sempre scegliere una base con ${r=2}$, e allora bastano due qubit per “scomporre” numeri enormi. Lo hanno mostrato Smolin, Smith e Vargo nel 2013, come avvertimento. A quanto risulta dalla letteratura, nessun computer quantistico ha ancora scomposto, con l’algoritmo di Shor, un numero che non si potesse scomporre a mente.</p>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Per scomporre un numero di 2048 bit bastano qualche migliaio di qubit.</span> Sì, se fossero perfetti. Ma servono miliardi di porte di fila, e una porta reale sbaglia circa una volta su mille. Bisogna proteggere ogni qubit <em>logico</em> con centinaia o migliaia di qubit <em>fisici</em>, e correggere gli errori mentre si calcola: è il tema del <a href="20-hardware.html">capitolo 20</a>.</p></div>
+<figure class="fig"><svg viewBox="0 0 680 304" role="img" aria-label="Grafico in scala logaritmica: qubit fisici stimati per scomporre RSA-2048, da venti milioni nel 2021 a meno di un milione nel 2025 e circa centomila nel 2026, o 11–14 mila con tempi molto più lunghi">
+<g class="sk"><path class="i arr" d="M100 268H590"/><path class="i arr" d="M100 268V20"/><path class="i2" d="M96 228.0H104"/><path class="i2" d="M96 188.0H104"/><path class="i2" d="M96 148.0H104"/><path class="i2" d="M96 108.0H104"/><path class="i2" d="M96 68.0H104"/><path class="i2" d="M136 264V272"/><path class="i2" d="M208 264V272"/><path class="i2" d="M280 264V272"/><path class="i2" d="M352 264V272"/><path class="i2" d="M424 264V272"/><path class="i2" d="M496 264V272"/><path class="b dash" d="M157.6 56L452.8 108L503.2 148"/><circle class="fb" cx="157.6" cy="56" r="6"/><circle class="fb" cx="452.8" cy="108" r="6"/><circle class="fb" cx="503.2" cy="148" r="6"/><circle class="b" cx="503.2" cy="184" r="6" style="fill:var(--paper)"/><rect class="fr" x="101" y="216" width="480" height="52" style="fill-opacity:.13"/></g>
+<text class="t e" x="92" y="233">mille</text><text class="t e" x="92" y="193">diecimila</text><text class="t e" x="92" y="153">centomila</text><text class="t e" x="92" y="113">un milione</text><text class="t e" x="92" y="73">10 milioni</text><text class="t c" x="136" y="292">2021</text><text class="t c" x="208" y="292">2022</text><text class="t c" x="280" y="292">2023</text><text class="t c" x="352" y="292">2024</text><text class="t c" x="424" y="292">2025</text><text class="t c" x="496" y="292">2026</text><text class="h" x="171.6" y="50">20 milioni, 8 ore</text><text class="h e" x="438.8" y="130">meno di un milione,</text><text class="t e" x="438.8" y="150">meno di una settimana</text><text class="h" x="517.2" y="144">circa centomila,</text><text class="t" x="517.2" y="162">un mese</text><text class="h" x="517.2" y="187">11–14 mila,</text><text class="t" x="517.2" y="205">molto più lenti</text><text class="t fr" x="118" y="252.9">macchine esistenti: da cento a poche migliaia</text></svg>
+<figcaption>Qubit fisici stimati per scomporre un numero RSA di 2048 bit, in scala logaritmica, per anno di pubblicazione. Sono progetti sulla carta, con ipotesi diverse tra loro. Le macchine che esistono stanno nella fascia rossa.</figcaption></figure>
+<p>Le stime sono scese di almeno duecento volte in cinque anni, grazie a circuiti e codici migliori, e non perché esistano macchine più grandi. Le ultime, del 2026, sono articoli preliminari (<i>preprint</i>), e contano su collegamenti tra qubit lontani. Qubit e tempo si scambiano: Webster e colleghi chiedono centomila qubit per un mese, oppure quattrocentomila per un giorno. Cain e colleghi scendono a 11–14 mila, con tempi molto più lunghi. A ottobre un progetto per qubit superconduttori di un altro tipo, che quasi non subiscono bit flip, ne conta 22 593 per tre giorni, supponendo che durante il calcolo non ne capiti nessuno. Nessuno sa dire quando una macchina del genere esisterà. Ma un messaggio cifrato intercettato oggi si può conservare e aprire allora, perciò la crittografia si sta già spostando su problemi che Shor non risolve: ne abbiamo parlato nel <a href="12-qkd.html#cifrare">capitolo 12</a>.</p>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li><strong>Riduzione.</strong> Scomporre $N$ si riduce a trovare il periodo $r$ di ${a^x\bmod N}$. Se $r$ è pari e ${a^{r/2}\not\equiv-1}$, i fattori sono ${\text{MCD}(a^{r/2}\pm1,N)}$. Riesce almeno metà delle basi.</li>
+<li><strong>QFT.</strong> $|x\rangle\to\frac1{\sqrt Q}\sum_ke^{2\pi ixk/Q}|k\rangle$. È un prodotto di $q$ qubit con lancette a velocità diverse, e si costruisce con ${\frac{q(q+1)}2}$ porte più gli scambi finali.</li>
+<li>La QFT <strong>non consegna</strong> la trasformata: dà un campione. Serve quando la risposta sta in pochi picchi.</li>
+<li><strong>Shor.</strong> Sovrapposizione, ${\op V_a}$, misura di $Y$ (nasce un pettine di passo $r$), QFT (lo spostamento diventa fase, restano i multipli di ${Q/r}$), misura di $X$.</li>
+<li><strong>Frazioni continue.</strong> Da ${k/Q}$ si ricava ${m/r}$. Con ${Q\ge N^2}$ la frazione è unica.</li>
+<li><strong>Costo.</strong> ${O(n^3)}$ porte contro una crescita sub-esponenziale. In laboratorio, per ora, solo 15 e 21.</li>
+</ul>
+<div class="quiz"><p class="q">Perché l’algoritmo di Shor non si può usare per risolvere in fretta qualunque problema difficile?</p>
+<ul>
+<li>Perché funziona solo con numeri piccoli<span class="why">Al contrario, il vantaggio cresce con la grandezza. Il limite di oggi è la macchina, non l’algoritmo.</span></li>
+<li data-ok>Perché sfrutta una struttura speciale: una periodicità nascosta<span class="why">La QFT rivela un ritmo. Se il problema non ne ha uno, non c’è niente da ascoltare. Per una ricerca senza struttura il guadagno è molto più modesto, come si vede con <a href="19-grover.html">Grover</a>.</span></li>
+<li>Perché alla fine la misura è casuale<span class="why">Anche in Shor lo è. Basta che la probabilità di un esito utile non sia troppo piccola e che la risposta si possa controllare.</span></li>
+</ul></div>
+<p>La stessa macchina, senza l’aritmetica modulare, serve a leggere la fase di qualunque porta quantistica. È la stima di fase, con cui si apre il <a href="19-grover.html">prossimo capitolo</a>.</p>
+<p class="sources">Fonti: lezione 18 del maggio 2026; appunti di Mattia, pagina 15 (nel quaderno di Matteo questa lezione manca). Non sono negli appunti: RSA, la dimostrazione sulle basi, l’inversione dei bit, le frazioni continue, il caso in cui $r$ non divide $Q$, le stime di costo. Articoli consigliati a lezione: S. Parker e M. B. Plenio, Phys. Rev. Lett. 85, 3049 (2000); T. Monz e altri, Science 351, 1068 (2016). Per il qubit riusato: R. B. Griffiths e C.-S. Niu, Phys. Rev. Lett. 76, 3228 (1996); M. Mosca e A. Ekert, Lect. Notes Comput. Sci. 1509, 174 (1999). Per approfondire: Nielsen e Chuang, <i>Quantum Computation and Quantum Information</i>, cap. 5 e appendice 4. Articoli citati: P. W. Shor, SIAM J. Comput. 26, 1484 (1997); R. L. Rivest, A. Shamir e L. Adleman, Commun. ACM 21, 120 (1978); D. Coppersmith, IBM Research Report RC 19642 (1994), arXiv:quant-ph/0201067; L. M. K. Vandersypen e altri, Nature 414, 883 (2001); E. Martín-López e altri, Nat. Photonics 6, 773 (2012); U. Skosana e M. Tame, Sci. Rep. 11, 16599 (2021); J. A. Smolin, G. Smith e A. Vargo, Nature 499, 163 (2013). Stime per RSA-2048: C. Gidney e M. Ekerå, Quantum 5, 433 (2021); C. Gidney, arXiv:2505.15917 (2025); P. Webster e altri, arXiv:2602.11457 (2026); M. Cain e altri, arXiv:2603.28627 (2026); A. Pappalardo e altri, arXiv:2610.37839 (2026). Record classico: S. A. Weis, <i>RSA-896</i>, saweis.net/posts/rsa-896.html (settembre 2026).</p>
+</section>
+</main>
+</body>
+</html>

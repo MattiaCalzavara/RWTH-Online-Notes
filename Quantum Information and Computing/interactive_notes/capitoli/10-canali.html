@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sistemi aperti: canali e misure generalizzate | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/data/gloss-10.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/optics.js"></script>
+<script src="../js/w/10.js"></script>
+</head>
+<body data-ch="10">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 10, lezione 10</p>
+  <h1>Sistemi aperti: canali e misure generalizzate</h1>
+  <p class="lead">Nessun qubit è davvero solo. L’aria, la fibra, un atomo vicino lo toccano e si portano via un po’ di informazione. Quello che resta si descrive con poche matrici, e le stesse matrici descrivono ogni possibile misura.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>spiegare perché un sistema che tocca l’ambiente non evolve con un’unitaria, anche se il tutto sì;</li>
+    <li>ricavare gli operatori di Kraus da un’unitaria e controllare che il conto delle probabilità torni;</li>
+    <li>dire quali trasformazioni di uno stato si possono realizzare in laboratorio, e perché serve la parola “completamente”;</li>
+    <li>prevedere che cosa fa alla palla di Bloch un canale depolarizzante, anche ripetuto molte volte;</li>
+    <li>costruire una misura generalizzata con un sistema ausiliario e risolvere l’esercizio 2 dell’homework 1.</li>
+  </ul>
+</section>
+
+<section id="non-isolati">
+<h2>Un sistema che non è solo</h2>
+<p>Finora valeva una regola: un sistema isolato evolve con un operatore <span class="gl" data-g="unitario">unitario</span>. Sulla palla di Bloch un’unitaria è una rotazione. Non accorcia nessuna freccia, <a href="05-unitarie.html#matrice-densita">non cambia la purezza</a> e si può sempre annullare.</p>
+<p>Eppure nel <a href="04-stati-misti.html#dopo">capitolo 4</a> una misura non letta ha portato $|+\rangle$ dalla superficie al centro della palla. Nessuna rotazione ci riesce. Dov’è l’errore?</p>
+<p>Nella parola “isolato”. Chiamiamo $A$ il sistema che ci interessa ed $E$ l’<strong><span class="gl" data-g="ambiente">ambiente</span></strong> (<i>environment</i>), cioè tutto ciò con cui $A$ entra in contatto: molecole d’aria, vibrazioni della fibra, lo strumento di misura. $A$ ed $E$ insieme sono isolati ed evolvono con un’unitaria. $A$ da solo no.</p>
+<figure class="fig"><svg viewBox="0 0 680 236" role="img" aria-label="A sinistra il sistema A isolato in una scatola. A destra A immerso nell’ambiente E: i due si scambiano informazione, e solo l’insieme è isolato">
+<g class="sk"><rect class="i" x="36" y="44" width="196" height="138" rx="4"/><circle class="b" cx="134" cy="113" r="36"/><path class="i2 arr" d="M96 76A54 54 0 0 1 172 76"/>
+<path class="i" d="M330 112C332 50 420 36 500 40S648 58 650 116S580 190 480 188S326 176 330 112z"/><circle class="b" cx="392" cy="113" r="36"/><path class="r arr" d="M432 100Q476 82 520 96"/><path class="r arr" d="M520 132Q476 148 433 130"/><circle cx="548" cy="82" r="3" class="fi2"/><circle cx="600" cy="100" r="3" class="fi2"/><circle cx="572" cy="150" r="3" class="fi2"/><circle cx="612" cy="136" r="3" class="fi2"/><circle cx="498" cy="60" r="3" class="fi2"/><circle cx="488" cy="168" r="3" class="fi2"/></g>
+<text class="m c fb" x="134" y="120"><tspan class="mi">A</tspan></text><text class="m c fb" x="392" y="120"><tspan class="mi">A</tspan></text><text class="m c" x="562" y="121"><tspan class="mi">E</tspan></text>
+<text class="t c" x="134" y="212">isolato: A ruota con un’unitaria</text><text class="t c" x="490" y="212">solo A + E, insieme, è isolato</text><text class="fr c" x="476" y="119" style="font-size:15px">contatto</text></svg>
+<figcaption>Il disegno della lezione. Il confine attorno ad $A$ non è un muro: qualcosa passa, e quello che passa porta con sé informazione su $A$.</figcaption></figure>
+<div class="miscon"><span class="lab">Attenzione alle lettere</span>
+<p>Il pedice $E$ è l’ambiente. $\hat E_k$, con il cappuccio e un numero, è un operatore che agisce su $A$: lo incontrerai tra poco. Le due notazioni si usano insieme in tutti i libri. Nel programma ufficiale della lezione l’ambiente si chiama $B$: è la stessa cosa.</p></div>
+
+<h3>Un granello che prende nota</h3>
+<p>Prendiamo un esperimento che conosciamo, il <span class="gl" data-g="mach-zehnder">Mach–Zehnder</span>, e mettiamo una molecola accanto al braccio basso. Se il fotone passa in basso, la molecola si sposta un poco. Se passa in alto, resta dov’è. Trattiamola come la lancetta di uno strumento: chiamiamo $|\varepsilon_0\rangle$ il suo stato se il fotone è passato in alto e $|\varepsilon_1\rangle$ se è passato in basso. Il fotone è in entrambi i bracci, quindi dopo il contatto lo stato di tutti e due è</p>
+$$\frac{1}{\sqrt2}\Bigl(e^{i\varphi}|0\rangle_A|\varepsilon_0\rangle_E+|1\rangle_A|\varepsilon_1\rangle_E\Bigr),$$
+<p>dove $\varphi$ è lo sfasamento del braccio alto rispetto a quello basso, divisori di fascio compresi. Della molecola non sappiamo e non sapremo niente, quindi la dimentichiamo con la <span class="gl" data-g="traccia-parziale">traccia parziale</span> del <a href="06-entanglement.html#traccia-parziale">capitolo 6</a>. Ecco che cosa resta al fotone.</p>
+
+<figure class="fx" data-name="Coerenze dopo il contatto con l’ambiente">
+<div class="fx-tex">\sy{r}{\hat\rho_A}=\begin{pmatrix}\sy{d}{\tfrac12}&\tfrac12\,\sy{f}{e^{i\varphi}}\,\sy{o}{\langle\varepsilon_1|\varepsilon_0\rangle}\\[6pt]\tfrac12\,e^{-i\varphi}\,\langle\varepsilon_0|\varepsilon_1\rangle&\tfrac12\end{pmatrix}</div>
+<figcaption>“Le probabilità non cambiano. Ogni coerenza viene moltiplicata per la somiglianza tra le due impronte lasciate nell’ambiente.”</figcaption>
+<dl>
+<dt data-k="r">$\hat\rho_A$</dt><dd>stato del solo fotone, dopo aver dimenticato la molecola</dd>
+<dt data-k="d">$\frac12$</dt><dd>probabilità di trovare il fotone in ciascun braccio: il contatto non le tocca</dd>
+<dt data-k="f">$e^{i\varphi}$</dt><dd>la fase relativa tra i bracci, quella che sposta le frange</dd>
+<dt data-k="o">$\langle\varepsilon_1|\varepsilon_0\rangle$</dt><dd>prodotto scalare tra i due stati della molecola. Vale 1 se sono uguali (non sa niente), 0 se sono perpendicolari (sa tutto)</dd>
+</dl></figure>
+
+<p>Le <span class="gl" data-g="coerenza">coerenze</span> sono ciò che fa le frange. All’uscita la probabilità del primo rivelatore è $\frac12(1+\langle\varepsilon_1|\varepsilon_0\rangle\cos\varphi)$, quando il prodotto scalare è reale: il contrasto delle frange è quel prodotto scalare. Vale $\cos\alpha$ se le due lancette formano un angolo $\alpha$, come nel pannello.</p>
+
+<div class="bench" data-w="c10-spia" id="p-spia">
+<h3>L’ambiente impara la strada</h3>
+<p>Il quadrante al centro è la lancetta della molecola: in blu dove punta se il fotone passa in alto, in arancione se passa in basso. Il grafico mostra le frange. Nessuno legge mai la lancetta.</p>
+<ol class="try">
+<li>Porta $\alpha$ a 0 e scandisci tutte le fasi: frange piene, da 0 a 1.</li>
+<li>Con $\alpha=60°$ il contrasto scende a 0,50. Leggendo la lancetta si indovinerebbe la strada il 93% delle volte.</li>
+<li>Con $\alpha=90°$ le frange sono sparite. Rileggi la frase qui sopra: nessuno ha guardato.</li>
+</ol></div>
+
+<p>La percentuale del pannello si calcola così. Per leggere la lancetta si sceglie una coppia di assi perpendicolari, simmetrica rispetto alle due posizioni possibili. Ogni posizione dista allora $\frac{90°-\alpha}2$ dal proprio asse, e la regola di Born dà $\cos^2\frac{90°-\alpha}2=\frac{1+\sin\alpha}2$. Il contrasto è $V=\cos\alpha$, la capacità di distinguere è $D=\sin\alpha$, e $V^2+D^2=1$. È il caso limite della relazione anticipata nel <a href="01-crepe.html#doppia-fenditura">capitolo 1</a>: quello che l’ambiente impara, le frange lo perdono.</p>
+<p>Questa perdita si chiama <strong><span class="gl" data-g="decoerenza">decoerenza</span></strong> (<i>decoherence</i>). Nel 2004, a Vienna, l’hanno vista accadere con molecole di carbonio $\mathrm C_{70}$ in un interferometro. Riscaldate con un laser, le molecole emettono luce durante il volo, come un ferro rovente. Ogni fotone emesso porta via un’indicazione su dove si trovava la molecola, e più le molecole sono calde più le frange sbiadiscono.</p>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">La coerenza perduta è stata distrutta.</span> Lo stato di $A+E$ è ancora puro e la sua evoluzione è un’unitaria, quindi in linea di principio si può invertire. La coerenza si è spostata nelle correlazioni tra $A$ ed $E$. Con una molecola sola si potrebbe perfino recuperare. Con miliardi di molecole che si allontanano in ogni direzione, no.</p></div>
+</section>
+
+<section id="kraus">
+<h2>Gli operatori di Kraus</h2>
+<p>Il conto dell’interferometro funziona per qualunque sistema e qualunque contatto. Servono quattro ingredienti: il sistema $A$, nello stato $|\psi\rangle_A$; l’ambiente $E$, che parte da uno stato noto $|0\rangle_E$; un’unitaria $\hat U_{AE}$ che agisce su tutti e due; la traccia parziale alla fine, perché $E$ se ne va. L’ambiente ha $d_E$ stati di base, $|0\rangle_E,|1\rangle_E,\dots,|d_E-1\rangle_E$.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 252" role="img" aria-label="Circuito: il sistema A e l’ambiente E entrano in un’unitaria comune. L’ambiente viene dimenticato. A destra, per ogni stato finale k dell’ambiente, sul sistema ha agito l’operatore E k">
+<g class="sk"><path class="b" d="M112 82H232"/><path class="i" d="M112 172H232"/><rect class="i" x="232" y="48" width="96" height="160" rx="3"/><path class="b arr" d="M328 82H452"/><path class="i" d="M328 172H424"/><path class="i" d="M430 152H474L468 208H436zM424 152H480M444 152V144H460V152"/><path class="i2" d="M444 164L446 198M452 164V198M460 164L458 198"/>
+<path class="i2" d="M574 36Q560 36 560 60V104Q560 126 548 126Q560 126 560 148V194Q560 216 574 216"/></g>
+<text class="m e" x="102" y="89">|<tspan class="mi">ψ</tspan>⟩</text><text class="m e" x="102" y="179">|0⟩</text><text class="t e" x="60" y="88">A</text><text class="t e" x="60" y="178">E</text><text class="m c" x="280" y="136" style="font-size:26px"><tspan class="mi" style="font-size:26px">Û</tspan></text><text class="m" x="462" y="89"><tspan class="mi">ρ</tspan>′</text><text class="t c" x="452" y="232">dimenticato</text>
+<text class="t" x="596" y="28">se E finisce in…</text><text class="t" x="742" y="28">su A ha agito…</text>
+<text class="m fb" x="622" y="70">|0⟩</text><text class="m fb" x="766" y="70"><tspan class="mi">Ê</tspan>₀</text><text class="m fg" x="622" y="116">|1⟩</text><text class="m fg" x="766" y="116"><tspan class="mi">Ê</tspan>₁</text><text class="m fr" x="622" y="162">|2⟩</text><text class="m fr" x="766" y="162"><tspan class="mi">Ê</tspan>₂</text><text class="m" x="622" y="206">…</text><text class="m" x="766" y="206">…</text></svg>
+<figcaption>Il circuito di tutto il capitolo. $A$ ed $E$ interagiscono, poi $E$ esce di scena. A destra il modo più comodo di leggerlo: una riga per ogni stato in cui l’ambiente può finire.</figcaption></figure>
+<p>L’idea è ordinare lo stato finale secondo lo stato dell’ambiente. Davanti a $|0\rangle_E$ ci sarà un certo vettore di $A$, davanti a $|1\rangle_E$ un altro, e così via.</p>
+
+<figure class="fx" data-name="Definizione degli operatori di Kraus">
+<div class="fx-tex">\sy{u}{\hat U_{AE}}\,\sy{in}{|\psi\rangle_A|0\rangle_E}=\sy{s}{\sum_{k=0}^{d_E-1}}\bigl(\sy{ek}{\hat E_k}|\psi\rangle_A\bigr)\,\sy{k}{|k\rangle_E},\qquad \hat E_k=\sy{bra}{{}_E\langle k|}\,\hat U_{AE}\,\sy{ket}{|0\rangle_E}</div>
+<figcaption>“L’ambiente tiene un registro. Se il registro segna $k$, su $A$ ha agito $\hat E_k$.”</figcaption>
+<dl>
+<dt data-k="u">$\hat U_{AE}$</dt><dd>l’interazione: un’unitaria su sistema e ambiente insieme</dd>
+<dt data-k="in">$|\psi\rangle_A|0\rangle_E$</dt><dd>stato iniziale: $A$ qualunque, $E$ sempre in $|0\rangle_E$. All’inizio i due non sono correlati</dd>
+<dt data-k="s">$\sum_k$</dt><dd>somma di ampiezze su tutti gli stati di base in cui l’ambiente può finire, da 0 a $d_E-1$</dd>
+<dt data-k="ek">$\hat E_k$</dt><dd><em>operatore di Kraus</em>: una matrice $d_A\times d_A$ che agisce solo su $A$</dd>
+<dt data-k="k">$|k\rangle_E$</dt><dd>l’etichetta lasciata nell’ambiente</dd>
+<dt data-k="bra">${}_E\langle k|$</dt><dd>bra del solo ambiente: seleziona il caso in cui $E$ finisce in $k$</dd>
+<dt data-k="ket">$|0\rangle_E$</dt><dd>ket del solo ambiente: dice da dove $E$ è partito</dd>
+</dl></figure>
+
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">$\langle k|\hat U|0\rangle$ ha un bra a sinistra e un ket a destra, quindi è un numero.</span> Il bra e il ket riguardano solo $E$. La parte di $\hat U$ che riguarda $A$ resta aperta, ed è una matrice. È lo stesso motivo per cui la traccia parziale lascia una matrice.</p></div>
+
+<p>Gli $\hat E_k$ si chiamano <strong><span class="gl" data-g="kraus">operatori di Kraus</span></strong> (<i>Kraus operators</i>), dal fisico Karl Kraus. Ora dimentichiamo $E$: ogni ramo contribuisce per conto suo, senza interferire con gli altri, perché etichette diverse sono distinguibili.</p>
+
+<figure class="fx" data-name="Evoluzione di Kraus">
+<div class="fx-tex">\sy{r1}{\hat\rho\,'}=\sy{s}{\sum_{k}}\ \sy{e}{\hat E_k}\,\sy{r}{\hat\rho}\,\sy{ed}{\hat E_k^\dagger}</div>
+<figcaption>“Per ogni registro possibile, lo stato che avresti in quel caso. Poi si somma, perché non sai quale caso sia capitato.”</figcaption>
+<dl>
+<dt data-k="r">$\hat\rho$</dt><dd>stato di $A$ prima del contatto, puro o misto</dd>
+<dt data-k="e">$\hat E_k$</dt><dd>agisce sui ket, da sinistra</dd>
+<dt data-k="ed">$\hat E_k^\dagger$</dt><dd>agisce sui bra, da destra</dd>
+<dt data-k="s">$\sum_k$</dt><dd>somma di matrici, non di ampiezze: i rami non interferiscono</dd>
+<dt data-k="r1">$\hat\rho\,'$</dt><dd>stato di $A$ dopo, con l’ambiente dimenticato. Ogni addendo $\hat E_k\hat\rho\hat E_k^\dagger$ ha per traccia la probabilità del ramo $k$</dd>
+</dl></figure>
+
+<p>Un solo operatore di Kraus vuol dire un ambiente che finisce sempre nello stesso stato, cioè che non ha imparato niente. In quel caso si ritrova $\hat U_A\hat\rho\,\hat U_A^\dagger$, l’evoluzione dei sistemi isolati.</p>
+
+<details class="proof"><summary>Dimostrazione: dall’unitaria alla somma di Kraus</summary>
+<p><strong>L’idea.</strong> Si chiede all’ambiente “in che stato sei?” e si scrivono tutte le risposte possibili. In formule: si inserisce l’identità sull’ambiente, scritta come somma di <span class="gl" data-g="proiettore">proiettori</span>.</p>
+<ol class="steps">
+<li>$$|\Phi\rangle=\hat U_{AE}|\psi\rangle_A|0\rangle_E=\sum_k|k\rangle_E\langle k|\ \hat U_{AE}\,|\psi\rangle_A|0\rangle_E$$ si inserisce la <span class="gl" data-g="completezza">completezza</span> $\sum_k|k\rangle_E\langle k|=\id_E$, che non cambia niente</li>
+<li>$$|\Phi\rangle=\sum_k\bigl({}_E\langle k|\hat U_{AE}|0\rangle_E\bigr)|\psi\rangle_A\ |k\rangle_E=\sum_k\bigl(\hat E_k|\psi\rangle_A\bigr)|k\rangle_E$$ $|\psi\rangle_A$ e $|0\rangle_E$ appartengono a sistemi diversi e si possono scambiare di posto. La parentesi è la definizione di $\hat E_k$</li>
+<li>$$\hat\rho\,'=\Tr_E|\Phi\rangle\langle\Phi|=\sum_j{}_E\langle j|\Phi\rangle\langle\Phi|j\rangle_E$$ definizione di traccia parziale</li>
+<li>$${}_E\langle j|\Phi\rangle=\sum_k\hat E_k|\psi\rangle_A\,\langle j|k\rangle=\hat E_j|\psi\rangle_A$$ la base dell’ambiente è ortonormale: della somma resta solo $k=j$</li>
+<li>$$\hat\rho\,'=\sum_j\hat E_j|\psi\rangle\langle\psi|\hat E_j^\dagger$$ si sostituisce il passo 4 e il suo aggiunto nel passo 3</li>
+<li>$$\hat\rho=\sum_np_n|\psi_n\rangle\langle\psi_n|\ \Rightarrow\ \hat\rho\,'=\sum_np_n\sum_j\hat E_j|\psi_n\rangle\langle\psi_n|\hat E_j^\dagger=\sum_j\hat E_j\,\hat\rho\,\hat E_j^\dagger$$ per uno stato misto ogni componente segue la stessa regola, e gli $\hat E_j$ non dipendono da $n$</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per l’interferometro con $\alpha=60°$ gli operatori sono $\hat E_0=\begin{pmatrix}1&0\\0&0{,}5\end{pmatrix}$ e $\hat E_1=\begin{pmatrix}0&0\\0&0{,}866\end{pmatrix}$. Con $\hat\rho=\ketbra++$ i due rami danno $\frac12\begin{pmatrix}1&0{,}5\\0{,}5&0{,}25\end{pmatrix}$ e $\frac12\begin{pmatrix}0&0\\0&0{,}75\end{pmatrix}$. Sommati fanno $\begin{pmatrix}0{,}5&0{,}25\\0{,}25&0{,}5\end{pmatrix}$, con le probabilità intatte e la coerenza dimezzata, come nell’interferometro.</p>
+<p><strong>Dove si nasconde un’ipotesi.</strong> Al passo 1 abbiamo assunto che $A$ ed $E$ partano scorrelati. Se fossero già correlati la regola, in generale, non si potrebbe scrivere così.</p>
+</details>
+
+<p>Sulla matrice di $\hat U$ gli operatori di Kraus si vedono a occhio. Basta ordinare righe e colonne secondo lo stato dell’ambiente.</p>
+<figure class="fig"><svg viewBox="0 0 680 280" role="img" aria-label="Matrice unitaria divisa in nove blocchi. I tre blocchi della prima colonna sono E zero, E uno, E due; gli altri sei non servono">
+<rect x="152" y="62" width="62" height="62" style="fill:var(--blue);opacity:.2"/><rect x="152" y="124" width="62" height="62" style="fill:var(--green);opacity:.2"/><rect x="152" y="186" width="62" height="62" style="fill:var(--red);opacity:.2"/>
+<g class="sk"><rect class="i" x="152" y="62" width="186" height="186"/><path class="i2" d="M214 62V248M276 62V248M152 124H338M152 186H338"/><path class="i2" d="M218 110L262 66M224 122L272 74M280 110L324 66M286 122L334 74M218 172L262 128M224 184L272 136M280 172L324 128M286 184L334 136M218 234L262 190M224 246L272 198M280 234L324 190M286 246L334 198" style="opacity:.45"/><path class="i2 arr" d="M356 155H410"/></g>
+<text class="m c fb" x="183" y="100"><tspan class="mi">Ê</tspan>₀</text><text class="m c fg" x="183" y="162"><tspan class="mi">Ê</tspan>₁</text><text class="m c fr" x="183" y="224"><tspan class="mi">Ê</tspan>₂</text>
+<text class="m c" x="183" y="50">|0⟩</text><text class="m c" x="245" y="50" opacity=".5">|1⟩</text><text class="m c" x="307" y="50" opacity=".5">|2⟩</text><text class="t" x="152" y="22">E parte da</text><text class="m e" x="140" y="99">|0⟩</text><text class="m e" x="140" y="161">|1⟩</text><text class="m e" x="140" y="223">|2⟩</text><text class="t e" x="96" y="152">E finisce</text><text class="t e" x="96" y="170">in</text>
+<text x="424" y="120">La prima colonna di blocchi basta:</text><text x="424" y="142">E parte sempre da |0⟩.</text><text x="424" y="180">Le sue colonne sono lunghe 1 e</text><text x="424" y="202">perpendicolari tra loro, perché</text><text x="424" y="224"><tspan class="mi">Û</tspan> è unitaria.</text></svg>
+<figcaption>Un’unitaria su un qubit e un ambiente a tre livelli: nove blocchi $2\times2$. Gli operatori di Kraus sono i tre blocchi della prima colonna. I blocchi tratteggiati non hanno nessun effetto su $A$.</figcaption></figure>
+
+<div class="bench" data-w="c10-fabbrica" id="p-fabbrica">
+<h3>Dall’unitaria agli operatori di Kraus</h3>
+<p>La griglia è la matrice $\hat U$, con le righe e le colonne ordinate secondo l’ambiente. Ogni disco è un elemento: il raggio è il modulo, la lancetta è la fase. La sfera mostra che cosa succede ad $A$. Le due letture di $\vec r\,'$ sono calcolate per strade diverse e devono coincidere.</p>
+<ol class="try">
+<li>“L’ambiente registra” con $\alpha=90°$ e stato $|+\rangle$: gli operatori sono i proiettori $\ketbra00$ e $\ketbra11$, la freccia finisce al centro. È la misura non letta del capitolo 4.</li>
+<li>Cambia a caso le colonne spente, più volte. $\hat U$ è diversa, ad $A$ non cambia nulla.</li>
+<li>“Nessun contatto” con $\alpha=45°$: gli operatori sono due, eppure la palla resta intera. Sono multipli della stessa unitaria. Conta che gli operatori siano <em>diversi</em> tra loro, non quanti sono.</li>
+<li>“Scambio parziale” a 45°: la palla si restringe e scivola verso $|0\rangle$.</li>
+</ol></div>
+
+<h3>Il conto deve tornare</h3>
+<p>Il registro segna $k$ con probabilità $\norm{\hat E_k|\psi\rangle}^2$. Qualche esito deve uscire, quindi la somma fa 1. Deve farlo per <em>ogni</em> stato in ingresso, e questo vincola le matrici.</p>
+
+<figure class="fx" data-name="Completezza degli operatori di Kraus">
+<div class="fx-tex">\sy{s}{\sum_k}\ \sy{ed}{\hat E_k^\dagger}\,\sy{e}{\hat E_k}=\sy{i}{\id_A}</div>
+<figcaption>“Qualunque sia lo stato in ingresso, le probabilità di tutti i rami sommano a 1.”</figcaption>
+<dl>
+<dt data-k="s">$\sum_k$</dt><dd>su tutti i rami. Se ne dimentichi uno, manca probabilità</dd>
+<dt data-k="ed">$\hat E_k^\dagger$</dt><dd>l’aggiunto sta a <em>sinistra</em>. L’ordine conta: $\sum_k\hat E_k\hat E_k^\dagger$ è un’altra cosa e può non fare l’identità</dd>
+<dt data-k="e">$\hat E_k$</dt><dd>operatore di Kraus del ramo $k$</dd>
+<dt data-k="i">$\id_A$</dt><dd>identità sul sistema: $\langle\psi|\id_A|\psi\rangle=1$ per ogni stato</dd>
+</dl></figure>
+
+<details class="proof"><summary>Dimostrazione: la completezza viene dall’unitarietà</summary>
+<p><strong>L’idea.</strong> $\hat U$ conserva la lunghezza totale. Ordinando il vettore finale per etichette, quella lunghezza si divide tra i rami senza perdersi.</p>
+<ol class="steps">
+<li>$$\hat E_k^\dagger=\bigl({}_E\langle k|\hat U|0\rangle_E\bigr)^\dagger={}_E\langle0|\hat U^\dagger|k\rangle_E$$ l’aggiunto inverte l’ordine e scambia bra e ket</li>
+<li>$$\sum_k\hat E_k^\dagger\hat E_k={}_E\langle0|\,\hat U^\dagger\Bigl(\sum_k|k\rangle_E\langle k|\Bigr)\hat U\,|0\rangle_E$$ al centro compare la completezza dell’ambiente</li>
+<li>$$={}_E\langle0|\,\hat U^\dagger\hat U\,|0\rangle_E={}_E\langle0|\id_{AE}|0\rangle_E=\id_A$$ $\hat U$ è unitaria e $\langle0|0\rangle=1$</li>
+<li>$$\Tr\hat\rho\,'=\sum_k\Tr[\hat E_k\hat\rho\hat E_k^\dagger]=\Tr\Bigl[\sum_k\hat E_k^\dagger\hat E_k\,\hat\rho\Bigr]=\Tr\hat\rho=1$$ conseguenza: la <a href="04-stati-misti.html#traccia">traccia ciclica</a> porta $\hat E_k^\dagger$ davanti, e la traccia si conserva</li>
+</ol>
+<p><strong>Con i numeri.</strong> Con gli operatori di prima la somma è $\begin{pmatrix}1&0\\0&0{,}5^2+0{,}866^2\end{pmatrix}=\begin{pmatrix}1&0\\0&1\end{pmatrix}=\id$.</p>
+<p><strong>Il caso di un solo operatore.</strong> $\hat E_0^\dagger\hat E_0=\id$ e basta: per una matrice quadrata vuol dire che $\hat E_0$ è unitario.</p>
+</details>
+
+<div class="bench" data-w="c10-bilancio" id="p-bilancio">
+<h3>Il bilancio delle probabilità</h3>
+<p>Quattro stati in ingresso, una barra ciascuno. Ogni pezzo colorato è la probabilità di un ramo. Un insieme di matrici è un canale solo se tutte le barre arrivano esattamente alla linea.</p>
+<ol class="try">
+<li>All’avvio $a=0{,}8$ e $b=0{,}4$: per $|0\rangle$ il conto torna, per $|1\rangle$ dà 1,20. Trova il valore di $b$ che sistema tutte le barre.</li>
+<li>Con $a=0{,}8$ e $b=0{,}2$ guarda la somma con l’ordine scambiato: diagonale 1,2 e 0,8. Il canale è lecito lo stesso.</li>
+<li>Con gli operatori dell’homework c’è una sola coppia di pesi che funziona.</li>
+</ol></div>
+
+<div class="quiz"><p class="q">Le matrici $\frac1{\sqrt2}\id$, $\frac12\hat\sigma_x$ e $\frac12\hat\sigma_z$ sono gli operatori di Kraus di un canale?</p>
+<ul>
+<li data-ok>Sì<span class="why">$\frac12\id+\frac14\hat\sigma_x^2+\frac14\hat\sigma_z^2=\bigl(\frac12+\frac14+\frac14\bigr)\id=\id$, perché ogni matrice di Pauli al quadrato fa l’identità.</span></li>
+<li>No, perché $\frac1{\sqrt2}+\frac12+\frac12$ è maggiore di 1<span class="why">Si sommano i prodotti $\hat E_k^\dagger\hat E_k$, dove i coefficienti compaiono al quadrato, non i coefficienti.</span></li>
+<li>No, perché non sono unitarie<span class="why">Non devono esserlo una per una. Se ce n’è più di una e hanno tutte un peso, nessuna può essere unitaria.</span></li>
+</ul></div>
+</section>
+
+<section id="canali">
+<h2>Quali trasformazioni sono possibili</h2>
+<p>Rovesciamo la domanda. Invece di partire da un’unitaria, elenchiamo che cosa deve fare una regola “stato in ingresso, stato in uscita” perché un laboratorio possa realizzarla. Una regola così trasforma operatori in operatori e si chiama <strong><span class="gl" data-g="superoperatore">superoperatore</span></strong> (<i>superoperator</i>) o <strong><span class="gl" data-g="canale">canale quantistico</span></strong> (<i>quantum channel</i>). La scriviamo $\mathcal E$: a $\hat\rho$ associa $\mathcal E(\hat\rho)$. Nel programma ufficiale il simbolo è $\chi$, che qui lasciamo libero perché nel <a href="11-shannon.html#holevo">capitolo 11</a> indicherà un’altra quantità.</p>
+<div class="table"><table>
+<thead><tr><th>Proprietà</th><th>Formula</th><th>Perché serve</th></tr></thead>
+<tbody>
+<tr><td>1. Lineare (<i>linearity</i>)</td><td>$\mathcal E(p_1\hat\rho_1+p_2\hat\rho_2)=p_1\mathcal E(\hat\rho_1)+p_2\mathcal E(\hat\rho_2)$</td><td>Una sorgente che mescola due stati produce, all’uscita, la miscela dei due risultati</td></tr>
+<tr><td>2. Conserva l’hermiticità (<i>preserves hermiticity</i>)</td><td>$[\mathcal E(\hat\rho)]^\dagger=\mathcal E(\hat\rho^\dagger)$</td><td>Le probabilità devono restare numeri reali</td></tr>
+<tr><td>3. Conserva la traccia (<i>trace preserving</i>)</td><td>$\Tr[\mathcal E(\hat\rho)]=\Tr\hat\rho$</td><td>La probabilità totale deve restare 1</td></tr>
+<tr><td>4. Completamente positiva (<i>completely positive</i>)</td><td>$(\mathcal E\otimes\id_R)(\hat\rho_{AR})\ge0$</td><td>Nessuna probabilità negativa, nemmeno se $A$ è entangled con un altro sistema $R$</td></tr>
+</tbody></table></div>
+<p>Le prime tre non sorprendono. La quarta merita una sosta: perché “completamente”?</p>
+
+<h3>Positiva non basta</h3>
+<p>Una mappa è <em>positiva</em> se manda stati in stati, cioè matrici senza autovalori negativi in matrici senza autovalori negativi. Per un qubit: se l’immagine della palla di Bloch resta dentro la palla. Sembra tutto quello che serve. Ma il qubit che entra nel canale può essere metà di una coppia entangled, con l’altra metà $R$ su uno scaffale, intatta. Anche lo stato della <em>coppia</em>, dopo, deve essere uno stato.</p>
+<figure class="fig"><svg viewBox="0 0 680 210" role="img" aria-label="Una sorgente emette due qubit entangled. A attraversa il canale, R resta intatto. Lo stato della coppia all’uscita deve essere ancora positivo">
+<g class="sk"><circle class="r" cx="70" cy="105" r="26"/><path class="b" d="M92 90Q130 56 178 56H252"/><path class="i" d="M92 120Q130 156 178 156H476"/><rect class="i" x="252" y="28" width="84" height="56" rx="3"/><path class="b arr" d="M336 56H476"/><path class="i2" d="M492 36Q508 36 508 60V88Q508 106 520 106Q508 106 508 124V152Q508 176 492 176"/></g>
+<text class="m c" x="294" y="64" style="font-size:26px">ℰ</text><text class="m" x="194" y="46"><tspan class="mi">A</tspan></text><text class="m" x="194" y="146"><tspan class="mi">R</tspan></text><text class="t c" x="330" y="180">nessuno tocca R</text><text x="532" y="92">la coppia deve</text><text x="532" y="112">essere ancora</text><text x="532" y="132">uno stato</text><text class="t c" x="70" y="156">coppia</text><text class="t c" x="70" y="174">entangled</text></svg>
+<figcaption>La prova della completa positività. $R$ è uno spettatore: non partecipa, ma può smascherare una mappa che da sola sembrava lecita.</figcaption></figure>
+
+<figure class="fx" data-name="Completa positività">
+<div class="fx-tex">\bigl(\sy{e}{\mathcal E}\otimes\sy{i}{\id_R}\bigr)(\sy{r}{\hat\rho_{AR}})\ \sy{p}{\ge0}\qquad\sy{t}{\text{per ogni }\hat\rho_{AR}\text{ e ogni }R}</div>
+<figcaption>“Applicato a una parte sola di un sistema più grande, il canale deve dare ancora uno stato lecito.”</figcaption>
+<dl>
+<dt data-k="e">$\mathcal E$</dt><dd>il canale, che agisce solo su $A$</dd>
+<dt data-k="i">$\id_R$</dt><dd>sullo spettatore $R$ non si fa niente</dd>
+<dt data-k="r">$\hat\rho_{AR}$</dt><dd>stato iniziale della coppia, anche entangled</dd>
+<dt data-k="p">$\ge0$</dt><dd>operatore <span class="gl" data-g="positivo">positivo</span>: nessun autovalore negativo, quindi nessuna probabilità negativa</dd>
+<dt data-k="t">per ogni</dt><dd>non basta provarlo sugli stati prodotto: bisogna includere gli stati entangled, con $R$ di qualunque dimensione</dd>
+</dl></figure>
+
+<p>L’esempio che separa le due nozioni lo conosciamo già: la <strong>trasposizione</strong>, cioè scambiare righe e colonne della matrice densità. Su un qubit da solo è innocua: <a href="08-riconoscere.html#trasposta">riflette la palla</a> cambiando segno alla componente y, e gli autovalori non cambiano. Applicata a metà di $|\Phi^+\rangle$ dà una matrice con autovalori $\frac12,\frac12,\frac12,-\frac12$. Una probabilità di $-\frac12$ non esiste: la trasposizione è positiva ma non <span class="gl" data-g="completa-positivita">completamente positiva</span>, e nessun apparato può eseguirla.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Due precisazioni sui quaderni. La proprietà 4 è scritta $\mathcal E_A\otimes\id_E(\hat\rho_A\otimes\hat\sigma_E)\ge0$ e controlla solo gli stati prodotto. La trasposizione passerebbe l’esame. Bisogna chiederlo per ogni $\hat\rho_{AE}$, compresi gli entangled. Poi, nel quaderno di Matteo si legge che la trasposizione <i>is not positive</i>: è positiva, le manca il “completamente”. La conclusione annotata, che in laboratorio non si può realizzare, è giusta.</p></div>
+
+<div class="bench" data-w="c10-impostore" id="p-impostore">
+<h3>Canale o impostore?</h3>
+<p>Queste mappe moltiplicano le tre componenti del vettore di Bloch per tre fattori. Le prove sono due: il qubit da solo e il qubit come metà di una coppia $|\Phi^+\rangle$. Trascina la freccia bianca, muovi i fattori.</p>
+<ol class="try">
+<li>Trasposizione: la palla riempie ancora la palla, ma un autovalore della coppia vale −0,50.</li>
+<li>“Antipodi” manda ogni stato nel suo opposto. Fallisce: una porta che inverte <em>qualunque</em> qubit non esiste. Porta i tre fattori a −0,33 e diventa lecita.</li>
+<li>“Frittella” vuole schiacciare la palla sull’equatore senza rimpicciolirla. Fallisce anche lei: i fattori x e y devono scendere a 0,50.</li>
+<li>“Palla ridotta” passa. I quattro numeri 0,70, 0,10, 0,10, 0,10 torneranno tra due sezioni.</li>
+</ol></div>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Uno specchio trasforma una mano destra in una mano sinistra. Vista da sola, la mano riflessa è una mano come le altre. Se però quella mano ne stringeva un’altra, e lo specchio ne riflette una sola, le due non si incastrano più. L’analogia vale fin qui: l’entanglement è un legame tra stati, non tra forme, e il disaccordo si legge negli autovalori.</p></div>
+</section>
+
+<section id="teorema">
+<h2>Il teorema di rappresentazione di Kraus</h2>
+<p>Abbiamo due punti di vista. Dal basso: ogni contatto con un ambiente dà una somma $\sum_k\hat E_k\hat\rho\hat E_k^\dagger$. Dall’alto: ogni trasformazione sensata ha quattro proprietà. Il teorema dice che parlano della stessa cosa.</p>
+<div class="key">$$\mathcal E\ \text{ha le proprietà 1–4}\iff\mathcal E(\hat\rho)=\sum_k\hat E_k\,\hat\rho\,\hat E_k^\dagger\ \ \text{con}\ \ \sum_k\hat E_k^\dagger\hat E_k=\id$$</div>
+<p>Nelle parole annotate in aula, gli operatori di Kraus sono l’evoluzione più generale che possiamo realizzare. C’è anche un limite al loro numero: per un sistema con $d$ stati ne bastano $d^2$. Per quanto grande e disordinato sia l’ambiente di un qubit, il suo effetto si riassume in <strong>quattro matrici</strong> $2\times2$ al massimo.</p>
+<details class="proof"><summary>Dimostrazione: chi ha la forma di Kraus ha le quattro proprietà</summary>
+<p><strong>L’idea.</strong> Le prime tre si leggono dalla formula. Per la quarta si sposta l’operatore dal centro ai lati, dove diventa un vettore.</p>
+<ol class="steps">
+<li>$$\sum_k\hat E_k(p_1\hat\rho_1+p_2\hat\rho_2)\hat E_k^\dagger=p_1\mathcal E(\hat\rho_1)+p_2\mathcal E(\hat\rho_2)$$ il prodotto di matrici è distributivo</li>
+<li>$$\Bigl(\sum_k\hat E_k\hat\rho\hat E_k^\dagger\Bigr)^\dagger=\sum_k\hat E_k\hat\rho^\dagger\hat E_k^\dagger$$ l’aggiunto rovescia l’ordine, e $(\hat E_k^\dagger)^\dagger=\hat E_k$</li>
+<li>$$\Tr\Bigl[\sum_k\hat E_k\hat\rho\hat E_k^\dagger\Bigr]=\Tr\Bigl[\sum_k\hat E_k^\dagger\hat E_k\hat\rho\Bigr]=\Tr\hat\rho$$ traccia ciclica e completezza</li>
+<li>$$\langle v|\sum_k(\hat E_k\otimes\id)\hat\rho_{AR}(\hat E_k^\dagger\otimes\id)|v\rangle=\sum_k\langle v_k|\hat\rho_{AR}|v_k\rangle\ge0$$ per ogni vettore $|v\rangle$ della coppia, con $|v_k\rangle=(\hat E_k^\dagger\otimes\id)|v\rangle$. Ogni addendo è $\ge0$ perché $\hat\rho_{AR}$ è positivo, entangled o no</li>
+</ol>
+</details>
+<details class="proof"><summary>Dimostrazione: chi ha le quattro proprietà ha la forma di Kraus</summary>
+<p><strong>L’idea.</strong> Per conoscere una mappa lineare bisogna sapere che cosa fa su tutti gli ingressi. Una coppia massimamente entangled li contiene tutti insieme: basta far passare la sua metà attraverso il canale <em>una volta</em> e guardare lo stato della coppia.</p>
+<ol class="steps">
+<li>$$|\Omega\rangle=\sum_{i=0}^{d-1}|i\rangle_R|i\rangle_A$$ si prende una copia $R$ di $A$ e lo stato massimamente entangled, non normalizzato. Per un qubit è $\sqrt2\,|\Phi^+\rangle$</li>
+<li>$$\hat C=(\id_R\otimes\mathcal E)\bigl(|\Omega\rangle\langle\Omega|\bigr)=\sum_{i,j}|i\rangle_R\langle j|\otimes\mathcal E\bigl(|i\rangle\langle j|\bigr)$$ per linearità. $\hat C$ si chiama <em>matrice di Choi</em>: è una tabella di blocchi, e il blocco $(i,j)$ è l’immagine di $|i\rangle\langle j|$</li>
+<li>$$\hat C\ge0\ \Rightarrow\ \hat C=\sum_k|v_k\rangle\langle v_k|$$ per la completa positività gli autovalori non sono negativi. Si diagonalizza e ogni autovalore $c_k$ si assorbe nel suo autovettore, moltiplicandolo per $\sqrt{c_k}$. Con un autovalore negativo questo passo sarebbe impossibile</li>
+<li>$$\hat E_k|i\rangle={}_R\langle i|v_k\rangle$$ definizione di $\hat E_k$. Ogni $|v_k\rangle$ è una lista di $d^2$ numeri: la si taglia in $d$ pezzi e il pezzo $i$ diventa la colonna $i$ di una matrice $d\times d$</li>
+<li>$$\mathcal E\bigl(|i\rangle\langle j|\bigr)={}_R\langle i|\hat C|j\rangle_R=\sum_k{}_R\langle i|v_k\rangle\langle v_k|j\rangle_R=\sum_k\hat E_k|i\rangle\langle j|\hat E_k^\dagger$$ si estrae il blocco $(i,j)$ prima dal passo 2, poi dal passo 3</li>
+<li>$$\hat\rho=\sum_{i,j}\rho_{ij}|i\rangle\langle j|\ \Rightarrow\ \mathcal E(\hat\rho)=\sum_k\hat E_k\hat\rho\hat E_k^\dagger$$ di nuovo per linearità, vale per ogni stato</li>
+<li>$$\delta_{ij}=\Tr\mathcal E\bigl(|i\rangle\langle j|\bigr)=\langle j|\sum_k\hat E_k^\dagger\hat E_k|i\rangle$$ la conservazione della traccia dice che la matrice $\sum_k\hat E_k^\dagger\hat E_k$ è l’identità ($\delta_{ij}$ vale 1 se $i=j$, altrimenti 0)</li>
+</ol>
+<p>Gli autovettori di $\hat C$ sono $d^2$, quindi bastano $d^2$ operatori.</p>
+<p><strong>Con i numeri.</strong> Per la “palla ridotta” del pannello, $\hat C$ ha autovalori $1{,}4;\ 0{,}2;\ 0{,}2;\ 0{,}2$ (il doppio di quelli mostrati, perché $|\Omega\rangle$ non è normalizzato). Il primo autovettore è $|\Phi^+\rangle$, quindi $|v_0\rangle=\sqrt{0{,}7}\,(|00\rangle+|11\rangle)$, che tagliato in due colonne dà $\hat E_0=\sqrt{0{,}7}\,\id$. Per la trasposizione gli autovalori sono $1,1,1,-1$: ci si ferma al passo 3.</p>
+</details>
+<p>Gli operatori di Kraus di un canale non sono unici. Prendi $\bigl\{\frac1{\sqrt2}\id,\frac1{\sqrt2}\hat\sigma_z\bigr\}$ e $\bigl\{\ketbra00,\ketbra11\bigr\}$. Il primo insieme racconta: “una volta su due qualcuno ha cambiato la fase di $|1\rangle$”. Il secondo: “qualcuno ha misurato in quale dei due stati era il qubit, senza dirmelo”. Sono due storie diverse e lo stesso canale: nessuna misura sul qubit può distinguerle.</p>
+<details class="proof"><summary>Approfondimento: quando due insiemi di Kraus danno lo stesso canale</summary>
+<p><strong>L’idea.</strong> Il registro dell’ambiente si può leggere in basi diverse. Cambiare base cambia le etichette, quindi gli operatori, ma ad $A$ non cambia niente perché l’ambiente viene comunque dimenticato.</p>
+<ol class="steps">
+<li>$$\hat E'_j=\sum_ku_{jk}\hat E_k$$ con $u_{jk}$ elementi di una matrice unitaria (il cambio di base dell’ambiente)</li>
+<li>$$\sum_j\hat E'_j\hat\rho\hat E_j'^\dagger=\sum_{k,l}\Bigl(\sum_ju_{jk}u^*_{jl}\Bigr)\hat E_k\hat\rho\hat E_l^\dagger$$ si sostituisce e si raccoglie</li>
+<li>$$=\sum_{k,l}\delta_{kl}\,\hat E_k\hat\rho\hat E_l^\dagger=\sum_k\hat E_k\hat\rho\hat E_k^\dagger$$ le colonne di una matrice unitaria sono ortonormali</li>
+</ol>
+<p><strong>Con i numeri.</strong> Con $u=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$: $\hat E'_0=\frac1{\sqrt2}\bigl(\frac1{\sqrt2}\id+\frac1{\sqrt2}\hat\sigma_z\bigr)=\frac12(\id+\hat\sigma_z)=\ketbra00$ e $\hat E'_1=\frac12(\id-\hat\sigma_z)=\ketbra11$. Vale anche il contrario: due insiemi che danno lo stesso canale sono sempre collegati così (Nielsen e Chuang, teorema 8.2). Se non hanno lo stesso numero di operatori, prima si allunga il più corto con operatori nulli.</p>
+</details>
+<div class="quiz"><p class="q">Una mappa manda ogni stato di un qubit in uno stato lecito. Basta per dire che si può realizzare?</p>
+<ul>
+<li>Sì: se esce sempre uno stato, che cos’altro può andare storto?<span class="why">Può andare storto quando il qubit è entangled con qualcos’altro. La trasposizione manda ogni qubit in uno stato lecito e non è realizzabile.</span></li>
+<li data-ok>No: bisogna provarla anche su metà di una coppia entangled<span class="why">È la completa positività. E basta provarla su $|\Phi^+\rangle$: se la supera lì, la dimostrazione costruisce gli operatori di Kraus e quindi un’unitaria che la realizza.</span></li>
+<li>No: bisogna che sia unitaria<span class="why">Le unitarie sono un caso particolare. Una misura non letta non è unitaria e si realizza benissimo.</span></li>
+</ul></div>
+</section>
+
+<section id="depolarizzante">
+<h2>Il canale depolarizzante</h2>
+<p>È l’esempio svolto a lezione, ed è il modello di rumore più equo: non preferisce nessuna direzione. Con probabilità $1-p$ il qubit passa intatto. Con probabilità $p$ subisce un errore, scelto a caso tra le tre <span class="gl" data-g="pauli">matrici di Pauli</span>: $\hat\sigma_x$ scambia $|0\rangle$ e $|1\rangle$ (<i>bit flip</i>), $\hat\sigma_z$ cambia segno a $|1\rangle$ (<i>phase flip</i>), $\hat\sigma_y$ fa tutte e due le cose. Gli operatori di Kraus sono quattro:</p>
+$$\hat E_0=\sqrt{1-p}\;\id,\qquad\hat E_j=\sqrt{\tfrac p3}\;\hat\sigma_j\quad(j=1,2,3),\qquad0\le p\le1 .$$
+<p>Qui $\hat\sigma_1,\hat\sigma_2,\hat\sigma_3$ sono $\hat\sigma_x,\hat\sigma_y,\hat\sigma_z$. Il conto torna: ogni $\hat\sigma_j^2$ è l’identità, quindi $(1-p)\id+3\cdot\frac p3\id=\id$.</p>
+<p>Sulla sfera ogni matrice di Pauli è <a href="05-unitarie.html#porte">mezzo giro</a> attorno al proprio asse: la componente lungo l’asse resta, le altre due cambiano segno. Metti in fila i tre errori e somma le colonne.</p>
+<div class="table"><table>
+<thead><tr><th>Errore</th><th>Componente x</th><th>Componente y</th><th>Componente z</th></tr></thead>
+<tbody>
+<tr><td>$\hat\sigma_x$</td><td>$+r_x$</td><td>$-r_y$</td><td>$-r_z$</td></tr>
+<tr><td>$\hat\sigma_y$</td><td>$-r_x$</td><td>$+r_y$</td><td>$-r_z$</td></tr>
+<tr><td>$\hat\sigma_z$</td><td>$-r_x$</td><td>$-r_y$</td><td>$+r_z$</td></tr>
+<tr><td><strong>Somma</strong></td><td>$-r_x$</td><td>$-r_y$</td><td>$-r_z$</td></tr>
+</tbody></table></div>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 232" role="img" aria-label="Sezione della sfera nel piano xz: lo stesso vettore senza errore, dopo mezzo giro attorno a x, y, z, e la media dei tre, che è opposta al vettore iniziale e lunga un terzo">
+<g class="sk"><circle class="i" cx="96" cy="112" r="68"/><circle class="i" cx="288" cy="112" r="68"/><circle class="i" cx="480" cy="112" r="68"/><circle class="i" cx="672" cy="112" r="68"/><circle class="i" cx="864" cy="112" r="68"/>
+<path class="i2" d="M96 38V186M22 112H170M288 38V186M480 38V186M406 112H554M598 112H746M864 38V186M790 112H938"/><path class="i" d="M212 112H364M672 36V188"/><circle class="i" cx="480" cy="112" r="8"/><path class="i2" d="M474.5 106.5L485.5 117.5M485.5 106.5L474.5 117.5"/>
+<path class="i2 dash" d="M288 112L328 59M480 112L520 59M672 112L712 59M864 112L904 59"/><path class="b arr" d="M96 112L136 59"/><path class="r arr" d="M288 112L328 165"/><path class="r arr" d="M480 112L440 165"/><path class="r arr" d="M672 112L632 59"/><path class="g arr" d="M864 112L850 130"/></g>
+<text class="h c" x="96" y="20">ingresso</text><text class="m c" x="288" y="22">σ<tspan dy="5" style="font-size:14px">x</tspan></text><text class="m c" x="480" y="22">σ<tspan dy="5" style="font-size:14px">y</tspan></text><text class="m c" x="672" y="22">σ<tspan dy="5" style="font-size:14px">z</tspan></text><text class="h c" x="864" y="20">media dei tre errori</text>
+<text class="m" x="142" y="54"><tspan class="mi">r</tspan></text><text class="t c" x="96" y="212">z in alto, x a destra</text><text class="t c" x="288" y="212">mezzo giro attorno a x</text><text class="t c" x="480" y="212">y entra nel foglio</text><text class="t c" x="672" y="212">mezzo giro attorno a z</text><text class="fg c" x="864" y="212">−r / 3</text></svg>
+<figcaption>Lo stesso stato, $\vec r=(0{,}6;0;0{,}8)$, visto di fronte. Ogni errore lo porta in un altro punto della superficie. La media dei tre punta dalla parte opposta ed è lunga un terzo.</figcaption></figure>
+<p>La somma dei tre è $-\vec r$, quindi la loro media è $-\frac13\vec r$. In tutto il vettore diventa $(1-p)\vec r+p\,\bigl(-\frac13\vec r\bigr)$, cioè:</p>
+
+<figure class="fx" data-name="Canale depolarizzante">
+<div class="fx-tex">\sy{e}{\mathcal E(\hat\rho)}=\tfrac12\bigl(\id+\sy{q}{q}\,\sy{r}{\vec r}\cdot\vec\sigma\bigr)=q\,\hat\rho+\sy{uq}{(1-q)}\,\sy{m}{\tfrac{\id}2},\qquad q=1-\tfrac43\,\sy{p}{p}</div>
+<figcaption>“Il vettore di Bloch si accorcia di un fattore $q$, uguale in tutte le direzioni.”</figcaption>
+<dl>
+<dt data-k="e">$\mathcal E(\hat\rho)$</dt><dd>stato all’uscita del canale</dd>
+<dt data-k="q">$q$</dt><dd>fattore di accorciamento: 1 senza rumore, 0 quando dello stato non resta niente</dd>
+<dt data-k="r">$\vec r$</dt><dd>vettore di Bloch in ingresso. La direzione non cambia: non c’è nessuna rotazione</dd>
+<dt data-k="uq">$1-q$</dt><dd>vale $\frac43p$: peso del rumore bianco</dd>
+<dt data-k="m">$\frac{\id}2$</dt><dd>stato <span class="gl" data-g="massimamente-misto">massimamente misto</span>, il centro della palla</dd>
+<dt data-k="p">$p$</dt><dd>probabilità che capiti uno dei tre errori</dd>
+</dl></figure>
+<div class="aula"><span class="lab">In aula</span>
+<p>Dal quaderno di Matteo: il canale accorcia il vettore, è un rumore del canale e introduce rumore bianco completo; non è un operatore unitario, non c’è rotazione.</p></div>
+
+<div class="bench" data-w="c10-errori" id="p-errori">
+<h3>Un errore alla volta</h3>
+<p>Manda i qubit uno per uno. Ognuno esce puro, sulla superficie: intatto oppure girato di mezzo giro. Il rumore compare solo quando fai la media, cioè quando non sai che cosa sia successo a ciascuno.</p>
+<ol class="try">
+<li>Con $p=0{,}30$ manda qualche qubit singolo, poi 500. La media si avvicina a $(0{,}36;\,0;\,0{,}48)$, il 60% del vettore iniziale.</li>
+<li>$p=0{,}75$: i quattro casi sono ugualmente probabili e la media è il centro.</li>
+<li>$p=1$: il vettore non è nullo. È lungo un terzo e punta dalla parte opposta.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: il conto con le matrici di Pauli</summary>
+<p><strong>L’idea.</strong> Si passa una matrice di Pauli attraverso le altre. Le Pauli diverse <a href="03-osservabili.html#pauli">anticommutano</a>, quindi ogni sorpasso costa un segno meno.</p>
+<ol class="steps">
+<li>$$\hat\sigma_j\hat\rho\hat\sigma_j=\tfrac12\bigl(\hat\sigma_j\hat\sigma_j+\hat\sigma_j(\vec r\cdot\vec\sigma)\hat\sigma_j\bigr)=\tfrac12\bigl(\id+\hat\sigma_j(\vec r\cdot\vec\sigma)\hat\sigma_j\bigr)$$ si inserisce $\hat\rho=\frac12(\id+\vec r\cdot\vec\sigma)$; $\hat\sigma_j^2=\id$ e $\hat\sigma_j^\dagger=\hat\sigma_j$</li>
+<li>$$\hat\sigma_1\hat\sigma_2\hat\sigma_1=-\hat\sigma_1\hat\sigma_1\hat\sigma_2=-\hat\sigma_2,\qquad\hat\sigma_1\hat\sigma_1\hat\sigma_1=\hat\sigma_1$$ anticommutazione. Lo stesso per ogni coppia di indici diversi</li>
+<li>$$\hat\sigma_1(r_1\hat\sigma_1+r_2\hat\sigma_2+r_3\hat\sigma_3)\hat\sigma_1=r_1\hat\sigma_1-r_2\hat\sigma_2-r_3\hat\sigma_3$$ è la prima riga della tabella. Le altre due si ottengono allo stesso modo</li>
+<li>$$\sum_{j=1}^3\hat\sigma_j\hat\rho\hat\sigma_j=\tfrac12\bigl(3\,\id-\vec r\cdot\vec\sigma\bigr)$$ in ogni colonna ci sono un più e due meno</li>
+<li>$$\mathcal E(\hat\rho)=(1-p)\,\tfrac12(\id+\vec r\cdot\vec\sigma)+\tfrac p3\cdot\tfrac12(3\,\id-\vec r\cdot\vec\sigma)$$ si sommano i quattro termini di Kraus</li>
+<li>$$=\tfrac12\Bigl[\id+\Bigl(1-p-\tfrac p3\Bigr)\vec r\cdot\vec\sigma\Bigr]=\tfrac12\Bigl[\id+\Bigl(1-\tfrac43p\Bigr)\vec r\cdot\vec\sigma\Bigr]$$ i termini con $\id$ fanno $1-p+p=1$</li>
+<li>$$q\,\hat\rho+(1-q)\tfrac{\id}2=\tfrac12\bigl(q\,\id+q\,\vec r\cdot\vec\sigma+\id-q\,\id\bigr)=\tfrac12(\id+q\,\vec r\cdot\vec\sigma)$$ la seconda scrittura coincide con la prima</li>
+</ol>
+<p><strong>Con i numeri.</strong> $p=0{,}3$ e ingresso $|0\rangle$: $q=0{,}6$, la probabilità di trovare ancora $|0\rangle$ è $\frac{1+q}2=1-\frac23p=0{,}8$. Si ritrova anche contando: $|0\rangle$ cambia solo con $\hat\sigma_x$ e $\hat\sigma_y$, che insieme hanno probabilità $0{,}2$.</p>
+</details>
+
+<div class="table"><table>
+<thead><tr><th>$p$</th><th>$q$</th><th>Probabilità di ritrovare $|0\rangle$</th><th>Che cosa resta del vettore</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>1</td><td>1</td><td>tutto</td></tr>
+<tr><td>0,1</td><td>0,867</td><td>0,933</td><td>quasi tutto</td></tr>
+<tr><td>0,3</td><td>0,6</td><td>0,8</td><td>poco più di metà</td></tr>
+<tr><td>0,5</td><td>0,333</td><td>0,667</td><td>un terzo</td></tr>
+<tr><td>0,75</td><td>0</td><td>0,5</td><td>niente</td></tr>
+<tr><td>1</td><td>−0,333</td><td>0,333</td><td>un terzo, ribaltato</td></tr>
+</tbody></table></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Il rumore peggiore è $p=1$.</span> È $p=\frac34$, dove i quattro casi hanno tutti probabilità $\frac14$. Con $p=1$ sai per certo che un errore è capitato, e questa certezza è informazione. Per lo stesso motivo la lettura “con probabilità $1-q$ sostituisco lo stato con rumore puro” vale solo per $p\le\frac34$: oltre, $q$ è negativo. Attento anche ai libri: Nielsen e Chuang chiamano $p$ la quantità che qui è $1-q=\frac43p$.</p></div>
+<p>Un collegamento con il <a href="08-riconoscere.html#werner">capitolo 8</a>. Manda nel canale <em>uno solo</em> dei due qubit di una coppia di Bell: la coppia diventa uno stato di <span class="gl" data-g="werner">Werner</span>, con peso del rumore $\frac43p$. La soglia dell’entanglement, $\frac23$, si raggiunge a $p=\frac12$. Un canale con errori più frequenti di uno su due non può più distribuire entanglement.</p>
+
+<h3>Un passaggio dopo l’altro</h3>
+<p>Un chilometro di fibra è fatto di mille metri di fibra. Se ogni tratto è un canale depolarizzante con fattore $q$, il secondo accorcia il vettore già accorciato dal primo, e dopo $n$ tratti</p>
+<div class="key">$$\vec r_n=q^{\,n}\,\vec r$$</div>
+<p>Un decadimento esponenziale. Il tutto equivale a un solo canale depolarizzante con probabilità di errore $p_n=\frac34(1-q^n)$, che si ricava ponendo $1-\frac43p_n=q^n$. Per piccolo che sia $p$, ripetendo si finisce sempre al centro: è il motivo per cui un computer quantistico ha bisogno della <a href="20-hardware.html">correzione degli errori</a>.</p>
+<div class="bench" data-w="c10-ripeti" id="p-ripeti">
+<h3>Il canale ripetuto</h3>
+<p>Si parte da $|0\rangle$. I cerchi sono la palla vista di fronte, dopo ogni passaggio. Il grafico è la componente z della freccia dopo $n$ passaggi.</p>
+<ol class="try">
+<li>$p=0{,}10$: dopo 5 passaggi il fattore è 0,489. Il vettore si dimezza ogni 4,8 passaggi.</li>
+<li>$p=\frac34$: un passaggio e non resta niente.</li>
+<li>$p=1$: a ogni passaggio la freccia cambia verso. Dopo due passaggi vale +0,111.</li>
+</ol></div>
+</section>
+
+<section id="altri">
+<h2>Altri due rumori, per confronto</h2>
+<p><em>Questa parte non è nel programma della lezione. Serve a vedere che “rumore” non vuol dire sempre “palla che si restringe”, e tornerà utile quando parleremo di <a href="20-hardware.html">hardware</a>.</em></p>
+<p><strong>Sfasamento</strong> (<i>dephasing</i>). Con probabilità $p$ cambia il segno di $|1\rangle$: $\hat E_0=\sqrt{1-p}\,\id$, $\hat E_1=\sqrt p\,\hat\sigma_z$. È la molecola dell’interferometro, con $1-2p=\cos\alpha$: le probabilità di $|0\rangle$ e $|1\rangle$ restano, le coerenze si riducono di $1-2p$. Il <span class="gl" data-g="sfasamento">canale</span> tocca il massimo rumore a $p=\frac12$. A $p=1$ è la porta $\hat\sigma_z$, che si può annullare.</p>
+<p><strong>Smorzamento di ampiezza</strong> (<i>amplitude damping</i>). È quello che accade all’atomo eccitato del <a href="09-evoluzione.html#due-energie">capitolo 9</a>: da $|1\rangle$ cade in $|0\rangle$ con probabilità $\gamma$, emettendo un fotone. Il fotone vola via: è l’ambiente.</p>
+$$\hat E_0=\begin{pmatrix}1&0\\0&\sqrt{1-\gamma}\end{pmatrix},\qquad\hat E_1=\begin{pmatrix}0&\sqrt\gamma\\0&0\end{pmatrix}$$
+<p>$\hat E_1$ è la caduta: porta $|1\rangle$ in $|0\rangle$. $\hat E_0$ è “nessun fotone visto”, e anche questo cambia lo stato: se il fotone tarda ad arrivare, diventa più plausibile che l’atomo fosse in $|0\rangle$ fin dall’inizio. Qui il centro della palla non resta al suo posto. Lo <span class="gl" data-g="smorzamento">smorzamento</span> spinge tutto verso il polo nord.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 270" role="img" aria-label="Tre sezioni della palla di Bloch. Depolarizzante: cerchio più piccolo e concentrico. Sfasamento: ellisse stretta lungo z. Smorzamento: ellisse appoggiata al polo nord">
+<ellipse cx="160" cy="130" rx="50.4" ry="50.4" style="fill:var(--blue);opacity:.14"/><ellipse cx="480" cy="130" rx="50.4" ry="84" style="fill:var(--blue);opacity:.14"/><ellipse cx="800" cy="88" rx="59.4" ry="42" style="fill:var(--blue);opacity:.14"/>
+<g class="sk"><circle class="i2 dash" cx="160" cy="130" r="84"/><circle class="i2 dash" cx="480" cy="130" r="84"/><circle class="i2 dash" cx="800" cy="130" r="84"/><ellipse class="b" cx="160" cy="130" rx="50.4" ry="50.4"/><ellipse class="b" cx="480" cy="130" rx="50.4" ry="84"/><ellipse class="b" cx="800" cy="88" rx="59.4" ry="42"/>
+<path class="r arr" d="M244 130H216"/><path class="r arr" d="M76 130H104"/><path class="r arr" d="M160 46V74"/><path class="r arr" d="M160 214V186"/><path class="r arr" d="M564 130H536"/><path class="r arr" d="M396 130H424"/><path class="r arr" d="M800 212V136"/><circle cx="800" cy="46" r="5" class="fg"/><circle cx="160" cy="130" r="4" class="fg"/></g>
+<text class="h c" x="160" y="22">Depolarizzante</text><text class="h c" x="480" y="22">Sfasamento</text><text class="h c" x="800" y="22">Smorzamento</text><text class="t c" x="160" y="242">p = 0,3: verso il centro</text><text class="t c" x="480" y="242">p = 0,2: verso l’asse z</text><text class="t c" x="800" y="242">γ = 0,5: verso |0⟩</text></svg>
+<figcaption>La palla di Bloch prima (tratteggiata) e dopo (blu), vista di fronte e in scala. Il punto verde è lo stato che il canale lascia fermo. Per lo sfasamento sono fermi tutti gli stati sull’asse z.</figcaption></figure>
+<div class="bench" data-w="c10-palla" id="p-palla">
+<h3>La palla di Bloch deformata</h3>
+<p>La superficie azzurra è l’immagine di tutti gli stati puri. Trascina la freccia bianca, trascina altrove per girare la vista. Puoi applicare lo stesso canale più volte: la linea tratteggiata segue lo stato.</p>
+<ol class="try">
+<li>Parti dalla rotazione: qualunque angolo tu scelga, i semiassi restano 1, 1, 1. Il confronto è con questo.</li>
+<li>Sfasamento con $p=0{,}50$: la palla diventa un segmento sull’asse z. Con $p=1$ torna intera.</li>
+<li>Smorzamento con $\gamma=0{,}30$, poi aumenta le ripetizioni. La purezza scende, poi risale verso 1: lo stato finale è $|0\rangle$.</li>
+</ol></div>
+</section>
+
+<section id="misura">
+<h2>La misura generalizzata</h2>
+<p>La misura del <a href="02-qubit.html#collasso">capitolo 2</a> è rigida: un qubit, due esiti, due stati finali perpendicolari. In laboratorio, di solito, il sistema non si guarda direttamente: si lascia che tocchi un secondo oggetto, un fotone, un atomo, un ago, e poi si guarda quell’oggetto. Il secondo sistema si chiama <strong><span class="gl" data-g="ancilla">ancilla</span></strong> (dal latino <i>ancilla</i>, aiutante).</p>
+<p>Il circuito è lo stesso di prima, con una sola differenza: l’ancilla non viene persa, viene letta.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 264" role="img" aria-label="Il sistema A interagisce con l’ancilla E, che viene poi misurata. Se si legge l’esito k, A è nello stato condizionato. Se non lo si legge, A è nella somma di Kraus">
+<g class="sk"><path class="b" d="M104 76H206"/><path class="i" d="M104 176H206"/><rect class="i" x="206" y="42" width="92" height="170" rx="3"/><path class="b arr" d="M298 76H520"/><path class="i" d="M298 176H372"/><rect class="i" x="372" y="150" width="62" height="52" rx="3"/><path class="i" d="M384 190A20 20 0 0 1 422 190"/><path class="i arr" d="M403 190L416 166"/><path class="i2" d="M434 172H476M434 180H476"/>
+<path class="i2 arr" d="M560 66Q588 46 618 46"/><path class="i2 arr" d="M560 86Q584 190 618 190"/>
+<path class="g" d="M632 46Q654 26 676 46Q654 66 632 46z"/><circle class="g" cx="654" cy="46" r="6"/><path class="r" d="M632 186Q654 208 676 186"/><path class="r" d="M640 194L635 202M654 198V207M668 194L673 202"/></g>
+<text class="m e" x="94" y="83"><tspan class="mi">ρ</tspan></text><text class="m e" x="94" y="183">|0⟩</text><text class="t e" x="62" y="82">A</text><text class="t e" x="62" y="182">E</text><text class="m c" x="252" y="136"><tspan class="mi" style="font-size:26px">Û</tspan></text><text class="m" x="484" y="183"><tspan class="mi">k</tspan></text><text class="t c" x="403" y="226">misura proiettiva</text><text class="m" x="530" y="83"><tspan class="mi">A</tspan></text>
+<text class="fg" x="694" y="34">leggo l’esito k</text><text class="m" x="694" y="66"><tspan class="mi">M̂</tspan><tspan dy="5" style="font-size:14px">k</tspan><tspan dy="-5"> </tspan><tspan class="mi">ρ</tspan> <tspan class="mi">M̂</tspan><tspan dy="5" style="font-size:14px">k</tspan><tspan dy="-5">† / p</tspan><tspan dy="5" style="font-size:14px">k</tspan></text>
+<text class="fr" x="694" y="180">non lo leggo</text><text class="m" x="694" y="212">Σ<tspan dy="5" style="font-size:14px">k</tspan><tspan dy="-5"> </tspan><tspan class="mi">M̂</tspan><tspan dy="5" style="font-size:14px">k</tspan><tspan dy="-5"> </tspan><tspan class="mi">ρ</tspan> <tspan class="mi">M̂</tspan><tspan dy="5" style="font-size:14px">k</tspan><tspan dy="-5">†</tspan></text></svg>
+<figcaption>Sistema, ancilla, unitaria, misura dell’ancilla. La doppia linea porta un numero classico. L’occhio aperto e l’occhio chiuso sono i due casi da distinguere: lo stato di $A$ che scrivi dipende da che cosa sai.</figcaption></figure>
+<p>Prima della misura lo stato è $\sum_k\hat E_k|\psi\rangle_A|k\rangle_E$, come sempre. Leggere $k$ sull’ancilla seleziona un ramo. Per tradizione, quando il ramo si legge, l’operatore si chiama $\hat M_k$ invece di $\hat E_k$: la matrice è la stessa.</p>
+
+<figure class="fx" data-name="Misura generalizzata">
+<div class="fx-tex">\sy{p}{p_k}=\Tr\bigl[\sy{f}{\hat M_k^\dagger\hat M_k}\,\sy{r}{\hat\rho}\bigr],\qquad\sy{rk}{\hat\rho_k}=\frac{\sy{m}{\hat M_k}\,\hat\rho\,\hat M_k^\dagger}{\sy{n}{p_k}},\qquad\sy{c}{\sum_k\hat M_k^\dagger\hat M_k=\id}</div>
+<figcaption>“Ogni esito ha la sua matrice. La matrice dice quanto è probabile l’esito e che cosa resta dopo.”</figcaption>
+<dl>
+<dt data-k="p">$p_k$</dt><dd>probabilità di leggere $k$ sull’ancilla</dd>
+<dt data-k="f">$\hat M_k^\dagger\hat M_k$</dt><dd>operatore positivo che dà la probabilità. Prende il posto del proiettore nella <span class="gl" data-g="born">regola di Born</span></dd>
+<dt data-k="r">$\hat\rho$</dt><dd>stato di $A$ prima della misura. Se è puro, $p_k=\langle\psi|\hat M_k^\dagger\hat M_k|\psi\rangle=\norm{\hat M_k|\psi\rangle}^2$</dd>
+<dt data-k="rk">$\hat\rho_k$</dt><dd>stato di $A$ dopo aver letto $k$. Se è puro, $\hat M_k|\psi\rangle/\sqrt{p_k}$</dd>
+<dt data-k="m">$\hat M_k$</dt><dd>operatore di misura dell’esito $k$: una matrice qualunque, non per forza hermitiana né un proiettore</dd>
+<dt data-k="n">$p_k$</dt><dd>si divide per la probabilità per riportare la traccia a 1</dd>
+<dt data-k="c">somma</dt><dd>completezza: qualche esito deve uscire</dd>
+</dl></figure>
+
+<p>Una famiglia $\{\hat M_k\}$ con quella somma si chiama <strong><span class="gl" data-g="misura-generalizzata">misura generalizzata</span></strong> (<i>generalized measurement</i>). Se gli $\hat M_k$ sono proiettori ortogonali si ritrova la misura del capitolo 2: $\hat P_k^\dagger\hat P_k=\hat P_k$ e la formula diventa $p_k=\Tr[\hat P_k\hat\rho]$. In generale cambiano tre cose.</p>
+<ul>
+<li>Gli esiti possono essere più delle dimensioni: un qubit può dare tre risposte, basta un’ancilla con tre stati.</li>
+<li>Ripetere la misura può dare un esito diverso: dopo $k$, gli altri esiti restano possibili.</li>
+<li>Gli stati finali non sono per forza perpendicolari, e la misura può disturbare poco.</li>
+</ul>
+
+<details class="proof"><summary>Dimostrazione: ancilla, unitaria e misura proiettiva danno una misura generalizzata</summary>
+<p><strong>L’idea.</strong> Sull’ancilla si fa una misura ordinaria. Si applicano le regole del capitolo 2 al sistema composto e si guarda che cosa vuol dire per $A$.</p>
+<ol class="steps">
+<li>$$|\Phi\rangle=\hat U|\psi\rangle_A|0\rangle_E=\sum_j\hat M_j|\psi\rangle_A\,|j\rangle_E$$ è la decomposizione della sezione sugli operatori di Kraus, con $\hat M_j={}_E\langle j|\hat U|0\rangle_E$</li>
+<li>$$\hat P_k=\id_A\otimes|k\rangle_E\langle k|$$ leggere $k$ sull’ancilla è un proiettore che non tocca $A$</li>
+<li>$$\hat P_k|\Phi\rangle=\hat M_k|\psi\rangle_A\,|k\rangle_E$$ gli altri addendi spariscono perché $\langle k|j\rangle=0$ se $j\neq k$</li>
+<li>$$p_k=\langle\Phi|\hat P_k|\Phi\rangle=\langle\psi|\hat M_k^\dagger\hat M_k|\psi\rangle\,\langle k|k\rangle=\langle\psi|\hat M_k^\dagger\hat M_k|\psi\rangle$$ regola di Born sul sistema composto</li>
+<li>$$\frac{\hat P_k|\Phi\rangle}{\sqrt{p_k}}=\frac{\hat M_k|\psi\rangle_A}{\sqrt{p_k}}\otimes|k\rangle_E$$ <span class="gl" data-g="collasso">collasso</span>. È uno stato prodotto: dopo la lettura $A$ non è più legato all’ancilla e ha un suo stato puro</li>
+<li>$$\hat\rho=\sum_np_n|\psi_n\rangle\langle\psi_n|\ \Rightarrow\ p_k=\sum_np_n\langle\psi_n|\hat M_k^\dagger\hat M_k|\psi_n\rangle=\Tr[\hat M_k^\dagger\hat M_k\hat\rho]$$ per gli stati misti si fa la media sulle componenti</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\hat M_0=\begin{pmatrix}0{,}866&0\\0&0{,}5\end{pmatrix}$ su $|+\rangle$: $\hat M_0|+\rangle=\frac1{\sqrt2}\begin{pmatrix}0{,}866\\0{,}5\end{pmatrix}$, la cui norma al quadrato è $\frac12(0{,}75+0{,}25)=0{,}5$. Dopo l’esito 0 lo stato è $0{,}866|0\rangle+0{,}5|1\rangle$: un po’ più vicino a $|0\rangle$ di prima.</p>
+</details>
+<details class="proof"><summary>Dimostrazione: ogni misura generalizzata si può costruire così</summary>
+<p><strong>L’idea.</strong> Si scrive il risultato che si vorrebbe e si controlla che non violi le regole delle unitarie, cioè che conservi lunghezze e angoli.</p>
+<ol class="steps">
+<li>$$\hat V|\psi\rangle_A|0\rangle_E=\sum_k\hat M_k|\psi\rangle_A|k\rangle_E$$ si <em>definisce</em> così l’azione su tutti gli stati con l’ancilla in $|0\rangle_E$. L’ancilla ha tanti stati quanti sono gli esiti</li>
+<li>$$\sum_{j,k}\langle\varphi|\hat M_j^\dagger\hat M_k|\psi\rangle\langle j|k\rangle=\langle\varphi|\sum_k\hat M_k^\dagger\hat M_k|\psi\rangle=\langle\varphi|\psi\rangle$$ il prodotto scalare tra due risultati qualsiasi è uguale a quello di partenza, grazie alla completezza</li>
+<li>Gli stati di base $|a\rangle_A|0\rangle_E$ vanno quindi in vettori ortonormali: sono alcune colonne di una matrice unitaria. Le altre colonne si completano a piacere con vettori perpendicolari, ed è sempre possibile</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per $\hat M_0=\begin{pmatrix}0{,}866&0\\0&0{,}5\end{pmatrix}$ e $\hat M_1=\begin{pmatrix}0{,}5&0\\0&0{,}866\end{pmatrix}$: $|0\rangle|0\rangle$ va in $0{,}866|00\rangle+0{,}5|01\rangle$ e $|1\rangle|0\rangle$ in $0{,}5|10\rangle+0{,}866|11\rangle$. Sono lunghi 1 e perpendicolari. Lo stesso ragionamento vale per gli operatori di Kraus: ogni canale si ottiene da un’unitaria con un ambiente.</p>
+</details>
+
+<h3>Misurare poco</h3>
+<p>Costruiamo una misura con una manopola. L’ancilla è un qubit, cioè una lancetta. Se $A$ è in $|0\rangle$ la lancetta si ferma un po’ sotto la diagonale, se è in $|1\rangle$ un po’ sopra. L’angolo tra le due posizioni è $\chi$, l’accoppiamento. Poi si misura la lancetta nella base $|0\rangle,|1\rangle$.</p>
+<figure class="fig"><svg viewBox="0 0 680 216" role="img" aria-label="Le due posizioni della lancetta per accoppiamento 0, 30 e 90 gradi. A 0 coincidono sulla diagonale, a 90 stanno sugli assi">
+<g class="sk"><path class="i2" d="M48 164H166M48 164V46"/><path class="i2" d="M272 164H390M272 164V46"/><path class="i2" d="M496 164H614M496 164V46"/><path class="b arr" d="M48 164L122 90" style="stroke-width:5"/><path class="r arr" d="M48 164L122 90"/><path class="b arr" d="M272 164L363 111.5"/><path class="r arr" d="M272 164L324.5 73"/><path class="i2" d="M306 144A40 40 0 0 0 292 130"/><path class="b arr" d="M496 164H601"/><path class="r arr" d="M496 164V59"/></g>
+<text class="m" x="172" y="170">|0⟩</text><text class="m c" x="48" y="36">|1⟩</text><text class="m" x="396" y="170">|0⟩</text><text class="m c" x="272" y="36">|1⟩</text><text class="m" x="620" y="170">|0⟩</text><text class="m c" x="496" y="36">|1⟩</text>
+<text class="fb" x="368" y="118" style="font-size:15px">A in |0⟩</text><text class="fr" x="330" y="74" style="font-size:15px">A in |1⟩</text><text class="fb c" x="556" y="152" style="font-size:15px">A in |0⟩</text><text class="fr" x="506" y="76" style="font-size:15px">A in |1⟩</text><text class="m" x="306" y="130" style="font-size:17px"><tspan class="mi">χ</tspan></text>
+<text class="t c" x="106" y="200">χ = 0°: non dice niente</text><text class="t c" x="330" y="200">χ = 30°: un indizio</text><text class="t c" x="554" y="200">χ = 90°: dice tutto</text></svg>
+<figcaption>Le due posizioni finali della lancetta, a $45°\mp\frac\chi2$ dall’asse $|0\rangle$. Più sono distinte, più un esito dice di $A$.</figcaption></figure>
+<p>Le matrici si leggono dal disegno, proiettando le due lancette sui due assi:</p>
+$$\hat M_0=\begin{pmatrix}\cos(45°-\frac\chi2)&0\\0&\cos(45°+\frac\chi2)\end{pmatrix},\qquad\hat M_1=\begin{pmatrix}\sin(45°-\frac\chi2)&0\\0&\sin(45°+\frac\chi2)\end{pmatrix}.$$
+<p>Con $\chi=90°$ sono $\ketbra00$ e $\ketbra11$, la misura proiettiva. Con $\chi=0$ sono tutte e due $\frac1{\sqrt2}\id$: l’esito è il lancio di una moneta e $A$ non se ne accorge. In mezzo c’è la <em>misura debole</em> (<i>weak measurement</i>): partendo da $|+\rangle$ con $\chi=30°$, l’esito 0 sposta il vettore di Bloch da $(1;0;0)$ a $(0{,}87;0;0{,}50)$.</p>
+<div class="bench" data-w="c10-debole" id="p-debole">
+<h3>Una misura con la manopola</h3>
+<p>Ogni pressione usa un’ancilla nuova. Regola quanto forte è il contatto e guarda dove finisce $A$.</p>
+<ol class="try">
+<li>$\chi=30°$, stato $|+\rangle$: misura una volta, poi altre 20. Lo stato va avanti e indietro, e alla fine si ferma vicino a un polo. Il collasso del capitolo 2 è il punto d’arrivo di tanti piccoli passi.</li>
+<li>Porta $\theta$ a 60° e lancia 500 storie complete. Quante finiscono in $|0\rangle$? La regola di Born, qui, non è stata inserita per il risultato finale: esce dai passi.</li>
+<li>Spegni “Leggo la lancetta” e ripeti. Niente più salti: la freccia si ritira verso l’asse, come nello sfasamento.</li>
+</ol></div>
+<div class="quiz"><p class="q">Un qubit è in $|1\rangle$ e lo misuri con $\hat M_0,\hat M_1$ e $\chi=30°$. Che cosa succede?</p>
+<ul>
+<li>Esce sempre 1<span class="why">Succede solo con $\chi=90°$. Qui la lancetta sta a 60° dall’asse $|0\rangle$, e $\cos^260°=0{,}25$.</span></li>
+<li data-ok>Esce 0 una volta su quattro, e il qubit resta in $|1\rangle$ comunque<span class="why">$p_0=0{,}25$. $\hat M_0|1\rangle$ è un multiplo di $|1\rangle$, e dopo aver diviso per $\sqrt{p_0}$ resta $|1\rangle$. L’indizio può essere fuorviante, lo stato non viene toccato.</span></li>
+<li>Esce 0 una volta su quattro, e in quel caso il qubit diventa $|0\rangle$<span class="why">Le due matrici sono diagonali: non possono trasformare $|1\rangle$ in $|0\rangle$. Un esito e uno stato finale sono due cose distinte.</span></li>
+</ul></div>
+</section>
+
+<section id="senza-informazione">
+<h2>Il rumore è una misura che nessuno legge</h2>
+<p>Metti vicine le due formule. Se leggi l’esito, $A$ è in $\hat M_k\hat\rho\hat M_k^\dagger/p_k$. Se non lo leggi, devi mediare sui casi possibili, ognuno con la sua probabilità:</p>
+<figure class="fx" data-name="Kraus come misura non letta">
+<div class="fx-tex">\sy{s}{\sum_k}\ \sy{p}{p_k}\ \sy{c}{\frac{\hat M_k\,\hat\rho\,\hat M_k^\dagger}{p_k}}=\sum_k\hat M_k\,\hat\rho\,\hat M_k^\dagger=\sy{e}{\mathcal E(\hat\rho)}</div>
+<figcaption>“La media degli stati che avresti leggendo è lo stato che hai non leggendo.”</figcaption>
+<dl>
+<dt data-k="s">$\sum_k$</dt><dd>su tutti gli esiti possibili</dd>
+<dt data-k="p">$p_k$</dt><dd>probabilità dell’esito $k$. Si semplifica con quella al denominatore</dd>
+<dt data-k="c">frazione</dt><dd>stato di $A$ se si legge $k$</dd>
+<dt data-k="e">$\mathcal E(\hat\rho)$</dt><dd>l’evoluzione di Kraus: lo stesso canale che si ottiene dimenticando l’ambiente</dd>
+</dl></figure>
+<p>Un’evoluzione di Kraus è una misura senza informazione. L’ambiente è un osservatore che registra tutto e non ti dice nulla. Non serve una coscienza, e nemmeno uno strumento: basta che da qualche parte resti una traccia che distingue i casi.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel quaderno di Mattia si legge “Krauss evolution is a measurement without <em>evolutions</em>”. È uno scambio di parole: la frase è “without <em>information</em>”, come riporta Matteo. In entrambi i quaderni compare la grafia “Krauss”, come nel testo dell’homework: il nome giusto è Kraus.</p></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Se nessuno legge l’esito, il qubit non è stato disturbato.</span> Le coerenze sono già sparite nel momento del contatto. Leggere cambia che cosa sai, quindi quale $\hat\rho$ scrivi, ma nessun esperimento fatto su $A$ può scoprire se qualcuno ha letto.</p></div>
+</section>
+
+<section id="postulati">
+<h2>Le regole, riscritte</h2>
+<p>Con questi strumenti le regole raccolte nel <a href="09-evoluzione.html#postulati">capitolo 9</a> prendono la forma che vale per qualsiasi sistema, isolato o no. A sinistra quello che sapevi, a destra quello che diventa.</p>
+<div class="table"><table>
+<thead><tr><th></th><th>Sistema isolato</th><th>Sistema che interagisce</th></tr></thead>
+<tbody>
+<tr><td>Stato</td><td>vettore $|\psi\rangle$</td><td>matrice densità $\hat\rho$</td></tr>
+<tr><td>Evoluzione</td><td>unitaria: $\hat U|\psi\rangle$</td><td>canale: $\sum_k\hat E_k\hat\rho\hat E_k^\dagger$, con $\sum_k\hat E_k^\dagger\hat E_k=\id$</td></tr>
+<tr><td>Misura</td><td>proiettori: $p_k=\abs{\langle k|\psi\rangle}^2$</td><td>operatori $\{\hat M_k\}$: $p_k=\Tr[\hat M_k^\dagger\hat M_k\hat\rho]$</td></tr>
+<tr><td>Dopo l’esito $k$</td><td>$|k\rangle$</td><td>$\hat M_k\hat\rho\hat M_k^\dagger/p_k$</td></tr>
+</tbody></table></div>
+<p>La colonna di destra non aggiunge leggi nuove. Si ricava da quella di sinistra, applicata a un sistema più grande di cui si guarda solo una parte.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nella tabella di Mattia la probabilità della misura proiettiva è scritta $\abs{\langle\varphi_k|k\rangle}^2$. Il secondo vettore deve essere lo stato misurato: $\abs{\langle\varphi_k|\psi\rangle}^2$, dove $|\varphi_k\rangle$ sono i vettori della base di misura.</p></div>
+</section>
+
+<section id="homework">
+<h2>Un esercizio completo: il qubit e il qutrit</h2>
+<p>È l’esercizio 2 dell’homework 1, e usa tutto il capitolo. $A$ è un qubit. L’ancilla è un <span class="gl" data-g="qudit">qutrit</span>, cioè un sistema a tre livelli: pensala come lo strumento qui sotto, con l’ago che può fermarsi su 0, 1 o 2. Nel testo l’ancilla si chiama $B$; noi continuiamo con $E$.</p>
+<figure class="fig"><svg viewBox="0 0 680 210" role="img" aria-label="Il qubit A tocca uno strumento con tre posizioni. Con zero A finisce nello stato 0, con uno finisce nello stato 1, con due resta una sovrapposizione">
+<g class="sk"><circle class="b" cx="66" cy="112" r="30"/><path class="i arr" d="M102 112H166"/><path class="i" d="M184 160A92 92 0 0 1 368 160z"/><path class="i2" d="M196 114L208 121M276 68V82M356 114L344 121"/><path class="i arr" d="M276 158L322 108"/><circle class="fi" cx="276" cy="158" r="4"/><path class="i2 arr" d="M396 112H440"/></g>
+<text class="m c" x="66" y="119"><tspan class="mi">A</tspan></text><text class="m c fb" x="220" y="136">0</text><text class="m c fg" x="276" y="102">1</text><text class="m c fr" x="338" y="140">2</text>
+<text class="fb" x="456" y="62">0: A è in |0⟩</text><text class="fg" x="456" y="106">1: A è in |1⟩</text><text class="fr" x="456" y="150">2: esito incerto,</text><text class="fr" x="456" y="172">A in sovrapposizione</text><text class="t c" x="66" y="172">qubit</text><text class="t c" x="276" y="190">ancilla a tre livelli</text></svg>
+<figcaption>Lo strumento dell’esercizio. Un qubit può dare tre risposte diverse, perché l’ancilla ha tre stati perpendicolari.</figcaption></figure>
+<div class="example"><span class="lab">Il testo</span>
+<p>$A$ è preparato in $|\psi\rangle_A=\cos\frac\theta2|0\rangle_A+i\sin\frac\theta2|1\rangle_A$ e l’ancilla in $|0\rangle_E$. Interagiscono con un’unitaria definita da</p>
+$$\begin{aligned}\hat U|0\rangle_A|0\rangle_E&=\tfrac12|0\rangle_A\bigl(|0\rangle_E+|2\rangle_E\bigr)+\tfrac1{\sqrt2}|1\rangle_A|2\rangle_E\\\hat U|1\rangle_A|0\rangle_E&=\tfrac12|0\rangle_A\bigl(|0\rangle_E-|2\rangle_E\bigr)+\tfrac1{\sqrt2}|1\rangle_A|1\rangle_E\end{aligned}$$
+<p>Si chiedono: lo stato finale; gli autovalori di $\hat\rho_A$; gli operatori di Kraus; le probabilità di misura dell’ancilla; lo stato dopo l’esito 2.</p></div>
+<p>Prova a risolverlo, poi apri le tendine una alla volta. La domanda 3 viene prima della 2, perché rende il conto più corto. Un controllo prima di cominciare: le due immagini sono lunghe 1 ($\frac14+\frac14+\frac12$) e perpendicolari ($\frac14-\frac14=0$), quindi un’unitaria così esiste. Il testo ne dà solo due colonne su sei. Le altre non servono, perché $|0\rangle_E$ è l’unico stato di partenza dell’ancilla.</p>
+
+<details class="proof"><summary>Soluzione: domanda 1, lo stato finale</summary>
+<p><strong>L’idea.</strong> $\hat U$ è lineare: si applica a ciascun pezzo della sovrapposizione e si raccoglie secondo lo stato dell’ancilla.</p>
+<ol class="steps">
+<li>$$\cos\tfrac\theta2\Bigl[\tfrac12|00\rangle+\tfrac12|02\rangle+\tfrac1{\sqrt2}|12\rangle\Bigr]+i\sin\tfrac\theta2\Bigl[\tfrac12|00\rangle-\tfrac12|02\rangle+\tfrac1{\sqrt2}|11\rangle\Bigr]$$ linearità. Nei ket la prima cifra è $A$, la seconda è l’ancilla</li>
+<li>$$\tfrac12\bigl(\cos\tfrac\theta2+i\sin\tfrac\theta2\bigr)|00\rangle+\tfrac12\bigl(\cos\tfrac\theta2-i\sin\tfrac\theta2\bigr)|02\rangle+\dots$$ si raccolgono i termini uguali</li>
+<li>$$|\Phi\rangle=\tfrac12e^{i\theta/2}|00\rangle+\tfrac12e^{-i\theta/2}|02\rangle+\tfrac1{\sqrt2}\cos\tfrac\theta2|12\rangle+\tfrac i{\sqrt2}\sin\tfrac\theta2|11\rangle$$ formula di <span class="gl" data-g="eulero">Eulero</span></li>
+</ol>
+<p><strong>Con i numeri.</strong> A $\theta=90°$ i moduli quadri sono $0{,}25;\ 0{,}25;\ 0{,}25;\ 0{,}25$. Somma 1.</p></details>
+
+<details class="proof"><summary>Soluzione: domanda 3, gli operatori di Kraus</summary>
+<p><strong>L’idea.</strong> Le colonne di $\hat E_k$ sono le immagini di $|0\rangle_A$ e $|1\rangle_A$ nel ramo $k$. Si leggono dal testo: basta cercare che cosa sta davanti a $|k\rangle_E$.</p>
+<ol class="steps">
+<li>$$\hat E_0:\quad|0\rangle\mapsto\tfrac12|0\rangle,\ \ |1\rangle\mapsto\tfrac12|0\rangle\ \Rightarrow\ \hat E_0=\begin{pmatrix}\frac12&\frac12\\[3pt]0&0\end{pmatrix}=\tfrac1{\sqrt2}\ketbra0+$$ davanti a $|0\rangle_E$ c’è $\frac12|0\rangle_A$ in tutte e due le righe</li>
+<li>$$\hat E_1:\quad|0\rangle\mapsto0,\ \ |1\rangle\mapsto\tfrac1{\sqrt2}|1\rangle\ \Rightarrow\ \hat E_1=\begin{pmatrix}0&0\\[3pt]0&\frac1{\sqrt2}\end{pmatrix}$$ $|1\rangle_E$ compare solo nella seconda riga</li>
+<li>$$\hat E_2:\quad|0\rangle\mapsto\tfrac12|0\rangle+\tfrac1{\sqrt2}|1\rangle,\ \ |1\rangle\mapsto-\tfrac12|0\rangle\ \Rightarrow\ \hat E_2=\begin{pmatrix}\frac12&-\frac12\\[5pt]\frac1{\sqrt2}&0\end{pmatrix}$$ il segno meno viene da $|0\rangle_E-|2\rangle_E$</li>
+<li>$$\begin{pmatrix}\frac14&\frac14\\[5pt]\frac14&\frac14\end{pmatrix}+\begin{pmatrix}0&0\\[5pt]0&\frac12\end{pmatrix}+\begin{pmatrix}\frac34&-\frac14\\[5pt]-\frac14&\frac14\end{pmatrix}=\id$$ controllo di completezza con gli $\hat E_k^\dagger\hat E_k$</li>
+</ol></details>
+
+<details class="proof"><summary>Soluzione: domanda 2, stato ridotto e autovalori</summary>
+<p><strong>L’idea.</strong> Si applica la formula di Kraus con gli operatori appena trovati, un ramo alla volta. Poi si trovano gli autovalori di una matrice $2\times2$.</p>
+<ol class="steps">
+<li>$$\hat E_0|\psi\rangle=\tfrac12e^{i\theta/2}|0\rangle,\quad\hat E_1|\psi\rangle=\tfrac i{\sqrt2}\sin\tfrac\theta2|1\rangle,\quad\hat E_2|\psi\rangle=\tfrac12e^{-i\theta/2}|0\rangle+\tfrac1{\sqrt2}\cos\tfrac\theta2|1\rangle$$ i tre rami, letti dallo stato finale</li>
+<li>$$\hat\rho_A=\begin{pmatrix}\frac14+\frac14&\frac{e^{-i\theta/2}}{2\sqrt2}\cos\frac\theta2\\[7pt]\frac{e^{i\theta/2}}{2\sqrt2}\cos\frac\theta2&\frac12\sin^2\frac\theta2+\frac12\cos^2\frac\theta2\end{pmatrix}$$ somma dei tre $\ketbra{\cdot}{\cdot}$. Solo il ramo 2 ha due componenti, quindi solo lui dà coerenze</li>
+<li>$$\Bigl(\tfrac12-\lambda\Bigr)^2-\tfrac18\cos^2\tfrac\theta2=0$$ le diagonali valgono $\frac12$. I due termini fuori diagonale, moltiplicati, danno $\frac18\cos^2\frac\theta2$ perché le fasi si cancellano</li>
+<li>$$\lambda_\pm=\frac12\pm\frac1{2\sqrt2}\cos\tfrac\theta2$$ con $\theta$ tra 0 e 180° il coseno non è negativo</li>
+</ol>
+<p><strong>Con i numeri.</strong> A $\theta=90°$, $\lambda_+=0{,}75$ e $\lambda_-=0{,}25$. A $\theta=0$, 0,854 e 0,146. Nessun autovalore è mai 0: $A$ e l’ancilla escono sempre entangled. A $\theta=180°$ sono $\frac12$ e $\frac12$, il massimo possibile.</p></details>
+
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nelle due soluzioni dell’homework $\hat\rho_A$ è trasposta: la fase $e^{-i\theta/2}$ va in alto a destra, non in basso a sinistra. Gli autovalori non cambiano, quindi la risposta alla domanda 2 è giusta. Cambierebbe la componente y del vettore di Bloch, che è $\frac{\sin\theta}{2\sqrt2}$ con il segno più.</p></div>
+
+<details class="proof"><summary>Soluzione: domande 4 e 5, probabilità e stato dopo l’esito 2</summary>
+<p><strong>L’idea.</strong> I tre rami sono già pronti. La probabilità di un ramo è la sua norma al quadrato, lo stato dopo è il ramo normalizzato.</p>
+<ol class="steps">
+<li>$$p_0=\tfrac14,\qquad p_1=\tfrac12\sin^2\tfrac\theta2,\qquad p_2=\tfrac14+\tfrac12\cos^2\tfrac\theta2=\frac{2+\cos\theta}4$$ norme al quadrato. La somma è $\frac14+\frac12+\frac14=1$</li>
+<li>$$|\psi_2\rangle_A=\frac{\hat E_2|\psi\rangle}{\sqrt{p_2}}=\frac{e^{-i\theta/2}|0\rangle+\sqrt2\cos\frac\theta2|1\rangle}{\sqrt{2+\cos\theta}}$$ si divide per $\sqrt{p_2}=\frac12\sqrt{2+\cos\theta}$</li>
+<li>$$|\Phi_2\rangle=|\psi_2\rangle_A\otimes|2\rangle_E$$ lo stato del sistema completo, dopo il collasso</li>
+</ol>
+<p><strong>Con i numeri.</strong> A $\theta=90°$: $p=(0{,}25;\,0{,}25;\,0{,}50)$ e, dopo l’esito 2, un vettore di Bloch $(0{,}71;0{,}71;0)$: $A$ è di nuovo puro.</p></details>
+
+<div class="bench" data-w="c10-lancetta" id="p-lancetta">
+<h3>Lo strumento a tre posizioni</h3>
+<p>I tre punti numerati sono gli stati in cui può trovarsi $A$ dopo la lettura. La superficie azzurra, schiacciata sull’equatore, è dove finisce se non leggi.</p>
+<ol class="try">
+<li>$\theta=90°$: fai qualche prova, poi 1000. I conteggi si avvicinano a 25%, 25%, 50%.</li>
+<li>Muovi $\theta$: la probabilità dell’esito 0 resta 25%. L’esito 0 risponde alla componente x, che per questi stati è sempre zero.</li>
+<li>Spegni la lettura: dei tre punti resta la loro media, che è mista.</li>
+<li>Scegli $|-\rangle$: l’esito 0 non esce mai. Con $\theta=0$, cioè $|0\rangle$, non esce mai l’1.</li>
+</ol></div>
+<p>L’ultima prova dice a che cosa serve uno strumento così. Qualcuno ti manda $|0\rangle$ oppure $|-\rangle$, che non sono perpendicolari: nessuna misura li distingue sempre. Con questa, se esce 0 era <em>di sicuro</em> $|0\rangle$, se esce 1 era <em>di sicuro</em> $|-\rangle$, se esce 2 non lo sai. Tre risposte, e quando risponde non sbaglia. L’idea torna nel <a href="11-shannon.html#senza-errori">capitolo 11</a>, che trova lo strumento migliore, e in crittografia con il <a href="13-protocolli.html#b92">protocollo B92</a>.</p>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li>Un sistema che tocca l’ambiente non evolve con un’unitaria. Il tutto sì. Le coerenze perse sono finite nelle correlazioni con l’ambiente.</li>
+<li>Se l’ambiente parte da $|0\rangle_E$, il suo effetto si riassume negli operatori di Kraus $\hat E_k={}_E\langle k|\hat U|0\rangle_E$: $\hat\rho\,'=\sum_k\hat E_k\hat\rho\hat E_k^\dagger$, con $\sum_k\hat E_k^\dagger\hat E_k=\id$.</li>
+<li>Una trasformazione è realizzabile se è lineare, conserva hermiticità e traccia, ed è <em>completamente</em> positiva. La trasposizione è solo positiva, e non è realizzabile. Per il teorema di Kraus queste trasformazioni sono esattamente quelle del punto precedente.</li>
+<li>Il canale depolarizzante accorcia il vettore di Bloch di $q=1-\frac43p$ in ogni direzione. Il rumore è massimo a $p=\frac34$. Dopo $n$ passaggi il fattore è $q^n$.</li>
+<li>Una misura generalizzata è ancilla, unitaria e misura dell’ancilla: $p_k=\Tr[\hat M_k^\dagger\hat M_k\hat\rho]$, e dopo $\hat M_k\hat\rho\hat M_k^\dagger/p_k$. Se nessuno legge l’esito si ritrova la formula di Kraus.</li>
+</ul>
+
+<div class="quiz"><p class="q">Un canale depolarizzante ha $p=0{,}3$. Lo applichi due volte a $|0\rangle$. Con che probabilità trovi ancora $|0\rangle$?</p>
+<ul>
+<li>$0{,}64$<span class="why">È $0{,}8^2$, cioè la probabilità di trovare $|0\rangle$ tutte e due le volte se misuri dopo ogni passaggio. Senza misurare, due errori possono anche compensarsi.</span></li>
+<li data-ok>$0{,}68$<span class="why">Il vettore si accorcia di $q=0{,}6$ a ogni passaggio: $0{,}6^2=0{,}36$, e $\frac{1+0{,}36}2=0{,}68$.</span></li>
+<li>$0{,}36$<span class="why">È la lunghezza del vettore di Bloch dopo due passaggi, non una probabilità.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Una particella d’aria urta il qubit e vola via. Nessuno la guarderà mai. Che cosa conta per sapere se il qubit ha perso coerenza?</p>
+<ul>
+<li>Se in futuro qualcuno misurerà la particella<span class="why">Lo stato del qubit è la traccia parziale, che è la stessa qualunque cosa si faccia dopo sulla particella.</span></li>
+<li data-ok>Quanto sono distinguibili gli stati della particella nei due casi, qubit in $|0\rangle$ e qubit in $|1\rangle$<span class="why">La coerenza viene moltiplicata per $\langle\varepsilon_1|\varepsilon_0\rangle$. Se i due stati sono uguali, l’urto non ha lasciato traccia e non si perde niente.</span></li>
+<li>Quanta energia ha scambiato<span class="why">Lo sfasamento può distruggere del tutto le coerenze senza cambiare le probabilità di $|0\rangle$ e $|1\rangle$, quindi senza scambio di energia. Conta l’informazione.</span></li>
+</ul></div>
+<p class="sources">Fonti: lezione 10 del 31 marzo 2026, con il ripasso del 2 aprile; quaderno di Matteo, foto 42–47; appunti di Mattia, pagina 10; homework 1, esercizio 2, con le due soluzioni. Sfasamento, smorzamento, misura debole e il pannello dell’interferometro sono aggiunte. Per approfondire: Nielsen e Chuang, <i>Quantum Computation and Quantum Information</i>, §8.2 e 8.3; J. Preskill, <i>Lecture Notes on Quantum Computation</i>, capitolo 3; K. Kraus, Ann. Phys. 64, 311 (1971); M.-D. Choi, Linear Algebra Appl. 10, 285 (1975), per la dimostrazione del teorema; B.-G. Englert, Phys. Rev. Lett. 77, 2154 (1996), per contrasto e distinguibilità; L. Hackermüller e altri, Nature 427, 711 (2004), per le molecole di $\mathrm C_{70}$.</p>
+</section>
+</main>
+</body>
+</html>

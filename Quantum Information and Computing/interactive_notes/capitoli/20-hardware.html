@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Correzione degli errori e hardware | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/data/gloss-20.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/circuit.js"></script>
+<script src="../js/w/20.js"></script>
+</head>
+<body data-ch="20">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 20, lezione 21</p>
+  <h1>Correzione degli errori e hardware</h1>
+  <p class="lead">Una porta tra due qubit veri sbaglia circa una volta su mille, quando va bene. Un algoritmo utile chiede miliardi di operazioni. Vediamo come si colma la distanza, quali altri modi esistono di calcolare con la fisica quantistica e con che cosa si costruisce la macchina.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>spiegare perché copiare e votare non funziona con i qubit, e che cosa si fa al suo posto;</li>
+    <li>leggere una sindrome e correggere l’errore senza mai sapere quanto valgono $\alpha$ e $\beta$;</li>
+    <li>ricostruire i codici a 3 qubit e quello di Shor a 9;</li>
+    <li>descrivere quattro alternative ai circuiti: one-way, adiabatico, simulazione, boson sampling;</li>
+    <li>confrontare le macchine esistenti con cinque criteri precisi.</li>
+  </ul>
+</section>
+
+<section id="nemico">
+<h2>Le porte vere sbagliano</h2>
+<p>Nei capitoli sul calcolo le porte erano perfette. Quelle di laboratorio no, e anche un qubit lasciato in pace si rovina: il contatto con l’ambiente ne cancella le coerenze. È la <span class="gl" data-g="decoerenza">decoerenza</span> del <a href="10-canali.html#non-isolati">capitolo 10</a>.</p>
+$$\tfrac{1}{\sqrt2}(|0\rangle+|1\rangle)\quad\xrightarrow{\ \text{decoerenza}\ }\quad\tfrac12\ketbra00+\tfrac12\ketbra11$$
+<p>A sinistra una sovrapposizione, a destra una moneta coperta. Le probabilità di 0 e 1 sono rimaste le stesse, ma l’interferenza non è più possibile, e senza interferenza gli algoritmi quantistici non hanno niente da offrire.</p>
+<div class="example"><span class="lab">Esempio: quanto dura un calcolo</span>
+<p>Supponi che ogni porta fallisca una volta su mille. Un circuito di 1000 porte arriva in fondo senza errori con probabilità $0{,}999^{1000}=0{,}37$. Con 10 000 porte la probabilità è $4{,}5\cdot10^{-5}$: una volta su 22 000. Per fattorizzare i numeri usati in crittografia con l’<a href="18-shor.html">algoritmo di Shor</a> le porte sono miliardi. Migliorare un po’ i qubit non basta. Bisogna imparare a riparare gli errori mentre si calcola.</p></div>
+</section>
+
+<section id="ripetere">
+<h2>L’idea classica: ripetere e votare</h2>
+<p>Con i bit il rimedio è antico. Ogni bit si spedisce tre volte, 0 diventa 000 e 1 diventa 111. Chi riceve 010 pensa: tre zeri con uno sbagliato è più probabile di tre uno con due sbagliati. E decide 0. Si chiama <strong><span class="gl" data-g="codice-ripetizione">codice a ripetizione</span></strong> (<i>repetition code</i>), e il di più che si spedisce è la <em>ridondanza</em>.</p>
+<figure class="fig"><svg viewBox="0 0 680 190" role="img" aria-label="Codice a ripetizione: il bit 0 diventa 000, il rumore lo cambia in 010, il voto a maggioranza restituisce 0">
+<g class="sk"><circle class="i" cx="44" cy="78" r="24"/><path class="i2 arr" d="M76 78H124"/><rect class="i" x="136" y="60" width="32" height="36" style="fill:var(--paper)"/><rect class="i" x="172" y="60" width="32" height="36" style="fill:var(--paper)"/><rect class="i" x="208" y="60" width="32" height="36" style="fill:var(--paper)"/><path class="r arr" d="M252 78h22l10 -16 14 32 14 -32 14 32 12 -16h20"/><rect class="i" x="372" y="60" width="32" height="36" style="fill:var(--paper)"/><rect class="r" x="408" y="60" width="32" height="36" style="fill:var(--paper)"/><rect class="i" x="444" y="60" width="32" height="36" style="fill:var(--paper)"/><path class="g arr" d="M488 78H584"/><circle class="i" cx="618" cy="78" r="24"/></g>
+<text class="m c" x="44" y="85">0</text><text class="m c" x="152" y="85">0</text><text class="m c" x="188" y="85">0</text><text class="m c" x="224" y="85">0</text><text class="m c" x="388" y="85">0</text><text class="m c fr" x="424" y="85">1</text><text class="m c" x="460" y="85">0</text><text class="m c" x="618" y="85">0</text><text class="t c" x="44" y="132">il bit</text><text class="t c" x="188" y="132">tre copie</text><text class="t c fr" x="305" y="132">il rumore</text><text class="t c" x="424" y="132">una è cambiata</text><text class="t c fg" x="534" y="60">2 contro 1</text><text class="t c fg" x="534" y="132">voto</text><text class="t c" x="618" y="132">recuperato</text><text class="t c" x="340" y="172">Se ne cambiano due, la maggioranza vota per il valore sbagliato.</text>
+</svg><figcaption>La ridondanza classica: si copia, si aspetta il rumore, si vota.</figcaption></figure>
+<p>Se ogni bit si rovescia con probabilità $p$, in modo indipendente dagli altri, il voto sbaglia solo quando se ne rovesciano almeno due.</p>
+<figure class="fx" data-name="Errore dopo il voto su tre copie">
+<div class="fx-tex">\sy{pL}{p_L}=\sy{due}{3p^2(1-p)}+\sy{tre}{p^3}=3\sy{p}{p}^2-2p^3</div>
+<figcaption>“Il voto sbaglia se si rovesciano due copie, oppure tutte e tre.”</figcaption>
+<dl>
+<dt data-k="pL">$p_L$</dt><dd>probabilità di errore logico: il bit ricostruito è quello sbagliato</dd>
+<dt data-k="due">$3p^2(1-p)$</dt><dd>due copie rovesciate e una buona. Il 3 conta le coppie possibili: 1-2, 1-3, 2-3</dd>
+<dt data-k="tre">$p^3$</dt><dd>tre copie rovesciate</dd>
+<dt data-k="p">$p$</dt><dd>probabilità che una singola copia si rovesci</dd>
+</dl></figure>
+<p>Con $p=0{,}1$ si passa da un errore su 10 a $0{,}028$, circa uno su 36. Con $p=0{,}01$ da uno su 100 a uno su 3400. Più il canale è già buono, più il codice conviene, perché $p_L$ scende come $p^2$.</p>
+
+<div class="bench" data-w="c20-voto" id="p-voto">
+<h3>Conviene ripetere?</h3>
+<p>Ogni gruppo di quadretti è un bit spedito più volte. I quadretti rossi con 1 si sono rovesciati, il contorno bianco segna i gruppi in cui la maggioranza ha votato male.</p>
+<ol class="try">
+<li>Con $p=0{,}1$ passa da 3 a 5 a 7 copie: l’errore scende da 0,028 a 0,0086 a 0,0027.</li>
+<li>Porta $p$ verso 0,5. Tutte le curve passano per lo stesso punto: se ogni copia è una moneta, votare non serve.</li>
+<li>Prova $p=0{,}01$ con 3 copie. L’errore è 34 volte più piccolo.</li>
+</ol></div>
+
+<details class="proof"><summary>Dimostrazione: ripetere conviene se e solo se $p$ è sotto un mezzo</summary>
+<p><strong>L’idea.</strong> Si confrontano l’errore con il codice e quello senza, e si guarda il segno della differenza.</p>
+<ol class="steps">
+<li>$$p_L=\binom32p^2(1-p)+\binom33p^3$$ gli errori sono indipendenti: due rovesciati e uno no in 3 modi, tutti e tre in un modo solo</li>
+<li>$$p_L=3p^2-3p^3+p^3=3p^2-2p^3$$ si aprono le parentesi</li>
+<li>$$p-p_L=p\,(1-3p+2p^2)=p\,(1-p)(1-2p)$$ si raccoglie $p$ e si scompone il polinomio: le radici di $1-3p+2p^2$ sono $1$ e $\tfrac12$</li>
+<li>$$p_L\lt p\iff 0\lt p\lt\tfrac12$$ i primi due fattori sono positivi per $0\lt p\lt1$, quindi decide il terzo</li>
+</ol>
+<p><strong>Con i numeri.</strong> $p=0{,}3$: $p_L=0{,}27-0{,}054=0{,}216$, un guadagno piccolo. $p=0{,}5$: $p_L=0{,}75-0{,}25=0{,}5$, nessun guadagno.</p>
+</details>
+</section>
+
+<section id="ostacoli">
+<h2>Tre motivi per cui con i qubit non si può</h2>
+<p>Proviamo a rifare la stessa cosa con $|\psi\rangle=\alpha|0\rangle+\beta|1\rangle$. Ci fermiamo subito, tre volte.</p>
+<ol>
+<li><strong>Non si copia.</strong> Il teorema di <a href="12-qkd.html#copiare">no-cloning</a> vieta di trasformare $|\psi\rangle$ in $|\psi\rangle|\psi\rangle|\psi\rangle$ quando $|\psi\rangle$ è sconosciuto.</li>
+<li><strong>Non si guarda.</strong> Per votare bisogna leggere le copie. Ma leggere un qubit lo fa <a href="02-qubit.html#collasso">collassare</a>, e $\alpha$ e $\beta$ vanno persi.</li>
+<li><strong>Gli errori sono continui.</strong> Un bit si rovescia o non si rovescia. Un qubit può ruotare di 30°, o di un centesimo di grado. Sembra che servano infinite correzioni diverse.</li>
+</ol>
+<p>Nel 1995 Peter Shor mostrò che cadono tutti e tre. La risposta a ognuno è un’idea, e le prossime tre sezioni le prendono in ordine.</p>
+</section>
+
+<section id="bit-flip">
+<h2>Tre qubit contro il bit flip</h2>
+<h3>Codificare senza copiare</h3>
+<p>Cominciamo da un solo tipo di errore, il <i>bit flip</i>: $\op X=\hat\sigma_x$ scambia $|0\rangle$ e $|1\rangle$. Due CNOT che partono dal qubit da proteggere bastano a creare la ridondanza.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 226" role="img" aria-label="A sinistra la copia vietata, a destra il circuito con due CNOT che crea uno stato entangled">
+<g class="sk"><path class="i2 arr" d="M66 106H132"/><path class="r" d="M142 140L306 72" style="stroke-width:3"/><path class="r" d="M142 72L306 140" style="stroke-width:3"/><path class="i2 dash" d="M350 20V206"/><path class="i" d="M440 66H690"/><path class="i" d="M440 116H690"/><path class="i" d="M440 166H690"/><path class="i" d="M520 66V116"/><circle class="fi" cx="520" cy="66" r="5.5"/><circle class="i" cx="520" cy="116" r="12" style="fill:var(--paper)"/><path class="i" d="M508 116h24M520 104v24"/><path class="i" d="M596 66V166"/><circle class="fi" cx="596" cy="66" r="5.5"/><circle class="i" cx="596" cy="166" r="12" style="fill:var(--paper)"/><path class="i" d="M584 166h24M596 154v24"/><path class="i" d="M700 60q12 4 12 28v16q0 12 10 12q-10 0 -10 12v16q0 24 -12 28"/></g>
+<text class="h c fr" x="150" y="26">Copiare: vietato</text><text class="m c" x="40" y="112">|<tspan class="mi" style="font-size:20px">ψ</tspan>⟩</text><text class="m c" x="222" y="112">|<tspan class="mi" style="font-size:20px">ψ</tspan>⟩ |<tspan class="mi" style="font-size:20px">ψ</tspan>⟩ |<tspan class="mi" style="font-size:20px">ψ</tspan>⟩</text><text class="t c" x="150" y="196">nessun circuito lo fa per ogni stato</text><text class="h c fg" x="560" y="26">Codificare: due CNOT</text><text class="m e" x="428" y="72">|<tspan class="mi" style="font-size:20px">ψ</tspan>⟩</text><text class="m e" x="428" y="122">|0⟩</text><text class="m e" x="428" y="172">|0⟩</text><text class="m" x="736" y="123"><tspan class="mi" style="font-size:20px">α</tspan>|000⟩ + <tspan class="mi" style="font-size:20px">β</tspan>|111⟩</text><text class="t" x="736" y="152">tre qubit entangled,</text><text class="t" x="736" y="172">non tre copie</text>
+</svg><figcaption>Il teorema di no-cloning vieta il disegno di sinistra. Quello di destra è un’altra cosa: le ampiezze α e β compaiono una volta sola, davanti a due disposizioni dell’intero terzetto.</figcaption></figure>
+<figure class="fx" data-name="Codice a tre qubit contro il bit flip">
+<div class="fx-tex">\sy{a}{\alpha}\,\sy{l0}{|\bar0\rangle}+\sy{b}{\beta}\,\sy{l1}{|\bar1\rangle}=\alpha\,\sy{z}{|000\rangle}+\beta\,\sy{u}{|111\rangle}</div>
+<figcaption>“Un solo qubit logico, distribuito su tre qubit fisici.”</figcaption>
+<dl>
+<dt data-k="a">$\alpha$</dt><dd>ampiezza di 0. È l’informazione da proteggere: non la conosciamo e non la scopriremo</dd>
+<dt data-k="l0">$|\bar0\rangle$</dt><dd>“zero logico”: la barra distingue lo stato codificato da quello di un qubit vero</dd>
+<dt data-k="b">$\beta$</dt><dd>ampiezza di 1, anche lei sconosciuta</dd>
+<dt data-k="l1">$|\bar1\rangle$</dt><dd>“uno logico”</dd>
+<dt data-k="z">$|000\rangle$</dt><dd>i tre qubit fisici tutti a 0</dd>
+<dt data-k="u">$|111\rangle$</dt><dd>i tre qubit fisici tutti a 1</dd>
+</dl></figure>
+<p>È uno stato <a href="06-entanglement.html">entangled</a>, della famiglia <span class="gl" data-g="ghz">GHZ</span>. La fase tra $\alpha$ e $\beta$ non sta in nessuno dei tre qubit preso da solo: sta nell’insieme. Primo ostacolo superato.</p>
+
+<h3>Chiedere “siete uguali?” invece di “quanto vali?”</h3>
+<p>Misurare un solo qubit farebbe collassare tutto. Ma per trovare l’intruso non serve sapere quanto valgono: basta sapere <em>chi è diverso da chi</em>. Si misura la <span class="gl" data-g="parita">parità</span> di due coppie, cioè la somma modulo 2: 0 se i due sono uguali, 1 se sono diversi.</p>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Tre gemelli si vestono uguali, tutti di bianco o tutti di nero. Al telefono chiedi: “il primo e il secondo sono vestiti uguali? E il primo e il terzo?”. Dalle due risposte capisci chi si è cambiato, e il colore di partenza resta un segreto. Per un qubit il segreto è ciò che salva la sovrapposizione: se la risposta è la stessa per $|000\rangle$ e per $|111\rangle$, la misura non sceglie tra i due.</p></div>
+<figure class="fig"><svg viewBox="0 0 680 316" role="img" aria-label="Circuito delle parità: due qubit ausiliari, quattro CNOT, due misure">
+<g class="sk"><path class="i" d="M86 56H640"/><path class="i" d="M86 100H640"/><path class="i" d="M86 144H640"/><path class="i" d="M86 204H470"/><path class="i" d="M86 262H470"/><path class="i" d="M150 56V204"/><circle class="fi" cx="150" cy="56" r="5.5"/><circle class="i" cx="150" cy="204" r="12" style="fill:var(--paper)"/><path class="i" d="M138 204h24M150 192v24"/><path class="i" d="M210 100V204"/><circle class="fi" cx="210" cy="100" r="5.5"/><circle class="i" cx="210" cy="204" r="12" style="fill:var(--paper)"/><path class="i" d="M198 204h24M210 192v24"/><path class="b" d="M300 56V262"/><circle class="fb" cx="300" cy="56" r="5.5"/><circle class="b" cx="300" cy="262" r="12" style="fill:var(--paper)"/><path class="b" d="M288 262h24M300 250v24"/><path class="b" d="M360 144V262"/><circle class="fb" cx="360" cy="144" r="5.5"/><circle class="b" cx="360" cy="262" r="12" style="fill:var(--paper)"/><path class="b" d="M348 262h24M360 250v24"/><rect class="i" x="450" y="187" width="40" height="34" style="fill:var(--paper)"/><path class="i" d="M458 213a12 12 0 0 1 24 0M470 213L479 195"/><rect class="i" x="450" y="245" width="40" height="34" style="fill:var(--paper)"/><path class="i" d="M458 271a12 12 0 0 1 24 0M470 271L479 253"/><path class="i2 arr" d="M492 204H526"/><path class="i2 arr" d="M492 262H526"/></g>
+<text class="m e" x="74" y="62">1</text><text class="m e" x="74" y="106">2</text><text class="m e" x="74" y="150">3</text><text class="m e" x="74" y="210">|0⟩</text><text class="m e" x="74" y="268">|0⟩</text><text class="h" x="536" y="201">parità 1-2</text><text class="t" x="536" y="219">0 uguali, 1 diversi</text><text class="h fb" x="536" y="259">parità 1-3</text><text class="t" x="536" y="277">0 uguali, 1 diversi</text><text class="t" x="16" y="104">dati</text><text class="t" x="4" y="236">ausiliari</text><text class="t c" x="360" y="26">i tre qubit escono senza essere stati misurati</text>
+</svg><figcaption>Ogni ausiliario riceve due CNOT: se i due qubit di dati sono uguali viene rovesciato zero volte o due, quindi resta 0. Se sono diversi finisce a 1. Si misurano solo gli ausiliari.</figcaption></figure>
+<p>Le due parità insieme si chiamano <strong><span class="gl" data-g="sindrome">sindrome</span></strong> (<i>syndrome</i>), come in medicina: un insieme di sintomi che indica la malattia. Con al più un errore ci sono quattro casi, tutti diversi.</p>
+<div class="table"><table>
+<thead><tr><th>Stato dei tre qubit</th><th>Errore</th><th>Parità 1-2</th><th>Parità 1-3</th><th>Correzione</th></tr></thead>
+<tbody>
+<tr><td>$\alpha|000\rangle+\beta|111\rangle$</td><td>nessuno</td><td>0</td><td>0</td><td>niente</td></tr>
+<tr><td>$\alpha|100\rangle+\beta|011\rangle$</td><td>sul qubit 1</td><td>1</td><td>1</td><td>$\op X_1$</td></tr>
+<tr><td>$\alpha|010\rangle+\beta|101\rangle$</td><td>sul qubit 2</td><td>1</td><td>0</td><td>$\op X_2$</td></tr>
+<tr><td>$\alpha|001\rangle+\beta|110\rangle$</td><td>sul qubit 3</td><td>0</td><td>1</td><td>$\op X_3$</td></tr>
+</tbody></table></div>
+<p>In termini di <a href="03-osservabili.html">osservabili</a>, la parità 1-2 è la misura di $\op Z_1\op Z_2$. Un’osservabile che vale $+1$ su tutti gli stati del codice e serve da controllo si chiama <span class="gl" data-g="stabilizzatore">stabilizzatore</span>.</p>
+<figure class="fx" data-name="Controllo di parità">
+<div class="fx-tex">\sy{zz}{\op Z_1\op Z_2}\,|\sy{b}{b_1b_2b_3}\rangle=\sy{seg}{(-1)^{\sy{x}{b_1\oplus b_2}}}\,|b_1b_2b_3\rangle</div>
+<figcaption>“Più uno se i primi due bit sono uguali, meno uno se sono diversi.”</figcaption>
+<dl>
+<dt data-k="zz">$\op Z_1\op Z_2$</dt><dd>una $\hat\sigma_z$ sul qubit 1 e una sul qubit 2, misurate insieme come una sola osservabile. Il qubit 3 non partecipa</dd>
+<dt data-k="b">$b_1b_2b_3$</dt><dd>i valori dei tre qubit, 0 o 1</dd>
+<dt data-k="seg">$(-1)^{\cdot}$</dt><dd>l’autovalore: $+1$ o $-1$. Non dice se i bit sono 0 o 1</dd>
+<dt data-k="x">$b_1\oplus b_2$</dt><dd>somma modulo 2: è la parità, 0 se uguali e 1 se diversi</dd>
+</dl></figure>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nella pagina di Mattia si misura “the sum”, la somma. È la somma <em>modulo 2</em>, come dice la parola <i>parity</i> scritta accanto alle due misure. Con la somma ordinaria si distinguerebbe 0+0 da 1+1, e quella misura farebbe collassare lo stato. Inoltre nel disegno delle parità i bersagli dei CNOT vanno segnati con ⊕ in tutti e quattro i punti.</p></div>
+
+<details class="proof"><summary>Dimostrazione: misurare la sindrome non tocca $\alpha$ e $\beta$</summary>
+<p><strong>L’idea.</strong> Una misura fa collassare lo stato sui termini compatibili con l’esito. Se <em>tutti</em> i termini sono compatibili con lo stesso esito, non c’è niente da buttare via.</p>
+<ol class="steps">
+<li>$$|\Psi\rangle=(\alpha|010\rangle+\beta|101\rangle)\,|0\rangle_A|0\rangle_B$$ per esempio con un errore sul qubit 2. $A$ e $B$ sono i due ausiliari</li>
+<li>$$|b_1b_2b_3\rangle|0\rangle_A|0\rangle_B\to|b_1b_2b_3\rangle|b_1\oplus b_2\rangle_A|b_1\oplus b_3\rangle_B$$ ogni CNOT somma il bit di controllo al bersaglio</li>
+<li>$$|\Psi\rangle\to\alpha|010\rangle|1\rangle_A|0\rangle_B+\beta|101\rangle|1\rangle_A|0\rangle_B$$ $0\oplus1=1$ e $1\oplus0=1$; $0\oplus0=0$ e $1\oplus1=0$. Rovesciare <em>entrambi</em> i bit non cambia la parità</li>
+<li>$$=(\alpha|010\rangle+\beta|101\rangle)\,|1\rangle_A|0\rangle_B$$ gli ausiliari si raccolgono: non sono entangled con i dati. Misurarli dà 1 e 0 con certezza e non fa niente al resto</li>
+</ol>
+<p><strong>Con i numeri.</strong> Con $\alpha=0{,}6$ e $\beta=0{,}8$, o con qualunque altra coppia, la sindrome è 10. Chi la legge non impara niente su $\alpha$ e $\beta$. Applicando $\op X_2$ si torna a $0{,}6|000\rangle+0{,}8|111\rangle$.</p>
+</details>
+
+<h3>Un circuito che si corregge da solo</h3>
+<p>Si può anche fare a meno di misurare. Si ripetono i due CNOT della codifica, che riportano l’informazione sul primo filo e lasciano la sindrome sugli altri due. Poi una <a href="16-calcolo.html#reversibile">Toffoli</a> rovescia il primo qubit solo quando i fili 2 e 3 dicono 11, cioè “l’errore era sul primo”.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 262" role="img" aria-label="Circuito che si corregge da solo: due CNOT, il rumore, due CNOT, una Toffoli">
+<g class="sk"><path class="i" d="M70 72H860"/><path class="i" d="M70 126H860"/><path class="i" d="M70 180H860"/><path class="i" d="M130 72V126"/><circle class="fi" cx="130" cy="72" r="5.5"/><circle class="i" cx="130" cy="126" r="12" style="fill:var(--paper)"/><path class="i" d="M118 126h24M130 114v24"/><path class="i" d="M186 72V180"/><circle class="fi" cx="186" cy="72" r="5.5"/><circle class="i" cx="186" cy="180" r="12" style="fill:var(--paper)"/><path class="i" d="M174 180h24M186 168v24"/><rect class="r" x="280" y="50" width="120" height="152" style="fill:var(--paper)"/><path class="i" d="M500 72V126"/><circle class="fi" cx="500" cy="72" r="5.5"/><circle class="i" cx="500" cy="126" r="12" style="fill:var(--paper)"/><path class="i" d="M488 126h24M500 114v24"/><path class="i" d="M556 72V180"/><circle class="fi" cx="556" cy="72" r="5.5"/><circle class="i" cx="556" cy="180" r="12" style="fill:var(--paper)"/><path class="i" d="M544 180h24M556 168v24"/><path class="g" d="M700 180V72"/><circle class="fg" cx="700" cy="126" r="5.5"/><circle class="fg" cx="700" cy="180" r="5.5"/><circle class="g" cx="700" cy="72" r="12" style="fill:var(--paper)"/><path class="g" d="M688 72h24M700 60v24"/><path class="i2 dash" d="M446 46V212"/><path class="i2 dash" d="M622 46V212"/><path class="i2 dash" d="M780 46V212"/><path class="i" d="M868 118q10 3 10 20q0 14 8 14q-8 0 -8 14q0 17 -10 20"/></g>
+<text class="m e" x="58" y="78">|<tspan class="mi" style="font-size:20px">ψ</tspan>⟩</text><text class="m e" x="58" y="132">|0⟩</text><text class="m e" x="58" y="186">|0⟩</text><text class="t c fr" x="340" y="120">al più un</text><text class="h c fr" x="340" y="140">bit flip</text><text class="m c" x="446" y="236">|<tspan class="mi" style="font-size:18px">ψ</tspan><tspan style="font-size:13px" dy="4">1</tspan><tspan dy="-4">⟩</tspan></text><text class="m c" x="622" y="236">|<tspan class="mi" style="font-size:18px">ψ</tspan><tspan style="font-size:13px" dy="4">2</tspan><tspan dy="-4">⟩</tspan></text><text class="m c" x="780" y="236">|<tspan class="mi" style="font-size:18px">ψ</tspan><tspan style="font-size:13px" dy="4">3</tspan><tspan dy="-4">⟩</tspan></text><text class="t c" x="158" y="34">codifica</text><text class="t c" x="528" y="34">decodifica</text><text class="t c fg" x="700" y="34">Toffoli</text><text class="m" x="872" y="78">|<tspan class="mi" style="font-size:20px">ψ</tspan>⟩</text><text class="t" x="892" y="158">sindrome</text><text class="t c" x="158" y="236">2 CNOT</text>
+</svg><figcaption>Il circuito del quaderno di Mattia. Dopo la decodifica i fili 2 e 3 contengono la sindrome; la Toffoli rovescia il primo qubit solo se valgono 11.</figcaption></figure>
+<div class="bench" data-w="c20-auto" id="p-auto">
+<h3>Il circuito del quaderno, passo per passo</h3>
+<p>Qui $|\psi\rangle=0{,}6|0\rangle+0{,}8|1\rangle$. Scegli l’errore e usa il cursore per fermarti dopo ogni porta. Alla fine la freccia del primo qubit deve tornare com’era all’ingresso.</p>
+<ol class="try">
+<li>Con $X_1$ fermati prima dell’ultima porta: il primo qubit è rovesciato, gli altri due dicono 11. La Toffoli lo raddrizza.</li>
+<li>Con $X_2$ e $X_3$ il primo qubit è già a posto e la Toffoli non fa niente.</li>
+<li>Prova $X_1$ e $X_2$ insieme, poi $Z_1$. Il circuito non se la cava più: guarda in che modo sbaglia.</li>
+</ol></div>
+<details class="proof"><summary>Il conto della lezione: nessun errore ed errore sul primo qubit</summary>
+<p><strong>L’idea.</strong> Un CNOT dal qubit 1 al 2 sostituisce $b_2$ con $b_2\oplus b_1$. Basta applicarlo termine per termine.</p>
+<ol class="steps">
+<li>$$|\psi_1\rangle=\alpha|000\rangle+\beta|111\rangle\ \Rightarrow\ |\psi_2\rangle=\alpha|000\rangle+\beta|100\rangle$$ nessun errore: nel secondo termine $1\oplus1=0$ su entrambi i fili</li>
+<li>$$|\psi_3\rangle=|\psi_2\rangle=(\alpha|0\rangle+\beta|1\rangle)|0\rangle|0\rangle$$ i controlli della Toffoli sono 00, quindi non scatta</li>
+<li>$$|\psi_1\rangle=\alpha|100\rangle+\beta|011\rangle\ \Rightarrow\ |\psi_2\rangle=\alpha|111\rangle+\beta|011\rangle$$ errore sul primo: nel primo termine il controllo vale 1 e rovescia gli altri due</li>
+<li>$$|\psi_3\rangle=\alpha|011\rangle+\beta|111\rangle=(\alpha|0\rangle+\beta|1\rangle)|1\rangle|1\rangle$$ i controlli sono 11 in entrambi i termini, la Toffoli rovescia il primo qubit</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\alpha=0{,}6$, $\beta=0{,}8$: dopo l’errore $0{,}6|100\rangle+0{,}8|011\rangle$, alla fine $(0{,}6|0\rangle+0{,}8|1\rangle)|11\rangle$. I fili 2 e 3 vanno buttati e sostituiti con due nuovi $|0\rangle$: portano via il disordine, come vuole la termodinamica del <a href="16-calcolo.html#reversibile">calcolo reversibile</a>.</p>
+</details>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel quaderno si legge “whatever it happens it always corrects itself”. Vale per <em>al più un</em> bit flip. Con due la maggioranza vota male, e con un errore di fase la sindrome resta 00: il codice non si accorge di niente.</p></div>
+</section>
+
+<section id="continui">
+<h2>Gli errori piccoli diventano tutto o niente</h2>
+<p>Terzo ostacolo. Il qubit 2 non si è rovesciato: è ruotato di 30° attorno a x, per un impulso calibrato male. Dobbiamo scoprire l’angolo? No, e la ragione è nella formula della rotazione (<a href="09-evoluzione.html#rotazioni">capitolo 9</a>).</p>
+<figure class="fx" data-name="Un errore piccolo è una sovrapposizione">
+<div class="fx-tex">\sy{rot}{e^{-i\theta\op X_2/2}}=\sy{c}{\cos\tfrac{\sy{th}{\theta}}2}\;\sy{un}{\id}\;-\;\sy{s}{i\sin\tfrac\theta2}\;\sy{x}{\op X_2}</div>
+<figcaption>“Un errore piccolo è una sovrapposizione di nessun errore e di un errore intero.”</figcaption>
+<dl>
+<dt data-k="rot">$e^{-i\theta\op X_2/2}$</dt><dd>la rotazione involontaria del qubit 2 attorno all’asse x</dd>
+<dt data-k="th">$\theta$</dt><dd>di quanto è ruotato: un numero qualunque, che nessuno conosce</dd>
+<dt data-k="c">$\cos\frac\theta2$</dt><dd>ampiezza di “non è successo niente”. Vicina a 1 se l’errore è piccolo</dd>
+<dt data-k="un">$\id$</dt><dd>l’identità: lascia tutto com’è</dd>
+<dt data-k="s">$i\sin\frac\theta2$</dt><dd>ampiezza di “bit flip completo”. Il segno meno davanti e la $i$ sono fasi: non cambiano la probabilità</dd>
+<dt data-k="x">$\op X_2$</dt><dd>il bit flip sul qubit 2, quello che sappiamo già correggere</dd>
+</dl></figure>
+<p>I due pezzi hanno sindromi diverse, 00 e 10. Quindi misurare la sindrome è una misura che <em>costringe l’errore a scegliere</em>: con probabilità $\cos^2\frac\theta2$ sparisce del tutto, con probabilità $\sin^2\frac\theta2$ diventa un bit flip pieno. In entrambi i casi si torna allo stato giusto.</p>
+<figure class="fig"><svg viewBox="0 0 680 236" role="img" aria-label="Un errore piccolo diventa, dopo la misura della sindrome, nessun errore oppure un errore intero">
+<g class="sk"><circle class="i" cx="92" cy="112" r="58"/><path class="i2" d="M34 112a58 16 0 0 0 116 0"/><path class="i2 dash" d="M34 112a58 16 0 0 1 116 0"/><path class="i2 arr" d="M92 112V58"/><path class="r arr" d="M92 112L118 67"/><path class="i2 arr" d="M168 112H222"/><rect class="b" x="232" y="84" width="112" height="56" style="fill:var(--paper)"/><path class="g arr" d="M350 104C400 92 400 56 440 56" style="stroke-width:5"/><path class="r arr" d="M350 122C400 132 400 172 440 172" style="stroke-width:1.6"/></g>
+<text class="t c fr" x="92" y="42">errore piccolo</text><text class="t c" x="92" y="200">rotazione di 30°</text><text class="t c fb" x="288" y="107">misura della</text><text class="h c fb" x="288" y="127">sindrome</text><text class="h c fg" x="400" y="40">93,3%</text><text class="h c fr" x="400" y="198">6,7%</text><text class="h" x="454" y="52">sindrome 00</text><text class="t" x="454" y="74">l’errore è sparito</text><text class="h" x="454" y="168">sindrome 10</text><text class="t" x="454" y="190">l’errore è un X intero sul qubit 2</text><text class="t" x="454" y="210">e un altro X lo toglie</text>
+</svg><figcaption>Dopo la misura non esiste più “un errore di 30°”: o non c’è niente, o c’è un bit flip completo, che sappiamo correggere.</figcaption></figure>
+<details class="proof"><summary>Dimostrazione: chi corregge X e Z corregge qualunque errore su un qubit</summary>
+<p><strong>L’idea.</strong> Ogni matrice 2×2 è una combinazione di $\id,\op X,\op Y,\op Z$. Se il codice riconosce ognuno dei quattro casi, la misura ne sceglie uno e lo ripara.</p>
+<ol class="steps">
+<li>$$\op E=\begin{pmatrix}a&b\\c&d\end{pmatrix}=\tfrac{a+d}2\id+\tfrac{b+c}2\op X+\tfrac{i(b-c)}2\op Y+\tfrac{a-d}2\op Z$$ si controlla casella per casella: per esempio in alto a sinistra $\frac{a+d}2+\frac{a-d}2=a$</li>
+<li>$$\op Y=i\op X\op Z$$ un errore $\op Y$ è un $\op Z$ seguito da un $\op X$, a meno di una fase. Quindi restano da riconoscere solo $\op X$ e $\op Z$</li>
+<li>$$\op E|\bar\psi\rangle=e_0|\bar\psi\rangle+e_1\op X|\bar\psi\rangle+e_2\op X\op Z|\bar\psi\rangle+e_3\op Z|\bar\psi\rangle$$ si applica l’errore a uno stato del codice $|\bar\psi\rangle$: quattro termini, con coefficienti che non dipendono da $\alpha$ e $\beta$</li>
+<li>$$\text{sindrome }k\ \Rightarrow\ \op P_k|\bar\psi\rangle$$ se le quattro sindromi sono distinte, la misura lascia un solo termine, con $\op P_k$ uno dei quattro operatori. Si applica di nuovo $\op P_k$ e, siccome $\op P_k^2=\pm\id$, si ritrova $|\bar\psi\rangle$</li>
+</ol>
+<p>Vale anche per la decoerenza: un <a href="10-canali.html#kraus">operatore di Kraus</a> è una matrice 2×2 come $\op E$, e ognuno viene corretto da solo.</p>
+<p><strong>Con i numeri.</strong> Rotazione di 30° sul qubit 2 nel codice contro il bit flip: sindrome 00 con probabilità $\cos^215°=0{,}933$, sindrome 10 con probabilità $\sin^215°=0{,}067$. La fedeltà finale è 1 in tutti e due i casi. Senza codice, per lo stato $|0\rangle$, sarebbe rimasta 0,933.</p>
+</details>
+</section>
+
+<section id="fase">
+<h2>L’altro errore: il segno</h2>
+<p>I bit classici hanno un solo modo di sbagliare. Un qubit ne ha un altro, il <i>phase flip</i>: $\op Z=\hat\sigma_z$ lascia $|0\rangle$ e trasforma $|1\rangle$ in $-|1\rangle$. Il codice appena costruito non lo vede, perché $\alpha|000\rangle-\beta|111\rangle$ ha le stesse parità di prima.</p>
+<p>La via d’uscita è cambiare occhiali. Un errore di fase scambia $|+\rangle$ e $|-\rangle$, quindi <em>nella base</em> $|\pm\rangle$ è un bit flip:</p>
+<div class="key">$$\op H\,\op Z\,\op H=\op X\qquad\Longrightarrow\qquad|\bar0\rangle=|{+}{+}{+}\rangle,\quad|\bar1\rangle=|{-}{-}{-}\rangle$$</div>
+<figure class="fig"><svg viewBox="0 0 680 214" role="img" aria-label="Un errore di fase è un bit flip racchiuso tra due porte di Hadamard">
+<g class="sk"><path class="i" d="M24 64H216"/><path class="i" d="M24 112H216"/><path class="i" d="M24 160H216"/><rect class="r" x="76" y="40" width="88" height="144" style="fill:var(--paper)"/><path class="i" d="M310 64H656"/><rect class="i" x="341.0" y="47.0" width="38" height="34" style="fill:var(--paper)"/><rect class="i" x="587.0" y="47.0" width="38" height="34" style="fill:var(--paper)"/><path class="i" d="M310 112H656"/><rect class="i" x="341.0" y="95.0" width="38" height="34" style="fill:var(--paper)"/><rect class="i" x="587.0" y="95.0" width="38" height="34" style="fill:var(--paper)"/><path class="i" d="M310 160H656"/><rect class="i" x="341.0" y="143.0" width="38" height="34" style="fill:var(--paper)"/><rect class="i" x="587.0" y="143.0" width="38" height="34" style="fill:var(--paper)"/><rect class="r" x="434" y="40" width="98" height="144" style="fill:var(--paper)"/></g>
+<text class="t c fr" x="120" y="107">errore</text><text class="h c fr" x="120" y="127">di fase</text><text class="m c" x="268" y="120" style="font-size:30px">=</text><text class="h c" x="360" y="70">H</text><text class="h c" x="606" y="70">H</text><text class="h c" x="360" y="118">H</text><text class="h c" x="606" y="118">H</text><text class="h c" x="360" y="166">H</text><text class="h c" x="606" y="166">H</text><text class="h c fr" x="483" y="107">bit flip</text><text class="t c" x="360" y="28">cambia base</text><text class="t c" x="606" y="28">torna indietro</text><text class="t c" x="120" y="28">su un qubit</text>
+</svg><figcaption>Una colonna di Hadamard prima e una dopo: le prime entrano nella codifica, le seconde nella decodifica.</figcaption></figure>
+<p>Il circuito è quello di prima, con una Hadamard su ogni filo dopo la codifica e una prima della decodifica. I controlli diventano $\op X_1\op X_2$ e $\op X_1\op X_3$. Le sindromi sono le stesse: 11, 10, 01.</p>
+
+<div class="bench" data-w="c20-tre" id="p-tre">
+<h3>Pronto soccorso per un qubit</h3>
+<p>Trascina la freccia gialla per scegliere lo stato da proteggere, poi clicca nella zona rossa del circuito per rovinare uno o più qubit. La freccia verde è lo stato dopo la correzione: se tutto è andato bene è uguale a quella gialla.</p>
+<ol class="try">
+<li>Un solo errore $X$, su un qubit qualunque: la sindrome cambia, la fedeltà resta 100%. Sposta la freccia: la sindrome non se ne accorge.</li>
+<li>Aggiungi un secondo errore: la sindrome accusa quello sano.</li>
+<li>Passa all’errore $Z$ sul solo qubit 2: sindrome 00 e stato sbagliato. Cambia codice e torna tutto a posto.</li>
+<li>Con “rotazione” a 30° su un qubit le sindromi hanno probabilità 93,3% e 6,7%. Misura più volte: comunque vada, lo stato torna identico.</li>
+</ol></div>
+<div class="quiz"><p class="q">Hai codificato con $|000\rangle$ e $|111\rangle$ e la sindrome è 01. Che cosa sai?</p>
+<ul>
+<li>Che il terzo qubit vale 1<span class="why">La sindrome non dice quanto vale nessun qubit, solo chi è diverso. Lo stato può essere $\alpha|001\rangle+\beta|110\rangle$, dove il terzo vale 1 in un termine e 0 nell’altro.</span></li>
+<li data-ok>Che, se c’è stato al più un bit flip, era sul terzo qubit<span class="why">I primi due sono uguali, il terzo è diverso dal primo. La condizione “al più uno” conta: due errori sui qubit 1 e 2 danno la stessa sindrome.</span></li>
+<li>Che non ci sono stati errori di fase<span class="why">Questo codice non vede gli errori di fase. La sindrome non può escluderli.</span></li>
+</ul></div>
+</section>
+
+<section id="nove">
+<h2>Il codice di Shor: nove qubit contro tutto</h2>
+<p>Un codice vede i bit flip, l’altro gli errori di fase. Shor li mise uno dentro l’altro. Prima si protegge la fase: $|\bar0\rangle\to|{+}{+}{+}\rangle$. Poi ognuno dei tre qubit si protegge dai bit flip, sostituendo $|\pm\rangle$ con $\frac1{\sqrt2}(|000\rangle\pm|111\rangle)$.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 446" role="img" aria-label="Circuito di codifica a nove qubit: due CNOT e tre Hadamard contro la fase, poi due CNOT per blocco contro i bit flip">
+<rect class="fp" x="500" y="36" width="230" height="128" rx="4"/><rect class="fp" x="500" y="168" width="230" height="128" rx="4"/><rect class="fp" x="500" y="300" width="230" height="128" rx="4"/>
+<g class="sk"><path class="i" d="M110 60H780"/><path class="i" d="M500 100H780"/><path class="i" d="M500 140H780"/><path class="i" d="M110 192H780"/><path class="i" d="M500 232H780"/><path class="i" d="M500 272H780"/><path class="i" d="M110 324H780"/><path class="i" d="M500 364H780"/><path class="i" d="M500 404H780"/><path class="b" d="M200 60V192"/><circle class="fb" cx="200" cy="60" r="5.5"/><circle class="b" cx="200" cy="192" r="12" style="fill:var(--paper)"/><path class="b" d="M188 192h24M200 180v24"/><path class="b" d="M270 60V324"/><circle class="fb" cx="270" cy="60" r="5.5"/><circle class="b" cx="270" cy="324" r="12" style="fill:var(--paper)"/><path class="b" d="M258 324h24M270 312v24"/><rect class="b" x="351.0" y="43.0" width="38" height="34" style="fill:var(--paper)"/><path class="g" d="M580 60V100"/><circle class="fg" cx="580" cy="60" r="5.5"/><circle class="g" cx="580" cy="100" r="12" style="fill:var(--paper)"/><path class="g" d="M568 100h24M580 88v24"/><path class="g" d="M650 60V140"/><circle class="fg" cx="650" cy="60" r="5.5"/><circle class="g" cx="650" cy="140" r="12" style="fill:var(--paper)"/><path class="g" d="M638 140h24M650 128v24"/><rect class="b" x="351.0" y="175.0" width="38" height="34" style="fill:var(--paper)"/><path class="g" d="M580 192V232"/><circle class="fg" cx="580" cy="192" r="5.5"/><circle class="g" cx="580" cy="232" r="12" style="fill:var(--paper)"/><path class="g" d="M568 232h24M580 220v24"/><path class="g" d="M650 192V272"/><circle class="fg" cx="650" cy="192" r="5.5"/><circle class="g" cx="650" cy="272" r="12" style="fill:var(--paper)"/><path class="g" d="M638 272h24M650 260v24"/><rect class="b" x="351.0" y="307.0" width="38" height="34" style="fill:var(--paper)"/><path class="g" d="M580 324V364"/><circle class="fg" cx="580" cy="324" r="5.5"/><circle class="g" cx="580" cy="364" r="12" style="fill:var(--paper)"/><path class="g" d="M568 364h24M580 352v24"/><path class="g" d="M650 324V404"/><circle class="fg" cx="650" cy="324" r="5.5"/><circle class="g" cx="650" cy="404" r="12" style="fill:var(--paper)"/><path class="g" d="M638 404h24M650 392v24"/></g>
+<text class="m e" x="98" y="66">|<tspan class="mi" style="font-size:20px">ψ</tspan>⟩</text><text class="m" x="796" y="66">1</text><text class="m e" x="488" y="106">|0⟩</text><text class="m" x="796" y="106">2</text><text class="m e" x="488" y="146">|0⟩</text><text class="m" x="796" y="146">3</text><text class="m e" x="98" y="198">|0⟩</text><text class="m" x="796" y="198">4</text><text class="m e" x="488" y="238">|0⟩</text><text class="m" x="796" y="238">5</text><text class="m e" x="488" y="278">|0⟩</text><text class="m" x="796" y="278">6</text><text class="m e" x="98" y="330">|0⟩</text><text class="m" x="796" y="330">7</text><text class="m e" x="488" y="370">|0⟩</text><text class="m" x="796" y="370">8</text><text class="m e" x="488" y="410">|0⟩</text><text class="m" x="796" y="410">9</text><text class="h c fb" x="370" y="66">H</text><text class="h" x="836" y="106">blocco 1</text><text class="h c fb" x="370" y="198">H</text><text class="h" x="836" y="238">blocco 2</text><text class="h c fb" x="370" y="330">H</text><text class="h" x="836" y="370">blocco 3</text><text class="h c fb" x="285" y="28">contro la fase</text><text class="h c fg" x="615" y="28">contro i bit flip</text>
+</svg><figcaption>Due codici, uno dentro l’altro: prima si protegge la fase su tre qubit, poi ognuno dei tre viene protetto dai bit flip. In tutto $3\times3=9$ qubit.</figcaption></figure>
+<figure class="fx" data-name="Codice di Shor a nove qubit">
+<div class="fx-tex">\begin{aligned}|\bar0\rangle&=\sy{n}{\tfrac1{2\sqrt2}}\,\sy{bl}{(|000\rangle\sy{p}{+}|111\rangle)}\,(|000\rangle+|111\rangle)\,(|000\rangle+|111\rangle)\\|\bar1\rangle&=\tfrac1{2\sqrt2}\,(|000\rangle\sy{m}{-}|111\rangle)\,(|000\rangle-|111\rangle)\,(|000\rangle-|111\rangle)\end{aligned}</div>
+<figcaption>“Tre blocchi da tre. Dentro il blocco contano i valori, tra i blocchi contano i segni.”</figcaption>
+<dl>
+<dt data-k="n">$\frac1{2\sqrt2}$</dt><dd>normalizzazione: un $\frac1{\sqrt2}$ per ogni blocco</dd>
+<dt data-k="bl">$(|000\rangle+|111\rangle)$</dt><dd>un blocco: tre qubit sempre concordi. Se uno si rovescia, si vede dai vicini</dd>
+<dt data-k="p">$+$</dt><dd>segno dello zero logico, ripetuto uguale nei tre blocchi</dd>
+<dt data-k="m">$-$</dt><dd>segno dell’uno logico. Se un solo blocco ha il segno diverso dagli altri, c’è stato un errore di fase</dd>
+</dl></figure>
+<p>I controlli sono otto. Sei confrontano qubit vicini nello stesso blocco: $\op Z_1\op Z_2$, $\op Z_2\op Z_3$ e così via. Due confrontano i segni di blocchi vicini: $\op X_1\op X_2\cdots\op X_6$ e $\op X_4\op X_5\cdots\op X_9$.</p>
+
+<div class="bench" data-w="c20-nove" id="p-nove">
+<h3>Nove qubit, otto spie</h3>
+<p>Scegli un errore e clicca un qubit. Le caselle tra i qubit sono i controlli: +1 vuol dire tutto bene, −1 vuol dire disaccordo. Accanto, la diagnosi che si ricava dalle sole spie.</p>
+<ol class="try">
+<li>Metti una $X$ su un qubit qualsiasi, poi spostala: ogni posizione accende spie diverse.</li>
+<li>Metti una $Z$ sul qubit 1, poi sul 2, poi sul 3. Le spie sono identiche. Non è un difetto: i tre errori hanno lo stesso effetto e la stessa cura.</li>
+<li>Una $Y$ sul qubit 5 accende i due controlli del suo blocco e i due tra i blocchi: 00 11 00 | 11. Il codice la corregge come $X$ più $Z$.</li>
+<li>Due errori a caso: a volte si salva, a volte no. Su 324 coppie possibili ne perde 144.</li>
+</ol></div>
+
+<details class="proof"><summary>Perché funziona: i 27 errori possibili e le 21 sindromi</summary>
+<p><strong>L’idea.</strong> I bit flip e gli errori di fase vengono visti da controlli diversi, che non si disturbano. Si possono quindi trattare come due problemi separati.</p>
+<ol class="steps">
+<li>$$\op Z_1\op Z_2\,\op X_1=-\op X_1\,\op Z_1\op Z_2$$ $\op X$ e $\op Z$ sullo stesso qubit anticommutano, su qubit diversi commutano. Un controllo cambia segno se condivide con l’errore un numero <em>dispari</em> di qubit con la lettera opposta</li>
+<li>$$\op X_1:\,(1,0)\qquad\op X_2:\,(1,1)\qquad\op X_3:\,(0,1)$$ i due controlli del primo blocco distinguono i tre qubit, come nel codice a 3. Gli altri blocchi non si accorgono di niente</li>
+<li>$$\op Z_1\tfrac{|000\rangle\pm|111\rangle}{\sqrt2}=\op Z_2\tfrac{|000\rangle\pm|111\rangle}{\sqrt2}=\op Z_3\tfrac{|000\rangle\pm|111\rangle}{\sqrt2}=\tfrac{|000\rangle\mp|111\rangle}{\sqrt2}$$ una $\op Z$ su uno qualunque dei tre cambia il segno del blocco. Tre errori, un solo effetto: il codice si dice <em>degenere</em></li>
+<li>$$\text{blocco 1: }(1,0)\qquad\text{blocco 2: }(1,1)\qquad\text{blocco 3: }(0,1)$$ i due controlli sui segni dicono quale blocco è discorde. Di nuovo la tabella del codice a 3, un piano più su</li>
+<li>$$9\ (X)+3\ (Z)+9\ (Y)=21\ \text{sindromi}$$ i 9 errori $\op X$ sono tutti distinti, i 9 errori $\op Z$ si raggruppano in 3, i 9 errori $\op Y$ accendono le spie di $\op X$ e di $\op Z$ insieme. Nessuna di queste coincide con “tutto bene”</li>
+</ol>
+<p><strong>Con i numeri.</strong> Se ogni qubit subisce $X$, $Y$ o $Z$ con probabilità $\frac p3$ ciascuna, l’errore residuo per $p$ piccolo è $\frac{144}{9}p^2=16p^2$ (144 coppie non corrette, ognuna con probabilità $\frac{p^2}9$). Il codice conviene se $16p^2\lt p$, cioè sotto il 6% circa. Il conto suppone controlli perfetti.</p>
+</details>
+<p>Nove non è il minimo. Nel 1996 arrivarono il codice di Steane, con 7 qubit, e quello a 5 qubit, che è il più piccolo capace di correggere un errore qualsiasi.</p>
+<div class="quiz"><p class="q">Nel codice di Shor ruoti il qubit 4 di un angolo piccolo e sconosciuto attorno a un asse qualunque. Che cosa succede dopo misura e correzione?</p>
+<ul>
+<li>Resta un errore piccolo, della stessa ampiezza<span class="why">La misura della sindrome non lascia vie di mezzo: proietta su uno dei casi $\id$, $X$, $Y$, $Z$.</span></li>
+<li data-ok>Lo stato logico torna esattamente quello di prima<span class="why">Qualunque matrice 2×2 è una combinazione di $\id,X,Y,Z$. La misura ne sceglie una e il codice la corregge.</span></li>
+<li>Dipende dall’asse: attorno a z non si può correggere<span class="why">Una rotazione attorno a z è una combinazione di $\id$ e $Z$, e gli errori $Z$ sono visti dai due controlli tra i blocchi.</span></li>
+</ul></div>
+</section>
+
+<section id="soglia">
+<h2>La soglia: quando aggiungere qubit aiuta davvero</h2>
+<p>C’è un problema di cui non abbiamo ancora parlato. Anche i circuiti che cercano gli errori sono fatti di porte, e quelle porte sbagliano. Se la cura fa più danni della malattia, aggiungere qubit peggiora le cose. Il <strong><span class="gl" data-g="soglia">teorema della soglia</span></strong> (<i>threshold theorem</i>) dice che esiste un confine: se l’errore per operazione sta sotto un certo valore $p_{\text{soglia}}$, ingrandendo il codice l’errore logico si riduce quanto si vuole, e il costo cresce lentamente.</p>
+<p>Il candidato più studiato è il <strong><span class="gl" data-g="codice-superficie">codice di superficie</span></strong> (<i>surface code</i>). I qubit stanno su una griglia piana e ogni controllo coinvolge solo quelli che ha accanto, come serve a un chip. La grandezza si misura con la <em>distanza</em> $d$: il numero minimo di qubit da colpire per ingannare il codice.</p>
+
+<div class="bench" data-w="c20-superficie" id="p-superficie">
+<h3>Il codice di superficie, dal lato dei bit flip</h3>
+<p>I cerchi sono qubit, i riquadri con la Z controllano la parità dei cerchi ai loro angoli. I riquadri con la X fanno lo stesso per gli errori di fase, che qui non simuliamo. Clicca i cerchi per rovinarli, poi premi “Correggi”.</p>
+<ol class="try">
+<li>Metti un errore al centro, poi uno su un cerchio vicino. Il controllo che hanno in comune si spegne: di una catena si vedono solo le estremità, e se finisce su un bordo nemmeno quella.</li>
+<li>Con $d=3$ rovina due qubit nella stessa colonna, poi correggi. La cura completa la catena da un bordo all’altro: errore logico.</li>
+<li>Rifallo con $d=5$: due errori non bastano più, ne servono tre.</li>
+<li>Muovi $p$ sul grafico. Sotto 0,09 circa vince il codice grande, sopra vince quello piccolo. L’incrocio è la soglia, in piccolo.</li>
+</ol></div>
+<p>Il conto del pannello è esatto ma generoso: suppone che i controlli non sbaglino mai. Quando sbagliano anche loro la soglia scende intorno all’1% per operazione. Sotto la soglia vale una legge approssimata, buona per farsi un’idea dei costi:</p>
+<figure class="fx" data-name="Errore logico del codice di superficie">
+<div class="fx-tex">\sy{e}{\varepsilon_d}\;\sy{ap}{\approx}\;\sy{A}{A}\left(\frac{\sy{p}{p}}{\sy{ps}{p_{\text{soglia}}}}\right)^{\sy{ex}{(d+1)/2}}</div>
+<figcaption>“Ogni volta che la distanza cresce di 2, l’errore si divide per lo stesso fattore.”</figcaption>
+<dl>
+<dt data-k="e">$\varepsilon_d$</dt><dd>probabilità di errore logico per ciclo di controlli, con un codice di distanza $d$</dd>
+<dt data-k="ap">$\approx$</dt><dd>è un andamento, non un’uguaglianza: descrive bene i dati sotto la soglia</dd>
+<dt data-k="A">$A$</dt><dd>costante che dipende dalla macchina</dd>
+<dt data-k="p">$p$</dt><dd>errore delle singole operazioni fisiche</dd>
+<dt data-k="ps">$p_{\text{soglia}}$</dt><dd>il confine, circa 1% per questo codice. Se $p$ è più grande, la frazione supera 1 e aumentare $d$ peggiora</dd>
+<dt data-k="ex">$\frac{d+1}2$</dt><dd>quanti errori servono per ingannare il codice: 2 con $d=3$, 3 con $d=5$, 4 con $d=7$</dd>
+</dl></figure>
+<div class="example"><span class="lab">Esempio: il chip Willow di Google (articolo del 2025)</span>
+<p>Una memoria a distanza 7, costruita con 101 qubit, ha un errore logico di 0,143% per ciclo. Passando da $d$ a $d+2$ l’errore si divide per $2{,}14\pm0{,}02$: è sotto la soglia, ingrandire aiuta. Quanto manca a un errore su un milione? Servono dieci passi, perché $0{,}00143/2{,}14^{10}=7\cdot10^{-7}$. Si arriva a $d=27$. Un codice di distanza $d$ usa $2d^2-1$ qubit tra dati e controlli: 1457 qubit fisici per un qubit logico.</p></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">La correzione degli errori elimina gli errori.</span> Li rende rari quanto serve, pagando in qubit. E un codice non rende perfetta una macchina cattiva: sopra la soglia ogni qubit in più è un posto in più dove sbagliare.</p></div>
+</section>
+
+<section id="one-way">
+<h2>Calcolare misurando: il modello one-way</h2>
+<p>Da qui in poi lasciamo i circuiti. La lezione elenca quattro altri modi di usare la fisica quantistica per calcolare. Il primo rovescia un’abitudine: la misura non arriva alla fine del calcolo, <em>è</em> il calcolo.</p>
+<p>Si prepara una griglia di qubit tutti in $|+\rangle$ e si applica una porta CZ lungo ogni lato. Il risultato è uno stato molto entangled, lo <strong><span class="gl" data-g="cluster">stato cluster</span></strong> (<i>cluster state</i>), uguale per tutti i programmi. Il programma è la sequenza delle misure: quali qubit, in che ordine, in quale base. Ogni misura consuma un nodo, e non si torna indietro. Per questo si dice <i>one-way</i>, a senso unico.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 322" role="img" aria-label="Stato cluster di dodici qubit misurato colonna per colonna e circuito equivalente a una misura">
+<g class="sk"><path class="b" d="M70 70H370"/><path class="b" d="M70 150H370"/><path class="b" d="M70 230H370"/><path class="b" d="M70 70V230"/><path class="b" d="M170 70V230"/><path class="b" d="M270 70V230"/><path class="b" d="M370 70V230"/><circle class="i" cx="70" cy="70" r="15" style="fill:var(--mark)"/><circle class="i" cx="70" cy="150" r="15" style="fill:var(--mark)"/><circle class="i" cx="70" cy="230" r="15" style="fill:var(--mark)"/><circle class="i" cx="170" cy="70" r="15" style="fill:var(--paper)"/><circle class="i" cx="170" cy="150" r="15" style="fill:var(--paper)"/><circle class="i" cx="170" cy="230" r="15" style="fill:var(--paper)"/><circle class="i" cx="270" cy="70" r="15" style="fill:var(--paper)"/><circle class="i" cx="270" cy="150" r="15" style="fill:var(--paper)"/><circle class="i" cx="270" cy="230" r="15" style="fill:var(--paper)"/><circle class="i" cx="370" cy="70" r="15" style="fill:var(--paper)"/><circle class="i" cx="370" cy="150" r="15" style="fill:var(--paper)"/><circle class="i" cx="370" cy="230" r="15" style="fill:var(--paper)"/><path class="i2 dash" d="M120 40V262"/><path class="i2 dash" d="M220 40V262"/><path class="i2 dash" d="M320 40V262"/><path class="i2 arr" d="M70 284H372"/><path class="r arr" d="M388 230H424"/><path class="i2 dash" d="M500 30V292"/><circle class="i" cx="580" cy="104" r="24" style="fill:var(--mark)"/><path class="b" d="M604 104H676"/><circle class="i" cx="700" cy="104" r="24"/><path class="i2 arr" d="M742 104H794"/><circle class="i" cx="832" cy="104" r="24"/><path class="i" d="M560 222H880"/><rect class="i" x="596" y="204" width="80" height="36" style="fill:var(--paper)"/><rect class="i" x="703.0" y="205.0" width="38" height="34" style="fill:var(--paper)"/><rect class="r" x="774" y="204" width="66" height="36" style="fill:var(--paper)"/></g>
+<text class="m c" x="70" y="75" style="font-size:13px">|+⟩</text><text class="m c" x="70" y="155" style="font-size:13px">|+⟩</text><text class="m c" x="70" y="235" style="font-size:13px">|+⟩</text><text class="m c" x="170" y="75" style="font-size:13px">|+⟩</text><text class="m c" x="170" y="155" style="font-size:13px">|+⟩</text><text class="m c" x="170" y="235" style="font-size:13px">|+⟩</text><text class="m c" x="270" y="75" style="font-size:13px">|+⟩</text><text class="m c" x="270" y="155" style="font-size:13px">|+⟩</text><text class="m c" x="270" y="235" style="font-size:13px">|+⟩</text><text class="m c" x="370" y="75" style="font-size:13px">|+⟩</text><text class="m c" x="370" y="155" style="font-size:13px">|+⟩</text><text class="m c" x="370" y="235" style="font-size:13px">|+⟩</text><text class="t c" x="220" y="310">si misura una colonna alla volta</text><text class="h c" x="70" y="34">ora</text><text class="t c" x="96" y="60">CZ</text><text class="m" x="432" y="236">|<tspan class="mi" style="font-size:20px">ψ</tspan>⟩</text><text class="h c" x="730" y="34">Che cosa fa una misura</text><text class="m c" x="580" y="110"><tspan class="mi" style="font-size:20px">α</tspan></text><text class="m c" x="700" y="110" style="font-size:16px">|+⟩</text><text class="t c" x="580" y="68">|<tspan class="mi" style="font-size:18px">χ</tspan>⟩, misurato</text><text class="m c" x="832" y="110" style="font-size:17px">|<tspan class="mi" style="font-size:18px">χ</tspan><tspan dy="-7" style="font-size:13px">′</tspan><tspan dy="7">⟩</tspan></text><text class="m e" x="548" y="228">|<tspan class="mi" style="font-size:20px">χ</tspan>⟩</text><text class="m c" x="636" y="228" style="font-size:18px"><tspan class="mi" style="font-size:18px">R</tspan><tspan dy="4" style="font-size:12px">z</tspan><tspan dy="-4">(<tspan class="mi" style="font-size:17px">α</tspan>)</tspan></text><text class="h c" x="722" y="228">H</text><text class="m c fr" x="807" y="228"><tspan class="mi" style="font-size:18px">X</tspan><tspan dy="-8" style="font-size:13px">s</tspan></text><text class="m" x="892" y="228">|<tspan class="mi" style="font-size:20px">χ</tspan><tspan dy="-7" style="font-size:13px">′</tspan><tspan dy="7">⟩</tspan></text><text class="t c" x="720" y="280">lo stesso effetto, scritto come circuito</text>
+</svg><figcaption>A sinistra il cluster del quaderno di Mattia: righe come qubit logici, colonne come tempo. A destra il primo dei tre mattoni della slide: misurare un nodo con angolo α sposta lo stato sul vicino e, nel passaggio, gli applica una porta. L’esponente $s$ è l’esito della misura.</figcaption></figure>
+<p>Come fa una misura a eseguire una porta? Prendi un qubit in uno stato qualunque $|\chi\rangle$, legalo con una CZ a un vicino in $|+\rangle$ e misuralo nella base $|\alpha_\pm\rangle=\frac1{\sqrt2}(e^{i\alpha/2}|0\rangle\pm e^{-i\alpha/2}|1\rangle)$.</p>
+<figure class="fx" data-name="Un passo di calcolo one-way">
+<div class="fx-tex">\sy{out}{|\chi'\rangle}=\sy{x}{\op X^{\sy{s}{s}}}\;\sy{h}{\op H}\;\sy{r}{\op R_z(\sy{a}{\alpha})}\;\sy{in}{|\chi\rangle}</div>
+<figcaption>“Lo stato salta sul vicino e, nel salto, attraversa una porta scelta da chi misura.”</figcaption>
+<dl>
+<dt data-k="in">$|\chi\rangle$</dt><dd>lo stato del qubit misurato, prima della misura. Si legge “chi”</dd>
+<dt data-k="r">$\op R_z(\alpha)$</dt><dd>rotazione attorno a z: è la porta che volevamo</dd>
+<dt data-k="a">$\alpha$</dt><dd>l’angolo che definisce la base di misura. Sceglierlo è programmare</dd>
+<dt data-k="h">$\op H$</dt><dd>una Hadamard che esce gratis a ogni passo</dd>
+<dt data-k="x">$\op X^s$</dt><dd>un bit flip se l’esito è 1, niente se è 0</dd>
+<dt data-k="s">$s$</dt><dd>l’esito della misura, 0 oppure 1, a caso con probabilità ½</dd>
+<dt data-k="out">$|\chi'\rangle$</dt><dd>lo stato in cui si trova ora il vicino, che nessuno ha toccato</dd>
+</dl></figure>
+<p>È un <a href="15-teletrasporto.html#teletrasporto">teletrasporto</a> con una porta dentro. Resta il disturbo $\op X^s$, che è casuale ma <em>noto</em>. Un bit flip prima di $\op R_z(\beta)$ equivale a invertire il segno di $\beta$, quindi basta aggiustare l’angolo della misura successiva. Si chiama <span class="gl" data-g="feed-forward">feed-forward</span>, ed è il “correcting/choosing” annotato in aula. Tre misure in fila fanno una rotazione qualunque.</p>
+<div class="bench" data-w="c20-cluster" id="p-cluster">
+<h3>Tre misure, una porta</h3>
+<p>Quattro qubit in fila, tutti partiti da $|+\rangle$ e legati da CZ. Misura i primi tre: sul quarto deve comparire $\op H\op R_z(\gamma)\op R_x(\beta)\op R_z(\alpha)|+\rangle$, la freccia azzurra.</p>
+<ol class="try">
+<li>Misura un qubit alla volta. Gli esiti sono a caso, eppure la freccia gialla finisce sempre su quella azzurra. Guarda gli angoli che cambiano segno.</li>
+<li>Togli l’adattamento e ripeti. Ora funziona solo quando $s_1=s_2=0$: due terne su otto.</li>
+<li>Fino all’ultima misura il qubit di uscita non è ancora quello voluto. Il risultato appare solo alla fine, insieme agli esiti che servono a interpretarlo.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: misurare un nodo applica una porta al vicino</summary>
+<p><strong>L’idea.</strong> La CZ scrive lo stato in modo condiviso tra i due qubit. Proiettare il primo su una direzione inclinata lascia sul secondo lo stesso stato, con le fasi della direzione scelta.</p>
+<ol class="steps">
+<li>$$|\chi\rangle|+\rangle=(a|0\rangle+b|1\rangle)|+\rangle\ \xrightarrow{\text{CZ}}\ a|0\rangle|+\rangle+b|1\rangle|-\rangle$$ la CZ applica $\op Z$ al secondo quando il primo vale 1, e $\op Z|+\rangle=|-\rangle$</li>
+<li>$$\langle\alpha_\pm|=\tfrac1{\sqrt2}(e^{-i\alpha/2}\langle0|\pm e^{i\alpha/2}\langle1|)$$ il bra dell’esito: si coniugano le fasi. L’esito $+$ è $s=0$, l’esito $-$ è $s=1$</li>
+<li>$$\tfrac1{\sqrt2}\bigl(a\,e^{-i\alpha/2}|+\rangle\pm b\,e^{i\alpha/2}|-\rangle\bigr)$$ si applica il bra al primo qubit: resta questo sul secondo</li>
+<li>$$e^{-i\alpha/2}a|0\rangle+e^{i\alpha/2}b|1\rangle=\op R_z(\alpha)|\chi\rangle$$ definizione di $\op R_z$. Poi $\op H$ manda $|0\rangle,|1\rangle$ in $|+\rangle,|-\rangle$: è il risultato con il segno $+$</li>
+<li>$$\op X|+\rangle=|+\rangle,\quad\op X|-\rangle=-|-\rangle\ \Rightarrow\ \tfrac1{\sqrt2}\op X^s\op H\op R_z(\alpha)|\chi\rangle$$ il segno meno dell’altro esito è una $\op X$. Il fattore $\frac1{\sqrt2}$ al quadrato è la probabilità: ½ per ogni esito, qualunque sia $|\chi\rangle$</li>
+<li>$$\op R_z(\beta)\op X=\op X\op R_z(-\beta)$$ perché $\op X\op Z=-\op Z\op X$. Con l’angolo $(-1)^{s_1}\beta$ il disturbo passa oltre senza fare danni, e alla fine si toglie con $\op X^{s_1+s_3}\op Z^{s_2}$</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\alpha=0$ e $|\chi\rangle=|0\rangle$: con $s=0$ resta $\op H|0\rangle=|+\rangle$. Con $s=1$ resta $\op X|+\rangle=|+\rangle$, lo stesso stato.</p>
+</details>
+<p>E le porte a due qubit? Le danno i legami verticali, e sono gli altri due mattoni della slide. Se due righe sono unite da un lato, tra i due qubit logici c’è già una CZ, senza misurare niente. Se in mezzo c’è un altro nodo, lo si misura con angolo $\frac\pi2$: tra le due righe resta una CZ, più una rotazione $\op R_z(-\frac\pi2)$ e un disturbo $\op Z^s$ su ciascuna, noti e quindi correggibili. Rotazioni e CZ insieme <a href="17-porte.html#teorema">bastano per qualunque calcolo</a>.</p>
+<div class="aula"><span class="lab">In aula</span>
+<p>Il bilancio, dagli appunti di Mattia: calcolare è facilissimo, il difficile è creare lo stato. La figura della slide viene da un lavoro sperimentale con due fotoni, di cui il professore è primo autore (2008).</p></div>
+</section>
+
+<section id="adiabatico">
+<h2>Restare sul fondo: il calcolo adiabatico</h2>
+<p>Molti problemi si riducono a cercare il minimo di un costo. In fisica il minimo dell’energia ha un nome, <span class="gl" data-g="fondamentale">stato fondamentale</span>. L’idea: costruire un sistema la cui energia <em>è</em> il costo e portarlo nel suo stato fondamentale. Raffreddarlo e sperare non basta, perché si incastra nelle buche sbagliate. Allora si parte da un’energia facile, di cui si conosce il fondo, e la si trasforma piano in quella difficile.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 276" role="img" aria-label="La valle semplice si trasforma lentamente in un paesaggio con molti minimi; a destra una barriera scavalcata o attraversata">
+<g class="sk"><path class="i" d="M30 60L150 200L270 60"/><circle class="fr" cx="150" cy="184" r="11"/><path class="r arr" d="M288 140H354" style="stroke-width:4"/><path class="i" d="M374 60C392 80 392 120 408 124C424 128 426 96 440 96C458 96 458 168 476 168C490 168 490 128 504 128C524 128 526 206 548 206C570 206 570 110 588 110C604 110 602 150 616 150C632 150 632 66 640 60"/><circle class="fr" cx="548" cy="190" r="11"/><path class="i2 dash" d="M672 24V252"/><path class="i" d="M700 136C722 160 742 166 758 160C776 152 776 58 790 58C804 58 806 204 836 206C862 208 868 150 886 150C904 150 912 170 932 164"/><path class="r arr" d="M750 140C742 16 842 0 838 176"/><path class="b arr" d="M750 150H828"/></g>
+<text class="h c" x="150" y="34">energia facile</text><text class="t c" x="150" y="240">il fondo si conosce</text><text class="t c fr" x="321" y="120">piano</text><text class="h c" x="506" y="34">energia difficile</text><text class="t c" x="506" y="240">il fondo è la risposta</text><text class="t fr" x="860" y="50">salto termico</text><text class="t fb" x="704" y="200">effetto</text><text class="t fb" x="704" y="219">tunnel</text><text class="t c" x="810" y="250">costo contro configurazione</text>
+</svg><figcaption>Le due slide del corso. A sinistra il calcolo adiabatico: la pallina non rotola a cercare il fondo, ci resta mentre il paesaggio cambia sotto di lei. A destra l’annealing: una barriera alta si scavalca con il calore, una barriera stretta si può attraversare per effetto tunnel.</figcaption></figure>
+<figure class="fx" data-name="Percorso adiabatico">
+<div class="fx-tex">\sy{H}{\op H(s)}=(1-s)\,\sy{h0}{\op H_0}+s\,\sy{hp}{\op H_P},\qquad \sy{s}{s=\tfrac tT},\qquad \sy{T}{T}\gtrsim\frac{1}{\sy{g}{g^2}}</div>
+<figcaption>“Sfuma da un’energia facile a quella difficile, tanto più piano quanto più i due livelli si avvicinano.”</figcaption>
+<dl>
+<dt data-k="H">$\op H(s)$</dt><dd>l’<a href="09-evoluzione.html#schrodinger">Hamiltoniana</a> a metà strada: una miscela delle due</dd>
+<dt data-k="h0">$\op H_0$</dt><dd>l’inizio, facile. Di solito $-\sum_i\hat\sigma_x^{(i)}$: il suo stato fondamentale è $|+\rangle$ su ogni qubit</dd>
+<dt data-k="hp">$\op H_P$</dt><dd>il problema: la sua energia è il costo di ogni risposta</dd>
+<dt data-k="s">$s=\frac tT$</dt><dd>frazione di percorso, da 0 a 1: $t$ è il tempo passato</dd>
+<dt data-k="T">$T$</dt><dd>durata totale</dd>
+<dt data-k="g">$g$</dt><dd>il gap (<i>gap</i>): la distanza più piccola, lungo il percorso, tra il livello più basso e quello sopra</dd>
+</dl></figure>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Cammini con una tazza piena. Se vai piano il caffè segue la tazza e resta in piano. Se acceleri all’improvviso si agita. Quanto piano? Dipende da quanto lentamente oscilla il caffè: un gap piccolo è un’oscillazione lenta, che si eccita con poco. Il paragone finisce qui, perché nel caso quantistico il “caffè agitato” è uno stato preciso, quello del livello superiore.</p></div>
+<div class="example"><span class="lab">Esempio: scrivere un problema come energia</span>
+<p>Tre persone litigano tutte tra loro: vanno divise in due stanze con meno litigi possibile. Metti un qubit per persona, 0 o 1 la stanza, e scegli $\op H_P=\op Z_1\op Z_2+\op Z_2\op Z_3+\op Z_1\op Z_3$. Ogni coppia nella stessa stanza costa $+1$, separata $-1$. Tutti insieme fa $3$, due e uno fa $-1$: è il minimo, e nessuno può fare meglio.</p></div>
+<p>Il pannello usa un caso che si calcola per intero: trovare un elemento segnato in un elenco di $N$, il problema di <a href="19-grover.html">Grover</a>. Il gap minimo è $\frac1{\sqrt N}$, proprio a metà strada.</p>
+<div class="bench" data-w="c20-adiabatico" id="p-adiabatico">
+<h3>Viaggio tra due livelli</h3>
+<p>A sinistra i due livelli di energia lungo il percorso, con la probabilità di trovarsi su ciascuno. A destra come finisce il viaggio, al variare della durata.</p>
+<ol class="try">
+<li>Con $N=16$ e andatura costante prova $T=10$: 0,392. Con $T=40$ sale a 0,875. Guarda dove avviene il salto: dove i livelli quasi si toccano.</li>
+<li>Scegli “lenta dove serve” con $T=20$: 0,999. Correre dove il gap è grande non costa niente.</li>
+<li>Passa a $N=64$. Con andatura costante serve un tempo proporzionale a $N$, con quella adattata a $\sqrt N$: lo stesso guadagno di Grover.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: il gap della ricerca e da dove viene $1/g^2$</summary>
+<p><strong>L’idea.</strong> Il problema con $N$ stati si svolge in un piano, quello di $|\psi_+\rangle$ (tutti uguali) e $|x_*\rangle$ (la risposta). Lì l’Hamiltoniana è una matrice 2×2 e i livelli si calcolano a mano.</p>
+<ol class="steps">
+<li>$$\op H_0=\id-\ketbra{\psi_+}{\psi_+},\qquad\op H_P=\id-\ketbra{x_*}{x_*}$$ ognuna vale 0 sul proprio stato fondamentale e 1 su tutto il resto. Inoltre $\langle x_*|\psi_+\rangle=\frac1{\sqrt N}$</li>
+<li>$$\Tr\op H(s)=1$$ nel piano, $\Tr\id=2$ e la traccia dei due proiettori, pesati con $1-s$ e $s$, è 1. Quindi la somma dei due livelli è 1</li>
+<li>$$\det\op H(s)=s(1-s)\bigl(1-\tfrac1N\bigr)$$ si scrive la matrice nella base $|x_*\rangle$ e il suo ortogonale. Per $s=0$ o $s=1$ il determinante è nullo, perché un livello vale 0</li>
+<li>$$E_\pm=\tfrac12\bigl(1\pm g(s)\bigr),\qquad g(s)=\sqrt{1-4\bigl(1-\tfrac1N\bigr)s(1-s)}$$ sono le due soluzioni di $E^2-E+\det\op H=0$</li>
+<li>$$g_{\min}=g(\tfrac12)=\tfrac1{\sqrt N}$$ $s(1-s)$ è massimo a $s=\frac12$, dove vale $\frac14$</li>
+<li>$$P_{\text{salto}}=e^{-\pi g^2/(2v)}$$ vicino all’incrocio due livelli si allontanano a velocità costante $v$, e per quel caso vale la formula di Landau e Zener (qui enunciata, in unità con $\hbar=1$). Per non saltare serve $v\ll g^2$. La velocità è proporzionale a $\frac1T$, quindi $T\gg\frac1{g^2}$</li>
+</ol>
+<p><strong>Con i numeri.</strong> $N=16$: $g_{\min}=0{,}25$ e $\frac1{g^2}=16$. Landau–Zener con $g=v=1$ dà un salto con probabilità 0,208. A velocità doppia 0,456, a gap doppio 0,0019.</p>
+<p>La regola $T\sim1/g^2$ è pratica: i teoremi rigorosi contengono anche la rapidità con cui cambia $\op H$, e nel caso peggiore potenze più alte di $\frac1g$.</p>
+</details>
+<p>In linea di principio questo modello può fare tutto ciò che fanno i circuiti (Aharonov e altri, 2007). La sua versione pratica e rumorosa è il <strong><span class="gl" data-g="annealing">quantum annealing</span></strong> delle macchine D-Wave: si lavora a temperatura finita, senza la garanzia di restare sul fondo, e solo su costi fatti di coppie come nell’esempio. L’effetto tunnel aiuta con barriere alte e strette, non con quelle larghe. A dicembre 2026 un vantaggio generale sui metodi classici non è dimostrato.</p>
+</section>
+
+<section id="simulazione">
+<h2>Imitare un sistema con un altro: la simulazione</h2>
+<p>Per descrivere 50 spin servono $2^{50}$ ampiezze, circa $10^{15}$ (<a href="16-calcolo.html#registro">capitolo 16</a>). Richard Feynman, nel 1982, propose di aggirare l’ostacolo: invece di calcolare la natura quantistica, se ne usa un altro pezzo che obbedisce alle stesse regole e che sappiamo controllare. Come una galleria del vento, che non calcola l’aria: usa altra aria.</p>
+<figure class="fig"><svg viewBox="0 0 680 300" role="img" aria-label="Il sistema vero evolve con U, il simulatore con U primo; frecce di traduzione tra i due">
+<g class="sk"><path class="i" d="M120 96C84 92 84 48 128 50C140 20 216 14 244 32C290 8 380 10 408 34C452 24 490 60 462 84C450 112 386 114 366 100C330 122 252 120 232 102C196 118 136 116 120 96z"/><path class="i arr" d="M232 70H336"/><rect class="b" x="96" y="186" width="392" height="82" style="fill:var(--paper)"/><path class="b arr" d="M232 226H336"/><path class="g arr dash" d="M184 88V204"/><path class="g arr dash" d="M388 204V90"/></g>
+<text class="h" x="510" y="40">sistema vero</text><text class="m c" x="184" y="76">|<tspan class="mi" style="font-size:20px">φ</tspan>(0)⟩</text><text class="m c" x="284" y="60"><tspan class="mi" style="font-size:20px">U</tspan></text><text class="m c" x="388" y="76">|<tspan class="mi" style="font-size:20px">φ</tspan>(<tspan class="mi" style="font-size:20px">t</tspan>)⟩</text><text class="t c fb" x="292" y="260">simulatore che controlliamo noi</text><text class="m c" x="184" y="232">|<tspan class="mi" style="font-size:20px">ψ</tspan>(0)⟩</text><text class="m c fb" x="284" y="214"><tspan class="mi" style="font-size:20px">U</tspan><tspan dy="-7" style="font-size:13px">′</tspan></text><text class="m c" x="388" y="232">|<tspan class="mi" style="font-size:20px">ψ</tspan>(<tspan class="mi" style="font-size:20px">t</tspan>)⟩</text><text class="t fg" x="70" y="152">preparazione</text><text class="t fg" x="400" y="152">misura</text><text class="t" x="510" y="64">non si riesce</text><text class="t" x="510" y="84">a calcolarlo</text><text class="t" x="510" y="222">si costruisce</text><text class="t" x="510" y="242">e si guarda</text>
+</svg><figcaption>Lo schema della slide: se le regole del simulatore imitano quelle del sistema vero, basta preparare, aspettare, misurare.</figcaption></figure>
+<h3>Digitale: a piccoli passi</h3>
+<p>L’energia di un sistema è una somma di pezzi semplici, ognuno realizzabile con poche porte. L’evoluzione completa li vorrebbe tutti insieme. Si alternano, a passetti.</p>
+<figure class="fx" data-name="Passo di Trotter">
+<div class="fx-tex">\sy{u}{e^{-\frac i{\sy{hb}{\hbar}}\sum_j\op H_j\,\Delta t}}=\sy{pr}{\prod_j}\,\sy{uj}{e^{-\frac i\hbar\op H_j\,\sy{dt}{\Delta t}}}+\sy{err}{O(\Delta t^2)}</div>
+<figcaption>“Tutte le spinte insieme, per un attimo, sono quasi uguali a una spinta alla volta.”</figcaption>
+<dl>
+<dt data-k="u">$e^{-\frac i\hbar\sum_j\op H_j\Delta t}$</dt><dd>l’evoluzione vera per un tempo $\Delta t$, con tutti i pezzi $\op H_j$ dell’energia attivi insieme</dd>
+<dt data-k="hb">$\hbar$</dt><dd>sta al denominatore: l’esponente deve essere un numero puro</dd>
+<dt data-k="pr">$\prod_j$</dt><dd>prodotto: i pezzi si applicano uno dopo l’altro</dd>
+<dt data-k="uj">$e^{-\frac i\hbar\op H_j\Delta t}$</dt><dd>l’evoluzione dovuta al solo pezzo $j$: una porta semplice</dd>
+<dt data-k="dt">$\Delta t$</dt><dd>durata del passetto. Il tempo totale $t$ si divide in $t/\Delta t$ passetti</dd>
+<dt data-k="err">$O(\Delta t^2)$</dt><dd>l’errore di <em>un</em> passo. Dopo $t/\Delta t$ passi si accumula in un errore totale dell’ordine di $t\,\Delta t$</dd>
+</dl></figure>
+<div class="fix"><span class="lab">Correzione alle slide</span>
+<p>Nella slide sulla simulazione digitale $\hbar$ è scritto al numeratore dell’esponente. Deve stare al denominatore: $\op Ht$ e $\hbar$ hanno le stesse dimensioni, e solo il loro rapporto è un numero puro.</p></div>
+<div class="bench" data-w="c20-trotter" id="p-trotter">
+<h3>In diagonale, un passetto a destra e uno in su</h3>
+<p>L’energia è una somma di un pezzo $X$ e un pezzo $Z$. In azzurro la rotazione vera attorno all’asse inclinato, in giallo la stessa evoluzione ottenuta alternando rotazioni attorno a z e attorno a x.</p>
+<ol class="try">
+<li>Parti da un passo solo e aumenta: la scalinata si stringe attorno alla curva vera.</li>
+<li>Leggi l’errore con 8 e con 16 passi: 6,18° e 3,05°. Passi doppi, errore dimezzato.</li>
+<li>Accendi il passo simmetrico: con 2 e 4 passi 4,59° e 1,13° invece di 26,99° e 12,70°. Ora raddoppiare divide per quattro.</li>
+<li>Metti “solo Z” o “solo X”: errore zero. L’errore nasce dal fatto che i due pezzi non commutano.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: l’errore di un passo è il commutatore</summary>
+<p><strong>L’idea.</strong> Si sviluppano entrambe le espressioni in serie fino al secondo ordine e si confrontano. La differenza è l’ordine in cui compaiono $\op A$ e $\op B$.</p>
+<ol class="steps">
+<li>$$e^{-i(\op A+\op B)\delta}=\id-i(\op A+\op B)\delta-\tfrac{\delta^2}2(\op A^2+\op A\op B+\op B\op A+\op B^2)+\dots$$ serie dell’esponenziale, con $\hbar=1$ e $\delta=\Delta t$. Nel quadrato i due prodotti misti restano distinti</li>
+<li>$$e^{-i\op A\delta}e^{-i\op B\delta}=\id-i(\op A+\op B)\delta-\tfrac{\delta^2}2(\op A^2+2\op A\op B+\op B^2)+\dots$$ si moltiplicano le due serie: $\op A$ sta sempre a sinistra di $\op B$</li>
+<li>$$\text{differenza}=\tfrac{\delta^2}2(\op A\op B-\op B\op A)+\dots=\tfrac{\delta^2}2[\op A,\op B]+\dots$$ i termini fino al primo ordine coincidono. Se $\op A$ e $\op B$ commutano, l’errore è zero a tutti gli ordini</li>
+<li>$$\frac t\delta\cdot\frac{\delta^2}2=\frac{t\,\delta}2$$ in un tempo $t$ i passi sono $\frac t\delta$ e gli errori al peggio si sommano. Dimezzare $\delta$ dimezza l’errore totale</li>
+</ol>
+<p><strong>Con i numeri.</strong> Tre spin in fila con $\op A=-\op Z_1\op Z_2-\op Z_2\op Z_3$ e $\op B=-\sum_i\op X_i$, per un tempo $t=2$: con $\delta=0{,}1$ l’errore totale è 0,033, con $\delta=0{,}05$ è 0,016.</p>
+</details>
+<h3>Analogica: un sistema che somiglia già</h3>
+<p>L’altra strada è costruire un sistema la cui energia ha <em>già</em> la forma voluta, con manopole per regolarla. Atomi raffreddati in un reticolo di luce laser si comportano come elettroni in un cristallo, ma un cristallo gigante, lento e visibile al microscopio. La loro energia segue il modello di Bose e Hubbard.</p>
+<figure class="fx" data-name="Modello di Bose–Hubbard">
+<div class="fx-tex">\op H=\sy{salto}{-J\sum_{\langle i,j\rangle}\op a_i^\dagger\op a_j}+\sy{sito}{\sum_i\epsilon_i\op n_i}+\sy{int}{\frac U2\sum_i\op n_i(\op n_i-1)}</div>
+<figcaption>“Saltare al sito vicino fa risparmiare energia, stare in due nello stesso sito ne costa.”</figcaption>
+<dl>
+<dt data-k="salto">$-J\sum\op a_i^\dagger\op a_j$</dt><dd>un atomo sparisce dal sito $j$ e ricompare nel sito $i$ (sono gli operatori del <a href="15-teletrasporto.html#contare">capitolo 15</a>). $J$ dice quanto è facile, $\langle i,j\rangle$ sono solo coppie di vicini</dd>
+<dt data-k="sito">$\sum\epsilon_i\op n_i$</dt><dd>$\op n_i$ è il numero di atomi nel sito $i$, $\epsilon_i$ la profondità di quella valle</dd>
+<dt data-k="int">$\frac U2\sum\op n_i(\op n_i-1)$</dt><dd>ogni coppia di atomi nello stesso sito costa $U$. $\frac{n(n-1)}2$ è il numero di coppie: 0 con un atomo, 1 con due, 3 con tre</dd>
+</dl></figure>
+<div class="bench" data-w="c20-valli" id="p-valli">
+<h3>Due atomi in due valli</h3>
+<p>Il caso più piccolo possibile, nello stato di energia minima. Una sola manopola: quanto costa stare in due rispetto a quanto è facile saltare.</p>
+<ol class="try">
+<li>Con $U/J=0$ gli atomi non si badano: uno per valle la metà delle volte.</li>
+<li>Sali a 4, 10, 30: uno per valle diventa 0,854, poi 0,964, poi 0,996.</li>
+</ol></div>
+<p>Con molti atomi il passaggio è netto. Da una parte un superfluido, con ogni atomo sparso ovunque. Dall’altra un isolante di Mott, con un numero fisso di atomi per sito. Lo si è visto in laboratorio nel 2002. In sintesi: la simulazione digitale è universale e si può correggere, ma chiede molte porte. Quella analogica è già grande oggi, ma imita solo ciò che le somiglia e non ha correzione degli errori.</p>
+</section>
+
+<section id="boson">
+<h2>Boson sampling: un solo gioco, difficile da imitare</h2>
+<p>Nel <a href="15-teletrasporto.html#due-fotoni">capitolo 15</a> due fotoni identici su un <span class="gl" data-g="bs">beam splitter</span> uscivano sempre insieme. Ora mettine cento in una rete con migliaia di strade e chiedi: con che probabilità escono qui, qui e qui? Scott Aaronson e Alex Arkhipov mostrarono nel 2011 che rispondere, o anche solo imitare la macchina, è fuori dalla portata dei computer classici. La dimostrazione poggia su due congetture non dimostrate, ma ritenute molto plausibili.</p>
+<figure class="fig"><svg viewBox="0 0 680 250" role="img" aria-label="Fotoni singoli entrano in una rete di beam splitter e finiscono su una fila di rivelatori">
+<g class="sk"><path class="i" d="M60 56H170M470 56H560"/><circle class="fr" cx="96" cy="56" r="8"/><path class="g" d="M560 44h14a12 12 0 0 1 0 24h-14z"/><path class="i" d="M60 92H170M470 92H560"/><circle class="fr" cx="96" cy="92" r="8"/><path class="g" d="M560 80h14a12 12 0 0 1 0 24h-14z"/><path class="i" d="M60 128H170M470 128H560"/><circle class="fr" cx="96" cy="128" r="8"/><path class="g" d="M560 116h14a12 12 0 0 1 0 24h-14z"/><path class="i" d="M60 164H170M470 164H560"/><path class="g" d="M560 152h14a12 12 0 0 1 0 24h-14z"/><path class="i" d="M60 200H170M470 200H560"/><path class="g" d="M560 188h14a12 12 0 0 1 0 24h-14z"/><rect class="b" x="170" y="34" width="300" height="188" style="fill:var(--paper)"/><path class="i2" d="M170 56H200C214 56 216 92 232 92M170 92H200C214 92 216 56 232 56M170 128H200C214 128 216 164 232 164M170 164H200C214 164 216 128 232 128M232 92H250C264 92 266 128 282 128M232 128H250C264 128 266 92 282 92M232 164H250C264 164 266 200 282 200M170 200H250C264 200 266 164 282 164M232 56H300C314 56 316 92 332 92M282 92H300C314 92 316 56 332 56M282 128H300C314 128 316 164 332 164M282 164H300C314 164 316 128 332 128M332 92H350C364 92 366 128 382 128M332 128H350C364 128 366 92 382 92M332 164H350C364 164 366 200 382 200M282 200H350C364 200 366 164 382 164M332 56H400C414 56 416 92 432 92M382 92H400C414 92 416 56 432 56M382 128H400C414 128 416 164 432 164M382 164H400C414 164 416 128 432 128M432 56H470M432 92H470M432 128H470M432 164H470M382 200H470"/></g>
+<text class="t c fr" x="96" y="30">fotoni identici</text><text class="t c" x="320" y="24">interferometro <tspan class="mi" style="font-size:17px">U</tspan>: solo beam splitter e fasi</text><text class="t c fg" x="620" y="30">rivelatori</text><text class="m" x="604" y="62">1</text><text class="m" x="604" y="98">0</text><text class="m" x="604" y="134">0</text><text class="m" x="604" y="170">2</text><text class="m" x="604" y="206">0</text><text class="t c" x="340" y="244">un campione: 1, 0, 0, 2, 0</text>
+</svg><figcaption>Boson sampling: niente porte tra fotoni, niente memoria, nessuna correzione. Si lancia, si guarda dove cadono, si ripete.</figcaption></figure>
+<figure class="fx" data-name="Probabilità nel boson sampling">
+<div class="fx-tex">\sy{P}{P}=\frac{\bigl|\sy{per}{\operatorname{Per}}(\sy{A}{A})\bigr|^2}{\sy{t}{t_1!\,t_2!\cdots t_m!}},\qquad\operatorname{Per}(A)=\sy{sum}{\sum_{\sigma}}\;\sy{pr}{\prod_{i=1}^{n}A_{i,\sigma(i)}}</div>
+<figcaption>“Somma le ampiezze di tutti i modi di abbinare chi è entrato con chi è uscito, poi fai il quadrato.”</figcaption>
+<dl>
+<dt data-k="P">$P$</dt><dd>probabilità di un certo esito, partendo da un fotone in ognuno dei primi $n$ ingressi</dd>
+<dt data-k="per">$\operatorname{Per}$</dt><dd>il permanente: come il determinante, ma con tutti i segni più</dd>
+<dt data-k="A">$A$</dt><dd>tabella $n\times n$ di ampiezze, ritagliata dalla matrice $\op U$ dell’interferometro: una riga per ogni fotone uscito, una colonna per ogni fotone entrato</dd>
+<dt data-k="t">$t_j!$</dt><dd>$t_j$ è il numero di fotoni trovati nell’uscita $j$. Il fattoriale evita di contare due volte fotoni identici nella stessa strada</dd>
+<dt data-k="sum">$\sum_\sigma$</dt><dd>somma su tutti gli abbinamenti: 2 con due fotoni, 6 con tre, $20!\approx2{,}4\cdot10^{18}$ con venti</dd>
+<dt data-k="pr">$\prod A_{i,\sigma(i)}$</dt><dd>l’ampiezza di un abbinamento: il prodotto delle ampiezze di ogni fotone</dd>
+</dl></figure>
+<div class="bench" data-w="c20-bosoni" id="p-bosoni">
+<h3>Fotoni che interferiscono, fotoni che no</h3>
+<p>Le barre sono le probabilità di ogni esito. Sotto, per l’esito scelto, ogni freccia è l’ampiezza di un abbinamento: le frecce si sommano in fila, una dopo l’altra.</p>
+<ol class="try">
+<li>Due strade, esito 11: due frecce opposte, somma zero. È Hong–Ou–Mandel. Spegni “fotoni identici” e l’esito torna a 0,5.</li>
+<li>Tre strade, esito 111: probabilità $\frac13$. Scegli 210: le sei frecce si chiudono in un giro e la probabilità è zero. Con fotoni distinguibili sarebbe $\frac19$.</li>
+<li>Esito 300: con fotoni identici $\frac29$, con fotoni distinguibili $\frac1{27}$. I bosoni si accumulano.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: perché proprio il permanente</summary>
+<p><strong>L’idea.</strong> Ogni fotone entrante è una somma sulle uscite. Moltiplicando le somme si ottiene un termine per ogni abbinamento, e quelli che portano allo stesso esito si sommano perché i fotoni non hanno nome.</p>
+<ol class="steps">
+<li>$$\op a_j^\dagger\to\sum_kU_{kj}\,\op b_k^\dagger$$ l’interferometro manda il fotone dell’ingresso $j$ in una sovrapposizione delle uscite $k$. È la regola del beam splitter, con più strade</li>
+<li>$$\op a_1^\dagger\op a_2^\dagger\cdots\op a_n^\dagger|0\rangle\to\prod_{j=1}^n\Bigl(\sum_kU_{kj}\op b_k^\dagger\Bigr)|0\rangle$$ un fotone in ognuno dei primi $n$ ingressi. $|0\rangle$ è il vuoto</li>
+<li>$$\text{coefficiente di }\op b_{k_1}^\dagger\cdots\op b_{k_n}^\dagger:\quad\sum_\sigma U_{k_1\sigma(1)}\cdots U_{k_n\sigma(n)}=\operatorname{Per}(A)$$ prendiamo uscite tutte diverse. Ogni permutazione $\sigma$ dice quale fotone è finito in quale uscita. Gli operatori di uscita commutano, quindi l’ordine non conta e i termini si sommano</li>
+<li>$$(\op b^\dagger)^t|0\rangle=\sqrt{t!}\,|t\rangle$$ se in un’uscita ci sono $t$ fotoni, lo stato va normalizzato e le permutazioni tra fotoni nella stessa uscita sono contate $t!$ volte in $\operatorname{Per}(A)$. L’ampiezza è $\operatorname{Per}(A)\cdot\frac{\sqrt{t!}}{t!}$, e nella probabilità resta $\frac1{t!}$</li>
+</ol>
+<p><strong>Con i numeri.</strong> Beam splitter e un fotone per lato: $A=\frac1{\sqrt2}\begin{pmatrix}1&i\\i&1\end{pmatrix}$, quindi $\operatorname{Per}(A)=\frac12(1\cdot1+i\cdot i)=\frac12(1-1)=0$. Con fotoni distinguibili si sommano i quadrati: $\frac14+\frac14=\frac12$.</p>
+</details>
+<p>Il determinante di una matrice $n\times n$ si calcola in circa $n^3$ operazioni, grazie ai segni alterni che fanno semplificare quasi tutto. Il permanente quei segni non li ha, e il miglior metodo conosciuto ne chiede circa $n\,2^n$. Un dettaglio: la macchina non calcola il permanente. <em>Produce campioni</em> da una distribuzione che per noi è difficile da calcolare. Non esegue programmi e non ha una memoria: serve a misurarsi con i computer classici.</p>
+<details class="proof"><summary>Approfondimento: gli esperimenti e la loro data</summary>
+<p>Dal 2020 al posto dei fotoni singoli si usano <em>stati compressi</em> (<i>squeezed states</i>): impulsi di luce che contengono coppie di fotoni e si producono a comando. La formula cambia un po’, la difficoltà resta dello stesso tipo.</p>
+<div class="table"><table>
+<thead><tr><th>Esperimento</th><th>Che cosa</th><th>Difficoltà dichiarata allora</th></tr></thead>
+<tbody>
+<tr><td>Wang e altri, 2019</td><td>20 fotoni in ingresso, 60 strade, fino a 14 fotoni rivelati</td><td>$3{,}7\cdot10^{14}$ configurazioni possibili</td></tr>
+<tr><td>Jiuzhang, 2020</td><td>50 stati compressi al posto dei fotoni singoli, 100 strade, fino a 76 fotoni</td><td>200 s contro 600 milioni di anni</td></tr>
+<tr><td>Borealis, 2022</td><td>216 modi, fino a 219 fotoni, programmabile</td><td>36 µs a campione contro 9000 anni</td></tr>
+<tr><td>Jiuzhang 4.0, 2025–2026</td><td>1024 stati compressi, 8176 modi, fino a 3050 fotoni</td><td>25,6 µs a campione contro più di $10^{42}$ anni</td></tr>
+</tbody></table></div>
+<p>Le stime classiche hanno una data di scadenza. Nel 2024 Oh e altri simularono gli esperimenti precedenti sfruttando i fotoni persi per strada. Nell’ottobre 2026 un articolo non ancora sottoposto a revisione sostiene che, se se ne perde una frazione fissa, il campionamento con fotoni singoli diventa trattabile anche per un computer classico.</p>
+</details>
+<div class="quiz"><p class="q">Immagina un interferometro perfetto con cento fotoni e migliaia di strade. Campiona una distribuzione che nessun computer classico sa imitare. È un computer quantistico universale?</p>
+<ul>
+<li>Sì, perché supera quelli classici<span class="why">Lo fa in un compito solo. Superare un avversario in una gara non vuol dire saper giocare a tutto.</span></li>
+<li data-ok>No, sa fare solo quel campionamento<span class="why">Mancano porte tra i fotoni, memoria e correzione degli errori. Aggiungendo fotoni ausiliari, misure e feed-forward l’ottica lineare diventa universale, ma è un’altra macchina.</span></li>
+<li>No, perché usa fotoni e non atomi<span class="why">Il tipo di qubit non c’entra. Con i fotoni si può costruire un computer universale, con ingredienti in più.</span></li>
+</ul></div>
+</section>
+
+<section id="divincenzo">
+<h2>Che cosa serve per costruirne uno</h2>
+<p>Torniamo ai circuiti e chiediamoci con che cosa farli. Nel 2000 David DiVincenzo scrisse l’elenco dei requisiti, che si usa ancora (<span class="gl" data-g="divincenzo">criteri di DiVincenzo</span>).</p>
+<ol>
+<li>Un sistema <strong>scalabile</strong>, con qubit ben definiti.</li>
+<li>Un modo di <strong>preparare</strong> tutti i qubit nello stato $|00\cdots0\rangle$.</li>
+<li>Una <strong>coerenza</strong> molto più lunga della durata di una porta.</li>
+<li>Un insieme <a href="17-porte.html"><strong>universale</strong></a> di porte.</li>
+<li>La possibilità di <strong>misurare</strong> i singoli qubit.</li>
+</ol>
+<p>Se la macchina deve anche comunicare se ne aggiungono due: convertire qubit fermi in qubit che viaggiano, e trasmetterli senza rovinarli.</p>
+<p>Il terzo e il quarto tirano in direzioni opposte. Coerenza vuol dire isolamento: il qubit non deve interagire con niente. Porte e misure vogliono dire interazione, forte e rapida. La rassegna citata a lezione (Ladd e altri, 2010) parla di una scatola chiusa, che però risponde ai nostri comandi. Ogni tecnologia è un compromesso diverso tra le due richieste.</p>
+<div class="example"><span class="lab">Esempio: perché alcune macchine sono gelide e altre no</span>
+<p>Conta il rapporto tra l’energia del qubit $hf$ e l’agitazione termica $k_BT$. Un qubit superconduttore lavora a 5 GHz: $hf/k_B=0{,}24$ K. A 20 mK l’esponente $hf/k_BT$ vale 12 e il calore lo eccita circa 6 volte su un milione. A temperatura ambiente sarebbe puro rumore. Un fotone a 800 nm ha $hf/k_B\approx18\,000$ K: a temperatura ambiente è già al freddo.</p></div>
+</section>
+
+<section id="piattaforme">
+<h2>Le macchine</h2>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 560" role="img" aria-label="Sei schizzi: transmon, ioni in trappola, atomi in pinzette ottiche, chip di fotoni, punto quantico, provetta NMR">
+<g class="sk"><path class="i2 dash" d="M320 20V540M640 20V540M20 280H940"/><path class="i" d="M74 90H206M74 90V126M206 90V116M74 144V200H206V156"/><path class="b" d="M50 126H98M50 144H98"/><rect class="r" x="188" y="116" width="36" height="40" style="fill:var(--paper)"/><path class="r" d="M188 116L224 156M224 116L188 156"/><path class="i" d="M360 84H452M508 84H600M360 176H452M508 176H600" style="stroke-width:7"/><circle class="fb" cx="390" cy="130" r="8"/><circle class="fb" cx="435" cy="130" r="8"/><circle class="fb" cx="480" cy="130" r="8"/><circle class="fb" cx="525" cy="130" r="8"/><circle class="fb" cx="570" cy="130" r="8"/><path class="i2" d="M374 130q8 -10 16 0t45 0t45 0t45 0t45 0t16 0"/><path class="r arr" d="M480 228V146"/><path class="r" d="M687 78Q700 118 687 158M713 78Q700 118 713 158"/><circle class="fb" cx="700" cy="118" r="7"/><path class="r" d="M737 78Q750 118 737 158M763 78Q750 118 763 158"/><circle class="fb" cx="750" cy="118" r="7"/><path class="r" d="M787 78Q800 118 787 158M813 78Q800 118 813 158"/><circle class="fb" cx="800" cy="118" r="7"/><path class="r" d="M837 78Q850 118 837 158M863 78Q850 118 863 158"/><circle class="fb" cx="850" cy="118" r="7"/><path class="r" d="M887 78Q900 118 887 158M913 78Q900 118 913 158"/><circle class="fb" cx="900" cy="118" r="7"/><circle class="g dash" cx="825" cy="118" r="42"/><rect class="i" x="50" y="350" width="220" height="120" style="fill:var(--paper-2)"/><path class="b" d="M30 380H100C120 380 124 410 144 410H176C196 410 200 440 220 440H290M30 410H100C120 410 124 380 144 380H290M30 440H176C196 440 200 410 220 410H290"/><circle class="fr" cx="40" cy="380" r="6"/><circle class="fr" cx="40" cy="410" r="6"/><path class="i" d="M370 452H590V486H370z" style="fill:var(--paper-2)"/><path class="i2" d="M370 432H590"/><path class="b" d="M392 420V372H424V420zM464 420V372H496V420zM536 420V372H568V420z"/><circle class="fr" cx="444" cy="442" r="8"/><circle class="fr" cx="516" cy="442" r="8"/><path class="r arr" d="M444 464V424" style="stroke-width:1.6"/><path class="r arr" d="M516 424V464" style="stroke-width:1.6"/><path class="i" d="M776 344V456a24 24 0 0 0 48 0V344"/><path class="b" d="M776 384q12 -6 24 0t24 0"/><path class="i" d="M700 356V470M690 356H712M690 470H712M900 356V470M888 356H910M888 470H910" style="stroke-width:4"/><path class="g arr" d="M740 450V372"/><path class="g arr" d="M860 450V372"/><circle class="fr" cx="792" cy="410" r="5"/><circle class="fr" cx="808" cy="428" r="5"/><circle class="fr" cx="794" cy="448" r="5"/></g>
+<text class="h c" x="160" y="32">Superconduttori</text><text class="m e" x="42" y="142"><tspan class="mi" style="font-size:20px">C</tspan></text><text class="t fr" x="232" y="142">giunzione</text><text class="t c" x="150" y="236">corrente che oscilla</text><text class="t c" x="150" y="256">10–20 mK</text><text class="h c" x="480" y="32">Ioni intrappolati</text><text class="t fr" x="492" y="216">laser</text><text class="t c" x="480" y="256">catena sospesa nel vuoto</text><text class="h c" x="800" y="32">Atomi neutri</text><text class="t c" x="800" y="196">pinzette di luce; il blocco</text><text class="t c" x="800" y="216">di Rydberg lega due vicini</text><text class="t c" x="800" y="256">vuoto, milionesimi di kelvin</text><text class="h c" x="160" y="312">Fotoni</text><text class="t c" x="160" y="500">guide di luce su un chip</text><text class="t c" x="160" y="524">temperatura ambiente</text><text class="h c" x="480" y="312">Spin in semiconduttori</text><text class="t c fb" x="480" y="360">elettrodi</text><text class="t c" x="480" y="512">un elettrone in ogni buca,</text><text class="t c" x="480" y="532">lo spin fa da qubit</text><text class="h c" x="800" y="312">NMR in liquido</text><text class="t c" x="800" y="512">spin dei nuclei di una molecola,</text><text class="t c" x="800" y="532">grande magnete, impulsi radio</text>
+</svg><figcaption>Sei modi di costruire un qubit. In ogni schizzo i pallini pieni o la giunzione sono il posto dove vive l’informazione.</figcaption></figure>
+<h3>Superconduttori</h3>
+<p>Un circuito con un condensatore e una bobina è un oscillatore, e a temperature bassissime la sua energia è fatta di gradini. Tutti uguali, purtroppo: l’impulso che porta da 0 a 1 porta anche da 1 a 2. Serve un elemento che renda i gradini diversi. È la <span class="gl" data-g="josephson">giunzione Josephson</span>, un velo isolante tra due superconduttori. Il qubit più diffuso, il <strong><span class="gl" data-g="transmon">transmon</span></strong>, è un condensatore con una giunzione al posto della bobina. Lo usano IBM e Google. Porte in decine di nanosecondi, ma criostati a 10–20 mK, cavi ovunque e qubit mai identici tra loro.</p>
+<div class="bench" data-w="c20-livelli" id="p-livelli">
+<h3>Perché serve la giunzione</h3>
+<p>La curva è l’energia potenziale del circuito, le linee sono i livelli permessi, calcolati esattamente. I due più bassi, in giallo, fanno da qubit.</p>
+<ol class="try">
+<li>Con i valori iniziali i due salti sono 4,74 e 4,45 GHz. Un impulso ben accordato li distingue.</li>
+<li>Togli la giunzione: la curva diventa una parabola e i salti sono tutti di 5 GHz. Il qubit non c’è più.</li>
+<li>Porta $E_J$ a 30: i salti crescono, 7,49 e 7,22 GHz, ma la differenza resta vicina a $E_C$. In proporzione sono sempre più simili: è il prezzo che il transmon paga per essere poco sensibile ai disturbi elettrici.</li>
+</ol></div>
+<h3>Ioni e atomi</h3>
+<p><strong>Ioni intrappolati</strong> (<i>trapped ions</i>). Atomi carichi sospesi nel vuoto da campi elettrici oscillanti e comandati con laser. Il qubit sono due livelli interni. Gli ioni si respingono, quindi se ne muovi uno si muovono tutti: questa oscillazione comune fa da filo per le porte a due qubit. Per leggere, si illumina: uno stato brilla, l’altro resta buio. Qubit identici per natura e fedeltà altissime, ma porte lente.</p>
+<p><strong>Atomi neutri</strong> (<i>neutral atoms</i>). Tenuti fermi da reticoli o da <em>pinzette</em> di luce. Normalmente si ignorano. Per farli parlare se ne eccita uno a uno stato enorme, detto di <span class="gl" data-g="rydberg">Rydberg</span>, che impedisce al vicino di fare lo stesso. Se ne controllano migliaia e la geometria si cambia al volo.</p>
+<h3>Fotoni</h3>
+<p>Sono il qubit di casa in questo corso. Una porta su un qubit è una lamina, la decoerenza quasi non esiste, viaggiano in fibra. Il problema è l’altra metà: due fotoni si attraversano senza accorgersi l’uno dell’altro. Nel 2001 Knill, Laflamme e Milburn mostrarono che si può fingere l’interazione usando beam splitter, fotoni ausiliari e misure. Il prezzo è che la porta riesce solo con una certa probabilità. Va letta così la nota “create 2 photons interaction” nel quaderno di Mattia: l’interazione è un effetto di interferenza e misura, non una forza tra fotoni.</p>
+<details class="proof"><summary>Approfondimento: il CNOT ottico della slide, con il suo $\frac19$</summary>
+<p><strong>L’idea.</strong> Il qubit di controllo è “quale delle due strade in alto”, il bersaglio “quale delle due in basso”. I due fotoni si incontrano su un solo beam splitter, e solo se il controllo è 1. L’interferenza alla Hong–Ou–Mandel cambia un segno, e un segno è una porta CZ.</p>
+<figure class="fig"><svg viewBox="0 0 680 408" role="img" aria-label="Schema del CNOT ottico con cinque beam splitter">
+<g class="sk"><path class="i" d="M84 118H126L320 46L514 118H606"/><path class="i2 dash" d="M320 46L372 27"/><path class="i" d="M84 164H126L320 232L450 292L514 322H606"/><path class="i" d="M84 322H126L190 292L320 232L514 164H606"/><path class="i" d="M84 262H126L190 292L320 352L450 292L514 262H606"/><path class="i2 dash" d="M320 352L372 374"/><path class="b" d="M292 46h56" style="stroke-width:6;opacity:.55"/><path class="b" d="M292 232h56" style="stroke-width:6;opacity:.55"/><path class="b" d="M292 352h56" style="stroke-width:6;opacity:.55"/><path class="b" d="M162 292h56" style="stroke-width:6;opacity:.55"/><path class="b" d="M422 292h56" style="stroke-width:6;opacity:.55"/><circle class="i" cx="385" cy="262" r="17" style="fill:var(--paper)"/><circle class="i" cx="100" cy="262" r="17" style="fill:var(--paper)"/><circle class="i" cx="560" cy="262" r="17" style="fill:var(--paper)"/></g>
+<text class="c" x="385" y="267" style="font-size:14px">π</text><text class="c" x="100" y="267" style="font-size:14px">π/2</text><text class="c" x="560" y="267" style="font-size:14px">π/2</text><text class="m e fb" x="74" y="124">|0⟩</text><text class="m fb" x="616" y="124">|0⟩</text><text class="m e fb" x="74" y="170">|1⟩</text><text class="m fb" x="616" y="170">|1⟩</text><text class="m e fr" x="74" y="268">|0⟩</text><text class="m fr" x="616" y="268">|0⟩</text><text class="m e fr" x="74" y="328">|1⟩</text><text class="m fr" x="616" y="328">|1⟩</text><text class="t fb" x="8" y="92">controllo</text><text class="t fr" x="8" y="234">bersaglio</text><text class="t c" x="320" y="80">R = 1/3</text><text class="t c" x="320" y="212">R = 1/3</text><text class="t c" x="320" y="332">R = 1/3</text><text class="t c" x="190" y="270">R = 1/2</text><text class="t c" x="450" y="328">R = 1/2</text><text class="t" x="380" y="30">perdita</text><text class="t" x="380" y="384">perdita</text><text class="t fg" x="404" y="226">qui si incontrano</text>
+</svg><figcaption>Il CNOT ottico della slide “Photons”. Ogni tratto azzurro è un beam splitter, $R$ è la probabilità di riflessione, i cerchi sono ritardi di fase.</figcaption></figure>
+<ol class="steps">
+<li>$$r=\tfrac{i}{\sqrt3},\qquad t'=\sqrt{\tfrac23}$$ ampiezze di riflessione e trasmissione per i beam splitter con $R=\frac13$. Teniamo solo i casi in cui esce un fotone nel controllo e uno nel bersaglio</li>
+<li>$$r\cdot r=-\tfrac13$$ i due fotoni non si incontrano (controllo 0, oppure bersaglio nel ramo basso): ognuno viene riflesso per conto suo</li>
+<li>$$r\cdot r+t'\cdot t'=-\tfrac13+\tfrac23=+\tfrac13$$ si incontrano al centro. “Entrambi riflessi” ed “entrambi trasmessi” danno lo stesso esito, quindi si sommano le ampiezze</li>
+<li>$$\text{stesso modulo }\tfrac13,\text{ segno opposto}$$ è una CZ. I due beam splitter con $R=\frac12$, con le fasi segnate, fanno da Hadamard sul bersaglio e la trasformano in un CNOT</li>
+<li>$$P=\bigl(\tfrac13\bigr)^2=\tfrac19$$ per tutti e quattro gli ingressi. Negli altri 8 casi su 9 i fotoni escono dalle porte sbagliate e il tentativo si butta</li>
+</ol>
+<p>Il conto numerico della rete completa conferma: gli ingressi 00, 01, 10, 11 danno 00, 01, 11, 10, ciascuno con probabilità $\frac19$ e la stessa fase. I beam splitter con $R=\frac13$ in alto e in basso servono solo a pareggiare le perdite.</p>
+<div class="fix"><span class="lab">Correzione alle slide</span>
+<p>La slide cita Knill, Laflamme e Milburn, ma lo schema con $R=\frac13$ è di Ralph, Langford, Bell e White (2002). La differenza conta. Qui scopri se la porta è riuscita solo rivelando i fotoni, quindi distruggendoli. Nello schema del 2001 sono fotoni ausiliari ad annunciare il successo, e il calcolo può proseguire.</p></div>
+</details>
+<h3>Spin, difetti e molecole</h3>
+<p><strong>Punti quantici</strong> (<i>quantum dots</i>). Un elettrone chiuso tra elettrodi, o in un grumo di semiconduttore: il suo spin è il qubit. Sono minuscoli e si fanno con le tecniche dei chip. Parente stretto è il <strong>centro NV</strong>, un difetto del diamante che funziona anche a temperatura ambiente, ottimo come sensore. <strong>NMR</strong>: gli spin dei nuclei di una molecola in soluzione, comandati da onde radio. Nel 2001 sette spin fattorizzarono 15 (<a href="18-shor.html">capitolo 18</a>), ma il segnale cala in modo esponenziale con il numero di qubit e la strada si è chiusa lì.</p>
+<p><strong>Qubit topologici</strong>. La slide su Microsoft mostra un nanofilo in cui l’informazione sarebbe distribuita tra le due estremità, al riparo dai disturbi locali. È una promessa: l’annuncio del 2025 è contestato, e la nota redazionale di <i>Nature</i> precisa che l’articolo collegato non dimostra gli stati cercati.</p>
+<div class="fix"><span class="lab">Correzione alle slide</span>
+<p>Due sviste. Nella slide “Trapped ion” le due immagini in basso (il reticolo ondulato e i puntini verdi) sono <em>atomi neutri</em>, non ioni. L’articolo “Universal linear optics” è del 2015, non del 2017.</p></div>
+
+<div class="bench" data-w="c20-piattaforme" id="p-piattaforme">
+<h3>Sei piattaforme, cinque criteri</h3>
+<p>Clicca una casella per leggere il perché, con dati e anno. I pallini sono un giudizio indicativo di chi ha scritto queste pagine, a dicembre 2026: servono a orientarsi, i numeri nel testo contano di più.</p>
+<ol class="try">
+<li>Cerca una riga tutta di pallini pieni. Non c’è: è il compromesso di cui sopra.</li>
+<li>Confronta coerenza e porte di ioni e superconduttori. Gli ioni durano molto di più ma sono molto più lenti: conta quante porte stanno dentro la coerenza.</li>
+<li>Guarda la casella “porte” dei fotoni, poi rileggi il calcolo one-way: lì le interazioni si fanno una volta per tutte, all’inizio.</li>
+</ol></div>
+<h3>Quanto è cambiato in quindici anni</h3>
+<div class="table"><table>
+<thead><tr><th>Piattaforma</th><th>Errore a due qubit nel 2010</th><th>Valore recente</th></tr></thead>
+<tbody>
+<tr><td>Ioni intrappolati</td><td>0,7%</td><td>0,079% (98 qubit, 2025)</td></tr>
+<tr><td>Superconduttori</td><td>10%</td><td>0,38% (105 qubit, 2025)</td></tr>
+<tr><td>Atomi neutri</td><td>non riportato</td><td>0,5% (60 atomi, 2023)</td></tr>
+<tr><td>Spin in semiconduttori</td><td>non riportato</td><td>meno dell’1% (2025)</td></tr>
+</tbody></table></div>
+<p>La colonna del 2010 viene dalla rassegna di Ladd e altri (tabella 1), la seconda dagli articoli in fondo alla pagina. Sono numeri che invecchiano: quando leggi, controlla l’anno.</p>
+<div class="quiz"><p class="q">Una macchina ha 1000 qubit con errore del 2% per porta, un’altra ne ha 100 con errore dello 0,1%. Quale esegue in modo affidabile un circuito con 500 porte?</p>
+<ul>
+<li>La prima, perché ha più qubit<span class="why">$0{,}98^{500}=4\cdot10^{-5}$: quasi mai arriva in fondo senza errori. E con il 2% è sopra la soglia del codice di superficie, quindi la correzione non aiuta.</span></li>
+<li data-ok>La seconda<span class="why">$0{,}999^{500}=0{,}61$: più della metà delle volte. Il numero di qubit da solo dice poco.</span></li>
+<li>Nessuna, servono qubit perfetti<span class="why">Non servono perfetti: servono abbastanza buoni per il circuito che hai, oppure sotto soglia per poterli correggere.</span></li>
+</ul></div>
+</section>
+
+<section id="vantaggio">
+<h2>“Quantum supremacy?”, con il punto interrogativo</h2>
+<p>Nel 2019 Google fece eseguire a 53 qubit un circuito di porte casuali e ne raccolse un milione di campioni in 200 secondi. La stima per un supercomputer era di 10 000 anni. Nella slide il titolo ha un punto interrogativo, e la slide dopo spiega perché: nel 2022 Pan, Chen e Zhang rifecero lo stesso campionamento con 512 schede grafiche in circa 15 ore. Nel 2025 il processore Zuchongzhi 3.0, con 83 qubit e 32 cicli, ha spostato di nuovo l’asticella: 5,9 miliardi di anni, secondo la stima di allora (sulla slide si legge 6,4: è il numero della prima versione dell’articolo).</p>
+<p>È una gara contro il miglior algoritmo classico <em>conosciuto</em>, che migliora anche lui. E il compito, per ora, è scelto perché è difficile, non perché è utile.</p>
+<details class="proof"><summary>Approfondimento: che cosa vuol dire “fedeltà 0,002”</summary>
+<p>Per l’esperimento del 2019 la fedeltà stimata era circa $2\cdot10^{-3}$: 1 sarebbe un computer perfetto, 0 il lancio di monete. Sembra poco. È quello che ci si aspetta moltiplicando le probabilità di riuscita di ogni operazione, con gli errori dichiarati (0,16% a un qubit, 0,62% a due, 3,8% in lettura):</p>
+$$0{,}9984^{1113}\times0{,}9938^{430}\times0{,}962^{53}\approx0{,}0015 .$$
+<p>1113 porte a un qubit, 430 a due qubit, 53 letture. Errori piccoli, ma tanti fattori. Questo regime si chiama <span class="gl" data-g="nisq">NISQ</span> (<i>noisy intermediate-scale quantum</i>): decine o centinaia di qubit, niente correzione degli errori, algoritmi corti. È la ragione numerica per cui il capitolo è cominciato dai codici.</p>
+<p>Gli algoritmi corti più studiati sono <em>variazionali</em> (<i>variational</i>). Un circuito breve, con angoli regolabili, prepara uno stato e se ne misura l’energia. Un computer classico corregge gli angoli e si ricomincia, finché l’energia non scende più. La rassegna indicata a lezione è quella di Bharti e altri (2022).</p>
+</details>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li>Un qubit logico è <strong>distribuito</strong> su molti qubit fisici con l’entanglement. Non si copia: $\alpha|000\rangle+\beta|111\rangle$.</li>
+<li>Si misura la <strong>sindrome</strong>, cioè chi è diverso da chi, mai i valori. La misura trasforma ogni errore piccolo in niente o in un errore intero.</li>
+<li>Il codice a 3 qubit vede i bit flip, quello con le Hadamard gli errori di fase. Il <strong>codice di Shor</strong> li combina in 9 qubit e corregge qualunque errore su un qubit.</li>
+<li>Sotto la <strong>soglia</strong> ingrandire il codice aiuta, sopra peggiora.</li>
+<li><strong>One-way</strong>: lo stato è uguale per tutti, il programma sono le misure. <strong>Adiabatico</strong>: si resta sul fondo mentre l’energia cambia, in un tempo $\sim1/g^2$. <strong>Simulazione</strong>: un sistema ne imita un altro, a passetti o per somiglianza. <strong>Boson sampling</strong>: campiona da una distribuzione fatta di permanenti.</li>
+<li>Una macchina si giudica con i criteri di <strong>DiVincenzo</strong>: scala, preparazione, coerenza, porte, lettura. E ogni primato ha una data.</li>
+</ul>
+<div class="quiz"><p class="q">Perché misurare la sindrome non fa collassare $\alpha|000\rangle+\beta|111\rangle$?</p>
+<ul>
+<li>Perché si misurano gli ausiliari e non i dati<span class="why">Non basta: se gli ausiliari fossero entangled con i dati, misurarli farebbe collassare anche quelli. Conta <em>che cosa</em> hanno registrato.</span></li>
+<li data-ok>Perché la risposta è la stessa per $|000\rangle$ e per $|111\rangle$<span class="why">La misura non distingue i due termini, quindi non ne scarta nessuno. $\alpha$ e $\beta$ restano dove sono.</span></li>
+<li>Perché la misura è troppo debole per disturbare<span class="why">È una misura piena, con esito certo. È la domanda a essere scelta bene.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Nel calcolo adiabatico il gap minimo è 10 volte più piccolo di quanto pensavi. Di quanto conviene allungare la durata?</p>
+<ul>
+<li>10 volte<span class="why">La regola pratica è $T\sim1/g^2$, con il quadrato.</span></li>
+<li data-ok>Circa 100 volte<span class="why">$1/g^2$ cresce di $10^2$. Se sai dove si trova il gap minimo puoi rallentare solo lì e pagare molto meno.</span></li>
+<li>Niente, basta raffreddare di più<span class="why">Il salto al livello superiore viene dalla velocità del percorso, non dal calore. Raffreddare aiuta contro un altro disturbo.</span></li>
+</ul></div>
+<p class="sources">Fonti: lezione 21; appunti di Mattia, pagina 16; slide “Quantum Computing 2025/26”. Il quaderno di Matteo non copre questa lezione. Boson sampling, criteri di DiVincenzo, soglia, codice di superficie e tutti i conti in tendina integrano gli appunti. Per approfondire: Nielsen e Chuang, <i>Quantum Computation and Quantum Information</i>, cap. 7 e 10.<br>
+Correzione degli errori: Shor, <i>Phys. Rev. A</i> 52, R2493 (1995); Steane, <i>Phys. Rev. Lett.</i> 77, 793 (1996); Laflamme e altri, <i>Phys. Rev. Lett.</i> 77, 198 (1996); Fowler e altri, <i>Phys. Rev. A</i> 86, 032324 (2012); Google Quantum AI, <i>Nature</i> 638, 920 (2025).<br>
+Altri modelli: Raussendorf e Briegel, <i>Phys. Rev. Lett.</i> 86, 5188 (2001); Vallone e altri, <i>Phys. Rev. A</i> 78, 042335 (2008); Roland e Cerf, <i>Phys. Rev. A</i> 65, 042308 (2002); Aharonov e altri, <i>SIAM J. Comput.</i> 37, 166 (2007); Greiner e altri, <i>Nature</i> 415, 39 (2002); Aaronson e Arkhipov, STOC 2011; Wang e altri, <i>Phys. Rev. Lett.</i> 123, 250503 (2019); Zhong e altri, <i>Science</i> 370, 1460 (2020); Madsen e altri, <i>Nature</i> 606, 75 (2022); Liu e altri, <i>Nature</i> 653, 687 (2026), arXiv:2508.09092; Oh e altri, <i>Nature Physics</i> 20, 1461 (2024); Go e Jeong, arXiv:2610.27065 (2026).<br>
+Macchine: DiVincenzo, <i>Fortschr. Phys.</i> 48, 771 (2000); Ladd e altri, <i>Nature</i> 464, 45 (2010); Bharti e altri, <i>Noisy intermediate-scale quantum algorithms</i>, <i>Rev. Mod. Phys.</i> 94, 015004 (2022); Knill, Laflamme e Milburn, <i>Nature</i> 409, 46 (2001); Ralph e altri, <i>Phys. Rev. A</i> 65, 062324 (2002); Carolan e altri, <i>Science</i> 349, 711 (2015); Evered e altri, <i>Nature</i> 622, 268 (2023); Manetsch e altri, <i>Nature</i> 647, 60 (2025); Ransford e altri, arXiv:2511.05465 (2025); gruppo di Princeton, <i>Nature</i> 647, 343 (2025); PsiQuantum, <i>Nature</i> 641, 876 (2025), arXiv:2404.17570; Diraq e imec, <i>Nature</i> 646, 81 (2025); Arute e altri, <i>Nature</i> 574, 505 (2019); Pan, Chen e Zhang, <i>Phys. Rev. Lett.</i> 129, 090502 (2022); Gao e altri, <i>Phys. Rev. Lett.</i> 134, 090601 (2025).</p>
+</section>
+</main>
+</body>
+</html>

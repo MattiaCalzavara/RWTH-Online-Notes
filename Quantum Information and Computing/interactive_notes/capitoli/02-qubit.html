@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Il qubit | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/optics.js"></script>
+<script src="../js/w/02.js"></script>
+</head>
+<body data-ch="02">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 2, lezione 2</p>
+  <h1>Il qubit</h1>
+  <p class="lead">Un bit è 0 oppure 1. Un qubit è una freccia che può puntare a 0, a 1 o in infinite altre direzioni, ma quando la interroghi risponde sempre e solo con una di due parole.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>leggere e scrivere gli stati con la notazione dei fisici, $|\psi\rangle$ e $\langle\varphi|$;</li>
+    <li>calcolare la probabilità di qualunque esito, in qualunque base, con una sola regola;</li>
+    <li>dire quando due formule diverse descrivono lo stesso stato fisico;</li>
+    <li>mettere ogni qubit al suo posto su una sfera.</li>
+  </ul>
+</section>
+
+<section id="due-risposte">
+<h2>Oggetti con due sole risposte</h2>
+<p>Nel <a href="01-crepe.html">capitolo 1</a> abbiamo incontrato esperimenti molto diversi con lo stesso finale. L’atomo di Stern–Gerlach finisce in alto o in basso, mai in mezzo. Il fotone nell’interferometro fa scattare un rivelatore o l’altro, mai mezzo clic a testa. La domanda “quale?” ha due risposte possibili e, se ripeti l’esperimento, le due risposte escono con certe frequenze.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 250" role="img" aria-label="Tre sistemi fisici a due risposte: spin deviato in alto o in basso, fotone separato in orizzontale e verticale, fotone su uno di due cammini">
+<g class="sk">
+<path class="i" d="M18 128H98"/><path class="i" d="M100 74h76l-38 30zM100 186h76v-24q-38 -22 -76 0z"/><path class="b" d="M98 128q50 0 92 -40l46 -34"/><path class="r" d="M98 128q50 0 92 40l46 34"/><path class="i" d="M244 34V222"/><circle cx="240" cy="52" r="6" class="fb"/><circle cx="240" cy="204" r="6" class="fr"/>
+<path class="i" d="M350 128H438"/><path class="i" d="M440 92h72v72h-72zM440 164l72 -72"/><path class="b arr" d="M476 128H596"/><path class="r arr" d="M476 128V44"/>
+<path class="i" d="M680 192H734"/><path class="b" d="M734 192V66H890V192"/><path class="r" d="M734 192H890"/><path class="i" d="M718 82l32 -32M874 50l32 32"/><path class="i2" d="M716 210l36 -36M872 174l36 36" style="stroke-width:4"/><path class="i2 arr" d="M890 192H938"/><path class="i2 arr" d="M890 192V222"/>
+</g>
+<text class="h c" x="138" y="24">Spin</text><text class="m" x="256" y="59">|↑⟩</text><text class="m" x="256" y="211">|↓⟩</text><text class="t c" x="138" y="238">magnete di Stern–Gerlach</text>
+<text class="h c" x="476" y="24">Polarizzazione</text><text class="m" x="606" y="134">|<tspan class="mi">H</tspan>⟩</text><text class="m" x="488" y="56">|<tspan class="mi">V</tspan>⟩</text><text class="t c" x="476" y="238">separatore di polarizzazione</text>
+<text class="h c" x="812" y="24">Cammino</text><text class="m c" x="812" y="92">|0⟩</text><text class="m c" x="812" y="184">|1⟩</text><text class="t c" x="812" y="238">interferometro di Mach–Zehnder</text>
+</svg><figcaption>Tre apparati, la stessa struttura: una domanda, due risposte. In blu la risposta che chiamiamo 0, in rosso quella che chiamiamo 1.</figcaption></figure>
+<p>Un sistema quantistico con due risposte distinguibili si chiama <strong><span class="gl" data-g="qubit">qubit</span></strong> (<i>quantum bit</i>). Che cosa sia fatto, fisicamente, non importa: la matematica è la stessa.</p>
+<div class="table"><table>
+<thead><tr><th>Sistema fisico</th><th>Risposta “0”</th><th>Risposta “1”</th></tr></thead>
+<tbody>
+<tr><td>Spin di un elettrone</td><td>$|0\rangle=|{\uparrow}\rangle$, devia in alto</td><td>$|1\rangle=|{\downarrow}\rangle$, devia in basso</td></tr>
+<tr><td>Polarizzazione di un fotone</td><td>$|0\rangle=|H\rangle$, orizzontale</td><td>$|1\rangle=|V\rangle$, verticale</td></tr>
+<tr><td>Cammino in un Mach–Zehnder</td><td>$|0\rangle$, braccio alto</td><td>$|1\rangle$, braccio basso</td></tr>
+</tbody></table></div>
+<p>Ci serve una matematica che tenga insieme tre fatti sperimentali: ci sono due alternative; quello che si somma sono le <em>ampiezze</em> (altrimenti niente interferenza); quello che si osserva sono <em>probabilità</em>, cioè quadrati di ampiezze. Tutto il capitolo è la costruzione di questa matematica, un pezzo alla volta.</p>
+</section>
+
+<section id="ket">
+<h2>Il ket: un nome per ogni stato</h2>
+<p>Scriviamo lo stato di un sistema quantistico così: $|\psi\rangle$. Si legge “ket psi”. La stanghetta e la parentesi angolare sono solo una cornice che dice “qui dentro c’è uno stato”. Quello che scrivi all’interno è un’etichetta, come il nome su un barattolo: $|0\rangle$, $|{\uparrow}\rangle$, $|H\rangle$, $|\text{gatto vivo}\rangle$ vanno tutti bene.</p>
+<p>Dal punto di vista matematico un ket è un <strong>vettore</strong>, cioè una freccia. Per il qubit le frecce vivono in uno spazio con due direzioni indipendenti, $|0\rangle$ e $|1\rangle$. Le possiamo scrivere come colonne di due numeri:</p>
+$$|0\rangle=\begin{pmatrix}1\\0\end{pmatrix},\qquad |1\rangle=\begin{pmatrix}0\\1\end{pmatrix}.$$
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">$|0\rangle$ è il vettore nullo.</span> No: $|0\rangle$ è una freccia di lunghezza 1 che si chiama “zero”. Il vettore nullo $\binom00$ è un’altra cosa e non descrive nessuno stato fisico. Matteo l’ha annotato in un riquadro, ed è un buon riquadro: $|0\rangle\neq 0\,|\psi\rangle$.</p></div>
+</section>
+
+<section id="sovrapposizione">
+<h2>Sovrapposizione: combinare le due frecce</h2>
+<p>Se $|0\rangle$ e $|1\rangle$ sono frecce, posso sommarle. Il <strong><span class="gl" data-g="sovrapposizione">principio di sovrapposizione</span></strong> dice che ogni combinazione così ottenuta, purché di lunghezza 1, è uno stato fisico a pieno titolo.</p>
+
+<figure class="fx" data-name="Stato generico di un qubit">
+<div class="fx-tex">\sy{psi}{|\psi\rangle}=\sy{a}{\alpha}\,\sy{k0}{|0\rangle}\sy{piu}{+}\sy{b}{\beta}\,\sy{k1}{|1\rangle}</div>
+<figcaption>“Lo stato è un po’ di 0 e un po’ di 1, mescolati con due numeri complessi.”</figcaption>
+<dl>
+<dt data-k="psi">$|\psi\rangle$</dt><dd>lo stato del qubit: una freccia in uno spazio a due dimensioni</dd>
+<dt data-k="a">$\alpha$</dt><dd>ampiezza di 0: un numero complesso. Il modulo dice <em>quanto</em> 0 c’è, l’angolo dice con quale <em>fase</em></dd>
+<dt data-k="k0">$|0\rangle$</dt><dd>la prima freccia di riferimento, per esempio spin su o polarizzazione orizzontale</dd>
+<dt data-k="piu">$+$</dt><dd>somma di frecce. Non vuol dire “oppure”: il risultato è una freccia nuova, con una direzione sua</dd>
+<dt data-k="b">$\beta$</dt><dd>ampiezza di 1, anche lei complessa</dd>
+<dt data-k="k1">$|1\rangle$</dt><dd>la seconda freccia di riferimento, perpendicolare alla prima</dd>
+</dl></figure>
+
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>“Nord-est” non è una situazione confusa in cui vai un po’ a nord e un po’ a est senza deciderti. È una direzione precisa, che <em>si può descrivere</em> come nord più est. Allo stesso modo $|0\rangle+|1\rangle$ è uno stato preciso, che si descrive bene usando $|0\rangle$ e $|1\rangle$ ma non è nessuno dei due.</p></div>
+
+<p>Le ampiezze sono numeri complessi, quindi ognuna è a sua volta una piccola freccia nel piano, con una lunghezza e un angolo (se ti serve un ripasso, è tutto nella <a href="00-attrezzi.html">cassetta degli attrezzi</a>). Conviene immaginarle come le lancette di due orologi: la lunghezza della lancetta è il modulo, l’ora segnata è la fase.</p>
+
+<div class="bench" data-w="c02-orologi" id="p-orologi">
+<h3>Le due lancette di un qubit</h3>
+<p>Ogni disco è un’ampiezza: il raggio è il modulo, la lancetta e il colore sono la fase. Sotto, la barra mostra i moduli al quadrato: qualunque cosa tu faccia, insieme riempiono sempre tutta la barra.</p>
+<ol class="try">
+<li>Sposta solo il primo cursore. Un’ampiezza cresce, l’altra cala, il totale resta 1.</li>
+<li>Cambia la fase relativa: una sola lancetta gira. Le probabilità di 0 e 1 non si muovono. Vuol dire che non è successo niente? Tieni a mente la domanda.</li>
+<li>Cambia la fase globale: girano tutte e due insieme.</li>
+</ol></div>
+</section>
+
+<section id="normalizzazione">
+<h2>Perché la lunghezza deve essere 1</h2>
+<p>Se misuri il qubit chiedendo “0 o 1?”, le due risposte escono con probabilità</p>
+$$P_0=|\alpha|^2,\qquad P_1=|\beta|^2 .$$
+<p>Qualche risposta deve uscire per forza, quindi le probabilità sommano a 1. È la <strong><span class="gl" data-g="normalizzazione">condizione di normalizzazione</span></strong>, ed è una richiesta fisica prima che matematica: una freccia di lunghezza diversa da 1 non è uno stato.</p>
+<div class="key">$$|\alpha|^2+|\beta|^2=1$$</div>
+<div class="example"><span class="lab">Esempio</span>
+<p>$|\psi\rangle=0{,}6\,i\,|0\rangle-0{,}8\,|1\rangle$ è uno stato? Controlliamo: $|0{,}6\,i|^2=0{,}36$ e $|-0{,}8|^2=0{,}64$, che insieme fanno 1. Sì. Misurandolo, 0 esce il 36% delle volte e 1 il 64%. Nota che né la $i$ né il segno meno hanno lasciato traccia in queste due probabilità.</p></div>
+<div class="aula"><span class="lab">In aula</span>
+<p>Nel quaderno di Matteo questo punto torna in quattro frasi di seguito: nel singolo esperimento non conosciamo l’esito, conosciamo solo la <em>probabilità</em> dell’esito, perché la fisica quantistica non è deterministica. In altre parole, non è ignoranza rimediabile studiando meglio l’elettrone. Lo stato $|\psi\rangle$ è la descrizione completa, e la descrizione completa contiene solo probabilità.</p></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Il qubit è “0 oppure 1, ma non sappiamo quale”.</span> Quella è una moneta coperta da una mano, e la descriveremo nel <a href="04-stati-misti.html">capitolo 4</a> con uno strumento diverso. Lo stato $\frac{1}{\sqrt2}(|0\rangle+|1\rangle)$ si comporta in modo differente: esiste una misura, che vedrai tra poco, in cui la sua risposta è <em>certa</em> al 100%. Per la moneta coperta non esiste.</p></div>
+</section>
+
+<section id="bra">
+<h2>Il bra: una domanda che aspetta uno stato</h2>
+<p>Quanto si somigliano due frecce? In geometria lo dice il prodotto scalare: vale 1 se due frecce di lunghezza 1 coincidono, 0 se sono perpendicolari. Per i qubit la ricetta è quasi quella delle superiori, con una sola novità. Dati $|\varphi\rangle=c|0\rangle+d|1\rangle$ e $|\psi\rangle=\alpha|0\rangle+\beta|1\rangle$ (negli appunti $c$ e $d$ si chiamano $\delta$ e $\gamma$, ma qui $\gamma$ è la fase globale):</p>
+
+<figure class="fx" data-name="Prodotto scalare">
+<div class="fx-tex">\sy{bk}{\langle\varphi|\psi\rangle}=\sy{row}{\begin{pmatrix}c^*&d^*\end{pmatrix}}\sy{colv}{\begin{pmatrix}\alpha\\\beta\end{pmatrix}}=\sy{c}{c^*}\sy{a}{\alpha}+\sy{d}{d^*}\sy{b}{\beta}</div>
+<figcaption>“Moltiplica le componenti a due a due e somma, dopo aver ribaltato le fasi del vettore di sinistra.”</figcaption>
+<dl>
+<dt data-k="bk">$\langle\varphi|\psi\rangle$</dt><dd>il prodotto scalare: un numero complesso che misura quanto $|\psi\rangle$ somiglia a $|\varphi\rangle$</dd>
+<dt data-k="row">$\langle\varphi|$</dt><dd>il <em>bra</em>: il ket $|\varphi\rangle$ messo in riga, con ogni numero sostituito dal suo complesso coniugato</dd>
+<dt data-k="colv">$|\psi\rangle$</dt><dd>il ket, messo in colonna</dd>
+<dt data-k="c">$c^*$</dt><dd>coniugato di $c$, l’ampiezza di 0 in $|\varphi\rangle$: stessa lunghezza, angolo di segno opposto</dd>
+<dt data-k="a">$\alpha$</dt><dd>ampiezza di 0 in $|\psi\rangle$</dd>
+<dt data-k="d">$d^*$</dt><dd>coniugato di $d$, l’ampiezza di 1 in $|\varphi\rangle$</dd>
+<dt data-k="b">$\beta$</dt><dd>ampiezza di 1 in $|\psi\rangle$</dd>
+</dl></figure>
+
+<p>Il pezzo di sinistra, $\langle\varphi|$, si chiama <strong><span class="gl" data-g="bra">bra</span></strong>. Bra più ket fa <i>bra(c)ket</i>, “parentesi”: è una battuta di Paul Dirac, che inventò la notazione. Se il ket è uno stato, il bra è una <em>domanda</em>: $\langle\varphi|$ chiede “quanto sei simile a $\varphi$?” e aspetta che arrivi un ket per rispondere con un numero. Il passaggio da ket a bra (metti in riga e coniuga) si chiama <span class="gl" data-g="aggiunto">coniugato hermitiano</span> e si indica con una croce: $\langle\psi|=(|\psi\rangle)^\dagger$.</p>
+
+<figure class="fig"><svg viewBox="0 0 680 200" role="img" aria-label="Il bra è una domanda con un incastro, il ket è lo stato che si incastra: insieme danno un numero">
+<g class="sk"><path class="b" d="M40 50H200V80l26 20 -26 20V150H40z"/><path class="g" d="M262 50H400V150H262V120l26 -20 -26 -20z"/><path class="i2 arr" d="M424 100H484"/><circle class="i" cx="570" cy="100" r="54"/><path class="r arr" d="M570 100L606 72"/></g>
+<text class="m c" x="118" y="108" style="font-size:30px">⟨<tspan class="mi" style="font-size:30px">φ</tspan>|</text><text class="m c" x="342" y="108" style="font-size:30px">|<tspan class="mi" style="font-size:30px">ψ</tspan>⟩</text>
+<text class="t c" x="120" y="180">la domanda</text><text class="t c" x="335" y="180">lo stato</text><text class="t c" x="570" y="180">un numero complesso</text></svg>
+<figcaption>Il bra da solo è una domanda in attesa. Quando incontra un ket, i due pezzi si incastrano e resta un numero.</figcaption></figure>
+
+<div class="bench" data-w="c02-braket" id="p-braket">
+<h3>La macchina bra-ket</h3>
+<p>Scegli una domanda e uno stato. Il pannello fa il conto con le lancette: ogni prodotto è una freccia, e le frecce si sommano una in coda all’altra.</p>
+<ol class="try">
+<li>Metti la stessa etichetta a sinistra e a destra: il risultato è sempre 1.</li>
+<li>Prova $\langle+|$ con $|-\rangle$: le due frecce si annullano. Stati così si dicono <em>ortogonali</em>.</li>
+<li>Con $|{+i}\rangle$ su entrambi i lati, spegni il coniugato. La “lunghezza” di uno stato diventa zero: ecco perché il coniugato serve.</li>
+</ol></div>
+
+<p>Le proprietà che useremo di continuo sono tre.</p>
+<ol>
+<li><strong>Linearità a destra</strong>: $\langle\varphi|\,(a|\psi_1\rangle+b|\psi_2\rangle)=a\langle\varphi|\psi_1\rangle+b\langle\varphi|\psi_2\rangle$. Le somme si aprono come in algebra.</li>
+<li><strong>Scambio uguale coniugato</strong>: $\langle\psi|\varphi\rangle=\langle\varphi|\psi\rangle^*$. Di conseguenza a sinistra i coefficienti escono coniugati: se $|\varphi\rangle=a|\varphi_1\rangle+b|\varphi_2\rangle$, allora $\langle\varphi|\psi\rangle=a^*\langle\varphi_1|\psi\rangle+b^*\langle\varphi_2|\psi\rangle$. Si dice che il prodotto è <em>antilineare</em> a sinistra.</li>
+<li><strong>Positività</strong>: $\langle\psi|\psi\rangle=|\alpha|^2+|\beta|^2\ge 0$, e vale zero solo per il vettore nullo. È la lunghezza al quadrato.</li>
+</ol>
+<p>Uno spazio di vettori con un prodotto scalare di questo tipo si chiama <strong><span class="gl" data-g="hilbert">spazio di Hilbert</span></strong>. Il nome incute rispetto, ma nel nostro caso, a dimensione finita, non nasconde altro. (In dimensione infinita si chiede anche che lo spazio sia “completo”, cioè senza buchi. Qui è automatico.)</p>
+<p>I due stati di riferimento $|0\rangle$ e $|1\rangle$ formano una <strong><span class="gl" data-g="base">base ortonormale</span></strong>: lunghi 1 e perpendicolari tra loro,</p>
+$$\langle0|0\rangle=\langle1|1\rangle=1,\qquad\langle0|1\rangle=\langle1|0\rangle=0 .$$
+
+<details class="proof"><summary>Perché la formula del prodotto scalare è proprio quella</summary>
+<p><strong>L’idea.</strong> Basta sapere come si comportano $|0\rangle$ e $|1\rangle$ tra loro. Il resto è aprire le parentesi, come $(x+y)(z+w)$: quattro termini, di cui due spariscono perché $|0\rangle$ e $|1\rangle$ sono perpendicolari.</p>
+<ol class="steps">
+<li>$$\langle\varphi|\psi\rangle=(c^*\langle0|+d^*\langle1|)(\alpha|0\rangle+\beta|1\rangle)$$ si scrive il bra coniugando i coefficienti</li>
+<li>$$=c^*\alpha\,\langle0|0\rangle+c^*\beta\,\langle0|1\rangle+d^*\alpha\,\langle1|0\rangle+d^*\beta\,\langle1|1\rangle$$ si aprono le parentesi, per linearità</li>
+<li>$$=c^*\alpha\cdot1+c^*\beta\cdot0+d^*\alpha\cdot0+d^*\beta\cdot1=c^*\alpha+d^*\beta$$ si usa l’ortonormalità della base</li>
+</ol>
+<p><strong>E il coniugato?</strong> Serve a far sì che la lunghezza sia un numero positivo. Prendi $\binom{1}{i}$. Senza coniugare, la sua “lunghezza al quadrato” sarebbe $1\cdot1+i\cdot i=1-1=0$, assurdo per una freccia che non è nulla. Coniugando: $1\cdot1+(-i)\cdot i=1+1=2$.</p>
+</details>
+</section>
+
+<section id="born">
+<h2>Misurare vuol dire scegliere una base</h2>
+<p>Finora abbiamo sempre chiesto “0 o 1?”. Ma non è l’unica domanda possibile. Con Stern–Gerlach si può coricare il magnete e chiedere “destra o sinistra?”. Con un fotone si può ruotare il polarizzatore di 45°. Ogni apparato di misura corrisponde a una coppia di stati perpendicolari $\{|\phi_0\rangle,|\phi_1\rangle\}$, cioè a una base ortonormale: sono i due stati per i quali quell’apparato dà una risposta sicura. Cambiare apparato vuol dire cambiare base.</p>
+<p>La probabilità di ogni risposta la dà la <strong><span class="gl" data-g="born">regola di Born</span></strong>, il ponte tra la matematica e i numeri che si leggono in laboratorio.</p>
+
+<figure class="fx" data-name="Regola di Born">
+<div class="fx-tex">\sy{P}{P_{\phi_k}}=\bigl|\,\sy{bra}{\langle\phi_k|}\sy{ket}{\psi\rangle}\,\bigr|^{\sy{sq}{2}}</div>
+<figcaption>“Chiedi allo stato quanto somiglia all’esito. Il quadrato della risposta è la probabilità.”</figcaption>
+<dl>
+<dt data-k="P">$P_{\phi_k}$</dt><dd>probabilità di ottenere l’esito $\phi_k$: un numero reale tra 0 e 1</dd>
+<dt data-k="bra">$\langle\phi_k|$</dt><dd>la domanda: “sei nello stato $\phi_k$?”. È scelta da chi misura</dd>
+<dt data-k="ket">$|\psi\rangle$</dt><dd>lo stato del sistema prima della misura. È scelto da chi prepara</dd>
+<dt data-k="sq">$|\cdot|^2$</dt><dd>modulo al quadrato: butta via la fase e trasforma un’ampiezza in una probabilità</dd>
+</dl></figure>
+
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Pensa alle ombre. La base è una coppia di pareti perpendicolari, lo stato è una matita lunga 1. L’ombra della matita su ogni parete è l’ampiezza, il quadrato dell’ombra è la probabilità. Il teorema di Pitagora garantisce che i quadrati delle due ombre sommino a 1, comunque tu giri le pareti.</p></div>
+
+<div class="bench" data-w="c02-base" id="p-base">
+<h3>Ruota la base, cambia la domanda</h3>
+<p>Il cerchio contiene gli stati con ampiezze reali. Trascina la freccia gialla (lo stato) e ruota la base di misura. Le linee tratteggiate sono le ombre, i quadrati hanno per area le probabilità. Poi misura davvero e guarda le frequenze avvicinarsi alla previsione.</p>
+<ol class="try">
+<li>Metti lo stato su $|+\rangle$ e la base a 0°: metà e metà, puro caso.</li>
+<li>Senza toccare lo stato, ruota la base a 45°. Ora la risposta è certa. Il caso non era nello stato: era nel disaccordo tra stato e domanda.</li>
+<li>Stato $|+\rangle$, base a −30°: è l’ultimo caso dell’esercizio 4 dell’homework 0.1. Devi trovare circa 6,7% e 93,3%.</li>
+</ol></div>
+
+<div class="example"><span class="lab">Esempio: ritrovare i coefficienti</span>
+<p>Con la base $\{|0\rangle,|1\rangle\}$ la regola di Born deve ridare $P_0=|\alpha|^2$. Infatti $\langle0|\psi\rangle=\alpha\langle0|0\rangle+\beta\langle0|1\rangle=\alpha$. Il bra $\langle0|$ “pesca” l’ampiezza davanti a $|0\rangle$.</p>
+<p>Con la base lungo x, $|{\rightarrow}\rangle=\frac{1}{\sqrt2}(|{\uparrow}\rangle+|{\downarrow}\rangle)$ e $|{\leftarrow}\rangle=\frac{1}{\sqrt2}(|{\uparrow}\rangle-|{\downarrow}\rangle)$, lo stato $|{\uparrow}\rangle$ dà $\langle{\rightarrow}|{\uparrow}\rangle=\frac{1}{\sqrt2}$, quindi 50% e 50%.</p></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Negli appunti di Mattia $|{\leftarrow}\rangle$ è scritto con il segno più, identico a $|{\rightarrow}\rangle$. Il segno giusto è il meno (come in quelli di Matteo): con il più il prodotto scalare tra i due varrebbe 1 invece di 0, e non sarebbero una base. Lo stesso scambio c’è nel suo svolgimento dell’homework: $|{\downarrow}\rangle$ è $\frac{1}{\sqrt2}(|{\rightarrow}\rangle-|{\leftarrow}\rangle)$, con il meno. Le probabilità 50 e 50 restano giuste, lo stato no.</p></div>
+
+<details class="proof"><summary>Dimostrazione: le probabilità sommano a 1 in ogni base</summary>
+<p><strong>L’idea.</strong> È Pitagora. Le componenti di una freccia lunga 1 lungo due assi perpendicolari hanno quadrati che sommano a 1, e ruotare gli assi non cambia la lunghezza della freccia.</p>
+<ol class="steps">
+<li>$$|\psi\rangle=c_0|\phi_0\rangle+c_1|\phi_1\rangle,\qquad c_k=\langle\phi_k|\psi\rangle$$ ogni vettore si scrive nella nuova base. Per trovare $c_k$ si applica $\langle\phi_k|$ ai due membri: l’altro termine sparisce per ortogonalità</li>
+<li>$$1=\langle\psi|\psi\rangle=(c_0^*\langle\phi_0|+c_1^*\langle\phi_1|)(c_0|\phi_0\rangle+c_1|\phi_1\rangle)$$ lo stato è normalizzato</li>
+<li>$$=|c_0|^2+|c_1|^2=P_{\phi_0}+P_{\phi_1}$$ i termini misti sono nulli perché $\langle\phi_0|\phi_1\rangle=0$</li>
+</ol>
+<p>Il passo 1 è anche la ricetta pratica per cambiare base a mano: calcola i due prodotti scalari, e hai i nuovi coefficienti.</p>
+</details>
+<div class="quiz"><p class="q">Un fotone è nello stato $\frac{\sqrt3}{2}|H\rangle-\frac12|V\rangle$. Con che probabilità un <span class="gl" data-g="pbs">separatore di polarizzazione</span> lo trova verticale?</p>
+<ul>
+<li>$-\frac12$<span class="why">Questa è l’ampiezza. Una probabilità non può essere negativa: manca il modulo quadro.</span></li>
+<li data-ok>$\frac14$<span class="why">$|\langle V|\psi\rangle|^2=|-\frac12|^2=\frac14$. Il segno meno non si vede in questa base.</span></li>
+<li>$\frac34$<span class="why">È la probabilità di trovarlo orizzontale.</span></li>
+</ul></div>
+</section>
+
+<section id="collasso">
+<h2>Il collasso: dopo la risposta, lo stato è la risposta</h2>
+<p>Misuri e ottieni $\phi_0$. In che stato è adesso il qubit? L’esperimento dice che, se ripeti subito la stessa misura, ottieni di nuovo $\phi_0$ con certezza. L’unico stato che dà $\phi_0$ con certezza è $|\phi_0\rangle$. Quindi la misura ha cambiato lo stato:</p>
+$$|\psi\rangle\ \xrightarrow{\ \text{esito }\phi_k\ }\ |\phi_k\rangle .$$
+<p>Si chiama <strong><span class="gl" data-g="collasso">collasso</span></strong> della funzione d’onda. La conseguenza pratica è severa: da un singolo qubit estrai un solo bit, e nel farlo cancelli $\alpha$ e $\beta$. Per ricostruirli servono molte copie preparate allo stesso modo e misure in basi diverse. È esattamente quello che è stato fatto nel <a href="23-lab-tomografia.html">laboratorio di tomografia</a>.</p>
+
+<div class="bench" data-w="c02-sg" id="p-sg">
+<h3>Stern–Gerlach in catena</h3>
+<p>È l’homework della lezione 2. Ogni scatola è un magnete che chiede “su o giù?” lungo z oppure “destra o sinistra?” lungo x. Il fascio scartato finisce su uno schermo, l’altro prosegue verso il magnete successivo.</p>
+<ol class="try">
+<li>Catena z, z: il secondo magnete conferma sempre il primo. La misura è ripetibile.</li>
+<li>Catena z, x, z: avevi tenuto solo gli “su”, eppure alla fine metà esce “giù”. Misurare lungo x ha cancellato l’informazione su z.</li>
+<li>Ora ricongiungi i due fasci del magnete x senza guardare quale strada è stata presa. Torna il 100% su: niente informazione, niente collasso. È lo stesso conto del Mach–Zehnder.</li>
+</ol></div>
+
+<details class="proof"><summary>L’homework svolto: la catena z, x, z passo per passo</summary>
+<p><strong>L’idea.</strong> A ogni magnete ripeti due mosse: riscrivi lo stato nella base del magnete, poi sostituiscilo con l’esito che hai tenuto.</p>
+<ol class="steps">
+<li>$$|\psi\rangle=\cos\tfrac\theta2|{\uparrow}\rangle+e^{i\phi}\sin\tfrac\theta2|{\downarrow}\rangle\ \Rightarrow\ P_\uparrow=\cos^2\tfrac\theta2$$ primo magnete, lungo z. Teniamo il fascio in alto: lo stato diventa $|{\uparrow}\rangle$</li>
+<li>$$|{\uparrow}\rangle=\tfrac{1}{\sqrt2}|{\rightarrow}\rangle+\tfrac{1}{\sqrt2}|{\leftarrow}\rangle\ \Rightarrow\ P_\rightarrow=P_\leftarrow=\tfrac12$$ secondo magnete, lungo x. Teniamo $|{\rightarrow}\rangle$</li>
+<li>$$|{\rightarrow}\rangle=\tfrac{1}{\sqrt2}|{\uparrow}\rangle+\tfrac{1}{\sqrt2}|{\downarrow}\rangle\ \Rightarrow\ P_\uparrow=P_\downarrow=\tfrac12$$ terzo magnete, di nuovo lungo z. Ricompare $|{\downarrow}\rangle$, che era stato eliminato</li>
+<li>$$P_\text{su, destra, su}=\cos^2\tfrac\theta2\cdot\tfrac12\cdot\tfrac12$$ frazione del fascio iniziale che esce in alto dal terzo magnete. Con $\theta=60°$ vale 0,1875. Altrettanti atomi escono in basso: in fondo ne arriva in tutto il 37,5%</li>
+</ol>
+<p><strong>Se i fasci x si ricongiungono senza essere osservati</strong>, si sommano le ampiezze: $\frac{1}{\sqrt2}|{\rightarrow}\rangle+\frac{1}{\sqrt2}|{\leftarrow}\rangle=|{\uparrow}\rangle$. L’ampiezza per $|{\downarrow}\rangle$ è $\frac12-\frac12=0$: due strade che si cancellano.</p>
+</details>
+</section>
+
+<section id="fase">
+<h2>La fase: quale conta e quale no</h2>
+<p>Torniamo alla domanda lasciata in sospeso. Moltiplica un intero stato per $e^{i\gamma}$: girano insieme tutte le lancette. Per <em>qualunque</em> misura</p>
+$$\bigl|\langle\phi_k|\,e^{i\gamma}\psi\rangle\bigr|^2=\underbrace{|e^{i\gamma}|^2}_{1}\,\bigl|\langle\phi_k|\psi\rangle\bigr|^2=P_{\phi_k}.$$
+<p>Nessun esperimento può accorgersene. La <strong><span class="gl" data-g="fase-globale">fase globale</span></strong> non ha significato fisico: $|0\rangle$, $-|0\rangle$ ed $e^{i\pi/3}|0\rangle$ sono lo stesso stato scritto in tre modi.</p>
+<p>La <strong><span class="gl" data-g="fase-relativa">fase relativa</span></strong> tra i due pezzi è tutta un’altra faccenda. $|+\rangle=\frac{1}{\sqrt2}(|0\rangle+|1\rangle)$ e $|-\rangle=\frac{1}{\sqrt2}(|0\rangle-|1\rangle)$ danno entrambi 50 e 50 se chiedi “0 o 1?”. Ma se chiedi “$+$ o $-$?” il primo risponde sempre $+$ e il secondo sempre $-$. Sono stati ortogonali, diversi quanto due stati possono esserlo.</p>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Se in tutto il mondo spostassimo gli orologi avanti di un’ora, nessun appuntamento salterebbe: contano solo le differenze. Se invece ne sposti <em>uno solo</em>, quella persona arriva tardi. Un segno meno davanti a tutto non conta, un segno meno davanti a un solo pezzo cambia tutto.</p></div>
+
+<div class="bench" data-w="c02-fasi" id="p-fasi">
+<h3>Stesso stato o stati diversi?</h3>
+<p>Sono le coppie dell’homework 0.1. Decidi, poi controlla. Se sono diversi, scegli una base che li distingue: non tutte ci riescono.</p>
+</div>
+</section>
+
+<section id="bloch">
+<h2>Tutti i qubit su una sfera</h2>
+<p>Due numeri complessi sono quattro numeri reali. La normalizzazione ne toglie uno, la fase globale un altro: ne restano <strong>due</strong>. Due numeri bastano a indicare un punto su una superficie, e la superficie giusta è una sfera. Senza perdere nulla di fisico possiamo sempre scrivere:</p>
+
+<figure class="fx" data-name="Qubit sulla sfera di Bloch">
+<div class="fx-tex">|\psi\rangle=\sy{c}{\cos\tfrac{\sy{th}{\theta}}{2}}\,|0\rangle+\sy{e}{e^{i\sy{ph}{\phi}}}\sy{s}{\sin\tfrac{\theta}{2}}\,|1\rangle</div>
+<figcaption>“$\theta$ dice quanto 0 e quanto 1, $\phi$ dice con quale sfasamento.”</figcaption>
+<dl>
+<dt data-k="th">$\theta$</dt><dd>angolo dello stato dal polo nord: 0 è $|0\rangle$, $180°$ è $|1\rangle$</dd>
+<dt data-k="c">$\cos\frac\theta2$</dt><dd>ampiezza di 0, scelta reale e positiva grazie alla libertà sulla fase globale</dd>
+<dt data-k="e">$e^{i\phi}$</dt><dd>fase relativa: di quanto la lancetta di 1 è girata rispetto a quella di 0</dd>
+<dt data-k="ph">$\phi$</dt><dd>longitudine dello stato, da 0 a $360°$ (escluso)</dd>
+<dt data-k="s">$\sin\frac\theta2$</dt><dd>modulo dell’ampiezza di 1</dd>
+</dl></figure>
+
+<p>Il punto sulla <strong><span class="gl" data-g="bloch">sfera di Bloch</span></strong> ha coordinate</p>
+$$\vec r=(\sin\theta\cos\phi,\ \sin\theta\sin\phi,\ \cos\theta).$$
+<p>E la regola di Born diventa geometria. Se misuri lungo una direzione $\hat n$, cioè nella base formata dallo stato in $\hat n$ e dal suo opposto,</p>
+
+<figure class="fx" data-name="Regola di Born sulla sfera">
+<div class="fx-tex">\sy{P}{P(+\hat n)}=\frac{1+\sy{dot}{\hat n\cdot\vec r}}{\sy{due}{2}}=\cos^2\frac{\sy{del}{\delta}}{2}</div>
+<figcaption>“Proietta il punto sull’asse di misura: più sei vicino a un estremo, più è probabile quell’esito.”</figcaption>
+<dl>
+<dt data-k="P">$P(+\hat n)$</dt><dd>probabilità dell’esito che corrisponde alla direzione $\hat n$</dd>
+<dt data-k="dot">$\hat n\cdot\vec r$</dt><dd>altezza dello stato lungo l’asse di misura, da $-1$ a $+1$</dd>
+<dt data-k="due">$\frac{1+\cdot}{2}$</dt><dd>riscalamento: trasforma l’intervallo da $-1$ a $1$ nell’intervallo da 0 a 1</dd>
+<dt data-k="del">$\delta$</dt><dd>angolo sulla sfera tra lo stato e l’asse di misura</dd>
+</dl></figure>
+
+<div class="bench" data-w="c02-bloch" id="p-bloch">
+<h3>La sfera di Bloch</h3>
+<p>Trascina la punta gialla per cambiare stato, trascina altrove per girare la sfera. L’asse azzurro è la direzione di misura: il segmento evidenziato è la proiezione che decide la probabilità.</p>
+<ol class="try">
+<li>Muovi la fase globale $\gamma$: le ampiezze girano, il punto non si sposta di un millimetro.</li>
+<li>Porta lo stato sull’equatore e misura lungo z: il punto salta a un polo, è il collasso. Misura ancora: resta lì. Per rivedere il salto riporta lo stato sull’equatore.</li>
+<li>Con $\theta=60°$ e $\phi=40°$, misura lungo x: la probabilità di $|+\rangle$ è 0,832.</li>
+</ol></div>
+
+<div class="table"><table>
+<thead><tr><th>Stato</th><th>$(\theta,\phi)$</th><th>Direzione</th><th>Spin</th><th>Polarizzazione</th></tr></thead>
+<tbody>
+<tr><td>$|0\rangle$</td><td>$0$</td><td>$+z$</td><td>su</td><td>$H$, orizzontale</td></tr>
+<tr><td>$|1\rangle$</td><td>$\pi$</td><td>$-z$</td><td>giù</td><td>$V$, verticale</td></tr>
+<tr><td>$|+\rangle=\frac{|0\rangle+|1\rangle}{\sqrt2}$</td><td>$\frac\pi2,\,0$</td><td>$+x$</td><td>lungo x</td><td>$D$, diagonale a $+45°$</td></tr>
+<tr><td>$|-\rangle=\frac{|0\rangle-|1\rangle}{\sqrt2}$</td><td>$\frac\pi2,\,\pi$</td><td>$-x$</td><td>opposto a x</td><td>$A$, antidiagonale a $-45°$</td></tr>
+<tr><td>$|{+i}\rangle=\frac{|0\rangle+i|1\rangle}{\sqrt2}$</td><td>$\frac\pi2,\,\frac\pi2$</td><td>$+y$</td><td>lungo y</td><td>$R$, circolare</td></tr>
+<tr><td>$|{-i}\rangle=\frac{|0\rangle-i|1\rangle}{\sqrt2}$</td><td>$\frac\pi2,\,\frac{3\pi}2$</td><td>$-y$</td><td>opposto a y</td><td>$L$, circolare nell’altro verso</td></tr>
+</tbody></table></div>
+
+<h3>Perché proprio mezzo angolo?</h3>
+<figure class="fig"><svg viewBox="0 0 680 270" role="img" aria-label="A sinistra zero e uno sono a novanta gradi nello spazio dei ket, a destra sono opposti sulla sfera di Bloch">
+<g class="sk"><path class="i2" d="M58 218H70V230"/><path class="b arr" d="M70 218H236"/><path class="b arr" d="M70 218V52"/><path class="r arr" d="M70 218L187 101"/><path class="i2 dash" d="M236 218A166 166 0 0 0 70 52"/><path class="g" d="M116 218A46 46 0 0 0 102 186"/>
+<circle class="i" cx="500" cy="136" r="96"/><path class="i2 dash" d="M404 136a96 26 0 0 1 192 0"/><path class="i2" d="M404 136a96 26 0 0 0 192 0"/><path class="b arr" d="M500 136V44"/><path class="b arr" d="M500 136V228"/><path class="r arr" d="M500 136H592"/><path class="g" d="M500 98A38 38 0 0 1 538 136"/></g>
+<text class="m" x="244" y="224">|0⟩</text><text class="m c" x="70" y="42">|1⟩</text><text class="m" x="194" y="100">|+⟩</text><text class="fg" x="122" y="200">45°</text>
+<text class="m c" x="500" y="30">|0⟩</text><text class="m c" x="500" y="258">|1⟩</text><text class="m" x="604" y="142">|+⟩</text><text class="fg" x="534" y="106">90°</text>
+<text class="t c" x="164" y="258">spazio dei ket: 90° tra |0⟩ e |1⟩</text></svg>
+<figcaption>La stessa informazione in due disegni. A sinistra l’angolo tra $|0\rangle$ e $|+\rangle$ è 45°, sulla sfera diventa 90°: ogni angolo raddoppia.</figcaption></figure>
+<p>Nello spazio dei ket $|0\rangle$ e $|1\rangle$ sono perpendicolari, a 90°. Sulla sfera stanno agli antipodi, a 180°. La sfera raddoppia gli angoli, e il $\frac\theta2$ nella formula rimette le cose a posto. La regola da ricordare: <mark>stati ortogonali, cioè perfettamente distinguibili, sono punti opposti</mark>.</p>
+<p>Per lo spin, $\theta$ è davvero l’angolo nello spazio tra la direzione dello spin e l’asse z. Per la polarizzazione no: un fotone polarizzato linearmente a un angolo $\chi$ dall’orizzontale, tra 0 e 90°, sta sulla sfera a $\theta=2\chi$ con $\phi=0$. Se è inclinato dall’altra parte, come $A$ a $-45°$, $\theta$ è ancora il doppio dell’inclinazione e $\phi$ vale 180°. $H$ e $V$ formano 90° in laboratorio e 180° sulla sfera.</p>
+
+<details class="proof"><summary>Dimostrazione: ogni qubit ha il suo posto sulla sfera</summary>
+<p><strong>L’idea.</strong> Usiamo le due libertà una dopo l’altra. La normalizzazione mette i due moduli su un quarto di circonferenza, quindi basta un angolo. La fase globale permette di azzerare una delle due lancette, quindi resta un solo sfasamento.</p>
+<ol class="steps">
+<li>$$\alpha=|\alpha|e^{ia},\qquad\beta=|\beta|e^{ib}$$ si scrivono le ampiezze come modulo e fase</li>
+<li>$$|\alpha|^2+|\beta|^2=1\ \Rightarrow\ |\alpha|=\cos\tfrac\theta2,\ |\beta|=\sin\tfrac\theta2,\quad0\le\theta\le\pi$$ i due moduli sono positivi e i quadrati sommano a 1: il punto $(|\alpha|,|\beta|)$ sta sul quarto di circonferenza nel primo quadrante, e un solo angolo lo individua</li>
+<li>$$|\psi\rangle=e^{ia}\Bigl(\cos\tfrac\theta2|0\rangle+e^{i(b-a)}\sin\tfrac\theta2|1\rangle\Bigr)$$ si raccoglie la fase di $\alpha$</li>
+<li>$$|\psi\rangle\sim\cos\tfrac\theta2|0\rangle+e^{i\phi}\sin\tfrac\theta2|1\rangle,\qquad\phi=b-a$$ la fase davanti è globale e si butta. Ai due poli una delle ampiezze è nulla e $\phi$ non ha effetto, come la longitudine al polo nord</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per $\alpha=0{,}6\,i$ e $\beta=-0{,}8$: fase globale $90°$, $\theta=106{,}26°$, $\phi=180°-90°=90°$.</p>
+</details>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>A pagina 8 del quaderno di Matteo la prima riga della parametrizzazione ha $e^{i\theta}$ davanti al seno. È una svista: l’esponente giusto è $\phi$, come nella riga successiva.</p></div>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li>Lo <strong>stato</strong> di un qubit è un vettore di lunghezza 1: $|\psi\rangle=\alpha|0\rangle+\beta|1\rangle$ con $|\alpha|^2+|\beta|^2=1$.</li>
+<li><strong>Misurare</strong> è scegliere una base ortonormale. L’esito $\phi_k$ esce con probabilità $|\langle\phi_k|\psi\rangle|^2$, poi lo stato <strong>è</strong> $|\phi_k\rangle$.</li>
+<li>La fase <strong>globale</strong> non si vede mai, quella <strong>relativa</strong> si vede scegliendo la base giusta.</li>
+<li>Un qubit puro è un <strong>punto su una sfera</strong>, e la probabilità è la sua proiezione sull’asse di misura.</li>
+</ul>
+<div class="quiz"><p class="q">Hai un solo qubit in uno stato sconosciuto. Puoi scoprire $\alpha$ e $\beta$ misurandolo tante volte?</p>
+<ul>
+<li>Sì, basta avere pazienza<span class="why">Dopo la prima misura lo stato è collassato sull’esito. Le misure successive ripetono la stessa risposta e non dicono più niente di $\alpha$ e $\beta$.</span></li>
+<li>Sì, ma solo cambiando base ogni volta<span class="why">Cambiare base dà risposte nuove, che però riguardano lo stato già collassato, non quello iniziale.</span></li>
+<li data-ok>No, servono molte copie preparate allo stesso modo<span class="why">Una copia, un bit. Con molte copie e almeno tre basi si ricostruisce lo stato: si chiama tomografia ed è il laboratorio 2.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Uno spin esce “su” da un magnete lungo z, poi attraversa un magnete lungo x ed esce “destra”. Che cosa sai del suo valore lungo z?</p>
+<ul>
+<li>È ancora “su”, l’avevamo appena misurato<span class="why">Era vero prima del secondo magnete. La misura lungo x ha portato lo stato in $|{\rightarrow}\rangle$.</span></li>
+<li data-ok>Più niente: 50 e 50<span class="why">$|\langle{\uparrow}|{\rightarrow}\rangle|^2=\frac12$. Le due domande sono incompatibili, un tema che riprenderemo nel <a href="05-unitarie.html">capitolo 5</a>.</span></li>
+</ul></div>
+<p class="sources">Fonti: lezione 2 del 3 marzo 2026; quaderno di Matteo, foto 5–8; appunti di Mattia, pagina 2; homework 0.1, esercizi 3 e 4. Per approfondire: Nielsen e Chuang, <i>Quantum Computation and Quantum Information</i>, §1.2 e §2.1–2.2; Feynman, <i>Lectures on Physics</i>, vol. III, cap. 5–6.</p>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La QKD nel mondo reale | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/data/gloss-14.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/w/14.js"></script>
+</head>
+<body data-ch="14">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 14, lezione 14</p>
+  <h1>La QKD nel mondo reale</h1>
+  <p class="lead">Sulla carta Alice spedisce un fotone e Bob lo riceve. In laboratorio Alice ha un laser che ne spedisce a caso zero, uno o due, la fibra ne perde quasi tutti e il rivelatore di Bob ogni tanto scatta da solo. Vediamo quanta chiave segreta sopravvive.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>dire dove si può scrivere un qubit su un fotone, e quale scelta regge in fibra e quale in aria;</li>
+    <li>calcolare quanti fotoni arrivano a destinazione e quando il rumore copre il segnale;</li>
+    <li>spiegare perché un laser attenuato apre la porta a un attacco che non lascia errori;</li>
+    <li>spiegare come gli stati esca chiudono quella porta, e leggere il grafico della chiave in funzione della distanza.</li>
+  </ul>
+</section>
+
+<section id="catena">
+<h2>Tre ingredienti imperfetti</h2>
+<p>Nei capitoli <a href="12-qkd.html#bb84">12</a> e <a href="13-protocolli.html#rate-bb84">13</a> abbiamo visto il protocollo <span class="gl" data-g="bb84">BB84</span> e il suo bilancio: per ogni bit rimasto dopo la <span class="gl" data-g="sifting">setacciatura</span> si ricavano $r=1-2h_2(Q)$ bit segreti, dove $Q$ è l’errore osservato (<span class="gl" data-g="qber">QBER</span>) e $h_2$ è l’<span class="gl" data-g="entropia-binaria">entropia binaria</span>. Con $Q$ sopra l’11% questa formula non dà più niente. Là $Q$ era un numero dato. Qui dobbiamo chiederci da dove viene, e la risposta sta nell’hardware.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 250" role="img" aria-label="La catena reale: laser, attenuatore e codificatore da Alice, fibra in mezzo con Eve che può intervenire, scelta della base e rivelatori da Bob, e sotto a ciascuno il suo difetto">
+<g class="sk"><path class="i" d="M24 88H118V142H24zM160 88H262V142H160zM304 88H410V142H304zM632 88H742V142H632zM790 88H906V142H790z"/><path class="i arr" d="M118 115H156"/><path class="i arr" d="M262 115H300"/><path class="b" d="M410 115H474"/><path class="b" d="M474 115a17 24 0 1 1 34 0a17 24 0 1 1 -34 0M491 115a17 24 0 1 1 34 0a17 24 0 1 1 -34 0M508 115a17 24 0 1 1 34 0a17 24 0 1 1 -34 0"/><path class="b arr" d="M542 115H628"/><path class="i arr" d="M742 115H786"/><path class="r arr" d="M508 40V84"/><path class="i2" d="M24 70V62H410V70M632 70V62H906V70"/></g>
+<text class="c" x="71" y="121">laser</text><text class="c" x="211" y="121">attenuatore</text><text class="c" x="357" y="121">codificatore</text><text class="c" x="687" y="121">scelta base</text><text class="c" x="848" y="121">rivelatori</text>
+<text class="h c" x="217" y="50">Alice</text><text class="h c" x="769" y="50">Bob</text><text class="h c fr" x="508" y="30">Eve</text>
+<text class="t c" x="141" y="176">un numero di fotoni a caso,</text><text class="t c" x="141" y="197">in media <tspan class="mi" style="font-size:18px">μ</tspan></text><text class="t c" x="357" y="176">dove si scrive</text><text class="t c" x="357" y="197">il bit</text><text class="t c" x="508" y="176">arriva solo una frazione <tspan class="mi" style="font-size:18px">t</tspan>,</text><text class="t c" x="508" y="197">un po’ rovinata</text><text class="t c" x="848" y="176">a volte tacciono,</text><text class="t c" x="848" y="197">a volte scattano da soli</text><text class="t c" x="508" y="230">chi ascolta può nascondersi dietro ognuno di questi difetti</text></svg>
+<figcaption>Un sistema QKD vero. Ogni blocco ha un difetto, e per prudenza ogni difetto si attribuisce a Eve.</figcaption></figure>
+<p>La lezione segue questa catena. Prima la <strong>codifica</strong>: su quale proprietà del fotone si scrive il qubit. Poi il <strong>canale</strong> e i <strong>rivelatori</strong>: quanto si perde e quanto si sbaglia. Infine la <strong>sorgente</strong>, che riserva la sorpresa peggiore.</p>
+<details class="proof"><summary>Approfondimento: lettere che cambiano significato</summary>
+<p>Questa materia ricicla i simboli. Nel capitolo valgono questi significati; accanto trovi quello che la stessa lettera ha altrove.</p>
+<div class="table"><table><thead><tr><th>Simbolo</th><th>Qui</th><th>Altrove</th></tr></thead><tbody>
+<tr><td>$|L\rangle$</td><td>cammino lungo (<i>long</i>), nel time-bin</td><td>polarizzazione circolare sinistra (<i>left</i>)</td></tr>
+<tr><td>$\alpha$</td><td>attenuazione della fibra; nella formula del laser, ampiezza dello stato coerente</td><td>ampiezza di $|0\rangle$ in un qubit</td></tr>
+<tr><td>$Q$</td><td>errore tra Alice e Bob (QBER)</td><td>negli articoli di Ma e Lo è la probabilità di clic, e l’errore si chiama $E$</td></tr>
+<tr><td>$Y_n$</td><td>frazione dei clic dovuta a impulsi con $n$ fotoni</td><td>negli stessi articoli è la probabilità di clic <em>dato</em> $n$, che qui chiamiamo $y_n$</td></tr>
+<tr><td>$f$</td><td>efficienza della correzione d’errore, $f\ge1$</td><td>frequenza</td></tr>
+</tbody></table></div></details>
+</section>
+
+<section id="polarizzazione">
+<h2>Scrivere il qubit nella polarizzazione</h2>
+<p>La scelta più naturale la conosciamo già: orizzontale $|H\rangle=|0\rangle$, verticale $|V\rangle=|1\rangle$. Per il BB84 serve una seconda base, e a lezione si usa quella circolare, $|R\rangle=|{+i}\rangle$ e $|L\rangle=|{-i}\rangle$. Va bene quanto la diagonale: conta solo che uno stato di una base dia esiti 50 e 50 nell’altra (<span class="gl" data-g="mub">basi mutuamente imparziali</span>).</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 318" role="img" aria-label="Trasmettitore con quattro sorgenti, due separatori di polarizzazione, una lamina a quarto d’onda e un separatore 50 e 50; ricevitore con un separatore 50 e 50 che sceglie la base e due separatori di polarizzazione con quattro rivelatori">
+<g class="sk"><path class="r" d="M74 92H262M160 186V92M262 92H420M284 280V92M226 196H284"/><path class="r arr" d="M420 92H470"/><path class="r" d="M540 92H870M640 92V278M640 196H716M812 92V178"/>
+<path class="g" d="M138 70H182V114H138zM138 114L182 70M262 174H306V218H262zM262 218L306 174M790 70H834V114H790zM790 70L834 114M618 174H662V218H618zM618 174L662 218"/><path class="b" d="M262 70H306V114H262zM262 114L306 70M618 70H662V114H618zM618 70L662 114"/>
+<path class="i" d="M214 66H224V118H214zM722 66H732V118H722z"/><path class="i" d="M34 76H74V108H34zM142 186H178V222H142zM190 180H226V212H190zM266 280H302V306H266z"/>
+<path class="i" d="M870 74v36a18 18 0 0 0 0 -36M716 178v36a18 18 0 0 0 0 -36M794 178h36a18 18 0 0 1 -36 0M622 278h36a18 18 0 0 1 -36 0"/><path class="i2" d="M484 50q14 22 0 44t0 44M502 50q14 22 0 44t0 44M520 50q14 22 0 44t0 44"/></g>
+<text class="h c" x="170" y="34">Alice</text><text class="h c" x="710" y="34">Bob</text><text class="t c" x="505" y="164">canale</text>
+<text class="m c" x="54" y="99"><tspan class="mi">L</tspan></text><text class="m c" x="160" y="211"><tspan class="mi">R</tspan></text><text class="m c" x="208" y="203"><tspan class="mi">V</tspan></text><text class="m c" x="284" y="300"><tspan class="mi">H</tspan></text>
+<text class="t c" x="132" y="60">PBS</text><text class="t c" x="219" y="58">QWP</text><text class="t c fb" x="284" y="60">BS</text><text class="t" x="314" y="202">PBS</text><text class="t c fb" x="640" y="60">BS</text><text class="t c" x="727" y="58">QWP</text><text class="t c" x="812" y="60">PBS</text><text class="t e" x="610" y="202">PBS</text>
+<text class="m" x="898" y="99"><tspan class="mi">L</tspan></text><text class="m c" x="812" y="220"><tspan class="mi">R</tspan></text><text class="m" x="744" y="203"><tspan class="mi">V</tspan></text><text class="m" x="668" y="298"><tspan class="mi">H</tspan></text></svg>
+<figcaption>In verde i separatori di polarizzazione (PBS), che trasmettono H e riflettono V. In blu i separatori 50/50 (BS), indifferenti alla polarizzazione. La lamina a quarto d’onda (QWP) scambia polarizzazioni lineari e circolari. Alice accende una sola delle quattro sorgenti per volta.</figcaption></figure>
+<p>Guarda il primo pezzo che il fotone incontra da Bob: un separatore 50/50. Se il fotone lo attraversa, viene misurato nella base circolare; se rimbalza, nella base H/V. Nessuno lancia dadi: la scelta casuale della base la fa il separatore stesso.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Sulla slide, dalla parte di Alice, le etichette BS e PBS sono scambiate. I due cubi che uniscono sorgenti ortogonali sono PBS. Quello che unisce le due basi deve essere un BS ordinario: un PBS ridurrebbe le circolari a H o V. Inoltre lì $|R\rangle$ vale $|H\rangle-i|V\rangle$, l’opposto della prima lezione: per non sbagliare scrivi $|{\pm i}\rangle$ e la normalizzazione $\frac1{\sqrt2}$.</p></div>
+<p>In aria la polarizzazione è ideale, perché un fotone verticale resta verticale. In fibra le cose si complicano: il vetro piegato e compresso è <span class="gl" data-g="birifrangenza">birifrangente</span>, cioè polarizzazioni diverse viaggiano a velocità diverse, e lo stato arriva ruotato. La rotazione però è una trasformazione <a href="05-unitarie.html">unitaria</a> che cambia lentamente, quindi si misura e si annulla con un controllore di polarizzazione. Il limite vero è un altro: le polarizzazioni indipendenti sono due e basta. Per mandare un <span class="gl" data-g="qudit">qudit</span> bisogna cambiare codifica.</p>
+</section>
+
+<section id="time-bin">
+<h2>Scrivere il qubit nel tempo di arrivo</h2>
+<p>Prendi un fotone e fallo entrare in un interferometro con un braccio molto più lungo dell’altro. All’uscita è in sovrapposizione di “arrivo presto” e “arrivo tardi”. Un metro di fibra in più vale circa 5 ns di ritardo: la luce nel vetro va a $c/n$, con $n\approx1{,}47$. È la <strong><span class="gl" data-g="time-bin">codifica time-bin</span></strong>, che si chiama phase-bin quando il bit sta nella fase.</p>
+
+<figure class="fx" data-name="Stato time-bin">
+<div class="fx-tex">\sy{psi}{|\psi\rangle}=\sy{n}{\frac1{\sqrt2}}\bigl(\sy{S}{|S\rangle}+\sy{f}{e^{i\varphi}}\sy{L}{|L\rangle}\bigr)</div>
+<figcaption>“Metà dell’ampiezza arriva presto, metà arriva tardi, sfasata di $\varphi$.”</figcaption>
+<dl>
+<dt data-k="psi">$|\psi\rangle$</dt><dd>lo stato del fotone quando esce dal laboratorio di Alice</dd>
+<dt data-k="n">$\frac1{\sqrt2}$</dt><dd>normalizzazione: presto e tardi sono ugualmente probabili</dd>
+<dt data-k="S">$|S\rangle$</dt><dd>il fotone ha preso il cammino corto (<i>short</i>) e arriva prima. Fa la parte di $|0\rangle$</dd>
+<dt data-k="f">$e^{i\varphi}$</dt><dd>la fase relativa, regolata da un modulatore sul braccio lungo. È qui che si scrive il bit</dd>
+<dt data-k="L">$|L\rangle$</dt><dd>il fotone ha preso il cammino lungo (<i>long</i>) e arriva dopo. Fa la parte di $|1\rangle$</dd>
+</dl></figure>
+
+<p>Sulla <a href="02-qubit.html#bloch">sfera di Bloch</a> $|S\rangle$ e $|L\rangle$ sono i poli e i quattro stati del BB84 stanno sull’equatore, alle fasi $0,\frac\pi2,\pi,\frac{3\pi}2$. Per leggere la fase, Bob usa un interferometro sbilanciato <em>identico</em> a quello di Alice, con una fase sua. Ci sono allora quattro storie possibili e tre soli orari di arrivo.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 316" role="img" aria-label="A sinistra la sfera di Bloch con gli stati corto e lungo ai poli e le quattro fasi sull’equatore; a destra le quattro storie corto o lungo con i loro tempi di arrivo e la somma a tre picchi">
+<g class="sk"><circle class="i" cx="168" cy="150" r="98"/><path class="i2" d="M70 150A98 27 0 0 0 266 150"/><path class="i2 dash" d="M70 150A98 27 0 0 1 266 150"/><path class="i2" d="M168 52V248" style="opacity:.6"/><path class="b arr" d="M168 150L229 170"/><circle class="fi" cx="168" cy="177" r="4"/><circle class="fi" cx="266" cy="150" r="4"/><circle class="fi" cx="168" cy="123" r="4"/><circle class="fi" cx="70" cy="150" r="4"/>
+<path class="i2" d="M572 72H910M572 118H910M572 164H910M572 210H910"/><path class="i" d="M612.1 71.0L613.6 70.2L615.1 69.1L616.6 67.5L618.1 65.3L619.6 62.5L621.1 59.1L622.6 55.3L624.0 51.4L625.5 47.7L627.0 44.7L628.5 42.7L630.0 42.0L631.5 42.7L633.0 44.7L634.5 47.7L636.0 51.4L637.4 55.3L638.9 59.1L640.4 62.5L641.9 65.3L643.4 67.5L644.9 69.1L646.4 70.2L647.9 71.0"/><path class="g" d="M722.1 117.0L723.6 116.2L725.1 115.1L726.6 113.5L728.1 111.3L729.6 108.5L731.1 105.1L732.6 101.3L734.0 97.4L735.5 93.7L737.0 90.7L738.5 88.7L740.0 88.0L741.5 88.7L743.0 90.7L744.5 93.7L746.0 97.4L747.4 101.3L748.9 105.1L750.4 108.5L751.9 111.3L753.4 113.5L754.9 115.1L756.4 116.2L757.9 117.0"/><path class="g" d="M722.1 163.0L723.6 162.2L725.1 161.1L726.6 159.5L728.1 157.3L729.6 154.5L731.1 151.1L732.6 147.3L734.0 143.4L735.5 139.7L737.0 136.7L738.5 134.7L740.0 134.0L741.5 134.7L743.0 136.7L744.5 139.7L746.0 143.4L747.4 147.3L748.9 151.1L750.4 154.5L751.9 157.3L753.4 159.5L754.9 161.1L756.4 162.2L757.9 163.0"/><path class="i" d="M832.1 209.0L833.6 208.2L835.1 207.1L836.6 205.5L838.1 203.3L839.6 200.5L841.1 197.1L842.6 193.3L844.0 189.4L845.5 185.7L847.0 182.7L848.5 180.7L850.0 180.0L851.5 180.7L853.0 182.7L854.5 185.7L856.0 189.4L857.4 193.3L858.9 197.1L860.4 200.5L861.9 203.3L863.4 205.5L864.9 207.1L866.4 208.2L867.9 209.0"/>
+<path class="i2 dash" d="M630 78V268M740 170V222M850 216V268"/><path class="i arr" d="M572 284H934"/><path class="i" d="M614.4 283.5L615.7 283.1L617.0 282.6L618.3 281.8L619.6 280.7L620.9 279.3L622.2 277.6L623.5 275.7L624.8 273.7L626.1 271.9L627.4 270.3L628.7 269.3L630.0 269.0L631.3 269.3L632.6 270.3L633.9 271.9L635.2 273.7L636.5 275.7L637.8 277.6L639.1 279.3L640.4 280.7L641.7 281.8L643.0 282.6L644.3 283.1L645.6 283.5"/><path class="g" d="M717.2 282.0L719.1 280.5L721.0 278.3L722.9 275.0L724.8 270.6L726.7 265.0L728.6 258.2L730.5 250.6L732.4 242.8L734.3 235.4L736.2 229.4L738.1 225.4L740.0 224.0L741.9 225.4L743.8 229.4L745.7 235.4L747.6 242.8L749.5 250.6L751.4 258.2L753.3 265.0L755.2 270.6L757.1 275.0L759.0 278.3L760.9 280.5L762.8 282.0"/><path class="i" d="M834.4 283.5L835.7 283.1L837.0 282.6L838.3 281.8L839.6 280.7L840.9 279.3L842.2 277.6L843.5 275.7L844.8 273.7L846.1 271.9L847.4 270.3L848.7 269.3L850.0 269.0L851.3 269.3L852.6 270.3L853.9 271.9L855.2 273.7L856.5 275.7L857.8 277.6L859.1 279.3L860.4 280.7L861.7 281.8L863.0 282.6L864.3 283.1L865.6 283.5"/></g>
+<text class="m c" x="168" y="42">|<tspan class="mi">S</tspan>⟩</text><text class="m c" x="168" y="274">|<tspan class="mi">L</tspan>⟩</text><text class="m c" x="156" y="198">0</text><text class="m" x="276" y="156"><tspan class="mi">π</tspan>/2</text><text class="m c" x="156" y="116"><tspan class="mi">π</tspan></text><text class="m e" x="60" y="156">3<tspan class="mi">π</tspan>/2</text><text class="m fb" x="234" y="184"><tspan class="mi">φ</tspan></text>
+<text class="h" x="396" y="36">Alice, poi Bob</text><text class="h c" x="740" y="36">quando arriva</text><text x="396" y="70">corto, corto</text><text class="fg" x="396" y="116">corto, lungo</text><text class="fg" x="396" y="162">lungo, corto</text><text x="396" y="208">lungo, lungo</text><text class="t" x="396" y="284">somma, uscita +,</text><text class="t" x="396" y="304">con fasi uguali</text><text class="t e" x="934" y="306">tempo</text><text class="t fg" x="776" y="135">stesso orario: le</text><text class="t fg" x="776" y="153">ampiezze si sommano</text></svg>
+<figcaption>Le due storie in verde arrivano nello stesso istante e nessuna traccia le distingue: interferiscono. Le altre due hanno un orario tutto loro e non interferiscono con niente.</figcaption></figure>
+<p>I picchi laterali non portano informazione sulla fase. Quello centrale sì: nelle due uscite di Bob, che chiamiamo $+$ e $-$, la probabilità è</p>
+$$P_\pm=\tfrac14\bigl[1\pm\cos(\varphi_0-\varphi_1)\bigr],$$
+<p>dove $\varphi_0$ è la fase di Alice e $\varphi_1$ quella di Bob. Metà dei fotoni finisce nei picchi laterali e va scartata.</p>
+
+<div class="bench" data-w="c14-timebin" id="p-timebin">
+<h3>Due interferometri gemelli</h3>
+<p>Il fotone è disegnato come ampiezza: il raggio dice quanta, la lancetta dice con che fase. Sotto, gli orari di arrivo nelle due uscite. Le barre piene sono la previsione, o i conteggi quando ce ne sono.</p>
+<ol class="try">
+<li>Con tutte e due le fasi a 0 manda un fotone e segui le ampiezze: al primo separatore si dividono, nel mezzo del secondo interferometro due di loro si ritrovano. Nell’uscita − il picco centrale è vuoto.</li>
+<li>Porta Bob a 180°. Il picco centrale si sposta tutto nell’altra uscita, i laterali restano a 12,5% ciascuno.</li>
+<li>Porta Bob a 90°: il centrale si divide a metà. Ora prova le quattro fasi di Alice. Con Bob a 0° due sono certe e due sono a caso: sono le due basi del BB84.</li>
+<li>Con Alice a 0 e Bob a 60° devi leggere 37,5% e 12,5%.</li>
+</ol></div>
+
+<p>Il BB84 si gioca quindi così. Alice sceglie tra $\{0,\pi\}$ (base 1) e $\{\frac\pi2,\frac{3\pi}2\}$ (base 2). La fase di Bob, 0 oppure $\frac\pi2$, sceglie la <strong>base</strong>; quale rivelatore scatta dice il <strong>bit</strong>.</p>
+<details class="proof"><summary>Dimostrazione: i tre picchi e il coseno</summary>
+<p><strong>L’idea.</strong> Si seguono le quattro storie, si sommano le ampiezze solo dove l’orario coincide, e alla fine si fa il quadrato.</p>
+<ol class="steps">
+<li>$$\tfrac1{\sqrt2}\bigl(|S\rangle+e^{i\varphi_0}|L\rangle\bigr)$$ lo stato che arriva a Bob</li>
+<li>$$\tfrac12\bigl(|SS\rangle+e^{i\varphi_1}|SL\rangle+e^{i\varphi_0}|LS\rangle+e^{i(\varphi_0+\varphi_1)}|LL\rangle\bigr)$$ il primo separatore di Bob divide ogni termine in due, con un altro $\frac1{\sqrt2}$. La prima lettera è il braccio di Alice, la seconda quello di Bob; il braccio lungo di Bob aggiunge $\varphi_1$</li>
+<li>$$\text{braccio corto}\to\tfrac1{\sqrt2}(|+\rangle+|-\rangle),\qquad\text{braccio lungo}\to\tfrac1{\sqrt2}(|+\rangle-|-\rangle)$$ l’ultimo separatore manda ogni braccio in tutte e due le uscite. Il segno meno serve a conservare le probabilità, come nel <a href="01-crepe.html#mach-zehnder">Mach–Zehnder</a>. Le fasi fisse dei separatori veri si assorbono nello zero di $\varphi_1$</li>
+<li>$$A_\pm^{\text{centro}}=\frac{e^{i\varphi_0}\pm e^{i\varphi_1}}{2\sqrt2}$$ all’orario centrale arrivano $|LS\rangle$ e $|SL\rangle$: le ampiezze si sommano</li>
+<li>$$P_\pm=\frac{|e^{i\varphi_0}\pm e^{i\varphi_1}|^2}{8}=\frac{2\pm2\cos(\varphi_0-\varphi_1)}{8}=\tfrac14[1\pm\cos(\varphi_0-\varphi_1)]$$ si usa $|e^{ia}\pm e^{ib}|^2=2\pm2\cos(a-b)$</li>
+<li>$$P_{SS}=P_{LL}=\Bigl|\tfrac1{2\sqrt2}\Bigr|^2=\tfrac18\ \text{per uscita}$$ agli orari estremi c’è una sola storia, quindi un solo quadrato e nessun coseno</li>
+</ol>
+<p><strong>Controllo.</strong> Quattro picchi laterali da $\frac18$ più il centrale, che in tutto vale $\frac14\cdot2=\frac12$: somma 1. Con $\varphi_0-\varphi_1=60°$ il coseno è $\frac12$ e le due uscite centrali valgono $0{,}375$ e $0{,}125$.</p></details>
+
+<div class="intuition"><span class="lab">Perché in fibra funziona così bene</span>
+<p>La fibra sfasa la luce in modo imprevedibile, ma lentamente. I due impulsi percorrono la stessa fibra a 5 ns l’uno dall’altro, e in 5 ns il vetro non fa in tempo a cambiare. Lo sfasamento è uguale per tutti e due, quindi è una fase globale e sparisce. Resta da tenere stabile la differenza tra i due interferometri, che però sono scatole ferme in laboratorio.</p></div>
+<p>Con molti impulsi in sovrapposizione, invece di due, si ottengono qudit di dimensione grande a piacere. Il prezzo è un apparato più complicato: più modi, più difficoltà.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nelle pagine di un terzo quaderno, allegate agli appunti di Mattia, il quarto punto sull’equatore è segnato $2\pi$, che però coincide con lo 0. È $\frac{3\pi}2$. Nello stesso quaderno il tempo morto dei rivelatori è in “nanometri”: sono nanosecondi, o microsecondi.</p></div>
+</section>
+
+<section id="oam">
+<h2>Molte dimensioni: eliche e fibre a più nuclei</h2>
+<p>In un’onda piana tutti i punti di un piano trasversale hanno la stessa fase. Si può però costruire un fascio in cui la fase cresce girando attorno all’asse, come $e^{im\phi}$, dove $\phi$ è l’angolo sul piano trasversale e $m$ un numero intero. Deve essere intero perché dopo un giro si torna allo stesso punto. Il fronte d’onda diventa un’elica, e ogni fotone porta un <strong><span class="gl" data-g="oam">momento angolare orbitale</span></strong> $m\hbar$ (<i>orbital angular momentum</i>, OAM). I valori sono infiniti ma discreti: un alfabeto senza limite di lettere.</p>
+<div class="bench" data-w="c14-oam" id="p-oam">
+<h3>Luce a elica</h3>
+<p>Il nastro raccoglie i punti in cui l’onda ha la stessa fase in un certo istante: trascinalo per girarlo. Accanto, la fase sul piano trasversale e la luce che vedresti su uno schermo.</p>
+<ol class="try">
+<li>Parti da $m=0$ e sali. A $m=3$ i fronti sono tre nastri intrecciati: negli appunti è la forma a “fusilli”.</li>
+<li>Il centro del fascio è buio per ogni $m\ne0$. Lì si incontrano tutte le fasi, e l’unica ampiezza compatibile con tutte è zero.</li>
+<li>Fai passare l’onda con $m=1$ e poi $m=-1$: la mappa di fase ruota nei due versi opposti, l’intensità non cambia.</li>
+<li>Sovrapponi $m$ e $-m$: compaiono $2|m|$ petali.</li>
+</ol></div>
+<p>L’altra strada è una fibra con più <strong>nuclei</strong> (<i>cores</i>) nello stesso mantello. Il fotone è in sovrapposizione di “nucleo 1, 2, 3, 4”: un qudit con $d=4$. Uno specchio deformabile a settori aggiunge una fase a ciascun nucleo, e Bob usa lo stesso trucco al contrario. Vuole proiettare su $\langle\phi|=\frac12(1,-1,1,1)$? Imposta le fasi $(0,\pi,0,0)$ e guarda quanta luce arriva in un forellino al centro.</p>
+<figure class="fig"><svg viewBox="0 0 680 236" role="img" aria-label="Quattro nuclei di una fibra mandano luce verso un forellino sull’asse, percorrendo quattro strade uguali; un punto fuori asse riceve strade di lunghezza diversa">
+<g class="sk"><ellipse class="i" cx="104" cy="118" rx="44" ry="88"/><path class="b" d="M104 58L536 118M130 118H536M104 178L536 118M78 118H122"/><path class="r dash" d="M104 58L536 46M104 178L536 46"/><path class="i" d="M540 24V110M540 126V212"/><path class="g arr" d="M544 118H590"/><path class="i" d="M596 100v36a18 18 0 0 0 0 -36"/></g>
+<circle class="fb" cx="104" cy="58" r="8"/><circle class="fb" cx="130" cy="118" r="8"/><circle class="fb" cx="104" cy="178" r="8"/><circle class="fb" cx="78" cy="118" r="8"/>
+<text class="c" x="86" y="64">1</text><text class="c" x="130" y="143">2</text><text class="c" x="86" y="184">3</text><text class="c" x="78" y="143">4</text><text class="t c" x="104" y="228">fibra e specchio</text><text class="t c fb" x="352" y="190">verso il foro: quattro strade uguali</text><text class="t c fr" x="330" y="36">fuori asse: strade diverse</text><text class="t c" x="596" y="162">foro e</text><text class="t c" x="596" y="181">rivelatore</text></svg>
+<figcaption>Il foro sta sull’asse, equidistante dai quattro nuclei: lì il cammino non aggiunge sfasamenti e le quattro ampiezze si sommano così come sono. La somma è proprio il prodotto scalare $\langle\phi|\psi\rangle$.</figcaption></figure>
+<div class="bench" data-w="c14-nuclei" id="p-nuclei">
+<h3>Un prodotto scalare fatto di luce</h3>
+<p>Ogni nucleo e ogni settore dello specchio ha fase 0 oppure $\pi$: cliccaci sopra per cambiarla. Il quadrato scuro è la luce calcolata nel campo lontano, il cerchio rosso è il foro.</p>
+<ol class="try">
+<li>Stessa scelta per Alice e Bob: il centro è alla massima luminosità, 100%.</li>
+<li>Lascia Alice su +−++ e porta Bob su ++−+: stati ortogonali, centro buio. La luce non è sparita, è andata altrove.</li>
+<li>Porta Bob su ++++, che appartiene all’altra base: 25%, cioè $\frac1d$ con $d=4$.</li>
+</ol></div>
+<p>Il guaio è la fragilità. In aria la turbolenza distorce la fase punto per punto; in fibra i modi si mescolano. Per le grandi distanze queste codifiche oggi non convengono.</p>
+<div class="table"><table><thead><tr><th>Codifica</th><th>In aria</th><th>In fibra</th><th>Dimensione</th></tr></thead><tbody>
+<tr><td>Polarizzazione</td><td>ottima</td><td>possibile, con compensazione</td><td>2</td></tr>
+<tr><td>Time-bin, phase-bin</td><td>possibile</td><td>ottima</td><td>2 o più, con apparati complessi</td></tr>
+<tr><td>Momento angolare orbitale</td><td>fragile (turbolenza)</td><td>fragile</td><td>grande</td></tr>
+<tr><td>Più nuclei o più modi</td><td>fragile</td><td>fragile</td><td>grande</td></tr>
+</tbody></table></div>
+<div class="quiz"><p class="q">Nel time-bin, perché i fotoni del picco centrale interferiscono e quelli dei picchi laterali no?</p><ul>
+<li>Perché nel picco centrale arrivano due fotoni insieme.<span class="why">Il fotone è uno solo per volta, e il picco centrale si forma lo stesso. Interferiscono due storie dello stesso fotone.</span></li>
+<li data-ok>Perché all’orario centrale si arriva in due modi indistinguibili, corto–lungo e lungo–corto.<span class="why">Due storie con lo stesso finale e nessuna traccia che le distingua: si sommano le ampiezze. Agli altri orari la storia è una sola.</span></li>
+<li>Perché nel centro il segnale è più forte.<span class="why">È una conseguenza, non la causa. E in un’uscita il centro può essere del tutto vuoto.</span></li>
+</ul></div>
+</section>
+
+<section id="canale">
+<h2>Il canale: quanti ne arrivano</h2>
+<p>Un canale fisico si riassume in due numeri. La <strong>trasmissione</strong> $t$ è la probabilità che un fotone spedito arrivi in fondo. L’<strong>errore del canale</strong> $e_{\text{ch}}$ è la probabilità che un fotone arrivato dia a Bob il bit sbagliato, perché il canale lo ha rovinato. In ottica classica $t$ sarebbe la frazione di energia che passa. Per un fotone solo la frazione non ha senso, perché arriva intero o non arriva: diventa una probabilità.</p>
+<div class="aula"><span class="lab">In aula</span>
+<p>Perché proprio i fotoni? Perché sono facili da trasmettere e interagiscono pochissimo con ciò che incontrano. “Pensa a propagare un elettrone.”</p></div>
+<h3>In fibra: una moltiplicazione che si ripete</h3>
+<p>Ogni chilometro di fibra lascia passare la stessa frazione di quello che riceve. Se 50 km ne lasciano passare un decimo, 100 km ne lasciano un decimo di un decimo.</p>
+<figure class="fx" data-name="Trasmissione di una fibra">
+<div class="fx-tex">\sy{t}{t_{\text{fibra}}}=\sy{t0}{t_0}\cdot 10^{-\sy{a}{\alpha}\,\sy{l}{\ell}/\sy{d}{10}}</div>
+<figcaption>“Ogni chilometro toglie la stessa percentuale di quello che resta.”</figcaption>
+<dl>
+<dt data-k="t">$t_{\text{fibra}}$</dt><dd>probabilità che un fotone arrivi in fondo</dd>
+<dt data-k="t0">$t_0$</dt><dd>perdite fisse che non dipendono dalla lunghezza, come connettori e ottiche. Se non diciamo altro, $t_0=1$</dd>
+<dt data-k="a">$\alpha$</dt><dd>attenuazione, in decibel al chilometro. Le fibre comuni a 1550 nm hanno circa $0{,}2$ dB/km</dd>
+<dt data-k="l">$\ell$</dt><dd>lunghezza del collegamento, in chilometri</dd>
+<dt data-k="d">$10$</dt><dd>viene dalla definizione di decibel: 10 dB valgono un fattore 10</dd>
+</dl></figure>
+<p>Il <strong><span class="gl" data-g="decibel">decibel</span></strong> serve a trasformare queste moltiplicazioni in somme: una perdita di $x$ dB vuol dire $t=10^{-x/10}$. Tre numeri da ricordare: 3 dB sono la metà, 10 dB un decimo, 20 dB un centesimo.</p>
+<div class="example"><span class="lab">Esempio</span>
+<p>Cento chilometri a $0{,}2$ dB/km fanno 20 dB, cioè $t=10^{-2}$. Se il rivelatore vede un fotone su dieci, sono altri 10 dB: in tutto 30 dB, un clic ogni mille fotoni. I decibel si sommano, le probabilità si moltiplicano.</p></div>
+<h3>Nello spazio: il fascio si allarga</h3>
+<p>Nel vuoto nessuno assorbe la luce. Però un fascio non resta mai sottile: per <strong>diffrazione</strong> si allarga in proporzione alla distanza, e la sua area cresce come $\ell^2$. Il telescopio che lo raccoglie ha dimensioni fisse, quindi ne prende una fetta sempre più piccola:</p>
+$$t_{\text{vuoto}}=\frac{\gamma}{\ell^2},$$
+<p>con $\gamma$ un’area che dipende dalla geometria, cioè dalla lunghezza d’onda e dai diametri dei due telescopi. La formula vale lontano dalla sorgente, dove il fascio è già molto più largo del telescopio.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 262" role="img" aria-label="A sinistra una fibra in cui ogni 50 chilometri resta un fotone su dieci; a destra un fascio che si allarga e a distanza doppia ha area quadrupla">
+<g class="sk"><path class="i" d="M40 92H440M40 128H440"/><path class="i2 dash" d="M40 84V142M166 84V142M292 84V142M418 84V142"/><path class="b arr" d="M52 110H82"/>
+<path class="i" d="M540 88h24v44h-24z"/><path class="b" d="M564 104L900 40M564 116L900 180"/><ellipse class="b" cx="716" cy="110" rx="13" ry="35"/><ellipse class="b" cx="868" cy="110" rx="26" ry="64"/><ellipse class="r" cx="716" cy="110" rx="6" ry="15"/><ellipse class="r" cx="868" cy="110" rx="6" ry="15"/><path class="i arr" d="M564 214H716"/><path class="i arr" d="M564 234H868"/></g>
+<circle class="fb" cx="92.7" cy="101.3" r="2.6"/><circle class="fb" cx="94.9" cy="102.4" r="2.6"/><circle class="fb" cx="96.6" cy="107.8" r="2.6"/><circle class="fb" cx="99.4" cy="116.6" r="2.6"/><circle class="fb" cx="101.3" cy="103.9" r="2.6"/><circle class="fb" cx="103.0" cy="105.1" r="2.6"/><circle class="fb" cx="104.7" cy="101.3" r="2.6"/><circle class="fb" cx="106.7" cy="119.4" r="2.6"/><circle class="fb" cx="109.3" cy="116.7" r="2.6"/><circle class="fb" cx="111.3" cy="103.3" r="2.6"/><circle class="fb" cx="112.8" cy="112.8" r="2.6"/><circle class="fb" cx="115.2" cy="117.8" r="2.6"/><circle class="fb" cx="117.4" cy="100.9" r="2.6"/><circle class="fb" cx="119.1" cy="113.8" r="2.6"/><circle class="fb" cx="121.0" cy="102.9" r="2.6"/><circle class="fb" cx="123.0" cy="101.0" r="2.6"/><circle class="fb" cx="125.4" cy="118.0" r="2.6"/><circle class="fb" cx="127.0" cy="105.6" r="2.6"/><circle class="fb" cx="129.4" cy="111.6" r="2.6"/><circle class="fb" cx="131.4" cy="117.7" r="2.6"/><circle class="fb" cx="133.0" cy="108.1" r="2.6"/><circle class="fb" cx="135.1" cy="108.5" r="2.6"/><circle class="fb" cx="136.7" cy="105.7" r="2.6"/><circle class="fb" cx="139.3" cy="100.0" r="2.6"/><circle class="fb" cx="140.5" cy="112.8" r="2.6"/><circle class="fb" cx="142.8" cy="110.8" r="2.6"/><circle class="fb" cx="145.0" cy="106.5" r="2.6"/><circle class="fb" cx="147.5" cy="103.3" r="2.6"/><circle class="fb" cx="148.9" cy="103.5" r="2.6"/><circle class="fb" cx="151.1" cy="105.1" r="2.6"/><circle class="fb" cx="152.9" cy="115.4" r="2.6"/><circle class="fb" cx="154.8" cy="111.3" r="2.6"/><circle class="fb" cx="157.4" cy="101.2" r="2.6"/><circle class="fb" cx="158.6" cy="104.0" r="2.6"/><circle class="fb" cx="178.6" cy="112.5" r="2.6"/><circle class="fb" cx="186.2" cy="106.3" r="2.6"/><circle class="fb" cx="196.2" cy="109.1" r="2.6"/><circle class="fb" cx="205.9" cy="114.3" r="2.6"/><circle class="fb" cx="220.7" cy="120.0" r="2.6"/><circle class="fb" cx="230.2" cy="120.1" r="2.6"/><circle class="fb" cx="236.9" cy="105.4" r="2.6"/><circle class="fb" cx="252.1" cy="116.1" r="2.6"/><circle class="fb" cx="259.6" cy="119.8" r="2.6"/><circle class="fb" cx="271.1" cy="117.0" r="2.6"/><circle class="fb" cx="279.7" cy="103.2" r="2.6"/><circle class="fb" cx="324.9" cy="102.0" r="2.6"/><circle class="fb" cx="380.1" cy="120.2" r="2.6"/>
+<text class="h c" x="240" y="36">Fibra</text><text class="h c" x="660" y="36">Spazio</text>
+<text class="c" x="40" y="164">0</text><text class="c" x="166" y="164">50 km</text><text class="c" x="292" y="164">100 km</text><text class="c" x="418" y="164">150 km</text>
+<text class="m c" x="58" y="190">1000</text><text class="m c" x="166" y="190">100</text><text class="m c" x="292" y="190">10</text><text class="m c" x="418" y="190">1</text><text class="t c" x="240" y="222">ogni tratto uguale divide per dieci</text>
+<text class="m" x="724" y="219"><tspan class="mi">ℓ</tspan></text><text class="m" x="876" y="239">2<tspan class="mi">ℓ</tspan></text><text class="t c fr" x="664" y="190">telescopio: sempre grande uguale</text></svg>
+<figcaption>In fibra ogni tratto in più moltiplica le perdite. Nello spazio, a distanza doppia l’area illuminata è quattro volte più grande e il telescopio (in rosso) ne raccoglie un quarto: 6 dB in più, e basta.</figcaption></figure>
+<div class="bench" data-w="c14-decibel" id="p-decibel">
+<h3>Mille fotoni in partenza</h3>
+<p>I punti gialli sono i fotoni che arrivano, in fibra e tra un satellite e un telescopio. Per lo spazio il conto considera solo la diffrazione (luce a 850 nm, fascio di raggio 10 cm in partenza, telescopio di raggio 50 cm). Aria e puntamento aggiungono altre perdite: un collegamento vero è peggiore.</p>
+<ol class="try">
+<li>A 50 km la fibra ne fa arrivare circa 100 su 1000. A 100 km una decina, a 150 km uno.</li>
+<li>Porta la distanza a 1000 km. Con un miliardo di fotoni al secondo, la fibra ne consegna uno ogni 3169 anni; lo spazio uno ogni 15 ns circa.</li>
+<li>Cambia $\alpha$ con il cursore a 100 km: tra $0{,}2$ e $0{,}25$ dB/km sembra poco, ma i fotoni che arrivano diventano un terzo.</li>
+</ol></div>
+<p>La regola pratica è questa: per le distanze brevi fibra, che è già posata e non teme le nuvole; per quelle lunghe satellite.</p>
+<details class="proof"><summary>Dimostrazione: perché in fibra è un esponenziale e nel vuoto un inverso del quadrato</summary>
+<p><strong>L’idea.</strong> In fibra ogni tratto si comporta come il precedente: la probabilità di sopravvivere a due tratti è il prodotto. Nel vuoto non muore nessuno: cambia solo la superficie su cui i fotoni si spalmano.</p>
+<ol class="steps">
+<li>$$t(\ell_1+\ell_2)=t(\ell_1)\,t(\ell_2)$$ sopravvivere al primo tratto e poi al secondo sono eventi indipendenti</li>
+<li>$$t(\ell)=t(1\,\text{km})^{\ell}=10^{-\alpha\ell/10},\qquad \alpha=-10\log_{10}t(1\,\text{km})$$ si ripete il passo 1 chilometro per chilometro e si chiama $\alpha$ la perdita di uno</li>
+<li>$$w(\ell)\simeq\frac{\lambda}{\pi w_0}\,\ell$$ nel vuoto: un fascio di lunghezza d’onda $\lambda$ e raggio iniziale $w_0$, molto lontano, ha un raggio $w$ che cresce in proporzione alla distanza. Più è stretto in partenza, più si apre</li>
+<li>$$t=1-e^{-2a^2/w^2}\simeq\frac{2a^2}{w^2}$$ un telescopio di raggio $a$ raccoglie questa frazione di un fascio gaussiano; l’approssimazione vale se $a\ll w$</li>
+<li>$$t\simeq\frac{\gamma}{\ell^2},\qquad\gamma=2\Bigl(\frac{\pi w_0a}{\lambda}\Bigr)^2$$ si sostituisce il passo 3 nel 4</li>
+</ol>
+<p><strong>Con i numeri</strong> del pannello: $\gamma=6{,}8\times10^{10}\,\text{m}^2$. A 1000 km il fascio ha un raggio di 2,7 m e la formula dà $0{,}068$; il conto senza approssimazioni dà $0{,}066$, cioè 11,8 dB. La fibra, alla stessa distanza, perde 200 dB.</p></details>
+</section>
+
+<section id="rivelatori">
+<h2>I rivelatori: chi conta i fotoni</h2>
+<p>Un contatore di fotoni (<i>photon counter</i>) parte dall’<a href="01-crepe.html#fotoelettrico">effetto fotoelettrico</a>: il fotone libera un elettrone. Un elettrone è troppo poco per qualunque strumento, quindi lo si moltiplica. Nel <strong><span class="gl" data-g="valanga">fotodiodo a valanga</span></strong> una forte tensione lo accelera finché, urtando, ne libera altri, e questi altri ancora.</p>
+<figure class="fig"><svg viewBox="0 0 680 250" role="img" aria-label="A sinistra un fotone libera un elettrone che ne libera altri a cascata; a destra il segnale elettrico ha la stessa altezza per uno, due o cinque fotoni">
+<g class="sk"><path class="i" d="M96 46H356V196H96z"/><path class="r arr" d="M20 121q8 -12 16 0t16 0t16 0t16 0t16 0L118 121"/><path class="b" d="M130 121H180L230 86M180 121L230 156M230 86L282 68M230 86L282 104M230 156L282 138M230 156L282 174M282 68L332 60M282 68L332 76M282 104L332 96M282 104L332 112M282 138L332 130M282 138L332 146M282 174L332 166M282 174L332 182"/><path class="i2 arr" d="M130 214H330"/>
+<path class="i" d="M420 40V182"/><path class="i arr" d="M420 182H664"/><path class="g" d="M432 182H448L452 80C458 130 466 172 482 182H512L516 80C522 130 530 172 546 182H580L584 80C590 130 598 172 614 182H640"/><path class="i2 dash" d="M420 80H650"/></g>
+<circle class="fb" cx="130" cy="121" r="5"/><circle class="fb" cx="180" cy="121" r="5"/><circle class="fb" cx="230" cy="86" r="5"/><circle class="fb" cx="230" cy="156" r="5"/>
+<text class="t c" x="56" y="98">un fotone</text><text class="h c" x="226" y="34">silicio, sotto forte tensione</text><text class="t c" x="230" y="238">gli elettroni accelerano</text><text class="h c" x="540" y="34">corrente all’oscilloscopio</text><text class="t c" x="462" y="206">1 fotone</text><text class="t c" x="530" y="206">2 fotoni</text><text class="t c" x="598" y="206">5 fotoni</text></svg>
+<figcaption>La valanga cresce fino a un limite fissato dal circuito, chiunque l’abbia avviata. Il segnale è quindi lo stesso per uno, due o cinque fotoni.</figcaption></figure>
+<p>Questo modo di lavorare si chiama <strong>modo Geiger</strong>: il rivelatore distingue “niente” da “qualcosa” e non sa contare fino a due. Tienilo a mente, perché più avanti sarà un problema. Oggi questi moduli si comprano già pronti, e si descrivono con tre numeri.</p>
+<div class="table"><table><thead><tr><th>Parametro</th><th>Che cosa misura</th><th>Valori tipici</th></tr></thead><tbody>
+<tr><td><span class="gl" data-g="efficienza-quantica">Efficienza quantica</span> $\eta_B$</td><td>probabilità di clic quando arriva un fotone</td><td>40–60% in silicio, oltre 95% nei superconduttori; 10–25% nei semiconduttori per i 1550 nm</td></tr>
+<tr><td><span class="gl" data-g="conteggi-buio">Conteggi di buio</span> $p_d$ (<i>dark counts</i>)</td><td>probabilità di un clic senza alcun fotone, per esempio per rumore termico</td><td>$10^{-5}$ per impulso nella simulazione della lezione</td></tr>
+<tr><td><span class="gl" data-g="tempo-morto">Tempo morto</span> $\tau$ (<i>dead time</i>)</td><td>quanto resta cieco il rivelatore dopo un clic, mentre si ripristina</td><td>da nanosecondi a microsecondi</td></tr>
+</tbody></table></div>
+<p>Non sono indipendenti. Alzare la tensione aumenta l’efficienza, ma anche i clic spontanei. Allungare il tempo morto riduce i falsi clic che seguono una valanga, ma abbassa il tasso massimo di conteggio. Ogni rivelatore è un compromesso.</p>
+<p>Il tempo morto si traduce in una formula semplice. Se senza tempo morto ci sarebbero $r$ clic al secondo, quelli che si contano davvero sono</p>
+$$r_{\text{contati}}=\frac{r}{1+r\tau},$$
+<p>che non supera mai $\frac1\tau$, per quanta luce arrivi.</p>
+<details class="proof"><summary>Dimostrazione: il tasso con il tempo morto</summary>
+<p><strong>L’idea.</strong> Si calcola quanta parte del tempo il rivelatore passa a occhi chiusi.</p>
+<ol class="steps">
+<li>$$\text{frazione di tempo cieco}=r_{\text{contati}}\,\tau$$ ogni clic contato chiude il rivelatore per $\tau$ secondi</li>
+<li>$$r_{\text{contati}}=r\,(1-r_{\text{contati}}\,\tau)$$ si contano solo gli eventi che cadono nel tempo restante</li>
+<li>$$r_{\text{contati}}(1+r\tau)=r$$ si porta tutto a sinistra e si divide</li>
+</ol>
+<p><strong>Esempio.</strong> $r=30\,000$ al secondo e $\tau=10$ µs danno $r\tau=0{,}3$ e quindi $30\,000/1{,}3\approx23\,100$ clic al secondo.</p></details>
+<div class="bench" data-w="c14-rivelatore" id="p-rivelatore">
+<h3>Quale clic è vero?</h3>
+<p>In alto i fotoni che arrivano davvero, in basso i clic che vede Bob. Ogni clic è seguito da un intervallo cieco (viola).</p>
+<ol class="try">
+<li>Prova a indovinare quali clic non hanno un fotone sopra, poi rivela la risposta. Dalla forma non si distinguono: un clic di buio è un clic e basta.</li>
+<li>Porta il tempo morto a 50 µs e aumenta la luce. I clic si fermano vicino a 20 mila al secondo, cioè $\frac1\tau$.</li>
+<li>Riporta il tempo morto a zero e riduci la luce al minimo. I clic di buio sono ancora 5 mila al secondo, ma ora sono due su tre: è quello che succede in fondo a una fibra lunga.</li>
+</ol></div>
+
+<h3>Quando il buio copre il segnale</h3>
+<p>Un clic di buio cade a caso su uno dei due rivelatori di Bob, quindi dà il bit sbagliato una volta su due. L’errore totale è una media pesata tra i clic veri, che sbagliano poco, e quelli di buio, che sbagliano la metà delle volte.</p>
+<figure class="fx" data-name="QBER con conteggi di buio">
+<div class="fx-tex">\sy{Q}{Q}=\frac{\sy{e}{e_{\text{ch}}}\,\sy{s}{\eta_B t}+\sy{h}{\tfrac12}\cdot\sy{b}{2p_d}}{\sy{R}{\eta_B t+2p_d}}</div>
+<figcaption>“Clic sbagliati diviso clic totali: un po’ di colpa al canale, metà dei clic di buio.”</figcaption>
+<dl>
+<dt data-k="Q">$Q$</dt><dd>QBER: la frazione di bit diversi tra Alice e Bob</dd>
+<dt data-k="e">$e_{\text{ch}}$</dt><dd>probabilità che un fotone arrivato dia il bit sbagliato</dd>
+<dt data-k="s">$\eta_B t$</dt><dd>probabilità che un fotone spedito faccia scattare un rivelatore: arriva ($t$) e viene visto ($\eta_B$)</dd>
+<dt data-k="h">$\frac12$</dt><dd>un clic di buio indovina il bit una volta su due</dd>
+<dt data-k="b">$2p_d$</dt><dd>probabilità di un clic di buio in uno dei due rivelatori di Bob</dd>
+<dt data-k="R">$\eta_B t+2p_d$</dt><dd>probabilità totale di clic per impulso (si trascura il caso rarissimo in cui segnale e buio coincidono)</dd>
+</dl></figure>
+<div class="example"><span class="lab">Esempio</span>
+<p>Valori della lezione: $\eta_B=0{,}1$, $p_d=10^{-5}$, $e_{\text{ch}}=0{,}01$. A 100 km $\eta_B t=10^{-3}$ e $Q=\frac{10^{-5}+10^{-5}}{1{,}02\times10^{-3}}\approx2\%$. A 150 km $\eta_B t=10^{-4}$ e $Q=\frac{10^{-6}+10^{-5}}{1{,}2\times10^{-4}}\approx9{,}2\%$. Il canale non è peggiorato: è il buio che ha preso il sopravvento.</p></div>
+<div class="bench" data-w="c14-buio" id="p-buio">
+<h3>Segnale contro buio</h3>
+<p>La barra in alto divide cento clic di Bob secondo la loro origine. Sotto trovi il segnale che cala, il buio che resta fermo e l’errore che ne risulta.</p>
+<ol class="try">
+<li>Allontana Bob. Le due rette si incontrano intorno a 185 km, ma l’errore supera l’11% già a 155 km.</li>
+<li>Abbassa il buio a $10^{-8}$: guadagni 150 km. Ogni fattore dieci in meno di buio vale 50 km di fibra.</li>
+<li>Rimetti $10^{-5}$ e porta l’errore del canale verso l’11%: la soglia si supera anche a distanza zero, e nessun rivelatore può rimediare.</li>
+</ol></div>
+<div class="quiz"><p class="q">Una fibra di 100 km perde 0,2 dB/km e il rivelatore ha efficienza 10%. Alice spedisce un milione di fotoni singoli. Quanti clic si aspetta Bob, buio a parte?</p><ul>
+<li>Circa 80 000, perché 20 dB sono il 20% di perdita.<span class="why">I decibel non sono percentuali: 20 dB vogliono dire che arriva un centesimo.</span></li>
+<li data-ok>Circa 1000.<span class="why">20 dB di fibra e 10 dB di rivelatore fanno 30 dB, cioè $10^{-3}$. Un milione per $10^{-3}$ fa mille.</span></li>
+<li>Circa 10 000.<span class="why">Sono i fotoni che escono dalla fibra. Manca l’efficienza del rivelatore, che ne vede uno su dieci.</span></li>
+</ul></div>
+</section>
+
+<section id="laser">
+<h2>La sorgente: un laser al posto dei fotoni singoli</h2>
+<p>Il BB84 chiede fotoni singoli. Sorgenti che li producono uno alla volta esistono, come i punti quantici (<i>quantum dots</i>) o la <span class="gl" data-g="spdc">conversione parametrica</span>, ma sono delicate. Un laser da telecomunicazioni invece costa poco e lavora a miliardi di impulsi al secondo. L’idea è attenuarlo finché in ogni impulso resta in media circa un fotone, o meno.</p>
+<p>Un impulso laser però non contiene un numero preciso di fotoni. È uno <strong><span class="gl" data-g="coerente">stato coerente</span></strong>, cioè una sovrapposizione di numeri diversi:</p>
+<figure class="fx" data-name="Stato coerente">
+<div class="fx-tex">\sy{ket}{|\alpha\rangle}=\sy{e}{e^{-\mu/2}}\,\sy{sum}{\sum_{n=0}^{\infty}}\,\frac{\sy{an}{\alpha^n}}{\sy{f}{\sqrt{n!}}}\,\sy{n}{|n\rangle},\qquad\sy{a}{\alpha=\sqrt\mu\,e^{i\theta}}</div>
+<figcaption>“Un po’ di zero fotoni, un po’ di uno, un po’ di due, con pesi fissati da un solo numero complesso.”</figcaption>
+<dl>
+<dt data-k="ket">$|\alpha\rangle$</dt><dd>lo stato di un impulso laser. Qui $\alpha$ è un’ampiezza, non l’attenuazione della fibra</dd>
+<dt data-k="e">$e^{-\mu/2}$</dt><dd>normalizzazione: fa sommare a 1 le probabilità</dd>
+<dt data-k="sum">$\sum_{n=0}^\infty$</dt><dd>sovrapposizione di tutti i numeri possibili di fotoni</dd>
+<dt data-k="an">$\alpha^n$</dt><dd>il peso cresce come una potenza di $\alpha$ e porta una fase $e^{in\theta}$</dd>
+<dt data-k="f">$\sqrt{n!}$</dt><dd>$n!=1\cdot2\cdots n$ frena la crescita: i numeri molto grandi sono rari</dd>
+<dt data-k="n">$|n\rangle$</dt><dd>stato con esattamente $n$ fotoni (<span class="gl" data-g="fock">stato di Fock</span>)</dd>
+<dt data-k="a">$\alpha=\sqrt\mu\,e^{i\theta}$</dt><dd>$\mu=|\alpha|^2$ è il numero medio di fotoni, $\theta$ è la fase della luce</dd>
+</dl></figure>
+<div class="example"><span class="lab">Quanto bisogna attenuare</span>
+<p>Un laser da 1 mW a 1550 nm emette $7{,}8\times10^{15}$ fotoni al secondo. Con cento milioni di impulsi al secondo sono 78 milioni di fotoni per impulso. Per scendere a $\mu=0{,}5$ servono 82 dB di attenuazione.</p></div>
+<p>Resta la fase $\theta$. Se fosse sempre la stessa, Eve potrebbe sfruttarla come riferimento. Alice allora la cambia a caso a ogni impulso e non dice a nessuno quale ha usato. Per tutti gli altri lo stato diventa una <a href="04-stati-misti.html#ensemble">miscela</a>:</p>
+<figure class="fx" data-name="Laser con fase casuale">
+<div class="fx-tex">\sy{r}{\op\rho}=\sy{i}{\int_0^{2\pi}\frac{\dd\theta}{2\pi}}\,\sy{p}{\ketbra{\sqrt\mu e^{i\theta}}{\sqrt\mu e^{i\theta}}}=\sum_n\sy{P}{P_n(\mu)}\,\sy{n}{\ketbra nn},\qquad P_n(\mu)=e^{-\mu}\frac{\mu^n}{n!}</div>
+<figcaption>“Se la fase è ignota, è come se il laser tirasse un dado e spedisse un numero preciso di fotoni.”</figcaption>
+<dl>
+<dt data-k="r">$\op\rho$</dt><dd>lo stato dell’impulso per chi non conosce la fase</dd>
+<dt data-k="i">$\int_0^{2\pi}\frac{\dd\theta}{2\pi}$</dt><dd>media su tutte le fasi, ugualmente probabili</dd>
+<dt data-k="p">$\ketbra{\cdot}{\cdot}$</dt><dd>la matrice densità dello stato coerente con fase $\theta$</dd>
+<dt data-k="P">$P_n(\mu)$</dt><dd>probabilità di $n$ fotoni: la distribuzione di Poisson, con media $\mu$</dd>
+<dt data-k="n">$\ketbra nn$</dt><dd>impulso con esattamente $n$ fotoni. Solo termini diagonali: nessuna coerenza tra numeri diversi</dd>
+</dl></figure>
+<details class="proof"><summary>Dimostrazione: mescolare la fase cancella le coerenze</summary>
+<p><strong>L’idea.</strong> Il termine tra $n$ e $m$ fotoni porta una lancetta che gira $n-m$ volte mentre $\theta$ fa un giro. La media di una lancetta che fa giri interi è zero. Resta solo chi non gira, cioè $n=m$.</p>
+<ol class="steps">
+<li>$$|\alpha\rangle\langle\alpha|=e^{-\mu}\sum_{n,m}\frac{\alpha^n(\alpha^*)^m}{\sqrt{n!\,m!}}\,|n\rangle\langle m|$$ si moltiplica il ket per il suo bra</li>
+<li>$$\alpha^n(\alpha^*)^m=\mu^{(n+m)/2}\,e^{i(n-m)\theta}$$ si inserisce $\alpha=\sqrt\mu\,e^{i\theta}$: il modulo e la fase si separano</li>
+<li>$$\int_0^{2\pi}\frac{\dd\theta}{2\pi}\,e^{i(n-m)\theta}=\begin{cases}1&\text{se }n=m\\0&\text{se }n\neq m\end{cases}$$ la media su giri interi è nulla, a meno che non ci siano giri</li>
+<li>$$\op\rho=\sum_n e^{-\mu}\frac{\mu^n}{n!}\,|n\rangle\langle n|$$ sopravvive la diagonale</li>
+</ol>
+<p><strong>Esempio.</strong> Con $\mu=0{,}5$: $P_0=e^{-0{,}5}=0{,}607$, $P_1=0{,}5\cdot0{,}607=0{,}303$, $P_2=0{,}125\cdot0{,}607=0{,}076$. Tutto il resto vale $0{,}014$.</p></details>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 226" role="img" aria-label="Un laser emette impulsi forti, un modulatore dà a ciascuno una fase casuale, un attenuatore li riduce a impulsi con zero, uno o due fotoni">
+<g class="sk"><path class="i" d="M20 96H104V150H20z"/><path class="i" d="M104 150H340"/><path class="b" d="M136.6 146.9L138.6 144.6L140.5 141.2L142.4 136.3L144.4 129.5L146.3 120.9L148.3 110.5L150.2 98.8L152.2 86.8L154.2 75.5L156.1 66.2L158.1 60.1L160.0 58.0L161.9 60.1L163.9 66.2L165.8 75.5L167.8 86.8L169.8 98.8L171.7 110.5L173.7 120.9L175.6 129.5L177.6 136.3L179.5 141.2L181.4 144.6L183.4 146.9"/><path class="b" d="M198.6 146.9L200.6 144.6L202.5 141.2L204.4 136.3L206.4 129.5L208.3 120.9L210.3 110.5L212.2 98.8L214.2 86.8L216.2 75.5L218.1 66.2L220.1 60.1L222.0 58.0L223.9 60.1L225.9 66.2L227.8 75.5L229.8 86.8L231.8 98.8L233.7 110.5L235.7 120.9L237.6 129.5L239.6 136.3L241.5 141.2L243.4 144.6L245.4 146.9"/><path class="b" d="M260.6 146.9L262.6 144.6L264.5 141.2L266.4 136.3L268.4 129.5L270.4 120.9L272.3 110.5L274.2 98.8L276.2 86.8L278.1 75.5L280.1 66.2L282.1 60.1L284.0 58.0L285.9 60.1L287.9 66.2L289.9 75.5L291.8 86.8L293.8 98.8L295.7 110.5L297.6 120.9L299.6 129.5L301.6 136.3L303.5 141.2L305.4 144.6L307.4 146.9"/><path class="g" d="M340 90H440V156H340z"/><circle class="i2" cx="364" cy="122" r="13"/><circle class="i2" cx="392" cy="122" r="13"/><circle class="i2" cx="420" cy="122" r="13"/><path class="g" d="M364 122L374 114M392 122L382 131M420 122L418 110"/><path class="i" d="M440 150H520"/><path class="i" d="M520 84L560 74V160L520 156z"/><path class="i arr" d="M560 150H940"/>
+<path class="i2" d="M594.5 148.6L596.1 147.7L597.8 146.2L599.4 144.0L601.0 141.1L602.6 137.3L604.2 132.8L605.9 127.8L607.5 122.5L609.1 117.6L610.8 113.6L612.4 110.9L614.0 110.0L615.6 110.9L617.2 113.6L618.9 117.6L620.5 122.5L622.1 127.8L623.8 132.8L625.4 137.3L627.0 141.1L628.6 144.0L630.2 146.2L631.9 147.7L633.5 148.6"/><path class="i2" d="M660.5 148.6L662.1 147.7L663.8 146.2L665.4 144.0L667.0 141.1L668.6 137.3L670.2 132.8L671.9 127.8L673.5 122.5L675.1 117.6L676.8 113.6L678.4 110.9L680.0 110.0L681.6 110.9L683.2 113.6L684.9 117.6L686.5 122.5L688.1 127.8L689.8 132.8L691.4 137.3L693.0 141.1L694.6 144.0L696.2 146.2L697.9 147.7L699.5 148.6"/><path class="i2" d="M726.5 148.6L728.1 147.7L729.8 146.2L731.4 144.0L733.0 141.1L734.6 137.3L736.2 132.8L737.9 127.8L739.5 122.5L741.1 117.6L742.8 113.6L744.4 110.9L746.0 110.0L747.6 110.9L749.2 113.6L750.9 117.6L752.5 122.5L754.1 127.8L755.8 132.8L757.4 137.3L759.0 141.1L760.6 144.0L762.2 146.2L763.9 147.7L765.5 148.6"/><path class="i2" d="M792.5 148.6L794.1 147.7L795.8 146.2L797.4 144.0L799.0 141.1L800.6 137.3L802.2 132.8L803.9 127.8L805.5 122.5L807.1 117.6L808.8 113.6L810.4 110.9L812.0 110.0L813.6 110.9L815.2 113.6L816.9 117.6L818.5 122.5L820.1 127.8L821.8 132.8L823.4 137.3L825.0 141.1L826.6 144.0L828.2 146.2L829.9 147.7L831.5 148.6"/><path class="i2" d="M858.5 148.6L860.1 147.7L861.8 146.2L863.4 144.0L865.0 141.1L866.6 137.3L868.2 132.8L869.9 127.8L871.5 122.5L873.1 117.6L874.8 113.6L876.4 110.9L878.0 110.0L879.6 110.9L881.2 113.6L882.9 117.6L884.5 122.5L886.1 127.8L887.8 132.8L889.4 137.3L891.0 141.1L892.6 144.0L894.2 146.2L895.9 147.7L897.5 148.6"/></g>
+<circle class="fb" cx="680" cy="141" r="6"/><circle class="fr" cx="812" cy="141" r="6"/><circle class="fr" cx="812" cy="127" r="6"/>
+<text class="c" x="62" y="129">laser</text><text class="t c" x="222" y="180">decine di milioni</text><text class="t c" x="222" y="200">di fotoni ciascuno</text><text class="h c" x="390" y="78">fase a caso</text><text class="h c" x="540" y="60">attenuatore</text>
+<text class="m c" x="614" y="176">0</text><text class="m c" x="680" y="176">1</text><text class="m c" x="746" y="176">0</text><text class="m c fr" x="812" y="176">2</text><text class="m c" x="878" y="176">0</text><text class="t c" x="746" y="206">fotoni nell’impulso: Alice non sa quanti</text></svg>
+<figcaption>Gli impulsi con zero fotoni sono sprecati, quelli con uno sono l’ideale. Quelli con due o più sono il problema.</figcaption></figure>
+<div class="bench" data-w="c14-poisson" id="p-poisson">
+<h3>Quanti fotoni in un impulso debole?</h3>
+<p>Regola la luminosità media e spara. Nella matrice densità, scritta nel numero di fotoni, ogni disco fuori dalla diagonale è una coerenza.</p>
+<ol class="try">
+<li>Con $\mu=0{,}5$ la maggior parte degli impulsi è vuota (61%), ma tra quelli pieni quasi uno su quattro ha due o più fotoni (22,9%).</li>
+<li>Scendi a $\mu=0{,}1$: il 90% è vuoto, e i multipli sono ancora il 4,9% dei non vuoti. Non arrivano mai a zero.</li>
+<li>Con 2 fasi (0° e 180°) spariscono le coerenze tra un numero pari e uno dispari di fotoni. Con la fase a caso resta la diagonale, e le barre di Poisson non cambiano mai.</li>
+</ol></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Se attenuo abbastanza il laser, manda un fotone alla volta.</span> Un laser attenuato dà un fotone <em>in media</em>. A ogni impulso il numero vero è estratto a sorte, e per avere pochi doppi bisogna accettare tantissimi vuoti: con $\mu$ piccolo i doppi sono circa $\frac{\mu^2}2$, i singoli circa $\mu$.</p></div>
+</section>
+
+<section id="pns">
+<h2>L’attacco che non lascia errori</h2>
+<p>Tutta la sicurezza del BB84 poggia su un fatto: Eve ha in mano un fotone solo, non può copiarlo (<a href="12-qkd.html#copiare">no-cloning</a>) e, se lo misura nella base sbagliata, lascia errori. Ma se l’impulso contiene due fotoni, tutti e due sono nello stesso stato. La copia l’ha già fatta Alice.</p>
+<p>L’<strong><span class="gl" data-g="pns">attacco PNS</span></strong> (<i>photon number splitting</i>) sfrutta proprio questo:</p>
+<ol>
+<li>Eve conta quanti fotoni ci sono nell’impulso, senza guardarne la polarizzazione.</li>
+<li>Se sono due o più, ne tiene uno in una memoria quantistica e lascia passare gli altri intatti. Quando Alice e Bob annunciano le basi, misura il suo nella base giusta. Conosce il bit con certezza e non ha causato <em>nessun</em> errore.</li>
+<li>Se è uno solo, può bloccarlo. Bob non vede niente e pensa a una normale perdita della fibra.</li>
+</ol>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 280" role="img" aria-label="Cinque impulsi con tre, uno, due, zero e un fotone entrano nella scatola di Eve; escono quelli multipli con un fotone in meno, quelli singoli sono bloccati">
+<g class="sk"><path class="i" d="M20 98H108V152H20zM856 98H940V152H856z"/><path class="i" d="M108 152H440"/><path class="i arr" d="M560 152H852"/><path class="r" d="M440 88H560V162H440zM430 212H570V256H430z"/><path class="r arr" d="M500 162V208"/>
+<path class="i2" d="M126.6 149.1L128.6 147.1L130.5 144.0L132.4 139.5L134.4 133.3L136.3 125.4L138.3 115.9L140.2 105.3L142.2 94.3L144.2 84.0L146.1 75.5L148.1 69.9L150.0 68.0L151.9 69.9L153.9 75.5L155.8 84.0L157.8 94.3L159.8 105.3L161.7 115.9L163.7 125.4L165.6 133.3L167.6 139.5L169.5 144.0L171.4 147.1L173.4 149.1"/><path class="i2" d="M188.6 149.1L190.6 147.1L192.5 144.0L194.4 139.5L196.4 133.3L198.3 125.4L200.3 115.9L202.2 105.3L204.2 94.3L206.2 84.0L208.1 75.5L210.1 69.9L212.0 68.0L213.9 69.9L215.9 75.5L217.8 84.0L219.8 94.3L221.8 105.3L223.7 115.9L225.7 125.4L227.6 133.3L229.6 139.5L231.5 144.0L233.4 147.1L235.4 149.1"/><path class="i2" d="M250.6 149.1L252.6 147.1L254.5 144.0L256.4 139.5L258.4 133.3L260.4 125.4L262.3 115.9L264.2 105.3L266.2 94.3L268.1 84.0L270.1 75.5L272.1 69.9L274.0 68.0L275.9 69.9L277.9 75.5L279.9 84.0L281.8 94.3L283.8 105.3L285.7 115.9L287.6 125.4L289.6 133.3L291.6 139.5L293.5 144.0L295.4 147.1L297.4 149.1"/><path class="i2" d="M312.6 149.1L314.6 147.1L316.5 144.0L318.4 139.5L320.4 133.3L322.4 125.4L324.3 115.9L326.2 105.3L328.2 94.3L330.1 84.0L332.1 75.5L334.1 69.9L336.0 68.0L337.9 69.9L339.9 75.5L341.9 84.0L343.8 94.3L345.8 105.3L347.7 115.9L349.6 125.4L351.6 133.3L353.6 139.5L355.5 144.0L357.4 147.1L359.4 149.1"/><path class="i2" d="M374.6 149.1L376.6 147.1L378.5 144.0L380.4 139.5L382.4 133.3L384.4 125.4L386.3 115.9L388.2 105.3L390.2 94.3L392.1 84.0L394.1 75.5L396.1 69.9L398.0 68.0L399.9 69.9L401.9 75.5L403.9 84.0L405.8 94.3L407.8 105.3L409.7 115.9L411.6 125.4L413.6 133.3L415.6 139.5L417.5 144.0L419.4 147.1L421.4 149.1"/>
+<path class="i2" d="M574.6 149.1L576.5 147.1L578.5 144.0L580.5 139.5L582.4 133.3L584.4 125.4L586.3 115.9L588.2 105.3L590.2 94.3L592.1 84.0L594.1 75.5L596.0 69.9L598.0 68.0L600.0 69.9L601.9 75.5L603.9 84.0L605.8 94.3L607.8 105.3L609.7 115.9L611.6 125.4L613.6 133.3L615.5 139.5L617.5 144.0L619.5 147.1L621.4 149.1"/><path class="i2" d="M628.6 149.1L630.5 147.1L632.5 144.0L634.5 139.5L636.4 133.3L638.4 125.4L640.3 115.9L642.2 105.3L644.2 94.3L646.1 84.0L648.1 75.5L650.0 69.9L652.0 68.0L654.0 69.9L655.9 75.5L657.9 84.0L659.8 94.3L661.8 105.3L663.7 115.9L665.6 125.4L667.6 133.3L669.5 139.5L671.5 144.0L673.5 147.1L675.4 149.1"/><path class="i2" d="M682.6 149.1L684.5 147.1L686.5 144.0L688.5 139.5L690.4 133.3L692.4 125.4L694.3 115.9L696.2 105.3L698.2 94.3L700.1 84.0L702.1 75.5L704.0 69.9L706.0 68.0L708.0 69.9L709.9 75.5L711.9 84.0L713.8 94.3L715.8 105.3L717.7 115.9L719.6 125.4L721.6 133.3L723.5 139.5L725.5 144.0L727.5 147.1L729.4 149.1"/><path class="i2" d="M736.6 149.1L738.5 147.1L740.5 144.0L742.5 139.5L744.4 133.3L746.4 125.4L748.3 115.9L750.2 105.3L752.2 94.3L754.1 84.0L756.1 75.5L758.0 69.9L760.0 68.0L762.0 69.9L763.9 75.5L765.9 84.0L767.8 94.3L769.8 105.3L771.7 115.9L773.6 125.4L775.6 133.3L777.5 139.5L779.5 144.0L781.5 147.1L783.4 149.1"/><path class="i2" d="M790.6 149.1L792.5 147.1L794.5 144.0L796.5 139.5L798.4 133.3L800.4 125.4L802.3 115.9L804.2 105.3L806.2 94.3L808.1 84.0L810.1 75.5L812.0 69.9L814.0 68.0L816.0 69.9L817.9 75.5L819.9 84.0L821.8 94.3L823.8 105.3L825.7 115.9L827.6 125.4L829.6 133.3L831.5 139.5L833.5 144.0L835.5 147.1L837.4 149.1"/><path class="r" d="M644 136L660 152M660 136L644 152M806 136L822 152M822 136L806 152"/></g>
+<circle class="fb" cx="150" cy="144" r="6"/><circle class="fb" cx="150" cy="131" r="6"/><circle class="fb" cx="150" cy="118" r="6"/><circle class="fb" cx="212" cy="144" r="6"/><circle class="fb" cx="274" cy="144" r="6"/><circle class="fb" cx="274" cy="131" r="6"/><circle class="fb" cx="398" cy="144" r="6"/><circle class="fb" cx="598" cy="144" r="6"/><circle class="fb" cx="598" cy="131" r="6"/><circle class="fb" cx="706" cy="144" r="6"/>
+<circle class="fr" cx="484" cy="234" r="6"/><circle class="fr" cx="516" cy="234" r="6"/>
+<text class="h c" x="64" y="131">Alice</text><text class="h c" x="898" y="131">Bob</text><text class="h c fr" x="500" y="122">Eve</text><text class="t c fr" x="500" y="144">conta i fotoni</text><text class="t" x="582" y="232">memoria: aspetta l’annuncio delle basi,</text><text class="t" x="582" y="252">poi misura senza sbagliare</text>
+<text class="c" x="150" y="178">3</text><text class="c" x="212" y="178">1</text><text class="c" x="274" y="178">2</text><text class="c" x="336" y="178">0</text><text class="c" x="398" y="178">1</text><text class="c" x="598" y="178">2</text><text class="c fr" x="652" y="178">bloccato</text><text class="c" x="706" y="178">1</text><text class="c" x="760" y="178">0</text><text class="c fr" x="814" y="178">bloccato</text></svg>
+<figcaption>Eve tiene un fotone di ogni impulso multiplo e ferma i singoli. Bob riceve solo impulsi di cui lei ha già una copia perfetta.</figcaption></figure>
+<p>Contare i fotoni senza disturbarli è lecito, perché il numero totale di fotoni e la loro polarizzazione sono <a href="05-unitarie.html#incompatibili">osservabili compatibili</a>: due fotoni sono due, qualunque sia la direzione in cui oscillano. Farlo davvero è difficilissimo, ma la sicurezza della QKD si promette contro chiunque rispetti le leggi della fisica, non contro chi ha un laboratorio modesto.</p>
+<div class="bench" data-w="c14-pns" id="p-pns">
+<h3>Rubare senza farsi notare</h3>
+<p>In giallo i fotoni in viaggio verso Bob, in rosso quelli finiti in mano a Eve. Lei conosce le perdite che Bob si aspetta, sostituisce la fibra con una perfetta e fa arrivare esattamente quel numero di clic. Per semplicità Bob ha rivelatori senza buio, e le loro perdite sono comprese nel totale.</p>
+<ol class="try">
+<li>Manda 20 impulsi senza Eve, poi con Eve. Dal lato di Bob vedi una differenza?</li>
+<li>Mandane 200 000. Con $\mu=0{,}5$ e 5 dB di perdite i clic sono quelli attesi (14,62%), gli errori zero, e Eve conosce circa il 62% della chiave.</li>
+<li>Aumenta le perdite. Poco sopra 7 dB Eve non ha più bisogno dei fotoni singoli e conosce tutto.</li>
+<li>Con perdite di 10 dB abbassa $\mu$ a $0{,}1$: Eve scende al 47%. Meno luce aiuta, ma i clic crollano.</li>
+</ol></div>
+<div class="quiz"><p class="q">Alice e Bob usano un laser attenuato e misurano un errore dello 0%. Possono concludere che nessuno ha ascoltato?</p><ul>
+<li>Sì: senza errori non c’è spia.<span class="why">Vale per i fotoni singoli. Sugli impulsi con due o più fotoni Eve può sapere tutto senza lasciare errori.</span></li>
+<li data-ok>No: l’errore controlla solo i fotoni singoli.<span class="why">Il legame “informazione in cambio di errori” esiste solo se Eve ha un fotone solo. Per gli altri impulsi bisogna supporre il peggio.</span></li>
+<li>Sì, purché la fibra perda poco.<span class="why">Con poche perdite Eve ha meno margine per bloccare i singoli, ma sui multipli che arrivano può comunque rubare un fotone.</span></li>
+</ul></div>
+</section>
+
+<section id="senza-esche">
+<h2>Quanto costa: la chiave con impulsi deboli</h2>
+<p>Dividiamo i clic di Bob secondo il numero $n$ di fotoni che Alice aveva spedito. Sia $R$ la probabilità di clic per impulso, $R_n$ la parte dovuta a impulsi con $n$ fotoni, $Y_n=\frac{R_n}R$ la frazione corrispondente ed $e_n$ il suo errore. Quanto sa Eve in ciascun caso?</p>
+<ul>
+<li>$n=0$: niente. Alice non ha mandato nulla, il clic di Bob è rumore. $I_{E,0}=0$.</li>
+<li>$n=1$: quello che sapeva nel BB84 ideale, pagato in errori. $I_{E,1}=h_2(e_1)$.</li>
+<li>$n\ge2$: tutto. “Nessun limite dato dalle leggi della fisica.” $I_{E,n\ge2}=1$.</li>
+</ul>
+<p>Sommando con i pesi $Y_n$:</p>
+<figure class="fx" data-name="Informazione di Eve con impulsi deboli">
+<div class="fx-tex">\sy{I}{I_E}=1-\sy{m}{\min_{\text{Eve}}}\bigl\{\sy{y0}{Y_0}+\sy{y1}{Y_1}\,[\,1-\sy{h}{h_2(e_1)}\,]\bigr\}</div>
+<figcaption>“Eve sa tutto, tranne quello che sta nei clic a vuoto e nella parte protetta dei fotoni singoli.”</figcaption>
+<dl>
+<dt data-k="I">$I_E$</dt><dd>informazione di Eve per ogni bit setacciato, tra 0 e 1</dd>
+<dt data-k="m">$\min_{\text{Eve}}$</dt><dd>si suppone che Eve scelga, tra gli attacchi compatibili con i dati osservati, quello peggiore per noi</dd>
+<dt data-k="y0">$Y_0$</dt><dd>frazione dei clic avvenuti quando l’impulso era vuoto</dd>
+<dt data-k="y1">$Y_1$</dt><dd>frazione dei clic dovuti a impulsi con un fotone</dd>
+<dt data-k="h">$h_2(e_1)$</dt><dd>ciò che Eve sa di un fotone singolo quando l’errore su quei fotoni è $e_1$</dd>
+</dl></figure>
+<details class="proof"><summary>Dimostrazione: la formula per $I_E$</summary>
+<p><strong>L’idea.</strong> Una media pesata, più il fatto che i pesi sommano a 1.</p>
+<ol class="steps">
+<li>$$I_E=\sum_nY_n\,I_{E,n}=Y_0\cdot0+Y_1\,h_2(e_1)+\sum_{n\ge2}Y_n\cdot1$$ si usano i tre casi dell’elenco</li>
+<li>$$\sum_{n\ge2}Y_n=1-Y_0-Y_1$$ perché $\sum_nR_n=R$, quindi $\sum_nY_n=1$</li>
+<li>$$I_E=1-Y_0-Y_1+Y_1h_2(e_1)=1-\bigl\{Y_0+Y_1[1-h_2(e_1)]\bigr\}$$ si raccoglie $Y_1$</li>
+<li>$$I_E=1-\min_{\text{Eve}}\{\dots\}$$ $Y_0$, $Y_1$ ed $e_1$ non si conoscono: si prende il valore più sfavorevole. Rendere massima $I_E$ equivale a rendere minima la parentesi</li>
+</ol>
+<p><strong>Esempio.</strong> $Y_0=0$, $Y_1=0{,}5$, $e_1=2\%$: $h_2(0{,}02)=0{,}141$ e $I_E=1-0{,}5\cdot0{,}859=0{,}571$. Metà della chiave è persa per i multipli, un altro 7% per gli errori.</p></details>
+<p>Il guaio è che Bob misura soltanto $R$ e l’errore complessivo $Q=\sum_nY_ne_n$. Alice stessa non sa quanti fotoni ha mandato: se lo sapesse, butterebbe via i doppi. Senza altre informazioni bisogna essere pessimisti due volte.</p>
+<ol>
+<li><strong>Tutti i doppi sono arrivati.</strong> Se la probabilità di spedire due o più fotoni è $p_{n\ge2}$, i clic sicuramente dovuti a fotoni singoli sono almeno $\bar R_1=R-p_{n\ge2}$. La barretta indica una stima al ribasso.</li>
+<li><strong>Tutti gli errori stanno sui singoli.</strong> Allora $\bar e_1=\frac Q{\bar Y_1}$, con $\bar Y_1=\frac{\bar R_1}R$: un errore piccolo, concentrato su pochi bit, diventa grande.</li>
+</ol>
+<figure class="fx" data-name="Chiave con impulsi deboli, senza esche">
+<div class="fx-tex">\sy{K}{K}=\sy{R1}{\bar R_1}\Bigl[1-\sy{h}{h_2\!\Bigl(\frac{Q}{\bar Y_1}\Bigr)}\Bigr]-\sy{l}{R\,f\,h_2(Q)},\qquad\bar R_1=\sy{R}{R}-\sy{p}{p_{n\ge2}}</div>
+<figcaption>“Tieni solo i clic sicuramente singoli, togli quello che Eve ne sa, togli il costo di correggere gli errori.”</figcaption>
+<dl>
+<dt data-k="K">$K$</dt><dd>bit di chiave segreta per impulso spedito. Se viene negativo, niente chiave</dd>
+<dt data-k="R1">$\bar R_1$</dt><dd>stima al ribasso dei clic dovuti a fotoni singoli</dd>
+<dt data-k="h">$h_2(Q/\bar Y_1)$</dt><dd>informazione di Eve sui fotoni singoli, se tutti gli errori sono concentrati lì</dd>
+<dt data-k="l">$R\,f\,h_2(Q)$</dt><dd>bit rivelati in pubblico per correggere gli errori, $\text{leak}_{EC}$. $f\ge1$ dice quanto il codice è lontano dall’ideale</dd>
+<dt data-k="R">$R$</dt><dd>probabilità di clic per impulso, misurata da Bob</dd>
+<dt data-k="p">$p_{n\ge2}$</dt><dd>probabilità che Alice spedisca due o più fotoni: $1-e^{-\mu}(1+\mu)\approx\frac{\mu^2}2$</dd>
+</dl></figure>
+<div class="example"><span class="lab">Esempio dagli appunti</span>
+<p>Mille impulsi, 100 clic, 50 impulsi con due o più fotoni. Nel caso peggiore quei 50 sono tutti tra i clic: restano $\bar R_1=100-50=50$ clic sicuri. Aggiungiamo un errore $Q=1\%$: sui 50 singoli diventa il 2%, e Eve ne ricava 7 bit. La correzione (con $f=1$) ne costa altri 8. Dei 100 clic restano circa 35 bit segreti.</p></div>
+<figure class="fig"><svg viewBox="0 0 680 222" role="img" aria-label="Cento clic divisi in cinquanta multipli noti a Eve, sette bit per la privacy, otto per la correzione degli errori e trentacinque bit di chiave">
+<rect x="50" y="46" width="290" height="44" class="fr" style="opacity:.28"/><rect x="340" y="46" width="290" height="44" class="fb" style="opacity:.25"/><rect x="50" y="122" width="290" height="44" class="fr" style="opacity:.28"/><rect x="340" y="122" width="41" height="44" class="fr" style="opacity:.28"/><rect x="381" y="122" width="47" height="44" class="fi2" style="opacity:.35"/><rect x="428" y="122" width="202" height="44" class="fg" style="opacity:.3"/>
+<g class="sk"><path class="i" d="M50 46H630V90H50zM340 46V90M50 122H630V166H50zM340 122V166M381 122V166M428 122V166"/><path class="i2" d="M340 90V122M360 170V184M404 170V184"/></g>
+<text class="h c" x="340" y="30">cento clic di Bob</text><text class="c" x="195" y="74">50 multipli</text><text class="c" x="485" y="74">50 singoli, almeno</text><text class="c" x="195" y="150">Eve sa tutto</text><text class="c" x="360" y="150">7</text><text class="c" x="404" y="150">8</text><text class="h c" x="529" y="150">35 bit di chiave</text><text class="t e" x="366" y="204">Eve, dagli errori</text><text class="t" x="396" y="204">correzione degli errori</text></svg>
+<figcaption>Dove finiscono i clic dell’esempio. La fetta rossa più grande non dipende dagli errori: dipende solo da quanti doppi ha spedito il laser.</figcaption></figure>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Sulla slide e nei quaderni il rate senza esche ha in più il termine $+R_0$, i clic a vuoto. Però senza esche $R_0$ non viene misurato, e nel caso peggiore Eve lo azzera: la formula prudente (Scarani e colleghi, 2009) non ce l’ha. La differenza è piccola: con i parametri della lezione la chiave arriverebbe a 48 km invece che a 42,5.</p></div>
+
+<h3>Perché la distanza fa così male</h3>
+<p>Allungando la fibra $R$ diminuisce. Invece $p_{n\ge2}$ è deciso alla sorgente e non si muove. Prima o poi $R\lt p_{n\ge2}$ e non resta niente di sicuro. Con $\mu=0{,}5$ e i rivelatori della lezione è già così a zero chilometri; con $\mu=0{,}1$ succede a circa 16 km.</p>
+<p>L’unico rimedio è abbassare $\mu$ man mano che la distanza cresce. Senza errori il conto è breve: $R\approx t\mu$ e $K\approx t\mu-\frac{\mu^2}2$, dove $t$ comprende ormai anche l’efficienza del rivelatore. Il primo termine è quello che guadagni, il secondo quello che rischi.</p>
+<div class="key">$$\mu_{\text{opt}}=t,\qquad K_{\text{opt}}=\frac{t^2}2$$</div>
+<p>La chiave va come il <em>quadrato</em> della trasmissione. Se arriva un fotone su cento, non perdi un fattore cento ma diecimila.</p>
+<details class="proof"><summary>Dimostrazione: la luce migliore è $\mu=t$</summary>
+<p><strong>L’idea.</strong> $K(\mu)$ è una parabola rovesciata: sale finché un po’ di luce in più porta più clic che pericolo, poi scende.</p>
+<ol class="steps">
+<li>$$R=1-e^{-t\mu}\approx t\mu$$ un impulso di media $\mu$ dopo le perdite è un impulso di media $t\mu$; per $t\mu$ piccolo si tiene il primo termine</li>
+<li>$$p_{n\ge2}=1-e^{-\mu}(1+\mu)\approx1-\bigl(1-\mu+\tfrac{\mu^2}2\bigr)(1+\mu)\approx\tfrac{\mu^2}2$$ si sviluppa l’esponenziale e si trascurano i termini in $\mu^3$</li>
+<li>$$\frac{\dd K}{\dd\mu}=\frac{\dd}{\dd\mu}\Bigl(t\mu-\frac{\mu^2}2\Bigr)=t-\mu=0\ \Rightarrow\ \mu_{\text{opt}}=t$$ nel punto più alto la pendenza è zero</li>
+<li>$$K_{\text{opt}}=t\cdot t-\frac{t^2}2=\frac{t^2}2$$ si sostituisce</li>
+</ol>
+<p><strong>Controllo.</strong> Con le formule esatte, $t=0{,}1$ dà $\mu_{\text{opt}}=0{,}1105$ e $K=5{,}3\times10^{-3}$, contro $5\times10^{-3}$ della regola. Con $t=0{,}01$ l’accordo è all’1%.</p></details>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nel quaderno di Matteo questo conto comincia accanto al caso senza esche, ma scende fino alla riga $r_{\text{DECOY}}$ e può sembrare che valga anche lì. Riguarda solo il caso <em>senza</em> esche. Con le esche la luce migliore quasi non dipende dalla distanza: con i parametri della lezione è circa $0{,}7$, e usare $0{,}5$ costa meno del 10% della chiave.</p></div>
+<div class="bench" data-w="c14-mu" id="p-mu">
+<h3>Quanta luce conviene mandare?</h3>
+<p>In giallo i clic, in rosso gli impulsi pericolosi, in verde la differenza, cioè la chiave possibile in assenza di errori.</p>
+<ol class="try">
+<li>Muovi $\mu$: la curva verde ha un massimo vicino a $\mu=t$ e torna a zero poco oltre $2t$.</li>
+<li>Con $t=0{,}1$ confronta la chiave migliore, $5{,}32\cdot10^{-3}$, con la regola $\frac{t^2}2$.</li>
+<li>Porta $t$ a $0{,}01$: la trasmissione è scesa di dieci volte, la chiave di cento.</li>
+</ol></div>
+</section>
+
+<section id="esche">
+<h2>Gli stati esca</h2>
+<p>Tutto quel pessimismo nasce da una cosa sola: non sappiamo quanti dei clic vengano da fotoni singoli. Si può misurare? Sì, e senza cambiare laser. Alice <strong>varia a caso l’intensità</strong> degli impulsi. La maggior parte sono di segnale, con $\mu=0{,}5$. Alcuni sono <strong><span class="gl" data-g="decoy">esche</span></strong> (<i>decoy states</i>), con $\nu=0{,}1$, e alcuni sono del tutto vuoti. Solo alla fine Alice annuncia quale intensità aveva ogni impulso, e i due guardano le statistiche separatamente.</p>
+<div class="aula"><span class="lab">In aula</span>
+<p>Bastano tre livelli, e si ottengono con un modulatore d’intensità. I valori della slide sono proprio $0{,}5$, $0{,}1$ e zero.</p></div>
+<p>Perché funziona? Eve può contare i fotoni, ma un impulso con due fotoni è identico, sia che venga dal segnale sia che venga da un’esca. Deve decidere che cosa fare guardando solo $n$. Alice e Bob invece, a cose fatte, sanno chi era chi.</p>
+<figure class="fig"><svg viewBox="0 0 680 268" role="img" aria-label="Un impulso di segnale e un’esca che contengono entrambi due fotoni entrano nella scatola di Eve e per lei sono identici">
+<g class="sk"><path class="i" d="M30 100H190M30 220H190"/><path class="b" d="M76.6 97.5L78.5 95.8L80.5 93.1L82.5 89.2L84.4 84.0L86.3 77.2L88.3 69.1L90.2 60.0L92.2 50.5L94.2 41.7L96.1 34.5L98.0 29.7L100.0 28.0L102.0 29.7L103.9 34.5L105.8 41.7L107.8 50.5L109.8 60.0L111.7 69.1L113.7 77.2L115.6 84.0L117.5 89.2L119.5 93.1L121.5 95.8L123.4 97.5"/><path class="g" d="M82.8 219.1L84.2 218.5L85.6 217.5L87.1 216.1L88.5 214.2L90.0 211.8L91.4 208.8L92.8 205.5L94.3 202.1L95.7 199.0L97.1 196.3L98.6 194.6L100.0 194.0L101.4 194.6L102.9 196.3L104.3 199.0L105.7 202.1L107.2 205.5L108.6 208.8L110.0 211.8L111.5 214.2L112.9 216.1L114.4 217.5L115.8 218.5L117.2 219.1"/><path class="i arr" d="M196 92L290 122"/><path class="i arr" d="M196 210L290 172"/><path class="r" d="M296 98H440V196H296z"/><path class="i2 arr" d="M440 146H486"/></g>
+<circle class="fr" cx="352" cy="150" r="8"/><circle class="fr" cx="384" cy="150" r="8"/>
+<text class="c" x="100" y="124">segnale, <tspan class="mi">μ</tspan> = 0,5</text><text class="c" x="100" y="244">esca, <tspan class="mi">ν</tspan> = 0,1</text><text class="t c" x="250" y="82">2 fotoni</text><text class="t c" x="250" y="222">2 fotoni</text><text class="h c fr" x="368" y="124">Eve vede</text><text class="t c" x="368" y="184">due fotoni</text><text x="494" y="128">segnale o esca?</text><text class="t" x="494" y="150">non può saperlo:</text><text class="t" x="494" y="170">deve trattarli allo</text><text class="t" x="494" y="190">stesso modo</text></svg>
+<figcaption>Con due fotoni dentro, un impulso di segnale e un’esca sono lo stesso oggetto. Quello che cambia è <em>quanto spesso</em> capita: 7,6% delle volte nel segnale, 0,45% nelle esche.</figcaption></figure>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Una fibra vera perde ogni fotone con la stessa probabilità, qualunque sia l’intensità. Con perdite forti le esche, cinque volte più deboli, danno un quinto dei clic. Eve invece blocca i singoli e fa passare i doppi, e di doppi le esche ne hanno pochissimi: i loro clic crollano. Con $\mu=0{,}5$ e $\nu=0{,}1$ il rapporto tra i clic scende da $0{,}20$ a $\frac{0{,}0047}{0{,}0902}=0{,}052$. È la firma dell’attacco.</p></div>
+<div class="bench" data-w="c14-decoy" id="p-decoy">
+<h3>Mettiti nei panni di Eve</h3>
+<p>La trasmissione totale è 10%. Decidi tu quanti impulsi lasciar passare, secondo il numero di fotoni. L’obiettivo è far passare meno fotoni singoli possibile (sono gli unici che non puoi spiare) facendo tornare i clic sia del segnale sia delle esche. Il verdetto tollera l’1% di scarto.</p>
+<ol class="try">
+<li>Parti dall’attacco PNS: sul segnale i conti tornano perfettamente, sulle esche mancano tre clic su quattro.</li>
+<li>Prova a correggere a mano. Per rialzare i clic delle esche c’è un solo modo: lasciar passare fotoni singoli.</li>
+<li>Guarda il meglio che si può fare: dal 10% del canale onesto al 9,73%. Le esche hanno tolto a Eve quasi tutta la libertà.</li>
+</ol></div>
+
+<h3>Due equazioni per isolare i fotoni singoli</h3>
+<p>Chiamiamo $y_n$ la probabilità di clic quando l’impulso ha $n$ fotoni. È la quantità che Eve può scegliere, ma <em>una volta sola</em>, uguale per tutte le intensità. I clic del segnale e delle esche sono due miscele diverse degli stessi $y_n$:</p>
+$$R_\mu e^{\mu}=y_0+\mu\,y_1+\tfrac{\mu^2}2y_2+\cdots,\qquad R_\nu e^{\nu}=y_0+\nu\,y_1+\tfrac{\nu^2}2y_2+\cdots$$
+<p>Gli impulsi vuoti danno direttamente $y_0=R_{\text{vuoto}}$. Con le altre due equazioni si elimina $y_2$, e $y_1$ resta stretto dal basso. In termini di $R_1=\mu e^{-\mu}y_1$, i clic del segnale dovuti a fotoni singoli:</p>
+<figure class="fx" data-name="Stima dei fotoni singoli con le esche">
+<div class="fx-tex">R_1\ge\sy{L}{R_1^L}=\sy{c}{\frac{\mu^2}{\mu\nu-\nu^2}}\Bigl[\sy{a}{R_\nu e^{\nu-\mu}}-\sy{b}{\frac{\nu^2}{\mu^2}R_\mu}-\sy{d}{\frac{\mu^2-\nu^2}{\mu^2}R_0}\Bigr]</div>
+<figcaption>“Dai clic delle esche togli i doppi, togli i clic a vuoto: quello che resta è opera dei fotoni singoli.”</figcaption>
+<dl>
+<dt data-k="L">$R_1^L$</dt><dd>minimo garantito (<i>lower bound</i>) dei clic di segnale dovuti a impulsi con un fotone</dd>
+<dt data-k="c">$\frac{\mu^2}{\mu\nu-\nu^2}$</dt><dd>fattore di conversione dalle esche al segnale. Con $0{,}5$ e $0{,}1$ vale $6{,}25$</dd>
+<dt data-k="a">$R_\nu e^{\nu-\mu}$</dt><dd>i clic delle esche, riportati alla normalizzazione del segnale</dd>
+<dt data-k="b">$\frac{\nu^2}{\mu^2}R_\mu$</dt><dd>i clic del segnale, pesati in modo da cancellare esattamente il contributo dei doppi. Il peso è $0{,}04$</dd>
+<dt data-k="d">$\frac{\mu^2-\nu^2}{\mu^2}R_0$</dt><dd>i clic a vuoto, con $R_0=e^{-\mu}R_{\text{vuoto}}$ misurato dagli impulsi vuoti</dd>
+</dl></figure>
+<p>Allo stesso modo l’errore delle esche dà un massimo per l’errore sui fotoni singoli:</p>
+<figure class="fx" data-name="Errore massimo sui fotoni singoli">
+<div class="fx-tex">e_1\le\sy{U}{e_1^U}=\frac{\sy{a}{Q_\nu R_\nu e^\nu}-\sy{b}{\tfrac12R_{\text{vuoto}}}}{\sy{c}{\nu\,y_1^L}},\qquad\sy{y}{y_1^L}=\frac{R_1^L}{\mu e^{-\mu}}</div>
+<figcaption>“Attribuisci ai fotoni singoli tutti gli errori delle esche, tranne quelli dei clic a vuoto.”</figcaption>
+<dl>
+<dt data-k="U">$e_1^U$</dt><dd>errore massimo (<i>upper bound</i>) sui bit portati da un fotone singolo</dd>
+<dt data-k="a">$Q_\nu R_\nu e^\nu$</dt><dd>errori osservati sulle esche: tasso di clic per frazione di errori, senza il fattore di Poisson</dd>
+<dt data-k="b">$\frac12R_{\text{vuoto}}$</dt><dd>i clic a vuoto sbagliano metà delle volte: questi errori non sono colpa dei fotoni singoli</dd>
+<dt data-k="c">$\nu\,y_1^L$</dt><dd>quanti clic a un fotone ci sono di sicuro tra le esche, con la stessa normalizzazione</dd>
+<dt data-k="y">$y_1^L$</dt><dd>probabilità minima di clic per un impulso con un fotone</dd>
+</dl></figure>
+<p>La chiave si calcola come prima, ma con numeri misurati al posto di quelli pessimisti:</p>
+<div class="key">$$K=R_0+R_1^L\bigl[1-h_2(e_1^U)\bigr]-R_\mu f\,h_2(Q_\mu)$$</div>
+<p>Qui $R_0$ è lecito, perché gli impulsi vuoti lo misurano. Nei grafici di questo capitolo lo trascuriamo per prudenza, come nell’articolo originale.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Sulla slide il denominatore di $e_1^U$ è $R_1^Le^\nu$. Ma $R_1^L$ si riferisce al segnale, mentre gli errori al numeratore sono delle esche: per passare dall’uno alle altre serve il fattore $\frac{\nu e^{\mu}}{\mu}$, come nell’articolo di Ma e colleghi. La differenza conta. A 50 km l’errore vero sui singoli è $1{,}10\%$; la formula giusta garantisce “non più di $1{,}25\%$”, quella della slide “non più di $0{,}37\%$”, che è falso. Si dichiarerebbe sicura una chiave che non lo è.</p></div>
+<details class="proof"><summary>Dimostrazione: da dove vengono le due stime</summary>
+<p><strong>L’idea.</strong> Due equazioni con infinite incognite non si risolvono. Però si possono combinare in modo che $y_2$ sparisca e che tutto ciò che resta oltre abbia segno noto: quanto basta per una disuguaglianza.</p>
+<ol class="steps">
+<li>$$R_\mu=\sum_ne^{-\mu}\frac{\mu^n}{n!}y_n\ \Rightarrow\ R_\mu e^\mu=\sum_n\frac{\mu^n}{n!}y_n$$ probabilità di avere $n$ fotoni per probabilità di clic con $n$ fotoni. Lo stesso con $\nu$. L’ipotesi decisiva è che gli $y_n$ siano gli stessi</li>
+<li>$$R_\nu e^\nu-\frac{\nu^2}{\mu^2}R_\mu e^\mu=\Bigl(1-\frac{\nu^2}{\mu^2}\Bigr)y_0+\Bigl(\nu-\frac{\nu^2}\mu\Bigr)y_1+0\cdot y_2+\sum_{n\ge3}\frac1{n!}\Bigl(\nu^n-\frac{\nu^2}{\mu^2}\mu^n\Bigr)y_n$$ si sottrae la prima equazione moltiplicata per $\frac{\nu^2}{\mu^2}$: il termine con due fotoni si cancella</li>
+<li>$$\nu^n-\nu^2\mu^{n-2}=\nu^2(\nu^{n-2}-\mu^{n-2})\le0$$ perché $\nu\lt\mu$: la somma da 3 in su è negativa o nulla, e toglierla può solo far salire il risultato</li>
+<li>$$y_1\ge y_1^L=\frac{\mu}{\mu\nu-\nu^2}\Bigl[R_\nu e^\nu-\frac{\nu^2}{\mu^2}R_\mu e^\mu-\frac{\mu^2-\nu^2}{\mu^2}y_0\Bigr]$$ si isola $y_1$ dividendo per $\nu-\frac{\nu^2}\mu=\frac{\mu\nu-\nu^2}\mu$. Moltiplicando per $\mu e^{-\mu}$ si ottiene $R_1^L$</li>
+<li>$$Q_\nu R_\nu e^\nu=\sum_n\frac{\nu^n}{n!}e_ny_n\ge\tfrac12y_0+\nu\,e_1y_1$$ errori delle esche: si tengono solo i primi due termini, gli altri sono positivi. Il vuoto sbaglia metà delle volte, $e_0=\frac12$</li>
+<li>$$e_1\le\frac{Q_\nu R_\nu e^\nu-\frac12y_0}{\nu\,y_1}\le\frac{Q_\nu R_\nu e^\nu-\frac12y_0}{\nu\,y_1^L}=e_1^U$$ sostituire $y_1$ con il suo minimo ingrandisce la frazione: la stima resta prudente</li>
+</ol>
+<p><strong>Esempio, trasmissione 10% senza buio.</strong> $R_\mu=0{,}04877$, $R_\nu=0{,}00995$. Allora $R_\nu e^\nu=0{,}010997$ e $0{,}04\,R_\mu e^\mu=0{,}003216$. La differenza è $0{,}007780$, il fattore davanti $\frac{0{,}5}{0{,}04}=12{,}5$: $y_1^L=0{,}0973$. Il valore vero è $0{,}1$, e la stima perde meno del 3%. È il numero del pannello qui sopra.</p>
+<p><strong>E la luce migliore?</strong> Ora la chiave è proporzionale ai fotoni singoli, $K\propto t\mu e^{-\mu}$, che è massima per $\mu=1$ se non ci sono errori. Con l’errore dell’1% e le due esche di questa pagina l’ottimo è circa $0{,}7$; con un errore del 3,3% e una correzione meno efficiente ($f=1{,}22$) scende tra $0{,}4$ e $0{,}5$. Cambia poco con la distanza, finché il buio è trascurabile.</p></details>
+<div class="quiz"><p class="q">Eve sa benissimo che Alice usa le esche. Perché non può adattare l’attacco?</p><ul>
+<li>Perché non sa contare i fotoni.<span class="why">Nel caso peggiore glielo concediamo, e il metodo funziona lo stesso.</span></li>
+<li data-ok>Perché un impulso con $n$ fotoni è identico, che sia segnale o esca, e l’intensità si annuncia solo alla fine.<span class="why">Deve scegliere un’unica regola per ogni $n$, e quella regola lascia tracce diverse nelle due statistiche.</span></li>
+<li>Perché le esche hanno una polarizzazione speciale.<span class="why">Se fossero riconoscibili non servirebbero a nulla. Le esche portano bit normali, cambia solo l’intensità.</span></li>
+</ul></div>
+</section>
+
+<section id="confronto">
+<h2>Il confronto finale</h2>
+<p>Abbiamo tutto per calcolare quanta chiave resta a ogni distanza. Tre sorgenti, stesso canale e stessi rivelatori: fotoni singoli veri, laser con esche, laser senza esche.</p>
+<div class="bench" data-w="c14-rate" id="p-rate">
+<h3>Bit di chiave per impulso</h3>
+<p>Scala logaritmica: ogni tacca verticale è un fattore dieci. Il laser senza esche usa a ogni distanza la $\mu$ migliore, quello con esche $\mu=0{,}5$ e $\nu=0{,}1$. Correzione d’errore ideale ($f=1$), chiavi molto lunghe, setacciatura non conteggiata.</p>
+<ol class="try">
+<li>Valori della lezione: le curve finiscono a 155,4, 129,8 e 42,5 km.</li>
+<li>Con le esche la curva è parallela a quella del fotone singolo, circa quattro volte più in basso. Senza esche la pendenza è il doppio.</li>
+<li>Abbassa il buio: le cadute verticali si allontanano. Senza buio le curve scenderebbero dritte per sempre.</li>
+<li>Porta l’errore del canale al 12%: la chiave sparisce a tutte le distanze.</li>
+<li>Prova i rivelatori superconduttori, poi mostra il limite: nessuna sorgente può superarlo senza stazioni intermedie.</li>
+</ol></div>
+<div class="table"><table><thead><tr><th>Sorgente</th><th>Legge</th><th>0 km</th><th>40 km</th><th>100 km</th><th>Fine (km)</th></tr></thead><tbody>
+<tr><td>Fotone singolo</td><td>$K\propto t$</td><td style="white-space:nowrap">$8{,}4\cdot10^{-2}$</td><td style="white-space:nowrap">$1{,}3\cdot10^{-2}$</td><td style="white-space:nowrap">$7{,}4\cdot10^{-4}$</td><td>155,4</td></tr>
+<tr><td>Laser con esche</td><td>$K\propto t$</td><td style="white-space:nowrap">$2{,}3\cdot10^{-2}$</td><td style="white-space:nowrap">$3{,}5\cdot10^{-3}$</td><td style="white-space:nowrap">$1{,}6\cdot10^{-4}$</td><td>129,8</td></tr>
+<tr><td>Laser senza esche</td><td>$K\propto t^2$</td><td style="white-space:nowrap">$3{,}7\cdot10^{-3}$</td><td style="white-space:nowrap">$1{,}5\cdot10^{-5}$</td><td>0</td><td>42,5</td></tr>
+</tbody></table></div>
+<p>Il fotone singolo non può fare meglio di $K\propto t$, perché ogni bit di chiave richiede almeno un fotone arrivato. Le esche recuperano la stessa legge: <mark>si paga solo un prezzo costante</mark>, un fattore tra 3,7 e 4 fino a 75 km, in cambio di una sorgente che è un normale laser.</p>
+<div class="aula"><span class="lab">In aula</span>
+<p>“La parte quantistica è il rivelatore, la trasmissione è classica.” Il trasmettitore è un laser classico attenuato: rispetto a una sorgente di fotoni singoli è una semplificazione enorme.</p></div>
+<p>Perché le curve alla fine cadono? Perché quando $\eta_Bt$ si avvicina a $p_d$ i clic di buio portano il QBER oltre la soglia, come nel pannello del <a href="#p-buio">segnale contro il buio</a>. Non serve nessuna spia.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Il grafico della slide dichiara $\alpha=0{,}2$ dB/km, ma le sue curve corrispondono a $0{,}21$: il fotone singolo vi finisce a 148 km invece che a 155. I valori di questa pagina sono ricalcolati con $0{,}2$.</p></div>
+<div class="quiz"><p class="q">Nel grafico, che cosa fa crollare a zero la chiave del fotone singolo intorno a 155 km?</p><ul>
+<li>A quella distanza non arriva più nessun fotone.<span class="why">Ne arriva ancora circa uno ogni 1300 spediti. Il segnale c’è, ma non spicca più sul rumore.</span></li>
+<li data-ok>I clic di buio diventano una parte così grande dei clic totali che l’errore supera l’11%.<span class="why">A 155 km un clic su cinque è di buio, e metà di quelli è sbagliata: $\approx10\%$ di errore, più quello del canale.</span></li>
+<li>Oltre quella distanza l’attacco PNS diventa possibile.<span class="why">Con fotoni singoli il PNS non esiste: non c’è un secondo fotone da rubare.</span></li>
+</ul></div>
+</section>
+
+<section id="lontano">
+<h2>Andare più lontano</h2>
+<p>Nelle reti classiche, quando il segnale si affievolisce, si mette un amplificatore. Qui non si può: un amplificatore prende un fotone e ne restituisce molti nello stesso stato. È una macchina che clona, e il <a href="12-qkd.html#copiare">capitolo 12</a> l’ha vietata. Restano tre strade.</p>
+<ul>
+<li><strong>Satellite.</strong> Le perdite crescono come $\ell^2$ e non in modo esponenziale. Nel 2017 il satellite Micius ha distribuito chiavi con le esche fino a 1200 km. Il gruppo di Padova aveva mostrato nel 2015, dalla stazione di Matera, che i qubit sopravvivono al rimbalzo su satelliti in orbita.</li>
+<li><strong><span class="gl" data-g="nodo-fidato">Nodo fidato</span></strong> (<i>trusted node</i>). Alice e la stazione intermedia creano una chiave $k_1$, la stazione e Bob una chiave $k_2$. La stazione annuncia $k_1\oplus k_2$ (somma bit a bit senza riporto), e Bob, che ha $k_2$, ricava $k_1$. Funziona oggi, ma la stazione conosce tutto.</li>
+<li><strong><span class="gl" data-g="ripetitore">Ripetitore quantistico</span></strong>. La stazione non misura le chiavi: esegue uno <a href="15-teletrasporto.html#scambio">scambio di entanglement</a> e lascia Alice e Bob con una coppia entangled tra loro. Non impara nulla. Servono memorie quantistiche, ed è ancora ricerca.</li>
+</ul>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 306" role="img" aria-label="In alto un nodo fidato con due chiavi e uno XOR annunciato in pubblico; in basso un ripetitore che scambia entanglement e non conosce la chiave">
+<g class="sk"><path class="i" d="M60 56H160V104H60zM430 46H550V114H430zM820 56H920V104H820z"/><path class="b arr" d="M160 80H426"/><path class="g arr" d="M550 80H816"/><path class="r arr" d="M550 104Q690 150 822 108"/>
+<path class="i" d="M60 200H160V248H60zM430 190H550V258H430zM820 200H920V248H820z"/><path class="b" d="M160 224q16 -14 32 0t32 0t32 0t32 0t32 0t32 0t32 0t32 0L430 224"/><path class="g" d="M550 224q16 -14 32 0t32 0t32 0t32 0t32 0t32 0t32 0t32 0L820 224"/><path class="i2 dash" d="M110 252Q490 304 870 252"/></g>
+<text class="h" x="60" y="30">Nodo fidato</text><text class="h" x="60" y="178">Ripetitore quantistico</text><text class="c" x="110" y="86">Alice</text><text class="c" x="870" y="86">Bob</text><text class="c" x="110" y="230">Alice</text><text class="c" x="870" y="230">Bob</text>
+<text class="c" x="490" y="74">nodo</text><text class="t c fr" x="490" y="96">sa <tspan class="mi" style="font-size:17px">k</tspan>₁ e <tspan class="mi" style="font-size:17px">k</tspan>₂</text><text class="m c fb" x="292" y="70"><tspan class="mi">k</tspan>₁</text><text class="m c fg" x="684" y="70"><tspan class="mi">k</tspan>₂</text><text class="t c fr" x="690" y="154">annuncio pubblico: <tspan class="mi" style="font-size:17px">k</tspan>₁ ⊕ <tspan class="mi" style="font-size:17px">k</tspan>₂</text>
+<text class="c" x="490" y="218">misura</text><text class="c" x="490" y="240">di Bell</text><text class="t c" x="292" y="206">coppia entangled</text><text class="t c" x="684" y="206">coppia entangled</text><text class="t c" x="490" y="298">alla fine sono entangled Alice e Bob, e la stazione non sa niente</text></svg>
+<figcaption>Il nodo fidato unisce due chiavi, e quindi le conosce. Il ripetitore unisce due entanglement.</figcaption></figure>
+<details class="proof"><summary>Approfondimento: il limite senza ripetitori</summary>
+<p>“Non si può scalare meglio della trasmissione” ha una versione precisa, dimostrata da Pirandola, Laurenza, Ottaviani e Banchi nel 2017. Con un canale di trasmissione $t$ e nessuna stazione in mezzo, <em>nessun</em> protocollo supera</p>
+$$K_{\max}=-\log_2(1-t)\approx1{,}44\,t\quad\text{bit per uso del canale}.$$
+<p>Un uso del canale è un modo di luce: un impulso che può avere due polarizzazioni ne conta due. A 50 km di fibra sono $0{,}152$ bit, a 100 km $0{,}0145$, a 200 km $1{,}4\times10^{-4}$. Nel 2018 è stato proposto un modo di aggirarlo, il <i>twin-field</i>: Alice e Bob spediscono entrambi luce verso una stazione centrale, che non deve essere fidata, e la chiave va come $\sqrt t$, perché ogni fotone percorre solo metà strada.</p></details>
+
+<h3>E se il punto debole è l’apparecchio?</h3>
+<p>Tutto il capitolo suppone che Eve agisca sul canale e che gli apparecchi di Alice e Bob facciano ciò che dichiarano. È una delle ipotesi della sicurezza “incondizionata”, e in pratica è quella più attaccata. Un <strong>canale laterale</strong> (<i>side channel</i>) è qualunque differenza tra l’apparecchio vero e il suo modello: una sorgente le cui quattro polarizzazioni hanno colori appena diversi, due rivelatori con tempi di risposta diversi. L’esempio più noto è del 2010: illuminando i fotodiodi a valanga con luce intensa li si acceca e li si fa scattare a comando.</p>
+<details class="proof"><summary>Approfondimento: togliere i rivelatori dalla fiducia (MDI-QKD)</summary>
+<p>Se i rivelatori sono il pezzo più vulnerabile, si può costruire un protocollo che non ha bisogno di fidarsene. Nella <span class="gl" data-g="mdi-qkd">MDI-QKD</span> (<i>measurement-device-independent</i>, Lo, Curty e Qi, 2012) nessuno dei due riceve: sia Alice sia Bob <em>spediscono</em> stati del BB84 a una stazione centrale, Charlie, che esegue una <span class="gl" data-g="bsm">misura di Bell</span> e ne annuncia il risultato.</p>
+<figure class="fig"><svg viewBox="0 0 680 190" role="img" aria-label="Alice e Bob spediscono entrambi impulsi a Charlie, che misura in base di Bell e annuncia il risultato">
+<g class="sk"><path class="i" d="M30 60H130V108H30zM550 60H650V108H550z"/><path class="r" d="M280 46H400V122H280z"/><path class="b arr" d="M130 84H276"/><path class="b arr" d="M550 84H404"/><path class="r arr" d="M300 122Q200 170 84 114"/><path class="r arr" d="M380 122Q480 170 596 114"/></g>
+<text class="c" x="80" y="90">Alice</text><text class="c" x="600" y="90">Bob</text><text class="h c" x="340" y="34">Charlie, o Eve</text><text class="c" x="340" y="80">misura</text><text class="c" x="340" y="102">di Bell</text><text class="t c" x="203" y="74">stato BB84</text><text class="t c" x="477" y="74">stato BB84</text><text class="t c fr" x="340" y="164">annuncio: “uguali” o “opposti”</text></svg>
+<figcaption>Charlie impara solo se i due bit sono uguali o diversi, mai quanto valgono.</figcaption></figure>
+<p>Il risultato dice soltanto se i bit di Alice e Bob sono uguali o opposti, un po’ come lo XOR del nodo fidato, ma senza che Charlie abbia mai conosciuto i bit. Se mente, si crea errore e viene scoperto. Quindi Charlie può anche essere Eve, e i rivelatori possono essere suoi. Con laser attenuati servono ancora le esche, e la sorgente va comunque tenuta sotto controllo.</p>
+<p>Il passo estremo è la QKD <i>device-independent</i>: ci si fida solo di una violazione della <a href="07-bell.html#chsh">disuguaglianza di Bell</a>, misurata sui propri dati.</p></details>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li><strong>Codifica.</strong> Polarizzazione in aria, time-bin in fibra. Momento angolare orbitale e fibre a più nuclei danno qudit, ma sono fragili.</li>
+<li><strong>Time-bin.</strong> Due interferometri sbilanciati uguali, tre picchi; solo quello centrale interferisce, con $P_\pm=\frac14[1\pm\cos(\varphi_0-\varphi_1)]$.</li>
+<li><strong>Canale.</strong> Fibra: $t=10^{-\alpha\ell/10}$, esponenziale. Vuoto: $t=\gamma/\ell^2$.</li>
+<li><strong>Rivelatori.</strong> Efficienza, conteggi di buio, tempo morto. In fondo alla fibra è il buio ad alzare l’errore.</li>
+<li><strong>Laser attenuato.</strong> Con fase casuale è una miscela di Poisson: a volte due o più fotoni.</li>
+<li><strong>PNS.</strong> Sui multipli Eve sa tutto senza lasciare errori. Senza esche bisogna supporre $\bar R_1=R-p_{n\ge2}$, e la chiave va come $t^2$.</li>
+<li><strong>Esche.</strong> Variando l’intensità si misura il contributo dei fotoni singoli, e la chiave torna ad andare come $t$.</li>
+</ul>
+<div class="quiz"><p class="q">In un esperimento il segnale ha $\mu=0{,}5$, le esche $\nu=0{,}1$ e le perdite sono forti. Le esche danno 6 clic ogni 100 del segnale, a parità di impulsi. Che cosa concludi?</p><ul>
+<li>Tutto regolare: le esche sono più deboli.<span class="why">Più deboli sì, ma di un fattore cinque: su un canale onesto i clic sarebbero circa 20.</span></li>
+<li data-ok>Qualcuno tratta gli impulsi in base al numero di fotoni.<span class="why">Il rapporto atteso è $0{,}2$. Un valore vicino a $0{,}05$ è quello che si ottiene se passano solo gli impulsi con due o più fotoni.</span></li>
+<li>I rivelatori hanno troppi conteggi di buio.<span class="why">Il buio aggiunge gli stessi clic a segnale ed esche: farebbe salire il rapporto, non scendere.</span></li>
+</ul></div>
+<p class="sources">Fonti: lezione 14 (23 aprile 2026) e slide “QKD implementations” del prof. Vallone; quaderno di Matteo, pagine 59–62; pagine di un terzo quaderno allegate agli appunti di Mattia. Letture indicate a lezione: N. Gisin e altri, <i>Quantum cryptography</i>, Rev. Mod. Phys. 74, 145 (2002); V. Scarani e altri, <i>The security of practical quantum key distribution</i>, Rev. Mod. Phys. 81, 1301 (2009). Per le stime con le esche: X. Ma, B. Qi, Y. Zhao, H.-K. Lo, Phys. Rev. A 72, 012326 (2005). Sull’attacco PNS: G. Brassard e altri, Phys. Rev. Lett. 85, 1330 (2000). Origine delle esche: W.-Y. Hwang, Phys. Rev. Lett. 91, 057901 (2003); H.-K. Lo, X. Ma, K. Chen, Phys. Rev. Lett. 94, 230504 (2005); X.-B. Wang, Phys. Rev. Lett. 94, 230503 (2005). Fibra a quattro nuclei: G. Cañas e altri, Phys. Rev. A 96, 022317 (2017). Satelliti: S.-K. Liao e altri, Nature 549, 43 (2017); G. Vallone e altri, Phys. Rev. Lett. 115, 040502 (2015). Limite senza ripetitori: S. Pirandola e altri, Nature Communications 8, 15043 (2017). Twin-field: M. Lucamarini e altri, Nature 557, 400 (2018). Rivelatori accecati: L. Lydersen e altri, Nature Photonics 4, 686 (2010). MDI-QKD: H.-K. Lo, M. Curty, B. Qi, Phys. Rev. Lett. 108, 130503 (2012). Le curve e i numeri di questa pagina sono ricalcolati.</p>
+</section>
+</main>
+</body>
+</html>

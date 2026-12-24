@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Porte universali | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/data/gloss-17.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/circuit.js"></script>
+<script src="../js/w/17.js"></script>
+</head>
+<body data-ch="17">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 17, lezione 17</p>
+  <h1>Porte universali</h1>
+  <p class="lead">Quanti tipi di mattoncini servono per costruire qualunque calcolo quantistico? Ne bastano tre: la porta di Hadamard, una rotazione attorno a un asse e una sola porta che mette in contatto due qubit.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>scomporre qualunque porta su un qubit in giri attorno a due soli assi;</li>
+    <li>spiegare perché le porte a un qubit, da sole, non bastano;</li>
+    <li>mettere un controllo, due controlli o $k$ controlli davanti a una porta qualsiasi;</li>
+    <li>ricostruire la dimostrazione che $\{H,\,R_z(\varphi),\,\text{CNOT}\}$ è un insieme universale;</li>
+    <li>dire quanto costa, e che cosa cambia quando le porte a disposizione sono in numero finito.</li>
+  </ul>
+</section>
+
+<section id="mattoni">
+<h2>Quali mattoni bastano?</h2>
+<p>Nel <a href="16-calcolo.html#nand">capitolo 16</a> il calcolo classico si reggeva su pochissimi pezzi: con porte NAND e la possibilità di copiare un bit si costruisce qualunque funzione. Facciamo la stessa domanda per i circuiti quantistici.</p>
+<p>Un calcolo quantistico su $n$ qubit è una <span class="gl" data-g="unitario">trasformazione unitaria</span>, cioè una matrice $N\times N$ con $N=2^n$. Le funzioni sui bit sono tante, ma si possono elencare. Le matrici unitarie no: formano un continuo, perché basta cambiare di poco un angolo per averne un’altra. Eppure anche qui esiste un insieme piccolo di porte con cui ottenerle tutte. Un insieme così si chiama <strong><span class="gl" data-g="universale">universale</span></strong>. La lezione dimostra che lo è questo:</p>
+<div class="key">$$\{\,\op H,\ \op R_z(\varphi),\ \text{CNOT}\,\}$$</div>
+<p>$\op H$ è la porta di <span class="gl" data-g="hadamard">Hadamard</span>. $\op R_z(\varphi)$ è il giro della sfera di Bloch attorno all’asse z, con un angolo $\varphi$ che puoi scegliere come una manopola. Il CNOT è l’unica porta del gruppo che tocca due qubit. La dimostrazione è una scala: ogni gradino usa solo ciò che hanno costruito i precedenti.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 372" role="img" aria-label="Una scala di sette gradini: porte a un qubit, entanglement, porta controllata, due controlli, k controlli, due stati lontani, qualunque unitaria">
+<g class="sk"><path class="i" d="M22 340L22 300L153 300L153 267L284 267L284 234L415 234L415 201L546 201L546 168L677 168L677 135L808 135L808 102L939 102L939 340"/><path class="i2 dash" d="M153 302L153 340"/><path class="i2 dash" d="M284 269L284 340"/><path class="i2 dash" d="M415 236L415 340"/><path class="i2 dash" d="M546 203L546 340"/><path class="i2 dash" d="M677 170L677 340"/><path class="i2 dash" d="M808 137L808 340"/><path class="i2" d="M22 340L939 340"/></g>
+<text class="h c" x="87.5" y="266">ogni porta</text><text class="h c" x="87.5" y="286">su un qubit</text><text class="t c" x="87.5" y="324">H e R<tspan dy="4" style="font-size:11px">z</tspan></text><text class="h c" x="218.5" y="253">entanglement</text><text class="t c" x="218.5" y="291">più il CNOT</text><text class="h c" x="349.5" y="220">C-U</text><text class="t c" x="349.5" y="258">A, B, C e</text><text class="t c" x="349.5" y="277">due CNOT</text><text class="h c" x="480.5" y="187">CC-U</text><text class="t c" x="480.5" y="225">V, V†, V</text><text class="h c" x="611.5" y="154">Cᵏ-U</text><text class="t c" x="611.5" y="192">Toffoli in</text><text class="t c" x="611.5" y="211">catena</text><text class="h c" x="742.5" y="101">due stati</text><text class="h c" x="742.5" y="121">lontani</text><text class="t c" x="742.5" y="159">codice</text><text class="t c" x="742.5" y="178">di Gray</text><text class="h c fb" x="873.5" y="68">qualunque</text><text class="h c fb" x="873.5" y="88">unitaria</text><text class="t c" x="873.5" y="126">un prodotto</text><text class="t c" x="873.5" y="145">di rotazioni</text><text class="t c" x="87.5" y="361">1</text><text class="t c" x="218.5" y="361">2</text><text class="t c" x="349.5" y="361">3</text><text class="t c" x="480.5" y="361">4</text><text class="t c" x="611.5" y="361">5</text><text class="t c" x="742.5" y="361">6</text><text class="t c" x="873.5" y="361">7</text>
+</svg><figcaption>La dimostrazione in un disegno. Sopra ogni gradino, che cosa si ottiene; dentro, con che cosa. Ogni gradino usa solo quelli prima.</figcaption></figure>
+<p>Un’avvertenza prima di salire. Nei disegni il tempo scorre da sinistra a destra. Nel prodotto di matrici, invece, agisce per prima quella più a destra, la più vicina allo stato. Negli appunti di Mattia è annotato così: <i>matrix multiplication in reverse</i>. Metà degli errori in questi conti nasce lì.</p>
+</section>
+
+<section id="un-qubit">
+<h2>Un qubit: ogni giro in tre mosse</h2>
+<p>Dal <a href="05-unitarie.html#rotazioni">capitolo 5</a> sappiamo che ogni unitaria su un qubit è una fase per una rotazione della sfera di Bloch,</p>
+$$\op U=e^{i\delta}\,\op R_{\hat n}(\phi),\qquad \op R_{\hat n}(\phi)=e^{-i\frac\phi2\hat n\cdot\vec\sigma}=\cos\tfrac\phi2\,\id-i\sin\tfrac\phi2\,\hat n\cdot\vec\sigma ,$$
+<p>dove $\hat n$ è l’asse, $\phi$ l’angolo e $e^{i\delta}$ la fase globale. (Qui la fase si chiama $\delta$ perché tra un attimo $\alpha$ sarà un angolo.) Per costruire tutte le porte sembrerebbe necessario un apparecchio capace di girare attorno a un asse inclinato a piacere. Non serve: bastano due assi fissi e perpendicolari, usati a turno.</p>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Pensa a una videocamera sul treppiede. Per metterla in qualunque posizione fai tre gesti: la fai ruotare su se stessa, la inclini, poi giri tutto il treppiede. Il primo gesto non sposta il punto a cui mira, decide solo come è girata l’immagine. Il secondo e il terzo scelgono dove mira. Una rotazione della sfera di Bloch è fissata dalle stesse informazioni: dove finisce il polo nord (due angoli) e come è girata la sfera attorno a quel punto (un angolo).</p></div>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 300" role="img" aria-label="Tre sfere: prima la sfera gira su se stessa attorno a z, poi si inclina attorno a y, poi gira di nuovo attorno a z">
+<g class="sk"><circle class="i" cx="150" cy="140" r="96"/><path class="i2" d="M104 166.5L117.7 168.4L132.3 169.7L147.2 170.2L162.3 170L177 169L191.1 167.3L204.2 164.9L215.9 162L226 158.4L234.2 154.5L240.4 150.2L244.3 145.6L246 140.9L245.2 136.1"/><path class="i2 dash" d="M246 140.9L245.2 136.1L242.1 131.5L236.8 127.1L229.3 123L219.8 119.3L208.6 116.1L196 113.5L182.3 111.6L167.7 110.3L152.8 109.8L137.7 110L123 111L108.9 112.7L95.8 115.1L84.1 118L74 121.6L65.8 125.5L59.6 129.8L55.7 134.4L54 139.1L54.8 143.9"/><path class="i2" d="M54 139.1L54.8 143.9L57.9 148.5L63.2 152.9L70.7 157L80.2 160.7L91.4 163.9L104 166.5"/><path class="i2" d="M150 48.9L147.7 50.3L145.4 52L143.1 53.9L140.9 56L138.6 58.3L136.4 60.8L134.2 63.5L132.1 66.4" style="stroke-width:3"/><path class="b arr" d="M123.3 81.2L126 81.7L128.8 82.1L131.7 82.4L134.7 82.7L137.7 82.9L140.7 83.1L143.8 83.3L146.9 83.4L150 83.4L153.1 83.4L156.2 83.3L159.2 83.1L162.3 83L165.3 82.7L168.2 82.4L171.1 82.1L174 81.7L176.7 81.2L179.4 80.7L182 80.2L184.5 79.6L186.9 79"/><path class="r arr" d="M150 140L150 48.9"/><path class="g" d="M150 48.9L153.2 50.1L156.3 51.6L159.5 53.3L162.6 55.2L165.7 57.3L168.7 59.6L171.7 62.2L174.7 64.9" style="stroke-width:4"/><path class="i2 dash" d="M150 48.9L150 16.1"/><circle class="i" cx="480" cy="140" r="96"/><path class="i2" d="M434 166.5L447.7 168.4L462.3 169.7L477.2 170.2L492.3 170L507 169L521.1 167.3L534.2 164.9L545.9 162L556 158.4L564.2 154.5L570.4 150.2L574.3 145.6L576 140.9L575.2 136.1"/><path class="i2 dash" d="M576 140.9L575.2 136.1L572.1 131.5L566.8 127.1L559.3 123L549.8 119.3L538.6 116.1L526 113.5L512.3 111.6L497.7 110.3L482.8 109.8L467.7 110L453 111L438.9 112.7L425.8 115.1L414.1 118L404 121.6L395.8 125.5L389.6 129.8L385.7 134.4L384 139.1L384.8 143.9"/><path class="i2" d="M384 139.1L384.8 143.9L387.9 148.5L393.2 152.9L400.7 157L410.2 160.7L421.4 163.9L434 166.5"/><path class="b arr" d="M480 48.9L478 50.1L476 51.5L474 53.1L472 54.9L470 56.8L468.1 58.8L466.2 61.1L464.3 63.4L462.4 66L460.5 68.6L458.7 71.4L457 74.3L455.3 77.4L453.6 80.6L452 83.8L450.4 87.2L448.9 90.7L447.5 94.3L446.1 98L444.7 101.7L443.5 105.6L442.3 109.4"/><path class="r arr" d="M480 140L442.3 109.4"/><path class="g" d="M442.3 109.4L445.9 111.7L449.5 114L453.2 116.4L457 118.9L460.8 121.4L464.7 123.9L468.6 126.5L472.6 129.1" style="stroke-width:4"/><path class="i2 dash" d="M564.2 154.5L594.6 159.7"/><circle class="i" cx="810" cy="140" r="96"/><path class="i2" d="M764 166.5L777.7 168.4L792.3 169.7L807.2 170.2L822.3 170L837 169L851.1 167.3L864.2 164.9L875.9 162L886 158.4L894.2 154.5L900.4 150.2L904.3 145.6L906 140.9L905.2 136.1"/><path class="i2 dash" d="M906 140.9L905.2 136.1L902.1 131.5L896.8 127.1L889.3 123L879.8 119.3L868.6 116.1L856 113.5L842.3 111.6L827.7 110.3L812.8 109.8L797.7 110L783 111L768.9 112.7L755.8 115.1L744.1 118L734 121.6L725.8 125.5L719.6 129.8L715.7 134.4L714 139.1L714.8 143.9"/><path class="i2" d="M714 139.1L714.8 143.9L717.9 148.5L723.2 152.9L730.7 157L740.2 160.7L751.4 163.9L764 166.5"/><path class="b arr" d="M772.3 109.4L776.8 110.1L781.3 110.8L786 111.3L790.8 111.7L795.7 112.1L800.6 112.3L805.6 112.4L810.6 112.5L815.6 112.4L820.6 112.2L825.5 112L830.3 111.6L835.1 111.2L839.8 110.6L844.3 110L848.8 109.3L853 108.4L857.1 107.5L861 106.6L864.7 105.5L868.2 104.4L871.4 103.2"/><path class="r arr" d="M810 140L871.4 103.2"/><path class="g" d="M871.4 103.2L874.9 103.6L878.2 104.1L881.3 104.7L884.3 105.3L887.1 106.1L889.7 106.9L892.1 107.8L894.2 108.8" style="stroke-width:4"/><path class="i2 dash" d="M810 48.9L810 16.1"/></g>
+<text class="m" x="162" y="22.1"><tspan class="mi" style="font-size:20px">z</tspan></text><text class="m" x="604.6" y="165.7"><tspan class="mi" style="font-size:20px">y</tspan></text><text class="m" x="822" y="22.1"><tspan class="mi" style="font-size:20px">z</tspan></text><text class="h c" x="150" y="264">1. Gira attorno a z</text><text class="t c" x="150" y="287">di α: la punta resta al polo</text><text class="h c" x="480" y="264">2. Gira attorno a y</text><text class="t c" x="480" y="287">di β: la punta si inclina</text><text class="h c" x="810" y="264">3. Gira attorno a z</text><text class="t c" x="810" y="287">di γ: la punta cambia longitudine</text>
+</svg><figcaption>In rosso una freccia incollata alla sfera, in verde una bandierina che dice come è girata su se stessa. Con tre mosse la freccia arriva dove vuoi e la bandierina punta dove vuoi: è una rotazione qualunque.</figcaption></figure>
+
+<figure class="fx" data-name="Angoli di Eulero per un qubit">
+<div class="fx-tex">\sy{U}{\op U}=\sy{d}{e^{i\delta}}\;\sy{g}{\op R_z(\gamma)}\;\sy{b}{\op R_y(\beta)}\;\sy{a}{\op R_z(\alpha)}</div>
+<figcaption>“Qualunque porta su un qubit è: gira attorno a z, inclina attorno a y, gira di nuovo attorno a z.”</figcaption>
+<dl>
+<dt data-k="U">$\op U$</dt><dd>una matrice unitaria 2×2 qualunque</dd>
+<dt data-k="a">$\op R_z(\alpha)$</dt><dd>la prima mossa, perché è la più vicina allo stato: un giro di $\alpha$ attorno a z</dd>
+<dt data-k="b">$\op R_y(\beta)$</dt><dd>la seconda: inclina di $\beta$, con $0\le\beta\le180°$. Decide quanto $|0\rangle$ si allontana dal polo</dd>
+<dt data-k="g">$\op R_z(\gamma)$</dt><dd>la terza: porta il punto alla longitudine giusta</dd>
+<dt data-k="d">$e^{i\delta}$</dt><dd>fase globale. Su un qubit isolato non si vede. Tienila d’occhio: tra due sezioni conterà</dd>
+</dl></figure>
+
+<details class="proof"><summary>Dimostrazione: ogni unitaria 2×2 si scrive così, con la ricetta per trovare gli angoli</summary>
+<p><strong>L’idea.</strong> Tolta la fase, una matrice unitaria 2×2 è decisa dalla sua prima colonna, cioè da due numeri complessi. Moltiplico i tre giri, guardo che cosa c’è nella prima colonna e scelgo gli angoli in modo che coincida.</p>
+<ol class="steps">
+<li>$$\op U=e^{i\delta}\op V,\qquad\det\op V=1,\qquad\delta=\tfrac12\arg\det\op U$$ il determinante di un’unitaria ha modulo 1. In dimensione 2 vale $\det(e^{i\delta}\op V)=e^{2i\delta}\det\op V$, quindi si può portarlo a 1</li>
+<li>$$\op V=\begin{pmatrix}a&-b^*\\b&a^*\end{pmatrix},\qquad|a|^2+|b|^2=1$$ la prima colonna è lunga 1. La seconda deve esserle perpendicolare, quindi è un multiplo di $(-b^*,a^*)$. Il multiplo è proprio 1, perché il determinante deve fare $|a|^2+|b|^2=1$</li>
+<li>$$\op R_z(\gamma)\op R_y(\beta)\op R_z(\alpha)=\begin{pmatrix}e^{-i\frac{\alpha+\gamma}2}\cos\frac\beta2&-e^{i\frac{\alpha-\gamma}2}\sin\frac\beta2\\[4pt]e^{i\frac{\gamma-\alpha}2}\sin\frac\beta2&e^{i\frac{\alpha+\gamma}2}\cos\frac\beta2\end{pmatrix}$$ prodotto riga per colonna, con $\op R_z(\alpha)=\operatorname{diag}(e^{-i\alpha/2},e^{i\alpha/2})$ e $\op R_y(\beta)=\begin{pmatrix}\cos\frac\beta2&-\sin\frac\beta2\\\sin\frac\beta2&\cos\frac\beta2\end{pmatrix}$. La forma è quella del passo 2</li>
+<li>$$\cos\tfrac\beta2=|a|,\qquad\sin\tfrac\beta2=|b|$$ confronto dei moduli: un $\beta$ tra 0 e 180° esiste sempre, perché $|a|^2+|b|^2=1$</li>
+<li>$$\alpha=-\arg a-\arg b,\qquad\gamma=\arg b-\arg a$$ confronto delle fasi: $\arg a=-\frac{\alpha+\gamma}2$ e $\arg b=\frac{\gamma-\alpha}2$. Se $a$ o $b$ è zero, un angolo resta libero e lo si mette a 0</li>
+</ol>
+<p><strong>Con i numeri.</strong> Per Hadamard $\det\op H=-1$, quindi $\delta=90°$ e $\op V=-i\op H$. La prima colonna è $a=b=-\frac{i}{\sqrt2}$: moduli uguali, dunque $\beta=90°$. Gli argomenti sono entrambi $-90°$, dunque $\alpha=180°$ e $\gamma=0$. Cioè $\op H=i\,\op R_y(90°)\,\op R_z(180°)$. Controllo sul polo nord: $\op R_z$ non lo sposta, $\op R_y(90°)$ lo porta in $|+\rangle$, come deve.</p>
+</details>
+
+<div class="bench" data-w="c17-eulero" id="p-eulero">
+<h3>Tre mosse per qualunque giro</h3>
+<p>Scegli la rotazione che vuoi: trascina l’asse azzurro e regola l’angolo. Il tratteggio azzurro è la strada diretta. Gli archi numerati sono le tre mosse attorno ad assi fissi. I due percorsi finiscono sempre nello stesso cerchietto.</p>
+<ol class="try">
+<li>Premi “Fai le mosse una alla volta” e segui gli archi 1, 2, 3. Poi cambia stato di partenza: la strada cambia, gli angoli no.</li>
+<li>Scegli “quello di $H$”: gli angoli sono 180°, 90° e 0°. A Hadamard bastano due mosse.</li>
+<li>Metti l’asse lungo $z$: $\beta=0°$ e resta un giro solo.</li>
+<li>Accendi “Usa solo $H$ e $\op R_z$”. Le mosse diventano cinque e l’arrivo non cambia. Il perché è qui sotto.</li>
+</ol></div>
+
+<h3>Anche il secondo asse è di troppo</h3>
+<p>Girare attorno a z è facile in laboratorio: è una fase, cioè un ritardo. Un secondo asse vorrebbe dire una seconda manopola. La si evita con un’osservazione che Mattia ha segnato in rosso. Hadamard è un mezzo giro attorno alla diagonale tra x e z, quindi scambia quei due assi, e un giro attorno a z racchiuso tra due Hadamard diventa un giro attorno a x:</p>
+$$\op H\op Z\op H=\op X\qquad\Longrightarrow\qquad\op H\,\op R_z(\beta)\,\op H=\op R_x(\beta).$$
+<p>Usando x al posto di y come asse da inclinare, la formula di Eulero vale ancora (cambiano di 90° i due angoli esterni). Si ottiene il primo gradino della scala.</p>
+
+<figure class="fx" data-name="Porte a un qubit con H e Rz">
+<div class="fx-tex">\sy{R}{\op R_{\hat n}(\phi)}=\op R_z(\sy{g}{\gamma'})\;\sy{x}{\op H\,\op R_z(\sy{b}{\beta})\,\op H}\;\op R_z(\sy{a}{\alpha'})</div>
+<figcaption>“Con una sola manopola e due Hadamard si gira la sfera attorno a qualunque asse.”</figcaption>
+<dl>
+<dt data-k="R">$\op R_{\hat n}(\phi)$</dt><dd>la rotazione voluta, di $\phi$ attorno a $\hat n$</dd>
+<dt data-k="a">$\alpha'$</dt><dd>primo angolo: $\alpha-90°$, con $\alpha$ l’angolo di Eulero della formula precedente</dd>
+<dt data-k="x">$\op H\,\op R_z(\beta)\,\op H$</dt><dd>tre porte che insieme sono un giro di $\beta$ attorno a x</dd>
+<dt data-k="b">$\beta$</dt><dd>lo stesso $\beta$ di prima: quanto inclinare</dd>
+<dt data-k="g">$\gamma'$</dt><dd>ultimo angolo: $\gamma+90°$</dd>
+</dl></figure>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 262" role="img" aria-label="Circuito con cinque porte e, sotto, lo stesso prodotto di matrici scritto in ordine inverso">
+<g class="sk"><path class="i" d="M90 72L800 72"/><path class="g arr" d="M96 22L790 22"/><rect class="i" x="141" y="51" width="78" height="42" style="fill:var(--paper)"/><rect class="i" x="297" y="51" width="46" height="42" style="fill:var(--paper)"/><rect class="i" x="401" y="51" width="78" height="42" style="fill:var(--paper)"/><rect class="i" x="537" y="51" width="46" height="42" style="fill:var(--paper)"/><rect class="i" x="661" y="51" width="78" height="42" style="fill:var(--paper)"/><path class="i2 dash" d="M180 96L700 186"/><path class="i2 dash" d="M320 96L560 186"/><path class="i2 dash" d="M440 96L440 186"/><path class="i2 dash" d="M560 96L320 186"/><path class="i2 dash" d="M700 96L180 186"/><path class="r arr" d="M700 246L120 246"/></g>
+<text class="fg" x="100" y="14">tempo</text><text class="m c" x="180" y="78"><tspan class="mi" style="font-size:18px">R</tspan><tspan dy="4" style="font-size:12px">z</tspan><tspan dy="-4" style="font-size:17px">(<tspan class="mi" style="font-size:17px">α</tspan>)</tspan></text><text class="h c" x="320" y="78">H</text><text class="m c" x="440" y="78"><tspan class="mi" style="font-size:18px">R</tspan><tspan dy="4" style="font-size:12px">z</tspan><tspan dy="-4" style="font-size:17px">(<tspan class="mi" style="font-size:17px">β</tspan>)</tspan></text><text class="h c" x="560" y="78">H</text><text class="m c" x="700" y="78"><tspan class="mi" style="font-size:18px">R</tspan><tspan dy="4" style="font-size:12px">z</tspan><tspan dy="-4" style="font-size:17px">(<tspan class="mi" style="font-size:17px">γ</tspan>)</tspan></text><text class="m e" x="76" y="79">|<tspan class="mi" style="font-size:20px">ψ</tspan>⟩</text><text class="m" x="812" y="79"><tspan class="mi" style="font-size:20px">U</tspan>|<tspan class="mi" style="font-size:20px">ψ</tspan>⟩</text><text class="m c" x="700" y="216"><tspan class="mi" style="font-size:18px">R</tspan><tspan dy="4" style="font-size:12px">z</tspan><tspan dy="-4" style="font-size:17px">(<tspan class="mi" style="font-size:17px">α</tspan>)</tspan></text><text class="h c" x="560" y="216">H</text><text class="m c" x="440" y="216"><tspan class="mi" style="font-size:18px">R</tspan><tspan dy="4" style="font-size:12px">z</tspan><tspan dy="-4" style="font-size:17px">(<tspan class="mi" style="font-size:17px">β</tspan>)</tspan></text><text class="h c" x="320" y="216">H</text><text class="m c" x="180" y="216"><tspan class="mi" style="font-size:18px">R</tspan><tspan dy="4" style="font-size:12px">z</tspan><tspan dy="-4" style="font-size:17px">(<tspan class="mi" style="font-size:17px">γ</tspan>)</tspan></text><text class="m c" x="96" y="216"><tspan class="mi" style="font-size:20px">U</tspan> =</text><text class="m c" x="790" y="216">|<tspan class="mi" style="font-size:20px">ψ</tspan>⟩</text><text class="fr" x="712" y="252">le matrici agiscono da destra</text>
+</svg><figcaption>Il circuito si legge da sinistra a destra, il prodotto di matrici da destra a sinistra. I tratteggi collegano ogni porta alla sua matrice.</figcaption></figure>
+
+<details class="proof"><summary>Dimostrazione: perché H trasforma z in x, e da dove vengono i 90°</summary>
+<p><strong>L’idea.</strong> Una rotazione è “un po’ di identità e un po’ di Pauli”. Le due Hadamard lasciano in pace l’identità e cambiano la Pauli, quindi cambiano solo l’asse.</p>
+<ol class="steps">
+<li>$$\op H\op Z\op H=\tfrac12\begin{pmatrix}1&1\\1&-1\end{pmatrix}\begin{pmatrix}1&1\\-1&1\end{pmatrix}=\begin{pmatrix}0&1\\1&0\end{pmatrix}=\op X$$ la seconda matrice è $\op Z\op H$ senza il suo $\frac1{\sqrt2}$, cioè $\op H$ con la seconda riga cambiata di segno</li>
+<li>$$\op H\op R_z(\beta)\op H=\cos\tfrac\beta2\,\op H\op H-i\sin\tfrac\beta2\,\op H\op Z\op H=\cos\tfrac\beta2\,\id-i\sin\tfrac\beta2\,\op X=\op R_x(\beta)$$ si usa $\op H\op H=\id$ e il passo 1</li>
+<li>$$\op R_y(\beta)=\op R_z(90°)\,\op R_x(\beta)\,\op R_z(-90°)$$ un quarto di giro attorno a z porta l’asse x sull’asse y: prima si torna indietro di 90°, poi si gira attorno a x, poi si rimette tutto a posto</li>
+<li>$$\op R_z(\gamma)\op R_y(\beta)\op R_z(\alpha)=\op R_z(\gamma+90°)\,\op R_x(\beta)\,\op R_z(\alpha-90°)$$ si sostituisce il passo 3 e si sommano gli angoli di giri consecutivi attorno allo stesso asse</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\op R_x(60°)$ ha $\cos30°=0{,}866$ e $\sin30°=0{,}5$, quindi $\op H\op R_z(60°)\op H=\begin{pmatrix}0{,}866&-0{,}5\,i\\-0{,}5\,i&0{,}866\end{pmatrix}$.</p>
+</details>
+
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Due sviste nella pagina di Mattia sulle porte a un qubit. In $\op R_z(\varphi)=e^{-\frac12\varphi\op\sigma_z}$ manca la $i$: senza, la matrice non è unitaria. E $\op H=\op R_{\hat n}(\pi)$ vale solo a meno di una fase, perché $\op R_{\hat n}(\pi)=-i\op H$. Qui è innocuo. Nella sezione sulle porte controllate, una dimenticanza dello stesso tipo rompe il circuito.</p></div>
+
+<div class="quiz"><p class="q">Un circuito applica a $|\psi\rangle$ prima $\op H$, poi $\op S$, poi $\op T$. Quale prodotto lo descrive?</p>
+<ul>
+<li>$\op H\op S\op T|\psi\rangle$<span class="why">Qui la più vicina allo stato è $\op T$, che agirebbe per prima. È il circuito letto nel verso sbagliato.</span></li>
+<li data-ok>$\op T\op S\op H|\psi\rangle$<span class="why">Agisce per prima la matrice accanto al ket. La sequenza nel tempo si scrive da destra a sinistra.</span></li>
+<li>È lo stesso, i giri si sommano<span class="why">Si sommano solo i giri attorno allo stesso asse. $\op S$ e $\op T$ girano entrambi attorno a z e tra loro si possono scambiare, $\op H$ no.</span></li>
+</ul></div>
+</section>
+
+<section id="da-soli">
+<h2>Perché un qubit alla volta non basta</h2>
+<p>Con $\op H$ e $\op R_z$ sappiamo fare tutto a <em>un</em> qubit. Se ne prendi $n$ e lavori su ciascuno separatamente, sai fare tutto a $n$ qubit? No, e il motivo sta in una riga. Se parti da $|0\rangle|0\rangle\cdots|0\rangle$ e applichi $\op U_0$ al primo, $\op U_1$ al secondo e così via, ottieni</p>
+$$(\op U_0\otimes\op U_1\otimes\cdots)\,|0\rangle|0\rangle\cdots=\op U_0|0\rangle\otimes\op U_1|0\rangle\otimes\cdots$$
+<p>cioè ancora un prodotto. Nessuna sequenza di porte a un qubit, lunga quanto vuoi, crea <span class="gl" data-g="entanglement">entanglement</span>. E senza entanglement tra stati puri il computer quantistico è un elenco di $n$ frecce indipendenti: $2n$ numeri complessi invece di $2^n$. Per $n=50$ sono 100 numeri invece di un milione di miliardi. Nel quaderno di Mattia la conclusione è netta: un circuito così si simula del tutto con un computer classico.</p>
+<figure class="fig"><svg viewBox="0 0 680 238" role="img" aria-label="Quattro fili separati, ognuno con la sua porta: l’uscita è un prodotto di stati">
+<g class="sk"><path class="i" d="M90 36L330 36"/><rect class="i" x="169" y="19" width="62" height="34" style="fill:var(--paper)"/><path class="i" d="M90 86L330 86"/><rect class="i" x="169" y="69" width="62" height="34" style="fill:var(--paper)"/><path class="i" d="M90 136L330 136"/><rect class="i" x="169" y="119" width="62" height="34" style="fill:var(--paper)"/><path class="i" d="M90 206L330 206"/><rect class="i" x="169" y="189" width="62" height="34" style="fill:var(--paper)"/><path class="i2" d="M412 24q18 0 18 22v52q0 22 16 22q-16 0 -16 22v52q0 22 -18 22"/></g>
+<text class="m c" x="200" y="42"><tspan class="mi" style="font-size:18px">U</tspan><tspan dy="4" style="font-size:12px">0</tspan></text><text class="m e" x="78" y="42">|0⟩</text><text class="m" x="342" y="42">|<tspan class="mi" style="font-size:20px">ψ</tspan><tspan dy="4" style="font-size:12px">0</tspan><tspan dy="-4">⟩</tspan></text><text class="m c" x="200" y="92"><tspan class="mi" style="font-size:18px">U</tspan><tspan dy="4" style="font-size:12px">1</tspan></text><text class="m e" x="78" y="92">|0⟩</text><text class="m" x="342" y="92">|<tspan class="mi" style="font-size:20px">ψ</tspan><tspan dy="4" style="font-size:12px">1</tspan><tspan dy="-4">⟩</tspan></text><text class="m c" x="200" y="142"><tspan class="mi" style="font-size:18px">U</tspan><tspan dy="4" style="font-size:12px">2</tspan></text><text class="m e" x="78" y="142">|0⟩</text><text class="m" x="342" y="142">|<tspan class="mi" style="font-size:20px">ψ</tspan><tspan dy="4" style="font-size:12px">2</tspan><tspan dy="-4">⟩</tspan></text><text class="m c" x="200" y="212"><tspan class="mi" style="font-size:18px">U</tspan><tspan dy="4" style="font-size:12px">n−1</tspan></text><text class="m e" x="78" y="212">|0⟩</text><text class="m" x="342" y="212">|<tspan class="mi" style="font-size:20px">ψ</tspan><tspan dy="4" style="font-size:12px">n−1</tspan><tspan dy="-4">⟩</tspan></text><text class="m c" x="200" y="175">⋮</text><text class="t" x="460" y="104">un elenco di stati,</text><text class="t" x="460" y="126">uno per filo:</text><text class="h" x="460" y="152">2n numeri, non 2ⁿ</text>
+</svg><figcaption>Con sole porte a un qubit i fili non si parlano mai. Un computer classico tiene il conto senza fatica.</figcaption></figure>
+<div class="bench" data-w="c17-prodotto" id="p-prodotto">
+<h3>Prova a intrecciare due qubit</h3>
+<p>Scegli una porta e poi una casella del circuito. Sotto, le frecce dei due qubit presi da soli e lo stato scritto come prodotto. La purezza vale 1 se il primo qubit ha uno stato suo, meno di 1 se è entangled con l’altro.</p>
+<ol class="try">
+<li>Aggiungi tutte le porte che vuoi: la purezza resta 1,000 e lo stato si scrive sempre come prodotto.</li>
+<li>Accendi il CNOT e mettilo nella terza colonna, con il controllo in alto e il bersaglio in basso. La purezza scende a 0,813 e il prodotto non esiste più.</li>
+<li>Con il CNOT al suo posto, prova a riportare la purezza a 1 usando solo porte a un qubit messe dopo. Non ci riesci: non creano entanglement e non lo distruggono.</li>
+</ol></div>
+</section>
+
+<section id="cnot">
+<h2>La porta che mancava: il CNOT</h2>
+<p>Serve una porta in cui ciò che accade a un qubit dipende dall’altro. La più semplice è il <span class="gl" data-g="cnot">CNOT</span> (<i>controlled-NOT</i>): un qubit di <strong>controllo</strong> (<i>control</i>) e uno <strong>bersaglio</strong> (<i>target</i>). Se il controllo vale 1, il bersaglio viene invertito. Sui bit è lo XOR reversibile del <a href="16-calcolo.html#reversibile">capitolo 16</a>, $(a,b)\to(a,a\oplus b)$, dove $a\oplus b$ vale 1 se i due bit sono diversi. La novità è che qui il controllo può essere in sovrapposizione.</p>
+
+<figure class="fx" data-name="CNOT">
+<div class="fx-tex">\text{CNOT}=\sy{p0}{|0\rangle_c\langle0|}\sy{o}{\otimes}\sy{id}{\id_t}\sy{piu}{+}\sy{p1}{|1\rangle_c\langle1|}\otimes\sy{x}{\op X_t}=\begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&0&1\\0&0&1&0\end{pmatrix}</div>
+<figcaption>“Dove il controllo vale 0 non fare niente, dove vale 1 inverti il bersaglio.”</figcaption>
+<dl>
+<dt data-k="p0">$|0\rangle_c\langle0|$</dt><dd>prende la parte di stato in cui il controllo $c$ vale 0</dd>
+<dt data-k="o">$\otimes$</dt><dd>a sinistra ciò che riguarda il controllo, a destra ciò che riguarda il bersaglio</dd>
+<dt data-k="id">$\id_t$</dt><dd>identità: il bersaglio $t$ resta com’è</dd>
+<dt data-k="piu">$+$</dt><dd>le due alternative si sommano come ampiezze. Nessuno misura il controllo per decidere</dd>
+<dt data-k="p1">$|1\rangle_c\langle1|$</dt><dd>prende la parte in cui il controllo vale 1</dd>
+<dt data-k="x">$\op X_t$</dt><dd>il NOT sul bersaglio: scambia $|0\rangle$ e $|1\rangle$</dd>
+</dl></figure>
+
+<p>Quel $+$ è tutto. Non è un’istruzione “se” eseguita da qualcuno che ha letto il controllo: se qualcuno lo leggesse, la sovrapposizione andrebbe persa. È una sola trasformazione che agisce in modo diverso sulle due parti dello stato, e per questo su una sovrapposizione crea un legame:</p>
+$$\text{CNOT}\,|\pm\rangle|0\rangle=\tfrac1{\sqrt2}\bigl(|00\rangle\pm|11\rangle\bigr)=|\Phi^\pm\rangle,\qquad\text{CNOT}\,|\pm\rangle|1\rangle=\tfrac1{\sqrt2}\bigl(|01\rangle\pm|10\rangle\bigr)=|\Psi^\pm\rangle .$$
+<p>Dato che $\text{CNOT}^2=\id$, le stesse righe si leggono anche al contrario: un secondo CNOT disfa l’entanglement e riporta uno stato di Bell a un prodotto. Il segno finisce nel primo qubit, da leggere nella base $|\pm\rangle$, e il tipo $\Phi$ o $\Psi$ nel secondo, da leggere nella base $|0\rangle,|1\rangle$. È il modo circuitale di fare la misura di Bell che serve al <a href="15-teletrasporto.html#p-circuito">teletrasporto</a>.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 220" role="img" aria-label="Quattro simboli di porte a due qubit: CNOT, CNOT con controllo vuoto, CZ, fase controllata">
+<g class="sk"><path class="i" d="M56 62L184 62"/><path class="i" d="M56 118L184 118"/><path class="i" d="M120 62L120 118"/><circle class="i" cx="120" cy="118" r="14" style="fill:var(--paper)"/><path class="i" d="M106 118L134 118"/><path class="i" d="M120 104L120 132"/><circle class="fi" cx="120" cy="62" r="6.5"/><path class="i" d="M296 62L424 62"/><path class="i" d="M296 118L424 118"/><path class="i" d="M360 62L360 118"/><circle class="i" cx="360" cy="118" r="14" style="fill:var(--paper)"/><path class="i" d="M346 118L374 118"/><path class="i" d="M360 104L360 132"/><circle class="i" cx="360" cy="62" r="6.5" style="fill:var(--paper)"/><path class="i" d="M536 62L664 62"/><path class="i" d="M536 118L664 118"/><path class="i" d="M600 62L600 118"/><circle class="fi" cx="600" cy="62" r="6.5"/><circle class="fi" cx="600" cy="118" r="6.5"/><path class="i" d="M776 62L904 62"/><path class="i" d="M776 118L904 118"/><path class="i" d="M840 62L840 118"/><circle class="fi" cx="840" cy="62" r="6.5"/><rect class="i" x="820" y="97" width="40" height="42" style="fill:var(--paper)"/></g>
+<text class="h c" x="120" y="24">CNOT</text><text class="m c" x="120" y="164" style="font-size:17px">|10⟩ diventa |11⟩</text><text class="m c" x="120" y="188" style="font-size:17px">|11⟩ diventa |10⟩</text><text class="t e" x="48" y="67">c</text><text class="t e" x="48" y="123">t</text><text class="h c" x="360" y="24">controllo vuoto</text><text class="m c" x="360" y="164" style="font-size:17px">|00⟩ diventa |01⟩</text><text class="m c" x="360" y="188" style="font-size:17px">|01⟩ diventa |00⟩</text><text class="h c" x="600" y="24">CZ</text><text class="m c" x="600" y="164" style="font-size:17px">|11⟩ diventa −|11⟩</text><text class="h c" x="840" y="24">fase controllata</text><text class="h c" x="840" y="124"><tspan class="mi" style="font-size:19px">φ</tspan></text><text class="m c" x="840" y="164" style="font-size:17px">|11⟩ diventa <tspan class="mi">e</tspan><tspan dy="-7" style="font-size:13px">iφ</tspan><tspan dy="7">|11⟩</tspan></text>
+</svg><figcaption>Che cosa cambia in ciascuna porta. Tutti gli stati di base non nominati restano come sono. In alto il controllo (c), in basso il bersaglio (t, <i>target</i>).</figcaption></figure>
+<p>Le altre tre porte del disegno si ottengono dal CNOT e da porte a un qubit. Il controllo vuoto vuol dire “agisci se il controllo è 0”. La <strong>CZ</strong> (<i>controlled-Z</i>) cambia il segno solo a $|11\rangle$, e in quello stato i due qubit hanno lo stesso ruolo: per questo ha due pallini uguali. La <strong>fase controllata</strong> $\mathrm C\varphi$ la generalizza, moltiplicando $|11\rangle$ per $e^{i\varphi}$, e sarà il pezzo principale della trasformata di Fourier nel <a href="18-shor.html">capitolo 18</a>.</p>
+
+<div class="bench" data-w="c17-identita" id="p-identita">
+<h3>Due circuiti, una sola matrice</h3>
+<p>Scegli un’uguaglianza. Le due matrici sono calcolate dai circuiti disegnati sopra, porta per porta. In ogni casella l’area del disco è il modulo del numero, il colore e la lancetta sono la fase.</p>
+<ol class="try">
+<li>“Controllo vuoto”: tocca una delle due $X$ nel circuito di destra per toglierla. Le matrici smettono di coincidere e le caselle sbagliate si accendono. Rimettila.</li>
+<li>“CZ”: due Hadamard sul bersaglio trasformano un NOT in un cambio di segno, perché $\op H\op X\op H=\op Z$.</li>
+<li>“CNOT rovesciato”: con quattro Hadamard il qubit che comandava diventa quello che ubbidisce.</li>
+</ol></div>
+
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Il CNOT modifica solo il bersaglio.</span> È vero se il controllo è $|0\rangle$ o $|1\rangle$. In altre basi no:
+$$\text{CNOT}\,|+\rangle|-\rangle=\tfrac1{\sqrt2}\bigl(|0\rangle|-\rangle+|1\rangle\,\op X|-\rangle\bigr)=\tfrac1{\sqrt2}\bigl(|0\rangle-|1\rangle\bigr)|-\rangle=|-\rangle|-\rangle .$$
+Il bersaglio è rimasto $|-\rangle$ ed è cambiato il <em>controllo</em>. Succede perché $\op X|-\rangle=-|-\rangle$, e quel segno resta attaccato al ramo in cui il controllo vale 1. Si chiama rinculo di fase (<i>phase kickback</i>), e gli algoritmi dei prossimi capitoli lo usano di continuo.</p></div>
+
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Applicando il CNOT a $\alpha|00\rangle+\beta|01\rangle+\gamma|10\rangle+\delta|11\rangle$, l’ultimo termine è $\delta|10\rangle$, non $\delta|01\rangle$ come nel quaderno di Matteo: due ingressi diversi non possono finire nello stesso stato, o la porta non sarebbe invertibile. Nella pagina di Mattia le note “create entanglement” e “destroy entanglement” accanto a $\text{CNOT}|\Phi^\pm\rangle$ e $\text{CNOT}|\Psi^\pm\rangle$ vanno lette così: entrambe quelle righe distruggono l’entanglement, a crearlo sono le due con $|\pm\rangle$ in ingresso.</p></div>
+</section>
+
+<section id="controllata">
+<h2>Mettere un controllo davanti a qualunque porta</h2>
+<p>Il CNOT controlla il NOT. Per arrivare a tutte le unitarie servirà controllare una porta $\op U$ qualsiasi:</p>
+$$\mathrm C\op U=|0\rangle_c\langle0|\otimes\id_t+|1\rangle_c\langle1|\otimes\op U_t .$$
+<p>Con $\op U=\op X$ è il CNOT, con $\op U=\op Z$ è la CZ. Il problema è pratico: $\op U$ è una porta a un qubit che agisce sempre, e un interruttore per accenderla e spegnerla non c’è. L’unica cosa che sappiamo accendere e spegnere è il NOT. L’idea è montare un congegno che, con i NOT spenti, non fa niente, e con i NOT accesi fa $\op U$.</p>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Prendi tre mosse $\op C$, $\op B$, $\op A$ che si annullano: alla fine la sfera è tornata com’era. Ora ripetile, ma ribalta la sfera con mezzo giro attorno a x subito prima di $\op B$, e ribaltala di nuovo subito dopo. Vista dalla sfera a testa in giù, la mossa $\op B$ gira nel verso opposto. Così $\op B$ non annulla più le altre due, le rinforza. Il mezzo giro attorno a x è il NOT, e quello lo sa comandare il controllo.</p></div>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 340" role="img" aria-label="La porta controllata U scomposta in C, CNOT, B, CNOT, A e una fase sul controllo; sotto, che cosa subisce il bersaglio nei due casi">
+<g class="sk"><path class="i" d="M30 50L150 50"/><path class="i" d="M30 110L150 110"/><path class="i" d="M90 50L90 110"/><circle class="fi" cx="90" cy="50" r="6.5"/><rect class="i" x="67" y="89" width="46" height="42" style="fill:var(--paper)"/><path class="i" d="M215 50L930 50"/><path class="i" d="M215 110L930 110"/><rect class="i" x="267" y="89" width="46" height="42" style="fill:var(--paper)"/><rect class="i" x="467" y="89" width="46" height="42" style="fill:var(--paper)"/><rect class="i" x="677" y="89" width="46" height="42" style="fill:var(--paper)"/><path class="i" d="M390 50L390 110"/><circle class="i" cx="390" cy="110" r="14" style="fill:var(--paper)"/><path class="i" d="M376 110L404 110"/><path class="i" d="M390 96L390 124"/><circle class="fi" cx="390" cy="50" r="6.5"/><path class="i" d="M590 50L590 110"/><circle class="i" cx="590" cy="110" r="14" style="fill:var(--paper)"/><path class="i" d="M576 110L604 110"/><path class="i" d="M590 96L590 124"/><circle class="fi" cx="590" cy="50" r="6.5"/><rect class="r" x="788" y="29" width="64" height="42" style="fill:var(--paper)"/><path class="i2" d="M215 206L760 206"/><rect class="b" x="270" y="188" width="40" height="36" style="fill:var(--paper)"/><rect class="b" x="470" y="188" width="40" height="36" style="fill:var(--paper)"/><rect class="b" x="680" y="188" width="40" height="36" style="fill:var(--paper)"/><path class="i2" d="M215 280L760 280"/><rect class="b" x="270" y="262" width="40" height="36" style="fill:var(--paper)"/><circle class="r" cx="390" cy="280" r="14" style="fill:var(--paper)"/><path class="r" d="M376 280L404 280"/><path class="r" d="M390 266L390 294"/><rect class="r" x="470" y="262" width="40" height="36" style="fill:var(--paper)"/><circle class="r" cx="590" cy="280" r="14" style="fill:var(--paper)"/><path class="r" d="M576 280L604 280"/><path class="r" d="M590 266L590 294"/><rect class="b" x="680" y="262" width="40" height="36" style="fill:var(--paper)"/></g>
+<text class="h c" x="90" y="116"><tspan class="mi" style="font-size:20px">U</tspan></text><text class="m c" x="182" y="87" style="font-size:28px">=</text><text class="h c" x="290" y="116"><tspan class="mi" style="font-size:20px">C</tspan></text><text class="h c" x="490" y="116"><tspan class="mi" style="font-size:20px">B</tspan></text><text class="h c" x="700" y="116"><tspan class="mi" style="font-size:20px">A</tspan></text><text class="m c" x="820" y="56"><tspan class="mi" style="font-size:20px">P</tspan>(<tspan class="mi" style="font-size:20px">δ</tspan>)</text><text class="t e" x="20" y="56">c</text><text class="t e" x="20" y="116">t</text><text class="h e" x="190" y="212">controllo a 0</text><text class="h c" x="290" y="212"><tspan class="mi" style="font-size:20px">C</tspan></text><text class="h c" x="490" y="212"><tspan class="mi" style="font-size:20px">B</tspan></text><text class="h c" x="700" y="212"><tspan class="mi" style="font-size:20px">A</tspan></text><text class="h fb" x="776" y="212">= 1, si annullano</text><text class="h e" x="190" y="286">controllo a 1</text><text class="h c" x="290" y="286"><tspan class="mi" style="font-size:20px">C</tspan></text><text class="h c" x="490" y="286"><tspan class="mi" style="font-size:20px">B</tspan></text><text class="h c" x="700" y="286"><tspan class="mi" style="font-size:20px">A</tspan></text><text class="h fr" x="776" y="286">= <tspan class="mi" style="font-size:17px">U</tspan>, salvo la fase</text><text class="t c" x="490" y="320">tra i due NOT, B gira al contrario</text>
+</svg><figcaption>Con il controllo a 0 i NOT non scattano e le tre mosse si annullano. Con il controllo a 1 i NOT rovesciano solo la mossa di mezzo, e il conto non torna più a zero: torna a $\op U$. La porta in rosso sul filo di controllo rimette la fase.</figcaption></figure>
+<p>In formule, servono tre rotazioni che soddisfino due richieste insieme.</p>
+
+<figure class="fx" data-name="Porta controllata con due CNOT">
+<div class="fx-tex">\sy{zero}{\op A\,\op B\,\op C=\id},\qquad \sy{uno}{\sy{f}{e^{i\delta}}\,\op A\,\sy{x}{\op X}\,\sy{b}{\op B}\,\op X\,\op C=\op U}</div>
+<figcaption>“Da sole le tre mosse si annullano. Con due NOT attorno a quella di mezzo diventano la porta voluta.”</figcaption>
+<dl>
+<dt data-k="zero">$\op A\op B\op C=\id$</dt><dd>che cosa subisce il bersaglio con il controllo a 0: niente</dd>
+<dt data-k="uno">$e^{i\delta}\op A\op X\op B\op X\op C$</dt><dd>che cosa subisce con il controllo a 1. Agisce prima $\op C$, poi il primo NOT, e così via</dd>
+<dt data-k="x">$\op X$</dt><dd>il NOT portato dal CNOT: mezzo giro attorno a x</dd>
+<dt data-k="b">$\op B$</dt><dd>la mossa di mezzo, l’unica che i NOT rovesciano</dd>
+<dt data-k="f">$e^{i\delta}$</dt><dd>la fase di $\op U$. Si realizza sul filo di controllo, con $P(\delta)=\operatorname{diag}(1,e^{i\delta})$</dd>
+</dl></figure>
+
+<p>Le tre mosse si ricavano dagli angoli di Eulero di $\op U$ dividendo a metà:</p>
+<div class="key">$$\op A=\op R_z(\gamma)\,\op R_y\bigl(\tfrac\beta2\bigr),\qquad\op B=\op R_y\bigl(-\tfrac\beta2\bigr)\,\op R_z\bigl(-\tfrac{\alpha+\gamma}2\bigr),\qquad\op C=\op R_z\bigl(\tfrac{\alpha-\gamma}2\bigr)$$</div>
+
+<details class="proof"><summary>Dimostrazione: le due richieste sono soddisfatte, e la fase va sul controllo</summary>
+<p><strong>L’idea.</strong> Il NOT cambia verso ai giri attorno a y e a z. Gli angoli sono scelti in modo che, senza inversione, si cancellino a coppie, e con l’inversione si sommino.</p>
+<ol class="steps">
+<li>$$\op A\op B\op C=\op R_z(\gamma)\,\op R_y\bigl(\tfrac\beta2\bigr)\op R_y\bigl(-\tfrac\beta2\bigr)\,\op R_z\bigl(-\tfrac{\alpha+\gamma}2\bigr)\op R_z\bigl(\tfrac{\alpha-\gamma}2\bigr)=\op R_z(\gamma)\,\op R_z(-\gamma)=\id$$ i due giri attorno a y si annullano. Gli ultimi due attorno a z sommano a $-\frac{\alpha+\gamma}2+\frac{\alpha-\gamma}2=-\gamma$</li>
+<li>$$\op X\op Y\op X=-\op Y,\qquad\op X\op Z\op X=-\op Z$$ Pauli diverse anticommutano, $\op X\op Y=-\op Y\op X$, e $\op X^2=\id$</li>
+<li>$$\op X\op R_y(\phi)\op X=\cos\tfrac\phi2\,\op X\op X-i\sin\tfrac\phi2\,\op X\op Y\op X=\cos\tfrac\phi2\,\id+i\sin\tfrac\phi2\,\op Y=\op R_y(-\phi)$$ per il passo 2. Allo stesso modo $\op X\op R_z(\phi)\op X=\op R_z(-\phi)$. (A lezione il conto è fatto sulla serie dell’esponenziale: ogni potenza dispari di $\op\sigma_y$ cambia segno.)</li>
+<li>$$\op X\op B\op X=\bigl[\op X\op R_y\bigl(-\tfrac\beta2\bigr)\op X\bigr]\bigl[\op X\op R_z\bigl(-\tfrac{\alpha+\gamma}2\bigr)\op X\bigr]=\op R_y\bigl(\tfrac\beta2\bigr)\,\op R_z\bigl(\tfrac{\alpha+\gamma}2\bigr)$$ in mezzo si è infilato $\op X\op X=\id$, poi si usa il passo 3 su ciascun pezzo</li>
+<li>$$\op A\,\op X\op B\op X\,\op C=\op R_z(\gamma)\,\op R_y\bigl(\tfrac\beta2\bigr)\op R_y\bigl(\tfrac\beta2\bigr)\,\op R_z\bigl(\tfrac{\alpha+\gamma}2\bigr)\op R_z\bigl(\tfrac{\alpha-\gamma}2\bigr)=\op R_z(\gamma)\op R_y(\beta)\op R_z(\alpha)$$ ora le metà si sommano: $\frac\beta2+\frac\beta2=\beta$ e $\frac{\alpha+\gamma}2+\frac{\alpha-\gamma}2=\alpha$. È $e^{-i\delta}\op U$</li>
+<li>$$\bigl(P(\delta)\otimes\id\bigr)\bigl(|0\rangle\langle0|\otimes\id+|1\rangle\langle1|\otimes e^{-i\delta}\op U\bigr)=|0\rangle\langle0|\otimes\id+|1\rangle\langle1|\otimes\op U$$ $P(\delta)$ sul controllo moltiplica per $e^{i\delta}$ il solo ramo in cui il controllo vale 1, e rimette la fase mancante. Dato che $P(\delta)=e^{i\delta/2}\op R_z(\delta)$, anche questa è una $\op R_z$, a meno di una fase dell’intero registro</li>
+</ol>
+<p><strong>Con i numeri: Hadamard controllata.</strong> Prima abbiamo trovato $\alpha=180°$, $\beta=90°$, $\gamma=0$, $\delta=90°$. Quindi $\op C=\op R_z(90°)$, $\op B=\op R_y(-45°)\op R_z(-90°)$, $\op A=\op R_y(45°)$, e sul controllo $P(90°)=\op S$. Con il controllo a 0: $-45°+45°$ e $90°-90°$, niente. Con il controllo a 1: $45°+45°=90°$ attorno a y e $90°+90°=180°$ attorno a z, cioè $\op H$ a parte la fase.</p>
+</details>
+
+<div class="bench" data-w="c17-abc" id="p-abc">
+<h3>Le tre mosse, con e senza NOT</h3>
+<p>Due bersagli identici attraversano lo stesso circuito. Sulla prima sfera il controllo vale 0, sulla seconda vale 1. Il cerchietto verde segna dove ciascuno deve finire. Qui non si vedono fasi globali: la sfera non le mostra.</p>
+<ol class="try">
+<li>Premi “Da capo” e avanza. Le strade si separano al primo NOT. Sulla prima sfera $\op A$ riporta il bersaglio al punto di partenza, sulla seconda no.</li>
+<li>Cambia lo stato del bersaglio: la fedeltà finale è 1,000 su entrambe le sfere, sempre.</li>
+<li>Con “a mano” metti $\beta=0$. Resta solo un giro attorno a z di $\alpha+\gamma$, metà fatto da $\op C$ e $\op A$, metà da $\op B$ rovesciata.</li>
+</ol></div>
+
+<h3>La fase che non si può più ignorare</h3>
+<p>Per tutto il corso abbiamo ripetuto che la <span class="gl" data-g="fase-globale">fase globale</span> non si vede. È vero finché moltiplica tutto lo stato. Se la porta $e^{i\delta}\id$ è sotto controllo, la fase tocca solo il ramo in cui il controllo vale 1:</p>
+$$\tfrac1{\sqrt2}\bigl(|0\rangle+|1\rangle\bigr)|t\rangle\ \longrightarrow\ \tfrac1{\sqrt2}\bigl(|0\rangle+e^{i\delta}|1\rangle\bigr)|t\rangle .$$
+<p>Ora è una fase <em>relativa</em> del controllo, e si misura. Il circuito con $\op A$, $\op B$, $\op C$ da solo la perde. Per questo serve la porta in più.</p>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>In entrambi i quaderni si parte da $\op U=\op R_z(\gamma)\op R_y(\beta)\op R_z(\alpha)$, che vale solo se $\det\op U=1$, e la porta $P(\delta)$ non compare. Senza, il circuito realizza $\mathrm C(e^{-i\delta}\op U)$. Per esempio $\op X=i\,\op R_x(180°)$ ha $\delta=90°$. Un’altra svista è solo in quello di Mattia: l’insieme $\{\op H,\op R_y(\phi),\text{CNOT}\}$ non basta, perché sono tutte matrici reali e nessun loro prodotto può dare, per esempio, $\op S=\operatorname{diag}(1,i)$. Ci vuole $\op R_z$, come infatti c’è scritto nel suo riquadro finale.</p></div>
+
+<div class="bench" data-w="c17-cu" id="p-cu">
+<h3>La porta controllata, casella per casella</h3>
+<p>Il circuito completo e, sotto, due matrici 4×4: quella del circuito fino al punto raggiunto e quella che vogliamo. Il blocco in alto a sinistra è il caso “controllo a 0”, quello in basso a destra il caso “controllo a 1”.</p>
+<ol class="try">
+<li>Con $\op U=H$ vai “Da capo” e avanza di un passo alla volta. All’ultimo la differenza è 0,000000.</li>
+<li>Spegni la porta di fase. Il blocco in alto resta giusto, quello in basso è ruotato di 90° in ogni casella.</li>
+<li>Passa a $\op R_x(90°)$, sempre senza la porta di fase: la differenza torna a zero, perché il suo determinante è 1.</li>
+<li>Scegli “solo fase”. Sul bersaglio non c’è niente da fare. Tutta la porta controllata è la $P(60°)$ sul controllo.</li>
+</ol></div>
+
+<div class="quiz"><p class="q">Due porte $\op U$ e $-\op U$, applicate a un qubit isolato, sono indistinguibili. E le loro versioni controllate?</p>
+<ul>
+<li>Restano indistinguibili, il segno è una fase globale<span class="why">Lo è per $\op U$ da sola. Nella porta controllata il segno compare solo nel ramo con controllo a 1, quindi è relativo.</span></li>
+<li data-ok>Si distinguono mettendo il controllo in $|+\rangle$<span class="why">Con $\op U=\id$ il controllo resta $|+\rangle$. Con $-\id$ diventa $|-\rangle$, che è ortogonale: basta una misura nella base $|\pm\rangle$.</span></li>
+<li>Si distinguono con il controllo in $|1\rangle$<span class="why">Con il controllo in $|1\rangle$ c’è un ramo solo, e il segno torna a essere globale. Serve una sovrapposizione.</span></li>
+</ul></div>
+</section>
+
+<section id="due-controlli">
+<h2>Due controlli: la mezza porta</h2>
+<p>Ora vogliamo che $\op U$ agisca solo se <em>due</em> controlli valgono 1. Il caso più celebre è $\op U=\op X$, la porta di <span class="gl" data-g="toffoli">Toffoli</span> del capitolo 16. Il trucco è usare una mezza porta: una $\op V$ tale che $\op V^2=\op U$. Esiste sempre. Se $\op U$ è un giro di $\phi$, $\op V$ è il giro di $\frac\phi2$ attorno allo stesso asse (e con fase $\frac\delta2$). Il suo inverso $\op V^\dagger$ è mezzo giro all’indietro.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 312" role="img" aria-label="Porta U con due controlli scomposta in cinque porte: V, CNOT, V aggiunta, CNOT, V">
+<g class="sk"><path class="i" d="M40 46L150 46"/><path class="i" d="M250 46L920 46"/><path class="i" d="M40 104L150 104"/><path class="i" d="M250 104L920 104"/><path class="i" d="M40 162L150 162"/><path class="i" d="M250 162L920 162"/><path class="i" d="M95 46L95 162"/><circle class="fi" cx="95" cy="46" r="6.5"/><circle class="fi" cx="95" cy="104" r="6.5"/><rect class="i" x="72" y="141" width="46" height="42" style="fill:var(--paper)"/><path class="i" d="M330 104L330 162"/><circle class="fi" cx="330" cy="104" r="6.5"/><rect class="i" x="307" y="141" width="46" height="42" style="fill:var(--paper)"/><path class="i" d="M450 46L450 104"/><circle class="i" cx="450" cy="104" r="14" style="fill:var(--paper)"/><path class="i" d="M436 104L464 104"/><path class="i" d="M450 90L450 118"/><circle class="fi" cx="450" cy="46" r="6.5"/><path class="i" d="M570 104L570 162"/><circle class="fi" cx="570" cy="104" r="6.5"/><rect class="i" x="544" y="141" width="52" height="42" style="fill:var(--paper)"/><path class="i" d="M690 46L690 104"/><circle class="i" cx="690" cy="104" r="14" style="fill:var(--paper)"/><path class="i" d="M676 104L704 104"/><path class="i" d="M690 90L690 118"/><circle class="fi" cx="690" cy="46" r="6.5"/><path class="i" d="M820 46L820 162"/><circle class="fi" cx="820" cy="46" r="6.5"/><rect class="i" x="797" y="141" width="46" height="42" style="fill:var(--paper)"/><path class="i2" d="M270 262L900 262"/></g>
+<text class="h c" x="95" y="168"><tspan class="mi" style="font-size:20px">U</tspan></text><text class="m c" x="200" y="110" style="font-size:28px">=</text><text class="h c" x="330" y="168"><tspan class="mi" style="font-size:20px">V</tspan></text><text class="h c" x="570" y="168"><tspan class="mi" style="font-size:20px">V</tspan><tspan dx="2" dy="-6" style="font-size:16px">†</tspan></text><text class="h c" x="820" y="168"><tspan class="mi" style="font-size:20px">V</tspan></text><text class="m e" x="30" y="52" style="font-size:17px">c₁</text><text class="m e" x="240" y="52" style="font-size:17px">c₁</text><text class="m e" x="30" y="110" style="font-size:17px">c₂</text><text class="m e" x="240" y="110" style="font-size:17px">c₂</text><text class="m e" x="30" y="168" style="font-size:17px">t</text><text class="m e" x="240" y="168" style="font-size:17px">t</text><text class="fr" x="474" y="85" style="font-size:15px">qui c₂ vale c₁⊕c₂</text><text class="h c fg" x="330" y="222">+½</text><text class="t c" x="330" y="244">se c₂ = 1</text><text class="h c " x="450" y="222">scrive</text><text class="t c" x="450" y="244">c₁⊕c₂ in c₂</text><text class="h c fr" x="570" y="222">−½</text><text class="t c" x="570" y="244">se c₁⊕c₂ = 1</text><text class="h c " x="690" y="222">ripristina</text><text class="t c" x="690" y="244">c₂</text><text class="h c fg" x="820" y="222">+½</text><text class="t c" x="820" y="244">se c₁ = 1</text><text class="t c" x="585" y="292">somma delle mezze porte: 0 per 00, 01 e 10; 1 solo per 11</text>
+</svg><figcaption>Cinque porte a due qubit al posto di una a tre. $\op V$ è mezza $\op U$: due mezze fanno una intera, una mezza avanti e una indietro fanno niente.</figcaption></figure>
+<p>Il bersaglio incontra $\op V$ se $c_2=1$, $\op V^\dagger$ se $c_1\oplus c_2=1$, di nuovo $\op V$ se $c_1=1$. Tutto si riduce a contare mezze porte.</p>
+
+<figure class="fx" data-name="Il conto delle mezze porte in CC-U">
+<div class="fx-tex">\sy{a}{c_1}+\sy{b}{c_2}\sy{m}{-}\sy{x}{(c_1\oplus c_2)}=\sy{d}{2}\,\sy{e}{c_1c_2}</div>
+<figcaption>“Una mezza per ogni controllo acceso, meno una mezza se sono diversi: resta un intero solo se sono accesi entrambi.”</figcaption>
+<dl>
+<dt data-k="a">$c_1$</dt><dd>valore del primo controllo, 0 o 1. Accende l’ultima $\op V$</dd>
+<dt data-k="b">$c_2$</dt><dd>valore del secondo controllo. Accende la prima $\op V$</dd>
+<dt data-k="m">$-$</dt><dd>meno, perché quella di mezzo è $\op V^\dagger$, che disfa una $\op V$</dd>
+<dt data-k="x">$c_1\oplus c_2$</dt><dd>vale 1 se i due controlli sono diversi. È ciò che il primo CNOT scrive sul secondo filo</dd>
+<dt data-k="d">$2$</dt><dd>due mezze porte, cioè $\op V^2=\op U$ intera</dd>
+<dt data-k="e">$c_1c_2$</dt><dd>il prodotto: vale 1 solo se entrambi valgono 1</dd>
+</dl></figure>
+
+<div class="bench" data-w="c17-ccu" id="p-ccu">
+<h3>Il contatore delle mezze porte</h3>
+<p>I numeri blu e arancioni sono i valori dei controlli lungo i fili. Il punto giallo sulla riga conta quante $\op U$ ha subito il bersaglio, un mezzo per volta. Sulla sfera, il bersaglio.</p>
+<ol class="try">
+<li>Con i controlli a 11 vai “Da capo” e avanza. La $\op V^\dagger$ non scatta, le due $\op V$ sì: totale 1.</li>
+<li>Con 10 e con 01 il bersaglio fa un quarto di giro e poi torna indietro.</li>
+<li>Guarda $c_2$ in mezzo al circuito: cambia, e il secondo CNOT lo rimette a posto. Senza quell’ultimo CNOT il controllo uscirebbe rovinato.</li>
+</ol></div>
+
+<div class="example"><span class="lab">Esempio: la radice quadrata del NOT</span>
+<p>Il NOT è $\op X=e^{i90°}\op R_x(180°)$. Dimezzando fase e angolo, $\op V=e^{i45°}\op R_x(90°)$, cioè
+$$\op V=\frac1{\sqrt2}\begin{pmatrix}e^{i\pi/4}&e^{-i\pi/4}\\e^{-i\pi/4}&e^{i\pi/4}\end{pmatrix}=\frac12\begin{pmatrix}1+i&1-i\\1-i&1+i\end{pmatrix},\qquad\op V^2=\op X .$$
+Controllo sulla prima casella: $\frac14\bigl[(1+i)^2+(1-i)^2\bigr]=\frac14(2i-2i)=0$. Con i bit classici una porta così non può esistere. Le funzioni da un bit a un bit sono quattro: identità, NOT, “sempre 0”, “sempre 1”. Applicate due volte danno identità, identità, sempre 0, sempre 1. Mai NOT.</p></div>
+
+<p>Quanto è costato? Tre porte controllate, ognuna con due CNOT, più altri due: 8 CNOT. Per la Toffoli si può scendere a 6, e meno di 6 è impossibile. Più avanti, in <a href="#discreto">fondo al capitolo</a>, trovi quel circuito.</p>
+</section>
+
+<section id="k-controlli">
+<h2>Quanti controlli vuoi: una catena di AND</h2>
+<p>Per $k$ controlli, la porta $\mathrm C^{(k)}\op U$ deve agire solo se $c_1c_2\cdots c_k=1$. Invece di inventare un nuovo trucco, calcoliamo quel prodotto un pezzo alla volta. Una Toffoli scrive in un qubit ausiliario (<i><span class="gl" data-g="ancilla">ancilla</span></i>) preparato in $|0\rangle$ l’AND dei suoi due controlli. Una seconda Toffoli prende quel risultato e il controllo successivo, e così via, come una catena di persone che si passano la parola “fin qui tutto a posto”. Alla fine un solo ausiliario dice se accendere $\op U$.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 436" role="img" aria-label="Quattro controlli, tre ausiliari e un bersaglio: tre Toffoli, la porta controllata, le stesse tre Toffoli al contrario">
+<g class="sk"><path class="i" d="M88 34L900 34"/><path class="i" d="M88 80L900 80"/><path class="i" d="M88 126L900 126"/><path class="i" d="M88 172L900 172"/><path class="i" d="M88 218L900 218"/><path class="i" d="M88 264L900 264"/><path class="i" d="M88 310L900 310"/><path class="i" d="M88 356L900 356"/><path class="i" d="M150 34L150 218"/><circle class="fi" cx="150" cy="34" r="6.5"/><circle class="fi" cx="150" cy="80" r="6.5"/><circle class="i" cx="150" cy="218" r="14" style="fill:var(--paper)"/><path class="i" d="M136 218L164 218"/><path class="i" d="M150 204L150 232"/><path class="i" d="M250 126L250 264"/><circle class="fi" cx="250" cy="126" r="6.5"/><circle class="fi" cx="250" cy="218" r="6.5"/><circle class="i" cx="250" cy="264" r="14" style="fill:var(--paper)"/><path class="i" d="M236 264L264 264"/><path class="i" d="M250 250L250 278"/><path class="i" d="M350 172L350 310"/><circle class="fi" cx="350" cy="172" r="6.5"/><circle class="fi" cx="350" cy="264" r="6.5"/><circle class="i" cx="350" cy="310" r="14" style="fill:var(--paper)"/><path class="i" d="M336 310L364 310"/><path class="i" d="M350 296L350 324"/><path class="b" d="M490 310L490 356"/><circle class="fi" cx="490" cy="310" r="6.5"/><rect class="b" x="468" y="337" width="44" height="38" style="fill:var(--paper)"/><path class="g" d="M630 172L630 310"/><circle class="fi" cx="630" cy="172" r="6.5"/><circle class="fi" cx="630" cy="264" r="6.5"/><circle class="g" cx="630" cy="310" r="14" style="fill:var(--paper)"/><path class="g" d="M616 310L644 310"/><path class="g" d="M630 296L630 324"/><path class="g" d="M730 126L730 264"/><circle class="fi" cx="730" cy="126" r="6.5"/><circle class="fi" cx="730" cy="218" r="6.5"/><circle class="g" cx="730" cy="264" r="14" style="fill:var(--paper)"/><path class="g" d="M716 264L744 264"/><path class="g" d="M730 250L730 278"/><path class="g" d="M830 34L830 218"/><circle class="fi" cx="830" cy="34" r="6.5"/><circle class="fi" cx="830" cy="80" r="6.5"/><circle class="g" cx="830" cy="218" r="14" style="fill:var(--paper)"/><path class="g" d="M816 218L844 218"/><path class="g" d="M830 204L830 232"/><path class="i2" d="M120 392v10h260v-10"/><path class="i2" d="M600 392v10h260v-10"/></g>
+<text class="m e" x="76" y="40" style="font-size:18px">c₁</text><text class="m e" x="76" y="86" style="font-size:18px">c₂</text><text class="m e" x="76" y="132" style="font-size:18px">c₃</text><text class="m e" x="76" y="178" style="font-size:18px">c₄</text><text class="m e" x="76" y="224" style="font-size:18px">|0⟩</text><text class="m e" x="76" y="270" style="font-size:18px">|0⟩</text><text class="m e" x="76" y="316" style="font-size:18px">|0⟩</text><text class="m e" x="76" y="362" style="font-size:18px">t</text><text class="h c" x="490" y="362"><tspan class="mi" style="font-size:20px">U</tspan></text><text class="t" x="166" y="209" style="font-size:14px">c₁c₂</text><text class="t" x="266" y="255" style="font-size:14px">c₁c₂c₃</text><text class="t" x="366" y="301" style="font-size:14px">c₁c₂c₃c₄</text><text class="h c" x="250" y="424">calcolo</text><text class="h c fb" x="490" y="424">azione</text><text class="h c fg" x="730" y="424">pulizia</text><text class="m fg" x="908" y="224" style="font-size:18px">|0⟩</text><text class="m fg" x="908" y="270" style="font-size:18px">|0⟩</text><text class="m fg" x="908" y="316" style="font-size:18px">|0⟩</text>
+</svg><figcaption>Il circuito corretto per $k=4$. Ogni Toffoli scrive in un ausiliario l’AND tra un nuovo controllo e il risultato precedente. Dopo l’azione, le stesse porte in ordine inverso riportano gli ausiliari a $|0\rangle$.</figcaption></figure>
+<div class="aula"><span class="lab">Dal quaderno</span>
+<p>Accanto a questo circuito Matteo ha scritto: “disegno tutto sbagliato, cerca online piuttosto”. Aveva ragione a non fidarsi. In entrambi i quaderni manca la seconda metà, la <strong>pulizia</strong> (<i><span class="gl" data-g="uncompute">uncomputation</span></i>). In quello di Matteo, inoltre, il filo del bersaglio finisce nella graffa sbagliata: i qubit sono $k$ controlli più un bersaglio, più $k-1$ ausiliari.</p></div>
+<p>Perché pulire, se $\op U$ ha già agito? Perché gli ausiliari sporchi conservano un appunto su quanto valevano i controlli. Se i controlli erano in sovrapposizione, quell’appunto distingue i rami, cioè è entangled con loro, e la sovrapposizione perde coerenza come se qualcuno avesse guardato. È la stessa <span class="gl" data-g="traccia-parziale">traccia parziale</span> del <a href="06-entanglement.html#traccia-parziale">capitolo 6</a>. Rifare le Toffoli al contrario cancella l’appunto senza rovinare il risultato: è lo stesso rimedio usato per gli scarti nel <a href="16-calcolo.html#reversibile">capitolo 16</a>.</p>
+
+<div class="bench" data-w="c17-ck" id="p-ck">
+<h3>La catena e la pulizia</h3>
+<p>Tocca i controlli per cambiarli e guarda il valore viaggiare lungo i fili: blu vale 0, arancione vale 1. Le porte che scattano sono gialle. La purezza è calcolata sullo stato completo, con tutti i controlli in $|+\rangle$.</p>
+<ol class="try">
+<li>Con $k=4$ e tutti i controlli a 1, gli ausiliari si accendono in fila e $\op U$ scatta. Metti $c_2=0$: la catena si spezza al primo anello.</li>
+<li>Spegni la pulizia. Le porte si dimezzano, ma la purezza scende a 0,586: controlli e bersaglio non sono più in uno stato puro.</li>
+<li>Riaccendi la pulizia e cambia $k$: le Toffoli sono sempre $2(k-1)$. Il costo cresce in proporzione a $k$.</li>
+</ol></div>
+
+<details class="proof"><summary>Approfondimento: da dove viene 0,586</summary>
+<p><strong>L’idea.</strong> Gli ausiliari dividono la sovrapposizione in gruppi, uno per ogni appunto possibile. La purezza che resta è la somma dei quadrati dei pesi dei gruppi.</p>
+<ol class="steps">
+<li>$$w_1=c_1c_2,\quad w_2=c_1c_2c_3,\quad w_3=c_1c_2c_3c_4$$ i tre ausiliari per $k=4$, senza pulizia</li>
+<li>$$P(000)=\tfrac34,\quad P(100)=\tfrac18,\quad P(110)=\tfrac1{16},\quad P(111)=\tfrac1{16}$$ con i controlli in $|+\rangle$ le 16 combinazioni hanno lo stesso peso. Dodici hanno $c_1c_2=0$, due hanno $c_1c_2=1$ e $c_3=0$, una ha $c_4=0$ con gli altri a 1, una ha tutti 1</li>
+<li>$$\op\rho=\sum_wP(w)\,|\psi_w\rangle\langle\psi_w|,\qquad\langle\psi_w|\psi_{w'}\rangle=0\ \text{ se }w\ne w'$$ ignorando gli ausiliari resta una miscela. I gruppi contengono combinazioni diverse dei controlli, quindi sono ortogonali</li>
+<li>$$\Tr\op\rho^2=\tfrac{9}{16}+\tfrac1{64}+\tfrac1{256}+\tfrac1{256}=\tfrac{150}{256}=0{,}586$$ per una miscela di stati ortogonali la purezza è la somma dei quadrati dei pesi. Non dipende da $\op U$</li>
+</ol>
+</details>
+
+<div class="quiz"><p class="q">In un circuito con ausiliari dimentichi la pulizia. In quale caso il risultato sul registro principale è comunque giusto?</p>
+<ul>
+<li>Mai<span class="why">C’è un caso innocuo, quello in cui il registro è un unico stato di base.</span></li>
+<li data-ok>Quando i controlli sono un singolo stato di base, per esempio $|1011\rangle$<span class="why">C’è un solo ramo: gli ausiliari hanno un valore definito e non sono entangled con niente. È il caso classico, e per questo i circuiti classici tollerano la spazzatura.</span></li>
+<li>Quando poi non si misurano gli ausiliari<span class="why">Non misurarli non aiuta: l’appunto esiste anche se nessuno lo legge, e la traccia parziale lo mette in conto.</span></li>
+</ul></div>
+</section>
+
+<section id="due-livelli">
+<h2>Ogni matrice è una catena di rotazioni a due livelli</h2>
+<p>Cambiamo punto di vista e partiamo dall’alto, da una matrice unitaria $\op U$ di dimensione $N\times N$ qualunque. La si può spezzare in pezzi semplici? Il pezzo giusto è l’<strong><span class="gl" data-g="due-livelli">unitaria a due livelli</span></strong> (<i>two-level unitary</i>): mescola due soli stati di base, $|x\rangle$ e $|y\rangle$, e lascia fermi tutti gli altri.</p>
+$$\op V|x\rangle=\alpha|x\rangle+\beta|y\rangle,\qquad\op V|y\rangle=\delta|x\rangle+\gamma|y\rangle,\qquad\op V|x'\rangle=|x'\rangle\ \text{ se }x'\ne x,y .$$
+<p>Attenzione alle lettere, che sono quelle della lezione. Qui $\alpha,\beta,\gamma,\delta$ sono numeri complessi e non angoli, e $\op V$ non è più la mezza porta.</p>
+<figure class="fig"><svg viewBox="0 0 680 330" role="img" aria-label="Matrice identità 8 per 8 con quattro elementi diversi agli incroci delle righe e colonne x e y">
+<g class="sk"><rect class="fm" x="144" y="46" width="32" height="256" style="opacity:.45"/><rect class="fm" x="80" y="110" width="256" height="32" style="opacity:.45"/><rect class="fm" x="240" y="46" width="32" height="256" style="opacity:.45"/><rect class="fm" x="80" y="206" width="256" height="32" style="opacity:.45"/><path class="i" d="M74 42q-14 132.0 0 264"/><path class="i" d="M342 42q14 132.0 0 264"/></g>
+<text class="m c" x="96" y="68" style="font-size:17px">1</text><text class="m c" x="128" y="100" style="font-size:17px">1</text><text class="m c fb" x="160" y="132"><tspan class="mi" style="font-size:20px">α</tspan></text><text class="m c fr" x="256" y="132"><tspan class="mi" style="font-size:20px">δ</tspan></text><text class="m c" x="192" y="164" style="font-size:17px">1</text><text class="m c" x="224" y="196" style="font-size:17px">1</text><text class="m c fb" x="160" y="228"><tspan class="mi" style="font-size:20px">β</tspan></text><text class="m c fr" x="256" y="228"><tspan class="mi" style="font-size:20px">γ</tspan></text><text class="m c" x="288" y="260" style="font-size:17px">1</text><text class="m c" x="320" y="292" style="font-size:17px">1</text><text class="m c" x="160" y="34" style="font-size:17px">|<tspan class="mi" style="font-size:17px">x</tspan>⟩</text><text class="m e" x="60" y="132" style="font-size:17px">|<tspan class="mi" style="font-size:17px">x</tspan>⟩</text><text class="m c" x="256" y="34" style="font-size:17px">|<tspan class="mi" style="font-size:17px">y</tspan>⟩</text><text class="m e" x="60" y="228" style="font-size:17px">|<tspan class="mi" style="font-size:17px">y</tspan>⟩</text><text class="t" x="400" y="112">colonna <tspan class="mi" style="font-size:17px">x</tspan>: dove va |<tspan class="mi" style="font-size:17px">x</tspan>⟩</text><text class="m fb" x="400" y="138">α|<tspan class="mi" style="font-size:20px">x</tspan>⟩ + β|<tspan class="mi" style="font-size:20px">y</tspan>⟩</text><text class="t" x="400" y="196">colonna <tspan class="mi" style="font-size:17px">y</tspan>: dove va |<tspan class="mi" style="font-size:17px">y</tspan>⟩</text><text class="m fr" x="400" y="222">δ|<tspan class="mi" style="font-size:20px">x</tspan>⟩ + γ|<tspan class="mi" style="font-size:20px">y</tspan>⟩</text><text class="t" x="400" y="276">tutti gli altri stati: fermi</text>
+</svg><figcaption>Un’unitaria a due livelli è l’identità, tranne in quattro caselle. Le caselle vuote sono zeri.</figcaption></figure>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nei quaderni $\alpha$ e $\beta$ stanno sulla stessa <em>riga</em>. Con la convenzione di questo corso (la colonna $x$ dice dove va $|x\rangle$) devono stare sulla stessa <em>colonna</em>, come nel disegno. Inoltre in quello di Matteo il secondo prodotto della formula qui sotto arriva a $N-1$: deve fermarsi a $x-1$, così ogni coppia è contata una volta.</p></div>
+
+<figure class="fx" data-name="Decomposizione in unitarie a due livelli">
+<div class="fx-tex">\sy{U}{\op U_{N\times N}}=\sy{px}{\prod_{x=1}^{N-1}}\;\sy{py}{\prod_{y=0}^{x-1}}\;\sy{V}{\op V_{|x\rangle|y\rangle}}</div>
+<figcaption>“Qualunque trasformazione di $N$ stati è una catena di rotazioni, ognuna tra due stati soltanto.”</figcaption>
+<dl>
+<dt data-k="U">$\op U_{N\times N}$</dt><dd>una matrice unitaria qualunque, con $N=2^n$ per $n$ qubit</dd>
+<dt data-k="px">$\prod_x$</dt><dd>prodotto di matrici al variare di $x$. I fattori non commutano: l’ordine conta e lo fissa la costruzione</dd>
+<dt data-k="py">$\prod_y$</dt><dd>per ogni $x$, tutti gli $y$ più piccoli. Le coppie sono $\frac{N(N-1)}2$</dd>
+<dt data-k="V">$\op V_{|x\rangle|y\rangle}$</dt><dd>un’unitaria a due livelli, diversa per ogni coppia. Alcune possono essere l’identità</dd>
+</dl></figure>
+
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>È l’eliminazione di Gauss, quella dei sistemi lineari, fatta con rotazioni. Prendi due caselle della prima colonna, $a$ in cima e $b$ più in basso: insieme sono una freccia nel piano di quelle due righe. Una rotazione la porta tutta sul primo asse, e $b$ diventa 0. Ripeti finché la prima colonna è $(1,0,\dots,0)$. Poi passi alla seconda.</p></div>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 232" role="img" aria-label="Quattro matrici 4 per 4: si azzera la prima colonna, poi la seconda, poi la terza, e resta l’identità">
+<g class="sk"><path class="i" d="M30 36q-10 72 0 144"/><path class="i" d="M178 36q10 72 0 144"/><rect class="fb" x="42" y="46" width="22" height="22" style="opacity:.75"/><rect class="fb" x="76" y="46" width="22" height="22" style="opacity:.75"/><rect class="fb" x="110" y="46" width="22" height="22" style="opacity:.75"/><rect class="fb" x="144" y="46" width="22" height="22" style="opacity:.75"/><rect class="fb" x="42" y="80" width="22" height="22" style="opacity:.75"/><rect class="fb" x="76" y="80" width="22" height="22" style="opacity:.75"/><rect class="fb" x="110" y="80" width="22" height="22" style="opacity:.75"/><rect class="fb" x="144" y="80" width="22" height="22" style="opacity:.75"/><rect class="fb" x="42" y="114" width="22" height="22" style="opacity:.75"/><rect class="fb" x="76" y="114" width="22" height="22" style="opacity:.75"/><rect class="fb" x="110" y="114" width="22" height="22" style="opacity:.75"/><rect class="fb" x="144" y="114" width="22" height="22" style="opacity:.75"/><rect class="fb" x="42" y="148" width="22" height="22" style="opacity:.75"/><rect class="fb" x="76" y="148" width="22" height="22" style="opacity:.75"/><rect class="fb" x="110" y="148" width="22" height="22" style="opacity:.75"/><rect class="fb" x="144" y="148" width="22" height="22" style="opacity:.75"/><path class="i" d="M282 36q-10 72 0 144"/><path class="i" d="M430 36q10 72 0 144"/><rect class="fb" x="328" y="80" width="22" height="22" style="opacity:.75"/><rect class="fb" x="362" y="80" width="22" height="22" style="opacity:.75"/><rect class="fb" x="396" y="80" width="22" height="22" style="opacity:.75"/><rect class="fb" x="328" y="114" width="22" height="22" style="opacity:.75"/><rect class="fb" x="362" y="114" width="22" height="22" style="opacity:.75"/><rect class="fb" x="396" y="114" width="22" height="22" style="opacity:.75"/><rect class="fb" x="328" y="148" width="22" height="22" style="opacity:.75"/><rect class="fb" x="362" y="148" width="22" height="22" style="opacity:.75"/><rect class="fb" x="396" y="148" width="22" height="22" style="opacity:.75"/><path class="i" d="M534 36q-10 72 0 144"/><path class="i" d="M682 36q10 72 0 144"/><rect class="fb" x="614" y="114" width="22" height="22" style="opacity:.75"/><rect class="fb" x="648" y="114" width="22" height="22" style="opacity:.75"/><rect class="fb" x="614" y="148" width="22" height="22" style="opacity:.75"/><rect class="fb" x="648" y="148" width="22" height="22" style="opacity:.75"/><path class="i" d="M786 36q-10 72 0 144"/><path class="i" d="M934 36q10 72 0 144"/><path class="r arr" d="M201 108L256 108"/><path class="r arr" d="M453 108L508 108"/><path class="r arr" d="M705 108L760 108"/></g>
+<text class="t c" x="104" y="210">la matrice di partenza</text><text class="m c fg" x="305" y="63">1</text><text class="m c" x="339" y="63" style="opacity:.45">0</text><text class="m c" x="373" y="63" style="opacity:.45">0</text><text class="m c" x="407" y="63" style="opacity:.45">0</text><text class="m c" x="305" y="97" style="opacity:.45">0</text><text class="m c" x="305" y="131" style="opacity:.45">0</text><text class="m c" x="305" y="165" style="opacity:.45">0</text><text class="t c" x="356" y="210">prima colonna a posto</text><text class="m c fg" x="557" y="63">1</text><text class="m c" x="591" y="63" style="opacity:.45">0</text><text class="m c" x="625" y="63" style="opacity:.45">0</text><text class="m c" x="659" y="63" style="opacity:.45">0</text><text class="m c" x="557" y="97" style="opacity:.45">0</text><text class="m c fg" x="591" y="97">1</text><text class="m c" x="625" y="97" style="opacity:.45">0</text><text class="m c" x="659" y="97" style="opacity:.45">0</text><text class="m c" x="557" y="131" style="opacity:.45">0</text><text class="m c" x="591" y="131" style="opacity:.45">0</text><text class="m c" x="557" y="165" style="opacity:.45">0</text><text class="m c" x="591" y="165" style="opacity:.45">0</text><text class="t c" x="608" y="210">seconda colonna a posto</text><text class="m c fg" x="809" y="63">1</text><text class="m c" x="843" y="63" style="opacity:.45">0</text><text class="m c" x="877" y="63" style="opacity:.45">0</text><text class="m c" x="911" y="63" style="opacity:.45">0</text><text class="m c" x="809" y="97" style="opacity:.45">0</text><text class="m c fg" x="843" y="97">1</text><text class="m c" x="877" y="97" style="opacity:.45">0</text><text class="m c" x="911" y="97" style="opacity:.45">0</text><text class="m c" x="809" y="131" style="opacity:.45">0</text><text class="m c" x="843" y="131" style="opacity:.45">0</text><text class="m c fg" x="877" y="131">1</text><text class="m c" x="911" y="131" style="opacity:.45">0</text><text class="m c" x="809" y="165" style="opacity:.45">0</text><text class="m c" x="843" y="165" style="opacity:.45">0</text><text class="m c" x="877" y="165" style="opacity:.45">0</text><text class="m c fg" x="911" y="165">1</text><text class="t c" x="860" y="210">l’identità</text><text class="fr c" x="228" y="92" style="font-size:15px">3 rotazioni</text><text class="fr c" x="480" y="92" style="font-size:15px">2 rotazioni</text><text class="fr c" x="732" y="92" style="font-size:15px">1 rotazione</text>
+</svg><figcaption>In blu gli elementi ancora qualunque. Sistemata una colonna, la riga corrispondente si azzera da sola. Per $N=4$ servono $3+2+1=6$ rotazioni.</figcaption></figure>
+
+<details class="proof"><summary>Dimostrazione: bastano sempre N(N−1)/2 rotazioni</summary>
+<p><strong>L’idea.</strong> Si spegne una casella alla volta moltiplicando a sinistra per rotazioni, finché resta l’identità. Le stesse rotazioni, invertite, ricostruiscono $\op U$. A lezione il risultato è enunciato, qui c’è il conto.</p>
+<ol class="steps">
+<li>$$\op G=\frac1\nu\begin{pmatrix}a^*&b^*\\b&-a\end{pmatrix}\ \text{ sulle righe }0\text{ e }r,\qquad\nu=\sqrt{|a|^2+|b|^2}$$ $a$ è l’elemento in cima alla prima colonna, $b$ quello da spegnere, alla riga $r$. Le due righe di $\op G$ sono lunghe 1 e perpendicolari, quindi $\op G$ è unitaria. Su tutti gli altri stati è l’identità</li>
+<li>$$\op G\begin{pmatrix}a\\b\end{pmatrix}=\frac1\nu\begin{pmatrix}|a|^2+|b|^2\\ba-ab\end{pmatrix}=\begin{pmatrix}\nu\\0\end{pmatrix}$$ la casella $b$ è spenta. Le altre righe della matrice non si sono mosse, quindi gli zeri già ottenuti nella colonna restano. (Se $b$ è già 0 e $a$ è reale e positivo, il passo si salta.)</li>
+<li>$$\op G_{N-1}\cdots\op G_1\op U=\begin{pmatrix}1&*\\0&\op U'\end{pmatrix}$$ dopo $N-1$ passi la prima colonna ha un solo elemento diverso da zero. È positivo (vale $\nu$) e la colonna di un’unitaria è lunga 1, quindi è 1</li>
+<li>$$|1|^2+|*|^2=1\ \Rightarrow\ *=0$$ anche la prima riga è lunga 1, quindi il resto della riga è nullo. Rimane $\op U'$, unitaria e più piccola</li>
+<li>$$(N-1)+(N-2)+\cdots+1=\frac{N(N-1)}2$$ si ripete su $\op U'$. L’ultimo blocco 2×2 si porta all’identità con il suo inverso, che è già a due livelli</li>
+<li>$$\op G_m\cdots\op G_1\op U=\id\quad\Longrightarrow\quad\op U=\op G_1^\dagger\op G_2^\dagger\cdots\op G_m^\dagger$$ si moltiplica per gli inversi, uno alla volta da sinistra. L’inversa di un’unitaria a due livelli è a due livelli</li>
+</ol>
+<p><strong>Con i numeri.</strong> Sia $\op U=\frac13\begin{pmatrix}2&-1&2\\2&2&-1\\-1&2&2\end{pmatrix}$. Primo passo, righe 0 e 1: $a=b=\frac23$, $\nu=\frac{2\sqrt2}3=0{,}943$, $\op G_1=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$, e la prima colonna diventa $(0{,}943;\ 0;\ -0{,}333)$. Secondo passo, righe 0 e 2: $\nu=\sqrt{0{,}889+0{,}111}=1$, e la colonna diventa $(1;0;0)$. Resta il blocco $\frac1{\sqrt2}\begin{pmatrix}-1&1\\-1&-1\end{pmatrix}$, che è una rotazione, e si toglie con la sua inversa. Tre passi, come previsto da $\frac{3\cdot2}2$.</p>
+</details>
+
+<div class="bench" data-w="c17-azzera" id="p-azzera">
+<h3>Spegni la matrice</h3>
+<p>Ogni clic applica una rotazione a due livelli e spegne una casella. Durante il movimento cambiano solo le due righe evidenziate, e la matrice resta unitaria in ogni istante.</p>
+<ol class="try">
+<li>L’esempio 3×3 è quello della dimostrazione: tre clic e resta l’identità. Dopo il secondo guarda la prima riga: si è svuotata senza che nessuno la toccasse apposta.</li>
+<li>“Fourier su 2 qubit” è la matrice che incontrerai nel capitolo 18. Servono 6 rotazioni.</li>
+<li>“CNOT rovesciato” è quasi vuota: cinque rotazioni su sei non hanno niente da fare. Una matrice speciale può costare molto meno di una qualunque.</li>
+<li>Premi più volte “una a caso”: cambia sempre, e bastano sempre 6 passi.</li>
+</ol></div>
+
+<details class="proof"><summary>Approfondimento: la stessa dimostrazione dentro un chip ottico</summary>
+<p>La decomposizione non parla di qubit. Vale per qualunque sistema a $N$ livelli, per esempio un fotone che può trovarsi su $N$ strade. In quel caso una rotazione a due livelli è un interferometro di Mach–Zehnder tra due strade, con la divisione e la fase regolabili. Reck e altri lo hanno proposto nel 1994. Nel 2015 un gruppo guidato dall’Università di Bristol ha costruito un chip a 6 strade con $\frac{6\cdot5}2=15$ interferometri, che realizza qualunque unitaria 6×6. È tra le slide del corso, e ne riparliamo nel <a href="20-hardware.html">capitolo 20</a>.</p>
+<figure class="fig"><svg viewBox="0 0 680 214" role="img" aria-label="Quattro guide di luce parallele con sei accoppiatori disposti a triangolo">
+<g class="sk"><path class="i" d="M60 40L620 40"/><path class="i" d="M60 82L620 82"/><path class="i" d="M60 124L620 124"/><path class="i" d="M60 166L620 166"/><rect class="b" x="106" y="118" width="48" height="54" style="fill:var(--paper)"/><path class="b" d="M106 124L154 166M106 166L154 124"/><rect class="b" x="186" y="76" width="48" height="54" style="fill:var(--paper)"/><path class="b" d="M186 82L234 124M186 124L234 82"/><rect class="b" x="266" y="118" width="48" height="54" style="fill:var(--paper)"/><path class="b" d="M266 124L314 166M266 166L314 124"/><rect class="b" x="346" y="34" width="48" height="54" style="fill:var(--paper)"/><path class="b" d="M346 40L394 82M346 82L394 40"/><rect class="b" x="426" y="76" width="48" height="54" style="fill:var(--paper)"/><path class="b" d="M426 82L474 124M426 124L474 82"/><rect class="b" x="506" y="118" width="48" height="54" style="fill:var(--paper)"/><path class="b" d="M506 124L554 166M506 166L554 124"/></g>
+<text class="t e" x="50" y="45">0</text><text class="t" x="630" y="45">0</text><text class="t e" x="50" y="87">1</text><text class="t" x="630" y="87">1</text><text class="t e" x="50" y="129">2</text><text class="t" x="630" y="129">2</text><text class="t e" x="50" y="171">3</text><text class="t" x="630" y="171">3</text><text class="t c" x="340" y="204">ogni riquadro è un interferometro che mescola due strade vicine</text>
+</svg><figcaption>La stessa dimostrazione in vetro. Con quattro strade un fotone è un sistema a $N=4$ livelli: sei interferometri, uno per ogni rotazione, realizzano qualunque unitaria.</figcaption></figure>
+<p>Attenzione a non confonderlo con un computer quantistico: $N$ strade per un fotone sono $N$ livelli, e per avere $2^{50}$ livelli servirebbero $2^{50}$ strade. Con 50 qubit bastano 50 oggetti.</p>
+</details>
+</section>
+
+<section id="gray">
+<h2>Avvicinare due stati: il codice di Gray</h2>
+<p>Resta un gradino. Una rotazione tra $|x\rangle$ e $|y\rangle$ è facile da scrivere come matrice, ma come si fa con le porte? Prendi il caso fortunato, in cui $x$ e $y$ differiscono in un solo bit, per esempio $|11100\rangle$ e $|01100\rangle$. Allora mescolarli vuol dire ruotare il primo qubit, a patto che gli altri quattro valgano $1100$. È una porta con quattro controlli, alcuni pieni e alcuni vuoti, e la sappiamo costruire.</p>
+<p>Se i bit diversi sono di più, una porta sola non basta, perché una porta controllata agisce su un qubit per volta. Allora si porta $|x\rangle$ vicino a $|y\rangle$ cambiando un bit alla volta. Un elenco di stringhe in cui ognuna differisce dalla precedente in un solo bit si chiama <strong><span class="gl" data-g="gray">codice di Gray</span></strong>.</p>
+<figure class="fig"><svg viewBox="0 0 680 250" role="img" aria-label="Cubo con gli otto stati di tre bit agli spigoli; un cammino di tre passi unisce 000 e 111">
+<g class="sk"><path class="i2" d="M150 206L224 154"/><path class="i2" d="M150 206L150 86"/><path class="i2" d="M150 206L300 206"/><path class="i2" d="M224 154L224 34"/><path class="i2" d="M224 154L374 154"/><path class="i2" d="M150 86L224 34"/><path class="i2" d="M150 86L300 86"/><path class="i2" d="M224 34L374 34"/><path class="i2" d="M300 206L374 154"/><path class="i2" d="M300 206L300 86"/><path class="i2" d="M374 154L374 34"/><path class="i2" d="M300 86L374 34"/><path class="b arr" d="M156.5 201.4L215.8 159.7" style="stroke-width:3"/><path class="b arr" d="M224 146L224 44" style="stroke-width:3"/><path class="r arr" d="M232 34L364 34" style="stroke-width:3"/><circle class="fi" cx="150" cy="206" r="5"/><circle class="fi" cx="224" cy="154" r="5"/><circle class="fi" cx="150" cy="86" r="5"/><circle class="fi" cx="224" cy="34" r="5"/><circle class="fi" cx="300" cy="206" r="5"/><circle class="fi" cx="374" cy="154" r="5"/><circle class="fi" cx="300" cy="86" r="5"/><circle class="fi" cx="374" cy="34" r="5"/></g>
+<text class="m e" x="138" y="227" style="font-size:17px;font-weight:700">000</text><text class="m" x="234" y="175" style="font-size:17px;font-weight:700">001</text><text class="m e" x="138" y="78" style="font-size:17px">010</text><text class="m e" x="212" y="26" style="font-size:17px;font-weight:700">011</text><text class="m " x="312" y="227" style="font-size:17px">100</text><text class="m " x="386" y="172" style="font-size:17px">101</text><text class="m e" x="291" y="107" style="font-size:17px">110</text><text class="m " x="386" y="26" style="font-size:17px;font-weight:700">111</text><text class="m" x="440" y="110">|<tspan class="mi" style="font-size:20px">x</tspan>⟩ = |000⟩</text><text class="m" x="440" y="142">|<tspan class="mi" style="font-size:20px">y</tspan>⟩ = |111⟩</text><text class="t fb" x="440" y="186">due passi blu: avvicinano</text><text class="t fr" x="440" y="210">un passo rosso: mescola</text>
+</svg><figcaption>Ogni vertice è uno stato di base, ogni spigolo cambia un bit. Una porta su un qubit con controlli su tutti gli altri agisce lungo un solo spigolo. Per mescolare due vertici opposti bisogna prima avvicinarli.</figcaption></figure>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Vuoi far lavorare insieme due persone sedute lontane in una fila di sedie. Fai scambiare di posto una delle due con i vicini finché le due sono accanto, le fai lavorare, poi ripeti gli scambi al contrario e ognuno torna alla sua sedia. Anche chi è stato spostato di passaggio. Matteo lo riassume così: “praticamente li avvicino per fare la <i>rotation</i> e poi però devo riapplicare i passaggi al contrario”.</p></div>
+
+<div class="example"><span class="lab">Esempio: quello della lezione</span>
+<p>Con cinque qubit, $|x\rangle=|10010\rangle$ e $|y\rangle=|01100\rangle$. I bit diversi sono quattro: il 1°, il 2°, il 3° e il 4°. Un cammino è
+$$10010\ \to\ 10000\ \to\ 10100\ \to\ 11100\ \to\ 01100 .$$
+I primi tre passi sono scambi, realizzati da NOT con quattro controlli: portano $|x\rangle$ in $|i_f\rangle=|11100\rangle$ (l’indice $f$ sta per “finale”) e non toccano $|y\rangle$. Il quarto è la rotazione vera, $\tilde V$ sul primo qubit. Poi i tre scambi in ordine inverso. In tutto $3+1+3=7$ colonne.</p></div>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 366" role="img" aria-label="Circuito a cinque fili e sette colonne che realizza la rotazione tra 10010 e 01100">
+<g class="sk"><path class="i" d="M66 40L904 40"/><path class="i" d="M66 88L904 88"/><path class="i" d="M66 136L904 136"/><path class="i" d="M66 184L904 184"/><path class="i" d="M66 232L904 232"/><path class="i" d="M130 40L130 232"/><circle class="fi" cx="130" cy="40" r="6.5"/><circle class="i" cx="130" cy="88" r="6.5" style="fill:var(--paper)"/><circle class="i" cx="130" cy="136" r="6.5" style="fill:var(--paper)"/><circle class="i" cx="130" cy="184" r="13" style="fill:var(--paper)"/><path class="i" d="M117 184L143 184"/><path class="i" d="M130 171L130 197"/><circle class="i" cx="130" cy="232" r="6.5" style="fill:var(--paper)"/><path class="i" d="M250 40L250 232"/><circle class="fi" cx="250" cy="40" r="6.5"/><circle class="i" cx="250" cy="88" r="6.5" style="fill:var(--paper)"/><circle class="i" cx="250" cy="136" r="13" style="fill:var(--paper)"/><path class="i" d="M237 136L263 136"/><path class="i" d="M250 123L250 149"/><circle class="i" cx="250" cy="184" r="6.5" style="fill:var(--paper)"/><circle class="i" cx="250" cy="232" r="6.5" style="fill:var(--paper)"/><path class="i" d="M370 40L370 232"/><circle class="fi" cx="370" cy="40" r="6.5"/><circle class="i" cx="370" cy="88" r="13" style="fill:var(--paper)"/><path class="i" d="M357 88L383 88"/><path class="i" d="M370 75L370 101"/><circle class="fi" cx="370" cy="136" r="6.5"/><circle class="i" cx="370" cy="184" r="6.5" style="fill:var(--paper)"/><circle class="i" cx="370" cy="232" r="6.5" style="fill:var(--paper)"/><path class="r" d="M490 40L490 232"/><rect class="r" x="469" y="21" width="42" height="38" style="fill:var(--paper)"/><circle class="fi" cx="490" cy="88" r="6.5"/><circle class="fi" cx="490" cy="136" r="6.5"/><circle class="i" cx="490" cy="184" r="6.5" style="fill:var(--paper)"/><circle class="i" cx="490" cy="232" r="6.5" style="fill:var(--paper)"/><path class="g" d="M610 40L610 232"/><circle class="fi" cx="610" cy="40" r="6.5"/><circle class="g" cx="610" cy="88" r="13" style="fill:var(--paper)"/><path class="g" d="M597 88L623 88"/><path class="g" d="M610 75L610 101"/><circle class="fi" cx="610" cy="136" r="6.5"/><circle class="i" cx="610" cy="184" r="6.5" style="fill:var(--paper)"/><circle class="i" cx="610" cy="232" r="6.5" style="fill:var(--paper)"/><path class="g" d="M730 40L730 232"/><circle class="fi" cx="730" cy="40" r="6.5"/><circle class="i" cx="730" cy="88" r="6.5" style="fill:var(--paper)"/><circle class="g" cx="730" cy="136" r="13" style="fill:var(--paper)"/><path class="g" d="M717 136L743 136"/><path class="g" d="M730 123L730 149"/><circle class="i" cx="730" cy="184" r="6.5" style="fill:var(--paper)"/><circle class="i" cx="730" cy="232" r="6.5" style="fill:var(--paper)"/><path class="g" d="M850 40L850 232"/><circle class="fi" cx="850" cy="40" r="6.5"/><circle class="i" cx="850" cy="88" r="6.5" style="fill:var(--paper)"/><circle class="i" cx="850" cy="136" r="6.5" style="fill:var(--paper)"/><circle class="g" cx="850" cy="184" r="13" style="fill:var(--paper)"/><path class="g" d="M837 184L863 184"/><path class="g" d="M850 171L850 197"/><circle class="i" cx="850" cy="232" r="6.5" style="fill:var(--paper)"/></g>
+<text class="m e" x="54" y="46" style="font-size:17px">q₁</text><text class="m e" x="54" y="94" style="font-size:17px">q₂</text><text class="m e" x="54" y="142" style="font-size:17px">q₃</text><text class="m e" x="54" y="190" style="font-size:17px">q₄</text><text class="m e" x="54" y="238" style="font-size:17px">q₅</text><text class="h c" x="490" y="46"><tspan class="mi" style="font-size:20px">Ṽ</tspan></text><text class="m c" x="130" y="284" style="font-size:17px">10010</text><text class="t c" x="130" y="306">⇅</text><text class="m c" x="130" y="328" style="font-size:17px">10000</text><text class="m c" x="250" y="284" style="font-size:17px">10000</text><text class="t c" x="250" y="306">⇅</text><text class="m c" x="250" y="328" style="font-size:17px">10100</text><text class="m c" x="370" y="284" style="font-size:17px">10100</text><text class="t c" x="370" y="306">⇅</text><text class="m c" x="370" y="328" style="font-size:17px">11100</text><text class="m c" x="490" y="284" style="font-size:17px">11100</text><text class="t c" x="490" y="306">⇅</text><text class="m c" x="490" y="328" style="font-size:17px">01100</text><text class="m c" x="610" y="284" style="font-size:17px">10100</text><text class="t c" x="610" y="306">⇅</text><text class="m c" x="610" y="328" style="font-size:17px">11100</text><text class="m c" x="730" y="284" style="font-size:17px">10000</text><text class="t c" x="730" y="306">⇅</text><text class="m c" x="730" y="328" style="font-size:17px">10100</text><text class="m c" x="850" y="284" style="font-size:17px">10010</text><text class="t c" x="850" y="306">⇅</text><text class="m c" x="850" y="328" style="font-size:17px">10000</text><text class="h c" x="250" y="358">avvicina</text><text class="h c fr" x="490" y="358">mescola</text><text class="h c fg" x="730" y="358">rimetti a posto</text>
+</svg><figcaption>L’esempio della lezione, $|x\rangle=|10010\rangle$ e $|y\rangle=|01100\rangle$. Pallino pieno: controllo su 1. Pallino vuoto: controllo su 0. Sotto ogni colonna, i due soli stati su cui agisce.</figcaption></figure>
+<p>Nel primo qubit $|i_f\rangle$ ha 1 e $|y\rangle$ ha 0. Quindi la porta $\tilde V$ è la $\op V$ di partenza con “$x$” scritto 1 e “$y$” scritto 0:</p>
+$$\tilde V|1\rangle=\alpha|1\rangle+\beta|0\rangle,\qquad\tilde V|0\rangle=\delta|1\rangle+\gamma|0\rangle .$$
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>La prima volta che compare, $\tilde V$ è scritta con 0 e 1 scambiati ($\tilde V|0\rangle=\beta|0\rangle+\alpha|1\rangle$). Vale la versione alla pagina dopo nel quaderno di Matteo, che è quella qui sopra. Con l’altra il circuito a cinque qubit non dà la matrice voluta: lo abbiamo controllato moltiplicando le sette matrici 32×32.</p></div>
+
+<details class="proof"><summary>Dimostrazione: il circuito fa la rotazione voluta e nient’altro</summary>
+<p><strong>L’idea.</strong> Si segue ogni stato di base attraverso le colonne. I casi sono tre: chi parte da $x$, chi parte da $y$, tutti gli altri.</p>
+<ol class="steps">
+<li>$$\op P=\text{le prime }d-1\text{ colonne},\qquad\op P^{-1}=\text{le ultime }d-1$$ $d$ è il numero di bit diversi. Ogni colonna scambia due stati di base e lascia fermi gli altri, quindi è la propria inversa. Ripetute in ordine contrario, le colonne annullano $\op P$</li>
+<li>$$\op P|x\rangle=|i_f\rangle,\qquad\op P|y\rangle=|y\rangle$$ gli scambi seguono il cammino. $|y\rangle$ non compare in nessuna delle prime $d-1$ coppie</li>
+<li>$$|x\rangle\xrightarrow{\op P}|i_f\rangle\xrightarrow{\tilde V}\alpha|i_f\rangle+\beta|y\rangle\xrightarrow{\op P^{-1}}\alpha|x\rangle+\beta|y\rangle$$ per linearità, l’ultimo passo agisce su ciascun termine. Allo stesso modo $|y\rangle$ finisce in $\delta|x\rangle+\gamma|y\rangle$</li>
+<li>$$|z\rangle\xrightarrow{\op P}|z'\rangle\xrightarrow{\tilde V}|z'\rangle\xrightarrow{\op P^{-1}}|z\rangle$$ se $z\ne x,y$, allora $z'\ne i_f,y$, perché $\op P$ manda stati diversi in stati diversi. La porta centrale non lo riguarda e il viaggio di ritorno lo riporta a casa</li>
+</ol>
+<p><strong>Con i numeri.</strong> $|10000\rangle$ è di passaggio nell’esempio. La colonna 1 lo manda in $|10010\rangle$, le colonne da 2 a 6 non lo toccano, la colonna 7 lo riporta in $|10000\rangle$.</p>
+</details>
+
+<div class="bench" data-w="c17-gray" id="p-gray">
+<h3>Il cammino di Gray</h3>
+<p>Scegli due stati di base toccando i bit. Nella rete ogni punto è uno stato e ogni segmento cambia un bit. Sotto, il circuito. Il pannello parte dall’esempio della lezione.</p>
+<ol class="try">
+<li>Avanza di un passo alla volta e segui i gettoni. $x$ cammina verso $y$, e $z$, che era sulla strada, viene spostato e poi riportato a casa.</li>
+<li>Fermati alla colonna 4: $x$ e $y$ sono ai capi dello stesso segmento viola, e la rotazione li mescola.</li>
+<li>Cambia i bit. Le colonne sono sempre $2(d-1)+1$, con $d$ bit diversi. La matrice del circuito coincide sempre con quella voluta.</li>
+</ol></div>
+</section>
+
+<section id="teorema">
+<h2>La scala è completa. Quanto costa?</h2>
+<p>Rileggiamo i gradini dall’alto. Una $\op U$ qualunque è un prodotto di rotazioni a due livelli. Ognuna si realizza con porte a molti controlli, disposte secondo un codice di Gray. Queste si fanno con Toffoli, ausiliari e una porta controllata. Le porte controllate si fanno con CNOT e porte a un qubit. Le porte a un qubit si fanno con $\op H$ e $\op R_z$. Quindi, a meno di una fase globale:</p>
+<div class="key"><mark>Qualunque trasformazione unitaria su $n$ qubit si scrive esattamente con $\op H$, $\op R_z(\varphi)$ e CNOT.</mark></div>
+<p>“Universale” dice che <em>si può</em>, non che si faccia in fretta. Contiamo. Le rotazioni a due livelli sono $\frac{N(N-1)}2$, con $N=2^n$. Ognuna chiede al massimo $2n-1$ porte con $n-1$ controlli, e ciascuna di queste costa in proporzione a $n$. In tutto un numero di porte dell’ordine di $n^2\,4^n$. Nella tabella ogni Toffoli della catena conta 6 CNOT.</p>
+<div class="table"><table>
+<thead><tr><th>Qubit $n$</th><th>Rotazioni a due livelli</th><th>CNOT con questa ricetta</th><th>CNOT, almeno</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>6</td><td>16</td><td>3</td></tr>
+<tr><td>3</td><td>28</td><td>912</td><td>14</td></tr>
+<tr><td>5</td><td>496</td><td>76&#8239;864</td><td>252</td></tr>
+<tr><td>10</td><td>523&#8239;776</td><td>$4{,}6\cdot10^8$</td><td>262&#8239;137</td></tr>
+</tbody></table></div>
+<p>La ricetta è pensata per dimostrare, non per risparmiare, e si può fare molto meglio. Ma non quanto si vorrebbe: l’ultima colonna è un limite dimostrato, $\frac14(4^n-3n-1)$, e cresce comunque come $4^n$. Il motivo è un conteggio di manopole. Una matrice unitaria $N\times N$ ha $4^n$ parametri liberi. Ogni porta $\op R_z$ ne porta uno. Per coprirle tutte serve un numero esponenziale di porte, qualunque sia il metodo.</p>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Se le porte sono universali, un computer quantistico esegue qualunque unitaria in modo efficiente.</span> Quasi tutte le unitarie chiedono circuiti lunghi in modo esponenziale. Un algoritmo utile è un’unitaria <em>speciale</em>, con un circuito corto. La trasformata di Fourier su $n$ qubit, per esempio, chiede solo $\frac{n(n+1)}2$ porte (più qualche scambio di fili). Trovare unitarie così è il mestiere di chi inventa algoritmi, ed è raro riuscirci.</p></div>
+<div class="bench" data-w="c17-costo" id="p-costo">
+<h3>Il prezzo di una matrice qualunque</h3>
+<p>L’asse verticale è logaritmico: ogni tacca vale mille volte la precedente. Una retta in questo grafico è una crescita esponenziale.</p>
+<ol class="try">
+<li>Porta $n$ a 2. Il limite è 3 CNOT, e per due qubit si raggiunge. La nostra ricetta ne usa 16.</li>
+<li>Sali a 20. Con un milione di porte al secondo, la sola quantità minima di CNOT richiede circa 3 giorni. A 30 qubit, circa 9 mila anni.</li>
+<li>Confronta con la linea tratteggiata: a 30 qubit la trasformata di Fourier chiede 465 porte.</li>
+</ol></div>
+<div class="quiz"><p class="q">Quante rotazioni a due livelli servono al massimo per scrivere una qualunque unitaria su 2 qubit?</p>
+<ul>
+<li>2, una per qubit<span class="why">Le rotazioni mescolano coppie di <em>stati di base</em>, non qubit. Con due qubit gli stati sono quattro.</span></li>
+<li data-ok>6<span class="why">Gli stati di base sono $N=4$ e le coppie $\frac{4\cdot3}2=6$: tre per la prima colonna, due per la seconda, una per la terza.</span></li>
+<li>16, una per elemento della matrice<span class="why">Gli elementi sopra la diagonale si azzerano da soli, perché in una matrice unitaria anche le righe hanno lunghezza 1.</span></li>
+</ul></div>
+</section>
+
+<section id="discreto">
+<h2>Se le manopole non esistono: H, T e CNOT</h2>
+<p>La porta $\op R_z(\varphi)$ ha un angolo continuo. In un apparecchio vero nessuna manopola si regola con precisione infinita, e i metodi di <span class="gl" data-g="qec">correzione degli errori</span> (<a href="20-hardware.html">capitolo 20</a>) sanno proteggere solo un elenco <em>finito</em> di porte. Anche la tavolozza di IBM Composer che si vede nelle slide del corso ha solo pulsanti fissi. I tre che contano sono $\op H$, il CNOT e $\op T=\operatorname{diag}(1,e^{i\pi/4})$, un giro di 45° attorno a z.</p>
+<p>Con un numero finito di porte non si possono ottenere <em>esattamente</em> tutte le unitarie: le sequenze finite si possono numerare, 1, 2, 3 e così via, mentre le unitarie sono un continuo. Si può però arrivare vicino quanto si vuole. La chiave è un angolo strano.</p>
+
+<figure class="fx" data-name="La rotazione irrazionale di H e T">
+<div class="fx-tex">\sy{p}{\op T\op H\op T\op H}=\sy{f}{e^{i\pi/4}}\,\op R_{\sy{n}{\hat n}}(\sy{t}{\theta}),\qquad\cos\tfrac{\theta}{2}=\sy{c}{\cos^2\tfrac\pi8}\ \Rightarrow\ \theta\approx\sy{v}{62{,}80°}</div>
+<figcaption>“Quattro porte da un elenco finito danno un giro di un angolo che non torna mai a capo.”</figcaption>
+<dl>
+<dt data-k="p">$\op T\op H\op T\op H$</dt><dd>quattro porte in fila: agisce per prima la $\op H$ di destra</dd>
+<dt data-k="f">$e^{i\pi/4}$</dt><dd>una fase globale, qui senza conseguenze</dd>
+<dt data-k="n">$\hat n$</dt><dd>l’asse, nella direzione $(\cos\frac\pi8,\ \sin\frac\pi8,\ \cos\frac\pi8)$, da accorciare a lunghezza 1</dd>
+<dt data-k="t">$\theta$</dt><dd>l’angolo di cui gira la sfera</dd>
+<dt data-k="c">$\cos^2\frac\pi8$</dt><dd>vale 0,854. Il $\frac\pi8$ è metà dei 45° della porta $\op T$</dd>
+<dt data-k="v">$62{,}80°$</dt><dd>non è una frazione del giro completo: nessun numero intero di ripetizioni fa un numero intero di giri</dd>
+</dl></figure>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 316" role="img" aria-label="A sinistra i primi dodici punti ottenuti ruotando ogni volta di 62,8 gradi; a destra due cerchi inclinati sulla sfera">
+<g class="sk"><circle class="i" cx="170" cy="150" r="112"/><circle class="fb" cx="170" cy="38" r="4.5"/><circle class="fr" cx="70.4" cy="98.8" r="4.5"/><circle class="fr" cx="78.9" cy="215.2" r="4.5"/><circle class="fr" cx="186.4" cy="260.8" r="4.5"/><circle class="fr" cx="276" cy="186.1" r="4.5"/><circle class="fr" cx="250.6" cy="72.2" r="4.5"/><circle class="fr" cx="137.6" cy="42.8" r="4.5"/><circle class="fr" cx="59.8" cy="129.8" r="4.5"/><circle class="fr" cx="101.7" cy="238.7" r="4.5"/><circle class="fr" cx="217.7" cy="251.3" r="4.5"/><circle class="fr" cx="281.9" cy="153.9" r="4.5"/><circle class="fr" cx="224.7" cy="52.2" r="4.5"/><path class="b arr" d="M170 92L163.7 92.3L157.4 93.4L151.3 95.1L145.4 97.5L139.8 100.5L134.5 104.1L129.7 108.2L125.4 112.9L121.6 118L118.4 123.5"/><path class="i2 dash" d="M170 150L170 38"/><path class="i2 dash" d="M170 150L70.4 98.8"/><circle class="i" cx="490" cy="150" r="112"/><path class="i2" d="M436.3 180.9L452.3 183.2L469.3 184.6L486.8 185.2L504.3 184.9L521.5 183.8L538 181.8L553.2 179.1L566.9 175.6L578.7 171.5L588.3 166.9L595.5 161.8L600.1 156.5L602 151L601.1 145.5"/><path class="i2 dash" d="M602 151L601.1 145.5L597.5 140.1L591.2 134.9L582.5 130.1L571.4 125.8L558.4 122.1L543.7 119.1L527.7 116.8L510.7 115.4L493.2 114.8L475.7 115.1L458.5 116.2L442 118.2L426.8 120.9L413.1 124.4L401.3 128.5L391.7 133.1L384.5 138.2L379.9 143.5L378 149L378.9 154.5"/><path class="i2" d="M378 149L378.9 154.5L382.5 159.9L388.8 165.1L397.5 169.9L408.6 174.2L421.6 177.9L436.3 180.9"/><path class="r" d="M490 43.7L481.4 43.8L472.9 44.7L464.4 46.5L456.2 49L448.3 52.3L440.8 56.3L433.7 61L427.2 66.4L421.4 72.3L416.2 78.7L411.7 85.5L408.1 92.7L405.3 100.2L403.3 107.9L402.2 115.7L402.1 123.6L402.8 131.3L404.4 139L406.9 146.4L410.2 153.5L414.3 160.2L419.2 166.5L424.8 172.2L431.1 177.4L437.9 181.9L445.3 185.7L453.1 188.8L461.2 191.1L469.5 192.6L478 193.3L486.6 193.2L495.2 192.3L503.6 190.5L511.8 188L519.7 184.7L527.3 180.7L534.3 176L540.8 170.6L546.7 164.7L551.9 158.3L556.3 151.5L560 144.3L562.8 136.8L564.7 129.1L565.8 121.3L566 113.4L565.3 105.7L563.7 98L561.2 90.6L557.8 83.5L553.7 76.8L548.8 70.5L543.2 64.8L536.9 59.6L530.1 55.1L522.8 51.3L515 48.2L506.9 45.9L498.5 44.4L490 43.7"/><path class="r arr" d="M490 150L481.2 103.6"/><path class="g" d="M490 43.7L484.4 42L478.3 41L471.9 40.8L465.3 41.4L458.4 42.8L451.4 44.9L444.3 47.8"/><path class="g dash" d="M451.4 44.9L444.3 47.8L437.3 51.3L430.3 55.6L423.6 60.4L417.1 65.8L410.9 71.8L405.1 78.1L399.7 84.9L394.9 91.9L390.7 99.2L387 106.6L384 114L381.7 121.5L380.1 128.8"/><path class="g" d="M381.7 121.5L380.1 128.8L379.2 135.9L379.1 142.8L379.7 149.4L381 155.5L383.1 161.2L385.8 166.3L389.2 170.9L393.3 174.7L397.9 178L403.1 180.4L408.7 182.2L414.7 183.1L421.1 183.3L427.8 182.7L434.7 181.3L441.7 179.2L448.7 176.4L455.8 172.8L462.7 168.6L469.5 163.7L476 158.3L482.2 152.4L488 146L493.3 139.2L498.1 132.2L502.4 125L506 117.6L509 110.1L511.4 102.7L513 95.3L513.8 88.2L514 81.3L513.4 74.7L512 68.6L510 62.9L507.2 57.8L503.8 53.3L499.8 49.4L495.2 46.2L490 43.7"/><path class="g arr" d="M490 150L425.9 94.1"/><circle class="fi" cx="490" cy="43.7" r="5"/></g>
+<text class="t c" x="170" y="24">0</text><text class="t c" x="53.5" y="95.1">1</text><text class="t c" x="63.5" y="231.3">2</text><text class="t c" x="189.1" y="284.6">3</text><text class="t c" x="294" y="197.2">4</text><text class="t c" x="264.2" y="64">5</text><text class="t c" x="132.1" y="29.6">6</text><text class="t c" x="41.2" y="131.3">7</text><text class="t c" x="90.1" y="258.8">8</text><text class="t c" x="225.8" y="273.5">9</text><text class="t c" x="300.9" y="159.6">10</text><text class="t c" x="233.9" y="40.7">11</text><text class="fb c" x="127" y="82">62,8°</text><text class="t c" x="170" y="308">il sesto passo supera il punto 0 di 17°</text><text class="m c" x="490" y="29.7">|0⟩</text><text class="t c" x="490" y="308">due assi diversi, due cerchi</text><text class="h fr" x="650" y="96">rosso</text><text class="t" x="700" y="96">: blocco THTH ripetuto</text><text class="h fg" x="650" y="126">verde</text><text class="t" x="700" y="126">: blocco HTHT ripetuto</text><text class="t" x="650" y="170">Alternandoli ci si sposta da un cerchio</text><text class="t" x="650" y="191">all’altro, e si arriva vicino a</text><text class="t" x="650" y="212">qualunque punto della sfera.</text>
+</svg><figcaption>A sinistra il cerchio percorso, visto dalla punta dell’asse: l’angolo non è una frazione di giro, quindi nessun punto si ripete e il cerchio si riempie. A destra, i due cerchi che partono da $|0\rangle$.</figcaption></figure>
+<p>Se ripeti un giro che non torna mai a capo, i punti visitati riempiono il cerchio: per qualunque angolo $\varphi$ che ti serve, qualche ripetizione ci cade vicino quanto vuoi. È quasi una manopola. Partendo da $\op H\op T\op H\op T$ si ha un secondo giro, dello stesso angolo attorno a un altro asse. Con due assi diversi, alternandoli quante volte serve, si raggiunge tutto, per lo stesso motivo per cui funziona la formula di Eulero.</p>
+
+<details class="proof"><summary>Approfondimento: perché l’angolo non è una frazione di giro</summary>
+<p><strong>L’idea.</strong> Gli angoli che sono frazioni di giro hanno coseni di un tipo particolare. Il nostro non è di quel tipo.</p>
+<ol class="steps">
+<li>$$z=e^{i\theta/2},\qquad z+z^*=2\cos\tfrac\theta2$$ se $\theta$ fosse una frazione di giro, lo sarebbe anche $\frac\theta2$, e per qualche intero $m$ si avrebbe $z^m=1$</li>
+<li>$$z^m-1=0$$ allora $z$ (e anche $z^*$) sarebbe soluzione di un’equazione a coefficienti interi in cui il termine di grado massimo ha coefficiente 1. Numeri così si chiamano <em>interi algebrici</em>, e un teorema di algebra dice che le loro somme sono dello stesso tipo. Quindi $2\cos\frac\theta2$ sarebbe un intero algebrico</li>
+<li>$$2\cos\tfrac\theta2=2\cos^2\tfrac\pi8=1+\cos\tfrac\pi4=1+\tfrac1{\sqrt2}$$ formula di duplicazione del coseno</li>
+<li>$$2w^2-4w+1=0\quad\text{con }w=1+\tfrac1{\sqrt2}$$ da $(w-1)^2=\frac12$. Questa è l’equazione a coefficienti interi più semplice che $w$ soddisfa. Il primo coefficiente è 2 e non si può togliere: dividendo per 2, l’ultimo diventa $\frac12$</li>
+<li>$$w\ \text{non è un intero algebrico}$$ in contraddizione con il passo 2. Dunque $\theta$ non è una frazione di giro</li>
+</ol>
+<p><strong>Con i numeri.</strong> Dopo 6 passi si è a $6\cdot62{,}80°-360°=16{,}80°$ dal punto di partenza. Dopo 23 a $23\cdot62{,}80°-4\cdot360°=4{,}39°$. Si va sempre più vicino, mai a zero.</p>
+</details>
+
+<div class="bench" data-w="c17-ht" id="p-ht">
+<h3>Riempire la sfera con due porte</h3>
+<p>I punti chiari sono tutti gli stati che si raggiungono da $|0\rangle$ con sequenze di porte fino alla lunghezza scelta. Trascina la freccia gialla sullo stato che vorresti: il pannello cerca la sequenza che ci va più vicino.</p>
+<ol class="try">
+<li>Con $H$ e $T$ aumenta la lunghezza: 35 stati con 8 porte, 260 con 15, 2770 con 24. Il numero cresce in modo esponenziale, quindi la distanza dal più vicino cala in fretta.</li>
+<li>Passa a $H$ e $S$. I punti restano 6 per qualunque lunghezza. Passare da un quarto a un ottavo di giro, cioè da $S$ a $T$, cambia tutto.</li>
+<li>Scegli “solo il blocco $THTH$” e aumenta le ripetizioni: un cerchio che si riempie, senza mai uscire dal cerchio. Da solo non basta, serve il secondo asse.</li>
+</ol></div>
+
+<h3>Quanto costa la precisione</h3>
+<p>Ripetere alla cieca un giro irrazionale funziona, ma è lento: per dimezzare l’errore $\varepsilon$ servono circa il doppio delle porte. Il <strong><span class="gl" data-g="solovay-kitaev">teorema di Solovay–Kitaev</span></strong> dice che si può fare enormemente meglio, e che esiste un algoritmo classico veloce per trovare la sequenza. Lo enunciamo soltanto.</p>
+
+<figure class="fx" data-name="Teorema di Solovay–Kitaev">
+<div class="fx-tex">\sy{L}{\text{numero di porte}}=\sy{O}{O}\!\left(\sy{l}{\mathrm{log}}^{\sy{c}{c}}\sy{e}{\tfrac{1}{\varepsilon}}\right)</div>
+<figcaption>“Ogni cifra di precisione in più costa poco: il numero di porte segue il numero di cifre, non la precisione.”</figcaption>
+<dl>
+<dt data-k="L">numero di porte</dt><dd>quante porte dell’insieme finito servono per imitare una porta su un qubit data</dd>
+<dt data-k="O">$O(\dots)$</dt><dd>cresce al più in proporzione a ciò che sta tra parentesi, a meno di una costante</dd>
+<dt data-k="l">$\log$</dt><dd>il logaritmo di $\frac1\varepsilon$ è in pratica il numero di cifre esatte</dd>
+<dt data-k="c">$c$</dt><dd>una costante: circa 4 nella versione più semplice dell’algoritmo</dd>
+<dt data-k="e">$\frac1\varepsilon$</dt><dd>la precisione. $\varepsilon$ è la distanza massima ammessa tra la porta voluta e quella ottenuta</dd>
+</dl></figure>
+
+<p>Per $\op H$ e $\op T$ oggi si conoscono metodi ancora migliori: una $\op R_z$ si approssima con circa $3\log_2\frac1\varepsilon$ porte $\op T$. Con $\varepsilon=10^{-10}$ sono un centinaio. Il passaggio da porte continue a porte discrete, insomma, ha un prezzo modesto. Insieme al CNOT, si arriva a tutte le unitarie: $\{\op H,\op T,\text{CNOT}\}$ è universale <em>in modo approssimato</em>.</p>
+
+<div class="table"><table>
+<thead><tr><th>Insieme</th><th>Che cosa si ottiene</th><th>Che cosa manca</th></tr></thead>
+<tbody>
+<tr><td>$\{\op H,\op R_z(\varphi)\}$</td><td>ogni porta su un qubit, esattamente</td><td>l’entanglement</td></tr>
+<tr><td>$\{\op H,\op S,\text{CNOT}\}$</td><td>stati di Bell, molta correzione degli errori</td><td>quasi tutto il resto, e si simula con un computer classico</td></tr>
+<tr><td>$\{\op H,\op T,\text{CNOT}\}$</td><td>ogni unitaria, con la precisione che vuoi</td><td>l’uguaglianza esatta, tranne in casi speciali</td></tr>
+<tr><td>$\{\op H,\op R_z(\varphi),\text{CNOT}\}$</td><td>ogni unitaria, esattamente</td><td>un hardware con manopole perfette</td></tr>
+</tbody></table></div>
+
+<p>La seconda riga merita una parola. Le porte $\op H$, $\op S$ e CNOT si chiamano porte di <strong><span class="gl" data-g="clifford">Clifford</span></strong>, e creano entanglement a volontà. Eppure il teorema di Gottesman–Knill dice che i circuiti fatti solo di queste, partendo da $|0\cdots0\rangle$ e misurando nella base $|0\rangle,|1\rangle$, si simulano in modo efficiente su un computer classico. Quindi l’entanglement è necessario per battere un computer classico con stati puri, ma da solo non è sufficiente.</p>
+
+<p>I casi speciali della terza riga esistono e sono utili. La Toffoli, per esempio, si ottiene senza alcuna approssimazione.</p>
+<div class="bench" data-w="c17-toffoli" id="p-toffoli">
+<h3>Una Toffoli esatta con H, T e CNOT</h3>
+<p>Quindici porte: 6 CNOT, 2 $H$ e 7 tra $T$ e $T^\dagger$. Tocca i ket a sinistra per cambiare i bit d’ingresso.</p>
+<ol class="try">
+<li>Con l’ingresso $|110\rangle$ il circuito dà $|111\rangle$. Con $|100\rangle$ torna $|100\rangle$. Prova tutti gli ingressi: è la tabella della Toffoli.</li>
+<li>Vai “Da capo” e avanza. A metà strada il bersaglio è in sovrapposizione e la matrice è piena di fasi. Alla fine le fasi si compensano e restano solo 0 e 1.</li>
+<li>È lo stesso principio del conto con le mezze porte: qui le frazioni sono ottavi di giro, che si sommano solo se i controlli sono entrambi accesi.</li>
+</ol></div>
+
+<div class="quiz"><p class="q">Un gruppo costruisce un processore con porte $\op H$, $\op S$ e CNOT perfette, su 1000 qubit. Che cosa può fare più in fretta di un computer classico?</p>
+<ul>
+<li>Tutto, perché crea entanglement tra 1000 qubit<span class="why">L’entanglement c’è, ma questi circuiti hanno una struttura così regolare che un programma classico li segue senza dover elencare le $2^{1000}$ ampiezze.</span></li>
+<li data-ok>Quasi niente, finché non aggiunge una porta come $\op T$<span class="why">I circuiti di Clifford si simulano in modo efficiente (Gottesman–Knill). Con $\op T$ l’insieme diventa universale e la simulazione, per quanto se ne sa, torna difficile.</span></li>
+<li>Niente, perché l’insieme non contiene porte a due qubit<span class="why">Il CNOT è una porta a due qubit, e insieme a $\op H$ crea già gli stati di Bell.</span></li>
+</ul></div>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li>Ogni porta su un qubit è $e^{i\delta}\op R_z(\gamma)\op R_y(\beta)\op R_z(\alpha)$, e si fa anche con sole $\op H$ e $\op R_z$, perché $\op H\op R_z(\beta)\op H=\op R_x(\beta)$.</li>
+<li>Le porte a un qubit non creano entanglement. Il <strong>CNOT</strong> sì, e lo disfa.</li>
+<li><strong>C-U</strong>: tre rotazioni con $\op A\op B\op C=\id$ e $e^{i\delta}\op A\op X\op B\op X\op C=\op U$, due CNOT, e la fase $P(\delta)$ sul controllo.</li>
+<li><strong>CC-U</strong>: mezza porta $\op V$ con $\op V^2=\op U$, nell’ordine $\op V,\ \text{CNOT},\ \op V^\dagger,\ \text{CNOT},\ \op V$. Con $k$ controlli: catena di Toffoli, azione, <strong>pulizia</strong>.</li>
+<li>Ogni $\op U$ su $N=2^n$ stati è un prodotto di al più $\frac{N(N-1)}2$ rotazioni a <strong>due livelli</strong>. Il <strong>codice di Gray</strong> avvicina i due stati finché differiscono in un bit.</li>
+<li>$\{\op H,\op R_z(\varphi),\text{CNOT}\}$ è universale in modo esatto, $\{\op H,\op T,\text{CNOT}\}$ in modo approssimato, con un costo che cresce solo con il numero di cifre volute.</li>
+<li>Universale non vuol dire veloce: un’unitaria qualunque chiede circa $4^n$ porte.</li>
+</ul>
+<div class="quiz"><p class="q">All’esame ti chiedono di spiegare in una frase perché servono i due CNOT nel circuito di C-U. Quale va bene?</p>
+<ul>
+<li>Il primo misura il controllo, il secondo applica $\op U$<span class="why">Nessuno misura il controllo, altrimenti la sovrapposizione andrebbe persa. E $\op U$ non compare mai come porta a sé.</span></li>
+<li data-ok>Se il controllo vale 1 racchiudono $\op B$ tra due NOT, che ne invertono il verso: le tre rotazioni smettono di annullarsi<span class="why">$\op X\op B\op X$ ha gli angoli di $\op B$ cambiati di segno. Con il controllo a 0 i NOT non scattano e resta $\op A\op B\op C=\id$.</span></li>
+<li>Creano entanglement tra controllo e bersaglio, e il secondo lo toglie<span class="why">Dipende dallo stato. In generale alla fine l’entanglement resta: una porta controllata serve proprio a crearlo.</span></li>
+</ul></div>
+<p>Ora sappiamo che ogni unitaria si può costruire, e che quasi tutte sono troppo costose. Il <a href="18-shor.html">prossimo capitolo</a> ne presenta una che si costruisce con poche porte e che, dentro l’algoritmo di Shor, trova i fattori di un numero intero.</p>
+<p class="sources">Fonti: lezione 17 del 5 maggio 2026; quaderno di Matteo, foto 73–79; appunti di Mattia, pagina 14. Le dimostrazioni della decomposizione a due livelli, della pulizia e dell’angolo irrazionale non sono nei quaderni. Per approfondire: Nielsen e Chuang, <i>Quantum Computation and Quantum Information</i>, §4.2–4.5; A. Barenco e altri, <i>Phys. Rev. A</i> 52, 3457 (1995), l’articolo che ha fissato quasi tutte queste costruzioni; M. Reck e altri, <i>Phys. Rev. Lett.</i> 73, 58 (1994), e J. Carolan e altri, <i>Science</i> 349, 711 (2015), per la versione ottica; V. Shende, I. Markov e S. Bullock, <i>Phys. Rev. A</i> 69, 062321 (2004), per il limite sul numero di CNOT; V. Shende e I. Markov, <i>Quantum Inf. Comput.</i> 9, 461 (2009), per i 6 CNOT della Toffoli; C. Dawson e M. Nielsen, <i>Quantum Inf. Comput.</i> 6, 81 (2006), su Solovay–Kitaev; N. Ross e P. Selinger, <i>Quantum Inf. Comput.</i> 16, 901 (2016), per le $3\log_2\frac1\varepsilon$ porte $\op T$.</p>
+</section>
+</main>
+</body>
+</html>

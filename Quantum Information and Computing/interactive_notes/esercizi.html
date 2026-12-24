@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="it" data-base="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Esercizi svolti | Quantum Information and Computing</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/style.css">
+
+<script src="js/data/course.js"></script>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="js/qm.js"></script>
+<script src="js/core.js"></script>
+<script src="js/data/glossary.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/viz.js"></script>
+<script src="js/w/esercizi.js"></script>
+</head>
+<body data-ch="esercizi">
+<main>
+<header class="ch-head">
+  <p class="where">Strumenti</p>
+  <h1>Esercizi svolti</h1>
+  <p class="lead">Tutti gli homework del corso, con il testo completo, un suggerimento da leggere prima e la soluzione passo per passo. I conti sono stati rifatti da capo e controllati al computer.</p>
+</header>
+
+<section class="goals">
+  <h2>Che cosa trovi qui</h2>
+  <ul>
+    <li>l’esercizio di Stern-Gerlach assegnato alla lezione 2;</li>
+    <li>l’homework 0.1, cinque esercizi su operatori, traccia, stati, misure e matrici di Pauli;</li>
+    <li>l’homework 0.2, tre esercizi su sfera di Bloch, prodotto tensore e matrici densità;</li>
+    <li>l’homework 1, quello valutato: decomposizione di Schmidt, qubit e qutrit, testimone di entanglement;</li>
+    <li>il foglio sull’informazione accessibile.</li>
+  </ul>
+</section>
+
+<section id="come-usarla">
+<h2>Come usare questa pagina</h2>
+<p>Ogni esercizio ha sempre la stessa forma. Prima il <strong>testo</strong>, tradotto, con i dati originali. Segue un <strong>suggerimento</strong>, da leggere solo se ti blocchi. Quando ha senso c’è un <strong>pannello di controllo</strong>: scrivi il tuo numero e ti dice se torna, senza mostrarti la soluzione. Poi la <strong>soluzione</strong>, chiusa in una tendina. I pannelli e gli errori tipici che la seguono danno per letta la soluzione: se vuoi provare da solo, fermati alla tendina.</p>
+<p>Le soluzioni partono da quelle ufficiali distribuite con gli homework 0.1, 0.2 e con il foglio, e da due svolgimenti dell’homework 1, che non ha una soluzione ufficiale tra i materiali. Dove abbiamo trovato una svista lo diciamo, perché di solito è una svista che capita a tutti.</p>
+
+<div class="table"><table>
+<thead><tr><th>Esercizio</th><th>Di che cosa parla</th><th>Dove si studia</th></tr></thead>
+<tbody>
+<tr><td><a href="#sg">Lezione 2</a></td><td>catena di magneti di Stern-Gerlach</td><td><a href="capitoli/02-qubit.html#collasso">capitolo 2</a></td></tr>
+<tr><td><a href="#hw01-operatori">0.1, esercizio 1</a></td><td>elementi di matrice e ket-bra</td><td><a href="capitoli/03-osservabili.html#operatori">capitolo 3</a></td></tr>
+<tr><td><a href="#hw01-traccia">0.1, esercizio 2</a></td><td>ciclicità della traccia</td><td><a href="capitoli/03-osservabili.html#traccia">capitolo 3</a></td></tr>
+<tr><td><a href="#hw01-stati">0.1, esercizio 3</a></td><td>quando due ket sono lo stesso stato</td><td><a href="capitoli/02-qubit.html#fase">capitolo 2</a></td></tr>
+<tr><td><a href="#hw01-misure">0.1, esercizio 4</a></td><td>probabilità in basi diverse</td><td><a href="capitoli/02-qubit.html#born">capitolo 2</a></td></tr>
+<tr><td><a href="#hw01-pauli">0.1, esercizio 5</a></td><td>algebra delle matrici di Pauli</td><td><a href="capitoli/03-osservabili.html#pauli">capitolo 3</a></td></tr>
+<tr><td><a href="#hw02-bloch">0.2, esercizio 1</a></td><td>sovrapposizione e misure sulla sfera di Bloch</td><td><a href="capitoli/04-stati-misti.html#palla">capitolo 4</a></td></tr>
+<tr><td><a href="#hw02-tensore">0.2, esercizio 2</a></td><td>prodotto tensore</td><td><a href="capitoli/06-entanglement.html#tensore">capitolo 6</a></td></tr>
+<tr><td><a href="#hw02-densita">0.2, esercizio 3</a></td><td>matrici densità, traccia parziale, due sorgenti</td><td><a href="capitoli/06-entanglement.html#traccia-parziale">capitolo 6</a></td></tr>
+<tr><td><a href="#hw1-schmidt">1, esercizio 1</a></td><td>decomposizione di Schmidt</td><td><a href="capitoli/08-riconoscere.html#schmidt">capitolo 8</a></td></tr>
+<tr><td><a href="#hw1-qutrit">1, esercizio 2</a></td><td>ancilla a tre livelli, operatori di Kraus</td><td><a href="capitoli/10-canali.html#kraus">capitolo 10</a></td></tr>
+<tr><td><a href="#hw1-witness">1, esercizio 3</a></td><td>testimone e criterio di Peres</td><td><a href="capitoli/08-riconoscere.html#testimoni">capitolo 8</a></td></tr>
+<tr><td><a href="#trine">Foglio di esercizi</a></td><td>informazione accessibile e limite di Holevo</td><td><a href="capitoli/11-shannon.html#trine">capitolo 11</a></td></tr>
+</tbody></table></div>
+
+<h3>Le mosse che tornano sempre</h3>
+<p>Quasi tutte queste soluzioni usano le stesse poche mosse. Vale la pena impararle una volta.</p>
+<ul>
+<li><strong>Inserire l’identità.</strong> Puoi mettere $\sum_k|k\rangle\langle k|=\id$ in mezzo a qualunque prodotto. È la <span class="gl" data-g="completezza">relazione di completezza</span>, e trasforma un prodotto di operatori in una somma di numeri.</li>
+<li><strong>Riconoscere i numeri.</strong> $\langle a|\op M|b\rangle$ è un numero. I numeri si spostano dove vuoi, gli operatori no.</li>
+<li><strong>Raccogliere.</strong> In uno stato di due sistemi raccogli per i ket di uno dei due. Ciò che resta tra parentesi è lo stato dell’altro, non ancora normalizzato.</li>
+<li><strong>Controllare.</strong> Quattro verifiche bastano a trovare quasi ogni errore di conto.</li>
+</ul>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 204" role="img" aria-label="Quattro controlli: freccia di lunghezza uno, diagonale con somma uno, barre di probabilità con somma uno, parentesi riaperte">
+<g class="sk"><path class="i2 dash" d="M240.0 18.0L240.0 176.0"/><path class="i2 dash" d="M480.0 18.0L480.0 176.0"/><path class="i2 dash" d="M720.0 18.0L720.0 176.0"/><path class="i2 arr" d="M50.0 130.0L146.0 130.0"/><path class="i2 arr" d="M146.0 130.0L146.0 66.0"/><path class="b arr" d="M50.0 130.0L146.0 66.0"/><rect class="b" x="314" y="50" width="28" height="28"/><rect class="i2" x="344" y="48" width="32" height="32"/><rect class="i2" x="376" y="48" width="32" height="32"/><rect class="i2" x="312" y="80" width="32" height="32"/><rect class="b" x="346" y="82" width="28" height="28"/><rect class="i2" x="376" y="80" width="32" height="32"/><rect class="i2" x="312" y="112" width="32" height="32"/><rect class="i2" x="344" y="112" width="32" height="32"/><rect class="b" x="378" y="114" width="28" height="28"/><rect class="g" x="546" y="113.5" width="26" height="32.5"/><rect class="g" x="588" y="129.8" width="26" height="16.2"/><rect class="g" x="630" y="64.8" width="26" height="81.2"/><path class="i" d="M536.0 146.0L670.0 146.0"/><path class="r arr" d="M896 74C926 92 926 116 900 130"/></g>
+<text class="h c" x="120" y="190">la norma è 1</text><text class="m c" x="98" y="150">0,8</text><text class="m" x="156" y="104">0,6</text><text class="m fb" x="74" y="88">1</text><text class="t c" x="120" y="34">0,64 + 0,36 = 1</text><text class="m c fb" x="328" y="71">½</text><text class="m c fb" x="360" y="103">¼</text><text class="m c fb" x="392" y="135">¼</text><text class="h c" x="360" y="190">la traccia è 1</text><text class="t c" x="360" y="34">somma della diagonale</text><text class="m c fg" x="559" y="106">¼</text><text class="m c fg" x="601" y="122">⅛</text><text class="m c fg" x="643" y="57">⅝</text><text class="h c" x="600" y="190">le probabilità sommano a 1</text><text class="t c" x="600" y="34">un esito deve uscire</text><text class="m c" x="828" y="72">(|0⟩ + |1⟩)|+⟩</text><text class="m c" x="820" y="136">|00⟩ + |01⟩ + …</text><text class="h c" x="840" y="190">riapri le parentesi</text><text class="t c" x="840" y="34">devi ritrovare il testo</text>
+</svg><figcaption>Quattro controlli da un minuto. Il quarto è quello che si salta più spesso, ed è quello che avrebbe scoperto l’errore più grosso raccolto in questa pagina.</figcaption></figure>
+</section>
+
+<section id="sg">
+<h2>Lezione 2: Stern-Gerlach lungo z e lungo x</h2>
+<div class="example"><span class="lab">Il testo</span>
+<p>La lezione assegna soltanto il titolo: “Stern-Gerlach con misure lungo l’asse z e lungo l’asse x”. Lo svolgiamo in quattro domande. Gli atomi arrivano tutti nello stesso stato</p>
+$$|\psi\rangle=\cos\tfrac\theta2\,|{\uparrow}\rangle+e^{i\varphi}\sin\tfrac\theta2\,|{\downarrow}\rangle.$$
+<p>Qui $|{\uparrow}\rangle$ e $|{\downarrow}\rangle$ sono le due uscite di un <span class="gl" data-g="stern-gerlach">magnete di Stern-Gerlach</span> orientato lungo z, $|{\rightarrow}\rangle$ e $|{\leftarrow}\rangle$ quelle di un magnete orientato lungo x.</p>
+<p>Per avere atomi tutti in $|\psi\rangle$ si mette a monte un altro magnete, orientato nella direzione $(\theta,\varphi)$, e si tiene una sola delle sue uscite. Appena usciti dal forno sono invece orientati a caso, e qualunque magnete li divide a metà.</p>
+<ol>
+<li>Con un solo magnete z, quale frazione degli atomi va in su?</li>
+<li>Il fascio $\uparrow$ entra in un secondo magnete z. Che cosa esce?</li>
+<li>Il fascio $\uparrow$ entra in un magnete x, e il fascio $\rightarrow$ che ne esce entra in un terzo magnete, di nuovo z. Che cosa esce?</li>
+<li>Che cosa cambia se il primo e unico magnete è orientato lungo x?</li>
+</ol></div>
+<div class="intuition"><span class="lab">Prima di guardare</span>
+<p>Ti serve un solo fatto: dopo un magnete l’atomo è nello stato dell’uscita da cui è passato, e non ricorda altro. Poi scrivi $|{\uparrow}\rangle$ nella base $\{|{\rightarrow}\rangle,|{\leftarrow}\rangle\}$.</p></div>
+<div class="bench" data-w="ex-verifica" data-set="sg" id="p-v-sg"><h3>Controlla i tuoi numeri</h3></div>
+
+<details class="proof"><summary>Soluzione</summary>
+<p><strong>L’idea.</strong> Ogni magnete è una misura: si scrive lo stato in arrivo nella base del magnete, si fanno i moduli quadri, e lo stato diventa quello dell’uscita scelta. Una catena di magneti è un prodotto di probabilità.</p>
+<ol class="steps">
+<li>$$P_\uparrow=|\langle{\uparrow}|\psi\rangle|^2=\cos^2\tfrac\theta2,\qquad P_\downarrow=\sin^2\tfrac\theta2$$ è la regola di Born. La fase sparisce, perché $|e^{i\varphi}|=1$.</li>
+<li>$$|\langle{\uparrow}|{\uparrow}\rangle|^2=1,\qquad|\langle{\downarrow}|{\uparrow}\rangle|^2=0$$ il secondo magnete z non divide nulla: ripetere la stessa misura dà lo stesso risultato.</li>
+<li>$$|{\uparrow}\rangle=\tfrac1{\sqrt2}|{\rightarrow}\rangle+\tfrac1{\sqrt2}|{\leftarrow}\rangle,\qquad|{\downarrow}\rangle=\tfrac1{\sqrt2}|{\rightarrow}\rangle-\tfrac1{\sqrt2}|{\leftarrow}\rangle$$ quindi il magnete x divide il fascio $\uparrow$ a metà.</li>
+<li>$$|{\rightarrow}\rangle=\tfrac1{\sqrt2}|{\uparrow}\rangle+\tfrac1{\sqrt2}|{\downarrow}\rangle$$ quindi l’ultimo magnete z divide di nuovo a metà. Ricompare $\downarrow$, che il primo magnete aveva scartato.</li>
+<li>$$P(\uparrow,\rightarrow,\uparrow)=\cos^2\tfrac\theta2\cdot\tfrac12\cdot\tfrac12$$ è la frazione di tutti gli atomi che percorre questa strada.</li>
+<li>$$P_\rightarrow=\Bigl|\tfrac1{\sqrt2}\bigl(\cos\tfrac\theta2+e^{i\varphi}\sin\tfrac\theta2\bigr)\Bigr|^2=\tfrac12\,(1+\sin\theta\cos\varphi)$$ con il magnete x per primo la fase conta, perché le due ampiezze si sommano prima di fare il quadrato.</li>
+</ol>
+<p>Con $\theta=60°$ e $\varphi=40°$: $P_\uparrow=0{,}75$, il cammino del punto 5 vale $0{,}1875$, e $P_\rightarrow=0{,}8317$.</p></details>
+<figure class="fig"><svg viewBox="0 0 680 218" role="img" aria-label="La freccia su tra le due direzioni destra e sinistra, a 45 gradi da entrambe, con le due ombre uguali">
+<g class="sk"><path class="b arr" d="M250.0 196.0L250.0 46.0"/><path class="g arr" d="M250.0 196.0L356.1 89.9"/><path class="g arr" d="M250.0 196.0L143.9 89.9"/><path class="i2 dash" d="M250.0 46.0L325.0 121.0"/><path class="i2 dash" d="M250.0 46.0L175.0 121.0"/><path class="i2" d="M316.5 129.5l-8.5 -8.5l8.5 -8.5"/><circle class="fr" cx="325.0" cy="121.0" r="4.0"/><circle class="fr" cx="175.0" cy="121.0" r="4.0"/></g>
+<text class="m fb" x="260" y="50">|↑⟩</text><text class="m fg" x="364" y="94">|→⟩</text><text class="m fg e" x="136" y="94">|←⟩</text><text class="fr" x="337" y="135">ombra 1/√2</text><text class="" x="440" y="150">lunghezza dell’ombra: 1/√2</text><text class="" x="440" y="176">probabilità: il suo quadrato, ½</text><text class="t" x="440" y="206">vale per tutte e due le direzioni</text>
+</svg><figcaption>Le ampiezze di $|{\uparrow}\rangle$ nella base del secondo magnete. Il disegno è lo spazio delle ampiezze, dove $|{\uparrow}\rangle$ e $|{\rightarrow}\rangle$ distano 45°. In laboratorio gli assi dei due magneti formano 90°.</figcaption></figure>
+<div class="bench" data-w="ex-albero" id="p-albero"><h3>L’albero dei cammini</h3>
+<p>Tre magneti in fila, nessun fascio bloccato. Lo spessore di ogni ramo è la frazione di atomi che lo percorre. Tocca un’uscita a destra per seguire il suo cammino.</p>
+<ol class="try">
+<li>Con z, x, z e $\theta=60°$ il cammino $\uparrow\rightarrow\uparrow$ vale $0{,}75\cdot0{,}5\cdot0{,}5=0{,}1875$.</li>
+<li>Metti z, z, z: restano accesi solo due cammini su otto. Ripetere la stessa misura non aggiunge nulla.</li>
+<li>Muovi $\varphi$ con il primo magnete su z, poi con il primo su x. Solo nel secondo caso le frazioni cambiano.</li>
+</ol></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>In uno degli svolgimenti di partenza $|{\downarrow}\rangle$ era scritto con il segno più, $\tfrac1{\sqrt2}(|{\rightarrow}\rangle+|{\leftarrow}\rangle)$, cioè identico a $|{\uparrow}\rangle$. Le percentuali ½ e ½ vengono giuste lo stesso, e la svista non si nota. Basta però il prodotto scalare: due uscite diverse dello stesso magnete devono essere ortogonali, quindi un segno deve cambiare.</p></div>
+<p>Se invece i due fasci $\rightarrow$ e $\leftarrow$ si ricongiungono senza che nessuno guardi, tutti gli atomi tornano $\uparrow$. Lo provi nel <a href="capitoli/02-qubit.html#p-sg">capitolo 2</a>.</p>
+</section>
+
+<section id="hw01-operatori">
+<h2>Homework 0.1, esercizio 1: operatori</h2>
+<div class="example"><span class="lab">Il testo</span>
+<p>Considera un operatore lineare $\op M$ su uno spazio di Hilbert di dimensione $d$ e una base ortonormale $\{|k\rangle\}$ con $k=0,\dots,d-1$ e $\langle j|k\rangle=\delta_{jk}$. L’azione di $\op M$ su un vettore di base è</p>
+$$\op M|k\rangle=\sum_{j=0}^{d-1}M_{jk}|j\rangle\qquad\text{per ogni }k.$$
+<ol>
+<li>Per $j$ e $k$ generici, calcola $\langle j|\op M|k\rangle$.</li>
+<li>Mostra che $\op M=\sum_{j,k=0}^{d-1}M_{jk}\,|j\rangle\langle k|$.</li>
+<li>Dato $|\psi\rangle=\sum_k\psi_k|k\rangle$, calcola $\op M|\psi\rangle$.</li>
+</ol></div>
+<p>Il simbolo $\delta_{jk}$ (delta di Kronecker) vale 1 se $j=k$ e 0 altrimenti. Dentro una somma è un selettore: spegne tutti i termini tranne uno.</p>
+<div class="intuition"><span class="lab">Prima di guardare</span>
+<p>Per il punto 2 non serve ricavare la formula. Basta prendere l’operatore scritto a destra, farlo agire su un $|k\rangle$ qualunque e vedere che cosa fa.</p></div>
+
+<details class="proof"><summary>Soluzione</summary>
+<p><strong>L’idea.</strong> Un operatore lineare è deciso da ciò che fa ai vettori di base. I numeri $M_{jk}$ sono l’elenco di queste risposte, una colonna per ogni vettore in ingresso.</p>
+<ol class="steps">
+<li>$$\langle j|\op M|k\rangle=\langle j|\sum_{\ell}M_{\ell k}|\ell\rangle=\sum_\ell M_{\ell k}\,\delta_{j\ell}=M_{jk}$$ dentro la somma serve una lettera nuova, $\ell$, perché $j$ è già fissato dal bra.</li>
+<li>$$\Bigl(\sum_{j,k'}M_{jk'}|j\rangle\langle k'|\Bigr)|k\rangle=\sum_{j,k'}M_{jk'}|j\rangle\,\delta_{k'k}=\sum_jM_{jk}|j\rangle=\op M|k\rangle$$ i due operatori fanno la stessa cosa a ogni vettore di base. Per linearità fanno la stessa cosa a ogni vettore, quindi sono lo stesso operatore.</li>
+<li>$$\op M|\psi\rangle=\sum_k\psi_k\,\op M|k\rangle=\sum_k\psi_k\sum_jM_{jk}|j\rangle=\sum_j\Bigl(\sum_kM_{jk}\psi_k\Bigr)|j\rangle$$ prima la linearità, poi si raccoglie per $|j\rangle$. Tra parentesi c’è la nuova componente.</li>
+</ol>
+<p>Con numeri: se $\op M=\begin{pmatrix}1&amp;2\\3&amp;4\end{pmatrix}$ e $|\psi\rangle$ ha componenti $(1,-1)$, il risultato è ${(1-2,\ 3-4)=(-1,-1)}$. Scambiando gli indici verrebbe ${(1-3,\ 2-4)=(-2,-2)}$.</p></details>
+<figure class="fx" data-name="Componenti dopo un operatore">
+<div class="fx-tex">\sy{o}{\psi'_j}=\sy{s}{\sum_{k=0}^{d-1}}\,\sy{m}{M_{jk}}\,\sy{i}{\psi_k}</div>
+<figcaption>“Quanto $j$ esce? Somma, su tutti gli ingressi $k$, quanto ce n’era per quanto ne passa.”</figcaption>
+<dl>
+<dt data-k="o">$\psi'_j$</dt><dd>componente $j$ dello stato in uscita</dd>
+<dt data-k="s">$\sum_{k}$</dt><dd>somma su tutti i $d$ stati di base in ingresso</dd>
+<dt data-k="m">$M_{jk}$</dt><dd>elemento di matrice $\langle j|\op M|k\rangle$: riga $j$, colonna $k$</dd>
+<dt data-k="i">$\psi_k$</dt><dd>componente $k$ dello stato in ingresso</dd>
+</dl></figure>
+<figure class="fig"><svg viewBox="0 0 680 218" role="img" aria-label="Una matrice tre per tre con evidenziate la colonna 1 e la riga 2">
+<g class="sk"><rect class="i2" x="196" y="56" width="48" height="48"/><rect class="i2" x="244" y="56" width="48" height="48"/><rect class="i2" x="292" y="56" width="48" height="48"/><rect class="i2" x="196" y="104" width="48" height="48"/><rect class="i2" x="244" y="104" width="48" height="48"/><rect class="i2" x="292" y="104" width="48" height="48"/><rect class="i2" x="196" y="152" width="48" height="48"/><rect class="i2" x="244" y="152" width="48" height="48"/><rect class="i2" x="292" y="152" width="48" height="48"/><rect class="b" x="247" y="59" width="42" height="138"/><rect class="r" x="199" y="157" width="138" height="38"/><path class="b arr" d="M268.0 16.0L268.0 48.0"/><path class="r arr" d="M190.0 176.0L154.0 176.0"/></g>
+<text class="m c" x="220" y="86"><tspan class="mi">M</tspan><tspan dy="4" style="font-size:13px">00</tspan></text><text class="m c fb" x="268" y="86"><tspan class="mi">M</tspan><tspan dy="4" style="font-size:13px">01</tspan></text><text class="m c" x="316" y="86"><tspan class="mi">M</tspan><tspan dy="4" style="font-size:13px">02</tspan></text><text class="m c" x="220" y="134"><tspan class="mi">M</tspan><tspan dy="4" style="font-size:13px">10</tspan></text><text class="m c fb" x="268" y="134"><tspan class="mi">M</tspan><tspan dy="4" style="font-size:13px">11</tspan></text><text class="m c" x="316" y="134"><tspan class="mi">M</tspan><tspan dy="4" style="font-size:13px">12</tspan></text><text class="m c fr" x="220" y="182"><tspan class="mi">M</tspan><tspan dy="4" style="font-size:13px">20</tspan></text><text class="m c" x="268" y="182"><tspan class="mi">M</tspan><tspan dy="4" style="font-size:13px">21</tspan></text><text class="m c fr" x="316" y="182"><tspan class="mi">M</tspan><tspan dy="4" style="font-size:13px">22</tspan></text><text class="fb" x="280" y="26">entra |1⟩</text><text class="fr e" x="146" y="182">esce |2⟩</text><text class="fb" x="380" y="84">Colonna 1: dove va a finire |1⟩.</text><text class="fr" x="380" y="120">Riga 2: chi contribuisce a |2⟩.</text><text class="" x="380" y="156">All’incrocio: quanto |2⟩ esce</text><text class="" x="380" y="178">quando entra |1⟩.</text>
+</svg><figcaption>$M_{jk}$ si legge da destra a sinistra: entra $k$, esce $j$. Qui $M_{21}$.</figcaption></figure>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">$\langle k|\op M|j\rangle=M_{jk}$.</span> Gli indici vanno nell’ordine in cui li leggi: a sinistra il bra, la riga, a destra il ket, la colonna. In uno degli svolgimenti di partenza erano scambiati. Nel testo distribuito c’è anche un “per ogni $k$” accanto alla formula del punto 2: è di troppo, perché lì su $k$ si somma.</p></div>
+<p>Per provare con le tue mani a comporre un operatore da ket-bra c’è il <a href="capitoli/03-osservabili.html#p-ketbra">pannello del capitolo 3</a>.</p>
+</section>
+
+<section id="hw01-traccia">
+<h2>Homework 0.1, esercizio 2: la traccia è ciclica</h2>
+<div class="example"><span class="lab">Il testo</span>
+<p>Per un operatore $\op A$ in uno spazio di dimensione finita $d$, con elementi di matrice $A_{jk}$, la <span class="gl" data-g="traccia">traccia</span> è</p>
+$$\Tr[\op A]=\sum_{k=0}^{d-1}A_{kk}=\sum_{k=0}^{d-1}\langle k|\op A|k\rangle.$$
+<p>Dimostra la proprietà ciclica: dati $N$ operatori $\op A_1,\dots,\op A_N$, vale</p>
+$$\Tr[\op A_1\op A_2\cdots\op A_N]=\Tr[\op A_N\op A_1\op A_2\cdots\op A_{N-1}].$$
+<p>Suggerimento del testo: usa la completezza $\sum_{k}|k\rangle\langle k|=\id$.</p></div>
+<div class="intuition"><span class="lab">Prima di guardare</span>
+<p>Infila un’identità subito prima di $\op A_N$. Il prodotto si spezza in due numeri, e due numeri si possono scambiare.</p></div>
+<details class="proof"><summary>Soluzione</summary>
+<p><strong>L’idea.</strong> Non stiamo scambiando operatori. Li spezziamo in elementi di matrice, che sono numeri, scambiamo quelli e poi ricuciamo.</p>
+<ol class="steps">
+<li>$$\Tr[\op A_1\cdots\op A_N]=\sum_k\langle k|\op A_1\cdots\op A_{N-1}\,\Bigl(\sum_j|j\rangle\langle j|\Bigr)\,\op A_N|k\rangle$$ definizione di traccia, con un’identità infilata prima dell’ultimo operatore.</li>
+<li>$$=\sum_{k,j}\underbrace{\langle k|\op A_1\cdots\op A_{N-1}|j\rangle}_{\text{numero}}\;\underbrace{\langle j|\op A_N|k\rangle}_{\text{numero}}$$ ogni termine è il prodotto di due numeri complessi.</li>
+<li>$$=\sum_{k,j}\langle j|\op A_N|k\rangle\,\langle k|\op A_1\cdots\op A_{N-1}|j\rangle$$ i numeri si scambiano liberamente.</li>
+<li>$$=\sum_j\langle j|\op A_N\Bigl(\sum_k|k\rangle\langle k|\Bigr)\op A_1\cdots\op A_{N-1}|j\rangle=\Tr[\op A_N\op A_1\cdots\op A_{N-1}]$$ ora $\sum_k|k\rangle\langle k|$ sta al centro e vale 1. Resta una traccia, fatta nella lettera $j$.</li>
+</ol>
+<p>Con numeri: per $\op A=\begin{pmatrix}1&amp;2\\3&amp;4\end{pmatrix}$ e $\op B=\begin{pmatrix}0&amp;1\\1&amp;1\end{pmatrix}$ si ha $\op A\op B=\begin{pmatrix}2&amp;3\\4&amp;7\end{pmatrix}$ e $\op B\op A=\begin{pmatrix}3&amp;4\\4&amp;6\end{pmatrix}$. Matrici diverse, stessa traccia: 9.</p></details>
+<figure class="fig"><svg viewBox="0 0 680 210" role="img" aria-label="Due punti k e j collegati da due frecce che formano un giro chiuso">
+<g class="sk"><circle class="i" cx="90.0" cy="104.0" r="24.0"/><circle class="i" cx="290.0" cy="104.0" r="24.0"/><path class="b arr" d="M106 82C150 28 230 28 273 81"/><path class="g arr" d="M274 126C230 180 150 180 107 127"/></g>
+<text class="m c" x="90" y="111"><tspan class="mi">k</tspan></text><text class="m c" x="290" y="111"><tspan class="mi">j</tspan></text><text class="m c fb" x="190" y="36"><tspan class="mi">A</tspan><tspan dy="4" style="font-size:13px">N</tspan><tspan dy="-4">: da k a j</tspan></text><text class="m c fg" x="190" y="186"><tspan class="mi">A</tspan><tspan dy="4" style="font-size:13px">1</tspan><tspan dy="-4">⋯</tspan><tspan class="mi">A</tspan><tspan dy="4" style="font-size:13px">N−1</tspan><tspan dy="-4">: da j a k</tspan></text><text class="" x="380" y="64">Tr [ prima N, poi gli altri ]:</text><text class="t" x="380" y="86">parto da k e torno a k.</text><text class="" x="380" y="122">Tr [ prima gli altri, poi N ]:</text><text class="t" x="380" y="144">parto da j e torno a j.</text><text class="h" x="380" y="180">Gli stessi giri, contati tutti.</text>
+</svg><figcaption>Ogni termine della traccia è un giro chiuso. Cambiare punto di partenza non cambia il giro. Scambiare due operatori sì: diventa un’altra strada.</figcaption></figure>
+<figure class="fx" data-name="Proprietà ciclica della traccia">
+<div class="fx-tex">\sy{t}{\Tr}\bigl[\sy{r}{\op A_1\cdots\op A_{N-1}}\,\sy{n}{\op A_N}\bigr]=\Tr\bigl[\sy{n}{\op A_N}\,\sy{r}{\op A_1\cdots\op A_{N-1}}\bigr]</div>
+<figcaption>“L’ultimo operatore può passare in testa, e la traccia non se ne accorge.”</figcaption>
+<dl>
+<dt data-k="t">$\Tr$</dt><dd>traccia: somma degli elementi sulla diagonale</dd>
+<dt data-k="r">$\op A_1\cdots\op A_{N-1}$</dt><dd>i primi $N-1$ operatori, che restano nel loro ordine</dd>
+<dt data-k="n">$\op A_N$</dt><dd>l’ultimo operatore, l’unico che cambia posto</dd>
+</dl></figure>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Dentro la traccia l’ordine non conta.</span> Si può solo far girare la fila, senza sorpassi. Con le matrici di Pauli $\Tr[\op\sigma_x\op\sigma_y\op\sigma_z]=2i$, mentre $\Tr[\op\sigma_y\op\sigma_x\op\sigma_z]=-2i$. Con due soli operatori ogni ordine è una rotazione, e per questo l’equivoco nasce facilmente.</p></div>
+<p>Nel <a href="capitoli/03-osservabili.html#p-traccia">capitolo 3</a> e nel <a href="capitoli/04-stati-misti.html#p-anello">capitolo 4</a> puoi far girare gli operatori su un anello e vedere quando la traccia cambia.</p>
+</section>
+
+<section id="hw01-stati">
+<h2>Homework 0.1, esercizio 3: stesso stato o no</h2>
+<div class="example"><span class="lab">Il testo</span>
+<p>Quali di queste coppie di vettori rappresentano lo stesso stato fisico? Per le coppie che rappresentano stati diversi, trova una misura sul qubit in cui le probabilità dei due esiti sono diverse per i due stati, e calcola quelle probabilità.</p>
+<div class="table"><table>
+<thead><tr><th></th><th>primo vettore</th><th>secondo vettore</th></tr></thead>
+<tbody>
+<tr><td>a</td><td>$|0\rangle$</td><td>$-|0\rangle$</td></tr>
+<tr><td>b</td><td>$|1\rangle$</td><td>$i|1\rangle$</td></tr>
+<tr><td>c</td><td>$\tfrac1{\sqrt2}(|0\rangle+|1\rangle)$</td><td>$\tfrac1{\sqrt2}(-|0\rangle+i|1\rangle)$</td></tr>
+<tr><td>d</td><td>$\tfrac1{\sqrt2}(|0\rangle-|1\rangle)$</td><td>$\tfrac1{\sqrt2}(|1\rangle-|0\rangle)$</td></tr>
+<tr><td>e</td><td>$\tfrac1{\sqrt2}(|0\rangle+i|1\rangle)$</td><td>$\tfrac1{\sqrt2}(i|0\rangle-|1\rangle)$</td></tr>
+<tr><td>f</td><td>$\tfrac1{\sqrt2}(|0\rangle-|1\rangle)$</td><td>$\tfrac1{\sqrt2}(|0\rangle+|1\rangle)$</td></tr>
+<tr><td>g</td><td>$\tfrac1{\sqrt2}(|+\rangle-|-\rangle)$</td><td>$|0\rangle$</td></tr>
+</tbody></table></div>
+<p>Nel foglio originale l’ultima coppia è etichettata di nuovo “f”. Qui la chiamiamo g.</p></div>
+<div class="intuition"><span class="lab">Prima di guardare</span>
+<p>Due ket sono lo stesso stato se uno è l’altro moltiplicato per un solo numero complesso di modulo 1, la <span class="gl" data-g="fase-globale">fase globale</span>. Prova a raccogliere un fattore: $-1$, oppure $i$. Se per far tornare le due componenti ti servono due fattori diversi, gli stati sono diversi.</p></div>
+<details class="proof"><summary>Soluzione</summary>
+<p><strong>L’idea.</strong> Il controllo più rapido è $|\langle\psi_1|\psi_2\rangle|^2$: vale 1 se e solo se i due ket normalizzati sono lo stesso stato. Se viene meno di 1, la misura giusta è una base che contiene il primo stato e il suo ortogonale: lì il primo stato dà un esito certo, il secondo no.</p>
+<div class="table"><table>
+<thead><tr><th>coppia</th><th>stesso stato?</th><th>perché</th></tr></thead>
+<tbody>
+<tr><td>a</td><td>sì</td><td>fattore $-1=e^{i\pi}$</td></tr>
+<tr><td>b</td><td>sì</td><td>fattore $i=e^{i\pi/2}$</td></tr>
+<tr><td>c</td><td>no</td><td>il secondo è $-|{-i}\rangle$. Il quadrato del prodotto scalare è ½</td></tr>
+<tr><td>d</td><td>sì</td><td>$\tfrac1{\sqrt2}(|1\rangle-|0\rangle)=-|-\rangle$</td></tr>
+<tr><td>e</td><td>sì</td><td>$i|0\rangle-|1\rangle=i\,(|0\rangle+i|1\rangle)$, perché $i\cdot i=-1$</td></tr>
+<tr><td>f</td><td>no</td><td>$|-\rangle$ e $|+\rangle$ sono ortogonali</td></tr>
+<tr><td>g</td><td>no</td><td>$\tfrac1{\sqrt2}(|+\rangle-|-\rangle)=|1\rangle$, ortogonale a $|0\rangle$</td></tr>
+</tbody></table></div>
+<p>Per le tre coppie diverse:</p>
+<div class="table"><table>
+<thead><tr><th>coppia</th><th>base</th><th>primo stato</th><th>secondo stato</th></tr></thead>
+<tbody>
+<tr><td>c</td><td>$\{|+\rangle,|-\rangle\}$</td><td>$P_+=1$, $P_-=0$</td><td>$P_+=\bigl|\tfrac{-1+i}{2}\bigr|^2=\tfrac12$, $P_-=\tfrac12$</td></tr>
+<tr><td>f</td><td>$\{|+\rangle,|-\rangle\}$</td><td>$P_+=0$, $P_-=1$</td><td>$P_+=1$, $P_-=0$</td></tr>
+<tr><td>g</td><td>$\{|0\rangle,|1\rangle\}$</td><td>$P_0=0$, $P_1=1$</td><td>$P_0=1$, $P_1=0$</td></tr>
+</tbody></table></div>
+<figure class="fig"><svg viewBox="0 0 680 246" role="img" aria-label="L’equatore della sfera di Bloch visto dall’alto con lo stato 1 lungo x e lo stato 2 lungo meno y">
+<g class="sk"><circle class="i2" cx="160.0" cy="124.0" r="92.0"/><path class="i2 arr" d="M54.0 124.0L270.0 124.0"/><path class="i2 arr" d="M160.0 230.0L160.0 14.0"/><path class="r dash" d="M87.1 196.9L232.9 51.1"/><path class="b arr" d="M160.0 124.0L252.0 124.0"/><path class="g arr" d="M160.0 124.0L160.0 216.0"/></g>
+<text class="m" x="278" y="130"><tspan class="mi">x</tspan></text><text class="m" x="170" y="20"><tspan class="mi">y</tspan></text><text class="m c fb" x="248" y="148">1</text><text class="m c fg" x="142" y="210">2</text><text class="fr" x="247" y="51">asse migliore</text><text class="fb" x="376" y="62">Stato 1: |+⟩, freccia verso +x.</text><text class="fg" x="376" y="88">Stato 2: |−i⟩, freccia verso −y.</text><text class="" x="376" y="126">Misura lungo x: 1 contro ½.</text><text class="" x="376" y="152">Misura lungo z, fuori dal foglio:</text><text class="" x="376" y="174">½ e ½ per tutti e due.</text><text class="fr" x="376" y="206">Asse a 45°: 0,854 contro 0,146.</text>
+</svg><figcaption>La coppia c vista dal polo nord. Gli angoli sulla sfera sono il doppio di quelli tra i ket: le frecce formano 90°, i ket 45°, e $|\langle\psi_1|\psi_2\rangle|^2=\cos^245°=\tfrac12$.</figcaption></figure></details>
+<div class="bench" data-w="ex-coppie" id="p-coppie"><h3>Cerca la misura che li distingue</h3>
+<p>Scegli una coppia e trascina la freccia bianca, che è la direzione della misura. Le due barre sono la probabilità dell’esito + per i due stati.</p>
+<ol class="try">
+<li>Coppia c, misura lungo z: 50% e 50%. La differenza di fase non si vede.</li>
+<li>Coppia c, misura lungo x: 100% e 50%, la risposta del foglio. Con “La migliore” arrivi a 85,4% e 14,6%.</li>
+<li>Coppia e: gira la freccia come vuoi. Le due barre restano sempre uguali.</li>
+</ol></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">I due ket della coppia c danno ½ e ½ nella base $\{|0\rangle,|1\rangle\}$, quindi sono lo stesso stato.</span> Una sola base non basta per dirlo. La <span class="gl" data-g="fase-relativa">fase relativa</span>, quella tra $|0\rangle$ e $|1\rangle$, si vede soltanto cambiando misura. Ne parla il <a href="capitoli/02-qubit.html#fase">capitolo 2</a>.</p></div>
+</section>
+
+<section id="hw01-misure">
+<h2>Homework 0.1, esercizio 4: probabilità di misura</h2>
+<div class="example"><span class="lab">Il testo</span>
+<p>Per ogni coppia formata da uno stato e da una base di misura, descrivi gli esiti possibili e calcola la probabilità di ciascuno.</p>
+<div class="table"><table>
+<thead><tr><th>stato</th><th>base di misura</th></tr></thead>
+<tbody>
+<tr><td>$\tfrac{\sqrt3}2|0\rangle-\tfrac12|1\rangle$</td><td>$\{|0\rangle,\ |1\rangle\}$</td></tr>
+<tr><td>$\tfrac{\sqrt3}2|1\rangle-\tfrac12|0\rangle$</td><td>$\{|0\rangle,\ |1\rangle\}$</td></tr>
+<tr><td>$\tfrac1{\sqrt2}(|0\rangle-|1\rangle)$</td><td>$\{|{+i}\rangle,\ |{-i}\rangle\}$</td></tr>
+<tr><td>$|+\rangle$</td><td>$\bigl\{\tfrac{\sqrt3}2|0\rangle-\tfrac12|1\rangle,\ \ \tfrac{\sqrt3}2|1\rangle+\tfrac12|0\rangle\bigr\}$</td></tr>
+</tbody></table></div></div>
+<div class="intuition"><span class="lab">Prima di guardare</span>
+<p>La ricetta è sempre $P_a=|\langle a|\psi\rangle|^2$. Due trappole: nella seconda riga i termini sono scritti in ordine inverso, e nel bra $\langle{+i}|$ la $i$ cambia segno.</p></div>
+<div class="bench" data-w="ex-verifica" data-set="misure" id="p-v-misure"><h3>Controlla i tuoi numeri</h3></div>
+<details class="proof"><summary>Soluzione</summary>
+<p><strong>L’idea.</strong> Gli esiti possibili sono i vettori della base. Per ognuno proietti lo stato e fai il modulo quadro. Dopo la misura il qubit è nel vettore di base corrispondente all’esito.</p>
+<ol class="steps">
+<li>$$P_0=\bigl|\tfrac{\sqrt3}2\bigr|^2=\tfrac34,\qquad P_1=\bigl|{-\tfrac12}\bigr|^2=\tfrac14$$ lo stato è già scritto nella base di misura. Il segno meno sparisce nel quadrato.</li>
+<li>$$P_0=\bigl|{-\tfrac12}\bigr|^2=\tfrac14,\qquad P_1=\bigl|\tfrac{\sqrt3}2\bigr|^2=\tfrac34$$ conta quale ket accompagna il numero, non l’ordine in cui è scritto.</li>
+<li>$$\langle{+i}|-\rangle=\tfrac12\bigl(\langle0|-i\langle1|\bigr)\bigl(|0\rangle-|1\rangle\bigr)=\tfrac{1+i}2,\qquad P_{+i}=\tfrac14+\tfrac14=\tfrac12$$ e quindi anche $P_{-i}=\tfrac12$. I due assi, x e y, sono perpendicolari sulla sfera di Bloch.</li>
+<li>$$\langle\phi_0|+\rangle=\tfrac{\sqrt3-1}{2\sqrt2},\qquad P_{\phi_0}=\tfrac{(\sqrt3-1)^2}{8}=\tfrac{2-\sqrt3}4\approx0{,}067$$ qui $|\phi_0\rangle$ è il primo vettore della base data.</li>
+<li>$$\langle\phi_1|+\rangle=\tfrac{\sqrt3+1}{2\sqrt2},\qquad P_{\phi_1}=\tfrac{2+\sqrt3}4\approx0{,}933$$ e la somma fa 1, come deve.</li>
+</ol>
+<figure class="fig"><svg viewBox="0 0 680 268" role="img" aria-label="Il ket più tra le due direzioni della base ruotata, con le due ombre di lunghezza molto diversa">
+<g class="sk"><path class="i2 arr" d="M80.0 170.0L236.0 170.0"/><path class="i2 arr" d="M80.0 170.0L80.0 14.0"/><path class="g arr" d="M80.0 170.0L215.1 248.0"/><path class="g arr" d="M80.0 170.0L158.0 34.9"/><path class="b arr" d="M80.0 170.0L190.3 59.7"/><path class="i2 dash" d="M190.3 59.7L115.0 190.2"/><path class="i2 dash" d="M190.3 59.7L155.3 39.5"/><circle class="fr" cx="115.0" cy="190.2" r="4.5"/><circle class="fr" cx="155.3" cy="39.5" r="4.5"/></g>
+<text class="m" x="244" y="176">|0⟩</text><text class="m" x="90" y="22">|1⟩</text><text class="m fb" x="198" y="66">|+⟩</text><text class="m fg" x="223" y="256">|<tspan class="mi">ϕ</tspan>₀⟩</text><text class="m fg" x="160" y="27">|<tspan class="mi">ϕ</tspan>₁⟩</text><text class="" x="330" y="78">|+⟩ è a 15° da |ϕ₁⟩: ombra lunga 0,966,</text><text class="" x="330" y="100">probabilità cos² 15° = 0,933.</text><text class="" x="330" y="140">|+⟩ è a 75° da |ϕ₀⟩: ombra lunga 0,259,</text><text class="" x="330" y="162">probabilità cos² 75° = 0,067.</text>
+</svg><figcaption>La base del foglio è quella computazionale girata di 30° in senso orario. Con ket a coefficienti reali tutto si legge su un cerchio: angolo, coseno, quadrato.</figcaption></figure></details>
+<p>Quando tutti i coefficienti sono reali puoi anche fare a meno dei conti: i ket stanno su un cerchio, e la probabilità è il coseno quadro dell’angolo tra stato ed esito. Il metodo sta nel <a href="capitoli/02-qubit.html#p-base">capitolo 2</a>.</p>
+</section>
+
+<section id="hw01-pauli">
+<h2>Homework 0.1, esercizio 5: matrici di Pauli</h2>
+<div class="example"><span class="lab">Il testo</span>
+<ol>
+<li>Mostra che $\{\op\sigma_i,\op\sigma_j\}=\op\sigma_i\op\sigma_j+\op\sigma_j\op\sigma_i=2\delta_{ij}\,\id$. Ne segue che, per $i\neq j$, $\op\sigma_i\op\sigma_j=-\op\sigma_j\op\sigma_i$.</li>
+<li>Mostra che $\Tr[\op\sigma_i\op\sigma_j]=2\delta_{ij}$.</li>
+<li>Mostra che $(\vec r\cdot\vec\sigma)^2=\vec r^{\,2}\,\id$.</li>
+<li>Mostra che $\Tr[(\vec r\cdot\vec\sigma)(\vec s\cdot\vec\sigma)]=2\,\vec r\cdot\vec s$.</li>
+<li>Scrivi ogni matrice di Pauli in notazione ket-bra con gli stati $\{|0\rangle,|1\rangle\}$. Dati autovalori e autovettori, scrivila poi in forma diagonale, $\lambda_0|\lambda_0\rangle\langle\lambda_0|+\lambda_1|\lambda_1\rangle\langle\lambda_1|$ (decomposizione spettrale).</li>
+</ol></div>
+<p>Le <span class="gl" data-g="pauli">matrici di Pauli</span> $\op\sigma_1,\op\sigma_2,\op\sigma_3$ sono $\op\sigma_x,\op\sigma_y,\op\sigma_z$. La scrittura $\vec r\cdot\vec\sigma$ abbrevia $r_x\op\sigma_x+r_y\op\sigma_y+r_z\op\sigma_z$, con $\vec r$ vettore di tre numeri reali. Le parentesi graffe indicano l’anticommutatore, cioè la somma dei prodotti nei due ordini.</p>
+<div class="intuition"><span class="lab">Prima di guardare</span>
+<p>Calcola a mano solo $\op\sigma_x\op\sigma_y$ e $\op\sigma_y\op\sigma_x$. Dal punto 2 in poi non serve più moltiplicare matrici: bastano il punto 1, la linearità e la ciclicità della traccia.</p></div>
+<details class="proof"><summary>Soluzione dei punti 1 e 2</summary>
+<p><strong>L’idea.</strong> I quadrati valgono l’identità, i prodotti misti cambiano segno scambiando l’ordine. Un numero uguale al proprio opposto è zero.</p>
+<figure class="fig"><svg viewBox="0 0 680 204" role="img" aria-label="Tre cerchi x, y, z collegati in senso orario e i sei prodotti tra matrici di Pauli">
+<g class="sk"><path class="b arr" d="M157.7 49.9A68 68 0 0 1 197.6 119.1"/><path class="b arr" d="M170.0 167.0A68 68 0 0 1 90.0 167.0"/><path class="b arr" d="M62.4 119.1A68 68 0 0 1 102.3 49.9"/><circle class="i" cx="130.0" cy="44.0" r="20.0"/><circle class="i" cx="188.9" cy="146.0" r="20.0"/><circle class="i" cx="71.1" cy="146.0" r="20.0"/></g>
+<text class="m c" x="130" y="50"><tspan class="mi">x</tspan></text><text class="m c" x="189" y="152"><tspan class="mi">y</tspan></text><text class="m c" x="71" y="152"><tspan class="mi">z</tspan></text><text class="m c fb" x="130" y="120">+i</text><text class="m fb" x="270" y="60"><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">x</tspan><tspan dy="-5"> </tspan><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">y</tspan><tspan dy="-5"> </tspan> = +i <tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">z</tspan><tspan dy="-5"> </tspan></text><text class="m fb" x="270" y="94"><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">y</tspan><tspan dy="-5"> </tspan><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">z</tspan><tspan dy="-5"> </tspan> = +i <tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">x</tspan><tspan dy="-5"> </tspan></text><text class="m fb" x="270" y="128"><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">z</tspan><tspan dy="-5"> </tspan><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">x</tspan><tspan dy="-5"> </tspan> = +i <tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">y</tspan><tspan dy="-5"> </tspan></text><text class="m fr" x="470" y="60"><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">y</tspan><tspan dy="-5"> </tspan><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">x</tspan><tspan dy="-5"> </tspan> = −i <tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">z</tspan><tspan dy="-5"> </tspan></text><text class="m fr" x="470" y="94"><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">z</tspan><tspan dy="-5"> </tspan><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">y</tspan><tspan dy="-5"> </tspan> = −i <tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">x</tspan><tspan dy="-5"> </tspan></text><text class="m fr" x="470" y="128"><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">x</tspan><tspan dy="-5"> </tspan><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">z</tspan><tspan dy="-5"> </tspan> = −i <tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">y</tspan><tspan dy="-5"> </tspan></text><text class="t" x="270" y="168">lungo le frecce</text><text class="t" x="470" y="168">contro le frecce</text>
+</svg><figcaption>Il prodotto di due matrici di Pauli diverse dà la terza, con $+i$ se segui il giro e $-i$ se vai al contrario. Sommando i due ordini resta zero.</figcaption></figure>
+<ol class="steps">
+<li>$$\op\sigma_x^2=\op\sigma_y^2=\op\sigma_z^2=\id$$ per esempio $\op\sigma_y^2=\begin{pmatrix}0&amp;-i\\i&amp;0\end{pmatrix}^2=\begin{pmatrix}-i\cdot i&amp;0\\0&amp;i\cdot(-i)\end{pmatrix}=\id$. Quindi $\{\op\sigma_i,\op\sigma_i\}=2\,\id$.</li>
+<li>$$\op\sigma_x\op\sigma_y=\begin{pmatrix}i&amp;0\\0&amp;-i\end{pmatrix}=i\op\sigma_z,\qquad\op\sigma_y\op\sigma_x=\begin{pmatrix}-i&amp;0\\0&amp;i\end{pmatrix}=-i\op\sigma_z$$ la somma è zero. Le altre due coppie si comportano allo stesso modo, come nel disegno.</li>
+<li>$$\Tr[\op\sigma_i\op\sigma_i]=\Tr\id=2$$ caso $i=j$.</li>
+<li>$$\Tr[\op\sigma_i\op\sigma_j]=-\Tr[\op\sigma_j\op\sigma_i]\quad\text{e}\quad\Tr[\op\sigma_i\op\sigma_j]=+\Tr[\op\sigma_j\op\sigma_i]$$ caso $i\neq j$. La prima uguaglianza viene dal punto 1, la seconda dalla ciclicità. Insieme danno zero.</li>
+</ol></details>
+<details class="proof"><summary>Soluzione dei punti 3 e 4</summary>
+<p><strong>L’idea.</strong> Si aprono le parentesi e si accoppiano i termini $(i,j)$ e $(j,i)$. È il quadrato di un vettore: restano i quadrati delle componenti, i doppi prodotti si cancellano.</p>
+<ol class="steps">
+<li>$$(\vec r\cdot\vec\sigma)^2=\sum_{i,j}r_ir_j\,\op\sigma_i\op\sigma_j=\sum_ir_i^2\,\op\sigma_i^2+\sum_{i\lt j}r_ir_j\,(\op\sigma_i\op\sigma_j+\op\sigma_j\op\sigma_i)$$ si separano i termini uguali da quelli misti.</li>
+<li>$$=\sum_ir_i^2\,\id+0=\vec r^{\,2}\,\id$$ per il punto 1. Quindi $\vec r\cdot\vec\sigma$ ha autovalori $\pm|\vec r|$.</li>
+<li>$$\Tr[(\vec r\cdot\vec\sigma)(\vec s\cdot\vec\sigma)]=\sum_{i,j}r_is_j\,\Tr[\op\sigma_i\op\sigma_j]=\sum_{i,j}r_is_j\,2\delta_{ij}=2\,\vec r\cdot\vec s$$ per il punto 2. Prima si prende la traccia, poi spariscono i termini misti.</li>
+</ol>
+<p>Con numeri: per $\vec r=(1,2,2)$ il quadrato è nove volte l’identità. Con lo stesso $\vec r$ e $\vec s=(2,0,1)$ la traccia del prodotto vale $2\cdot4=8$.</p></details>
+<details class="proof"><summary>Soluzione del punto 5</summary>
+<p><strong>L’idea.</strong> Per la forma ket-bra si legge dove va ogni vettore di base. Per la forma spettrale servono autovalori e autovettori, che sono i due esiti e i due stati finali della misura.</p>
+<div class="table"><table>
+<thead><tr><th>matrice</th><th>nella base $\{|0\rangle,|1\rangle\}$</th><th>forma spettrale</th></tr></thead>
+<tbody>
+<tr><td>$\op\sigma_x$</td><td>$|1\rangle\langle0|+|0\rangle\langle1|$</td><td>$|+\rangle\langle+|-|-\rangle\langle-|$</td></tr>
+<tr><td>$\op\sigma_y$</td><td>$i|1\rangle\langle0|-i|0\rangle\langle1|$</td><td>$|{+i}\rangle\langle{+i}|-|{-i}\rangle\langle{-i}|$</td></tr>
+<tr><td>$\op\sigma_z$</td><td>$|0\rangle\langle0|-|1\rangle\langle1|$</td><td>$|0\rangle\langle0|-|1\rangle\langle1|$</td></tr>
+</tbody></table></div>
+<ol class="steps">
+<li>$$\op\sigma_x|0\rangle=|1\rangle,\quad\op\sigma_x|1\rangle=|0\rangle$$ quindi, con la formula dell’esercizio 1, $\op\sigma_x=|1\rangle\langle0|+|0\rangle\langle1|$. Lo stesso per le altre due.</li>
+<li>$$\det(\op\sigma_i-\lambda\id)=\lambda^2-1=0\ \Rightarrow\ \lambda=\pm1$$ gli autovalori sono gli stessi per tutte e tre.</li>
+<li>$$\op\sigma_y\,\tfrac1{\sqrt2}(|0\rangle+i|1\rangle)=\tfrac1{\sqrt2}(i|1\rangle+i(-i)|0\rangle)=\tfrac1{\sqrt2}(|0\rangle+i|1\rangle)$$ quindi $|{+i}\rangle$ ha autovalore $+1$. Allo stesso modo si trovano gli altri.</li>
+</ol></details>
+<figure class="fx" data-name="Prodotto di due combinazioni di Pauli">
+<div class="fx-tex">(\sy{r}{\vec r}\cdot\sy{p}{\vec\sigma})(\sy{s}{\vec s}\cdot\sy{p}{\vec\sigma})=\sy{d}{(\vec r\cdot\vec s)}\,\id+\sy{c}{i\,(\vec r\times\vec s)}\cdot\sy{p}{\vec\sigma}</div>
+<figcaption>“Moltiplicare due direzioni dà quanto sono allineate, più quanto sono di traverso.”</figcaption>
+<dl>
+<dt data-k="r">$\vec r$</dt><dd>primo vettore, tre numeri reali</dd>
+<dt data-k="s">$\vec s$</dt><dd>secondo vettore, tre numeri reali</dd>
+<dt data-k="p">$\vec\sigma$</dt><dd>le tre matrici di Pauli messe in fila</dd>
+<dt data-k="d">$\vec r\cdot\vec s$</dt><dd>prodotto scalare: la parte che la traccia vede</dd>
+<dt data-k="c">$i(\vec r\times\vec s)$</dt><dd>prodotto vettoriale: cambia segno scambiando i due fattori, e ha traccia zero</dd>
+</dl></figure>
+<div class="bench" data-w="ex-pauli" id="p-pauli"><h3>Due frecce, un prodotto</h3>
+<p>I due vettori stanno nel piano x-z e sono lunghi 1. Trascinali o usa i cursori. Il triangolo viola cresce insieme alla parte che dipende dall’ordine: sparisce quando le due frecce sono allineate.</p>
+<ol class="try">
+<li>Porta $\vec s$ sopra $\vec r$: il prodotto diventa l’identità. È il punto 3.</li>
+<li>Metti $\vec r$ a 0° e $\vec s$ a 90°, poi scambia l’ordine: la matrice cambia segno, la traccia resta 0.</li>
+<li>Con $\vec r$ a 0° e $\vec s$ a 60° la traccia è 1, cioè $2\cos60°$. Scambiare l’ordine non la cambia.</li>
+</ol></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>In uno degli svolgimenti di partenza il punto 4 è scritto buttando via i termini misti <em>prima</em> della traccia, come se il prodotto fosse già un multiplo dell’identità. Vale solo quando $\vec s$ è parallelo a $\vec r$. Il risultato finale torna, il passaggio no.</p>
+<p>Altre due sviste: in uno svolgimento gli autovalori di $\op\sigma_y$ nella forma spettrale sono $\pm i$, ma la $i$ di $|{+i}\rangle$ è solo un nome, gli autovalori sono $\pm1$. Nelle soluzioni ufficiali del punto 2 compare $\Tr[\op\sigma_j\op\sigma_j]$ dove si intende $\Tr[\op\sigma_j\op\sigma_i]$: preso alla lettera direbbe che 2 è uguale a 0.</p></div>
+<p>Autovalori e autovettori delle Pauli si vedono in movimento nel <a href="capitoli/03-osservabili.html#p-pauli">capitolo 3</a>.</p>
+</section>
+
+<section id="hw02-bloch">
+<h2>Homework 0.2, esercizio 1: sfera di Bloch</h2>
+<div class="example"><span class="lab">Il testo</span>
+<p>Considera due stati puri $|\phi\rangle$ e $|\psi\rangle$, con matrici densità</p>
+$$\op\rho_1=|\phi\rangle\langle\phi|=\tfrac12(\id+\vec r\cdot\vec\sigma),\qquad\op\rho_2=|\psi\rangle\langle\psi|=\tfrac12(\id+\vec s\cdot\vec\sigma).$$
+<ol>
+<li>Esprimi la sovrapposizione $|\langle\psi|\phi\rangle|^2$ in funzione di $\vec r$ e $\vec s$. Suggerimento del testo: $|\langle\psi|\phi\rangle|^2=\Tr\bigl[|\langle\psi|\phi\rangle|^2\bigr]$.</li>
+<li>Usa il risultato per mostrare che punti antipodali della sfera rappresentano stati ortogonali.</li>
+<li>Mostra che due stati ortogonali qualunque corrispondono a punti antipodali.</li>
+<li>Considera lo stato misto con vettore di Bloch $\vec r=r\,\bigl(0,\tfrac1{\sqrt2},\tfrac1{\sqrt2}\bigr)$ e $r\lt1$. Calcola le probabilità degli esiti delle misure definite dagli operatori $\op\sigma_z$ e $\op\sigma_y$.</li>
+</ol></div>
+<div class="intuition"><span class="lab">Prima di guardare</span>
+<p>Il suggerimento del testo sembra inutile, perché la traccia di un numero è il numero stesso. Serve però a poter usare la ciclicità: scrivi $|\langle\psi|\phi\rangle|^2=\langle\psi|\phi\rangle\langle\phi|\psi\rangle$ e fai girare.</p></div>
+<div class="bench" data-w="ex-verifica" data-set="misto" id="p-v-misto"><h3>Controlla il punto 4</h3></div>
+<details class="proof"><summary>Soluzione dei punti 1, 2 e 3</summary>
+<p><strong>L’idea.</strong> Un numero diventa la traccia di un prodotto di matrici densità. Poi si usa l’esercizio precedente, $\Tr[\op\sigma_i]=0$ e $\Tr[(\vec r\cdot\vec\sigma)(\vec s\cdot\vec\sigma)]=2\vec r\cdot\vec s$.</p>
+<ol class="steps">
+<li>$$|\langle\psi|\phi\rangle|^2=\Tr\bigl[\langle\psi|\phi\rangle\langle\phi|\psi\rangle\bigr]=\Tr\bigl[|\phi\rangle\langle\phi|\,|\psi\rangle\langle\psi|\bigr]=\Tr[\op\rho_1\op\rho_2]$$ il bra $\langle\psi|$ passa in fondo per ciclicità.</li>
+<li>$$\Tr[\op\rho_1\op\rho_2]=\tfrac14\bigl(\Tr\id+\Tr[\vec r\cdot\vec\sigma]+\Tr[\vec s\cdot\vec\sigma]+\Tr[(\vec r\cdot\vec\sigma)(\vec s\cdot\vec\sigma)]\bigr)$$ si aprono le parentesi. Nell’ordine, i quattro termini valgono $2$, $0$, $0$ e $2\,\vec r\cdot\vec s$.</li>
+<li>$$|\langle\psi|\phi\rangle|^2=\frac{1+\vec r\cdot\vec s}2$$ risposta al punto 1.</li>
+<li>$$\vec s=-\vec r\ \Rightarrow\ \vec r\cdot\vec s=-|\vec r|^2=-1\ \Rightarrow\ |\langle\psi|\phi\rangle|^2=0$$ punti antipodali, stati ortogonali. Gli stati sono puri, quindi $|\vec r|=|\vec s|=1$.</li>
+<li>$$|\langle\psi|\phi\rangle|^2=0\ \Rightarrow\ \vec r\cdot\vec s=\cos\alpha=-1\ \Rightarrow\ \alpha=180°$$ con $\alpha$ l’angolo tra le due frecce lunghe 1. L’unica possibilità è $\vec s=-\vec r$, cioè punti antipodali.</li>
+</ol></details>
+<figure class="fx" data-name="Sovrapposizione di due stati puri e vettori di Bloch">
+<div class="fx-tex">\sy{o}{|\langle\psi|\phi\rangle|^2}=\sy{t}{\Tr[\op\rho_1\op\rho_2]}=\frac{1+\sy{r}{\vec r}\cdot\sy{s}{\vec s}}{2}</div>
+<figcaption>“Due stati si somigliano quanto le loro frecce puntano nella stessa direzione.”</figcaption>
+<dl>
+<dt data-k="o">$|\langle\psi|\phi\rangle|^2$</dt><dd>probabilità di trovare $|\psi\rangle$ se lo stato è $|\phi\rangle$, tra 0 e 1</dd>
+<dt data-k="t">$\Tr[\op\rho_1\op\rho_2]$</dt><dd>lo stesso numero, scritto con le matrici densità</dd>
+<dt data-k="r">$\vec r$</dt><dd>vettore di Bloch di $|\phi\rangle$, lungo 1</dd>
+<dt data-k="s">$\vec s$</dt><dd>vettore di Bloch di $|\psi\rangle$, lungo 1</dd>
+</dl></figure>
+<details class="proof"><summary>Soluzione del punto 4</summary>
+<p><strong>L’idea.</strong> La probabilità di un esito dipende solo dall’ombra della freccia sull’asse misurato. Gli autostati di $\op\sigma_z$ sono $|0\rangle$ e $|1\rangle$, quelli di $\op\sigma_y$ sono $|{+i}\rangle$ e $|{-i}\rangle$.</p>
+<ol class="steps">
+<li>$$P_{\pm}=\Tr\bigl[\tfrac12(\id\pm\op\sigma_n)\,\op\rho\bigr]=\frac{1\pm r_n}2$$ con $n$ uguale a z oppure y, e $\tfrac12(\id\pm\op\sigma_n)$ il proiettore sull’esito $\pm1$.</li>
+<li>$$\op\sigma_z:\quad P_0=\tfrac12\Bigl(1+\tfrac r{\sqrt2}\Bigr),\qquad P_1=\tfrac12\Bigl(1-\tfrac r{\sqrt2}\Bigr)$$ perché $r_z=r/\sqrt2$.</li>
+<li>$$\op\sigma_y:\quad P_{+i}=\tfrac12\Bigl(1+\tfrac r{\sqrt2}\Bigr),\qquad P_{-i}=\tfrac12\Bigl(1-\tfrac r{\sqrt2}\Bigr)$$ identiche, perché anche $r_y=r/\sqrt2$.</li>
+</ol>
+<p>Con $r=0{,}5$ si ha 0,677 e 0,323 per tutte e due le misure. Con $r=0{,}8$ si ha 0,783 e 0,217. Anche al limite $r=1$ non si arriva alla certezza: 0,854 e 0,146, perché la freccia è a 45° dai due assi.</p>
+<figure class="fig"><svg viewBox="0 0 680 252" role="img" aria-label="Il piano y z della sfera di Bloch con il vettore r a 45 gradi e le due ombre uguali">
+<g class="sk"><circle class="i2" cx="150.0" cy="132.0" r="98.0"/><path class="i2 arr" d="M42.0 132.0L266.0 132.0"/><path class="i2 arr" d="M150.0 240.0L150.0 16.0"/><circle class="r" cx="150.0" cy="132.0" r="7.0"/><circle class="fr" cx="150.0" cy="132.0" r="2.0"/><path class="i2 dash" d="M184.6 97.4L184.6 132.0"/><path class="i2 dash" d="M184.6 97.4L150.0 97.4"/><path class="b arr" d="M155.0 127.0L184.6 97.4"/><circle class="fg" cx="184.6" cy="132.0" r="4.0"/><circle class="fg" cx="150.0" cy="97.4" r="4.0"/></g>
+<text class="m" x="274" y="138"><tspan class="mi">y</tspan></text><text class="m" x="160" y="22"><tspan class="mi">z</tspan></text><text class="m fb" x="193" y="91"><tspan class="mi">r</tspan></text><text class="m e fr" x="136" y="154"><tspan class="mi">x</tspan></text><text class="fg" x="330" y="72">Ombra su z: r/√2. Con r = 0,5 è 0,354.</text><text class="fg" x="330" y="98">Ombra su y: r/√2, la stessa.</text><text class="fr" x="330" y="124">Ombra su x: zero. L’asse x esce dal foglio.</text><text class="h" x="330" y="164">Probabilità di +1 = (1 + ombra)/2</text><text class="" x="330" y="190">z e y: 0,677.  x: 0,5.</text>
+</svg><figcaption>Lo stato misto dell’esercizio, visto dalla punta dell’asse x. Le due misure richieste vedono la stessa ombra.</figcaption></figure></details>
+<div class="fix"><span class="lab">Discrepanza nelle soluzioni ufficiali</span>
+<p>Il testo chiede $\op\sigma_z$ e $\op\sigma_y$. La soluzione distribuita calcola invece $\op\sigma_z$ e $\op\sigma_x$, e per la seconda trova ½ e ½. Il conto è giusto per $\op\sigma_x$, dato che $r_x=0$, ma non risponde alla domanda. La risposta per $\op\sigma_y$ è quella qui sopra.</p></div>
+<div class="bench" data-w="ex-misto" id="p-misto"><h3>Tre misure sullo stesso stato misto</h3>
+<p>Il punto azzurro è l’ombra della freccia sull’asse che stai misurando.</p>
+<ol class="try">
+<li>Con $r=0{,}5$ passa da $\op\sigma_z$ a $\op\sigma_y$: le barre non cambiano, 0,6768 e 0,3232.</li>
+<li>Passa a $\op\sigma_x$ e muovi $r$: sempre ½ e ½.</li>
+<li>Porta $r$ a 0: tutte le misure diventano alla pari. È lo stato <span class="gl" data-g="massimamente-misto">massimamente misto</span>.</li>
+</ol></div>
+<p>La dimostrazione che le unitarie ruotano la sfera senza cambiare queste sovrapposizioni sta nel <a href="capitoli/05-unitarie.html#matrice-densita">capitolo 5</a>.</p>
+</section>
+
+<section id="hw02-tensore">
+<h2>Homework 0.2, esercizio 2: prodotto tensore</h2>
+<div class="example"><span class="lab">Il testo</span>
+<p>Il <span class="gl" data-g="tensore">prodotto tensore</span> serve a unire due sistemi. Immagina una palla che può essere blu o rossa. Lo stato di una palla “quantistica” è un vettore in due dimensioni, $|\psi\rangle=\alpha|r\rangle+\beta|b\rangle$, dove $|r\rangle$ e $|b\rangle$ sono i due stati classici. Con due palle, A e B, gli stati classici possibili sono $|rr\rangle$, $|rb\rangle$, $|br\rangle$, $|bb\rangle$, dove $|rb\rangle$ abbrevia $|r\rangle_A\otimes|b\rangle_B$.</p>
+<ol><li>Quali sono gli stati possibili $|\Psi\rangle_{AB}$ del sistema quantistico congiunto?</li></ol>
+<p>In generale, dati due spazi $\mathcal H_A$ e $\mathcal H_B$ con basi ortonormali $|a_1\rangle,\dots,|a_m\rangle$ e $|b_1\rangle,\dots,|b_n\rangle$, lo spazio $\mathcal H_A\otimes\mathcal H_B$ è quello generato dai vettori $|a_j\rangle\otimes|b_k\rangle\equiv|a_j,b_k\rangle$.</p>
+<ol start="2">
+<li>Qual è la dimensione dello spazio $A\otimes B$?</li>
+<li>Mostra che $(|a_1\rangle+|a_2\rangle)\otimes(|b_1\rangle+|b_2\rangle)=|a_1,b_1\rangle+|a_1,b_2\rangle+|a_2,b_1\rangle+|a_2,b_2\rangle$.</li>
+</ol>
+<p>Il prodotto scalare è $\langle a_1,b_1|a_2,b_2\rangle=\langle a_1|a_2\rangle\langle b_1|b_2\rangle$. Il prodotto di due operatori è definito dall’azione sulla base: $(\op A\otimes\op B)|a_j,b_k\rangle=(\op A|a_j\rangle)\otimes(\op B|b_k\rangle)$.</p>
+<ol start="4">
+<li>Come agisce $\op A\otimes\op B$ su uno stato generico $|\Psi\rangle_{AB}$?</li>
+<li>Date le matrici di $\op A$ e $\op B$, trova la matrice di $\op A\otimes\op B$. In particolare, qual è quella con $\op A=\op\sigma_x$ e $\op B=\op\sigma_z$?</li>
+</ol></div>
+<div class="intuition"><span class="lab">Prima di guardare</span>
+<p>“Generato da” vuol dire: tutte le combinazioni lineari. Per l’ultima domanda applica $\op\sigma_x\otimes\op\sigma_z$ ai quattro ket $|00\rangle,|01\rangle,|10\rangle,|11\rangle$. Le risposte sono le colonne.</p></div>
+<figure class="fig"><svg viewBox="0 0 680 200" role="img" aria-label="Le quattro coppie di palline colorate, ciascuna con la propria ampiezza">
+<g class="sk"><rect class="i2" x="24" y="56" width="116" height="60" rx="8"/><circle class="fr" cx="56.0" cy="86.0" r="17.0"/><circle class="fr" cx="108.0" cy="86.0" r="17.0"/><rect class="i2" x="174" y="56" width="116" height="60" rx="8"/><circle class="fr" cx="206.0" cy="86.0" r="17.0"/><circle class="fb" cx="258.0" cy="86.0" r="17.0"/><rect class="i2" x="324" y="56" width="116" height="60" rx="8"/><circle class="fb" cx="356.0" cy="86.0" r="17.0"/><circle class="fr" cx="408.0" cy="86.0" r="17.0"/><rect class="i2" x="474" y="56" width="116" height="60" rx="8"/><circle class="fb" cx="506.0" cy="86.0" r="17.0"/><circle class="fb" cx="558.0" cy="86.0" r="17.0"/></g>
+<text class="c" style="fill:var(--paper);font-weight:700" x="56" y="92">R</text><text class="c" style="fill:var(--paper);font-weight:700" x="108" y="92">R</text><text class="m c" x="82" y="146"><tspan class="mi">ψ</tspan><tspan dy="5" style="font-size:14px">rr</tspan><tspan dy="-5"> |rr⟩</tspan></text><text class="m c" x="157" y="92">+</text><text class="c" style="fill:var(--paper);font-weight:700" x="206" y="92">R</text><text class="c" style="fill:var(--paper);font-weight:700" x="258" y="92">B</text><text class="m c" x="232" y="146"><tspan class="mi">ψ</tspan><tspan dy="5" style="font-size:14px">rb</tspan><tspan dy="-5"> |rb⟩</tspan></text><text class="m c" x="307" y="92">+</text><text class="c" style="fill:var(--paper);font-weight:700" x="356" y="92">B</text><text class="c" style="fill:var(--paper);font-weight:700" x="408" y="92">R</text><text class="m c" x="382" y="146"><tspan class="mi">ψ</tspan><tspan dy="5" style="font-size:14px">br</tspan><tspan dy="-5"> |br⟩</tspan></text><text class="m c" x="457" y="92">+</text><text class="c" style="fill:var(--paper);font-weight:700" x="506" y="92">B</text><text class="c" style="fill:var(--paper);font-weight:700" x="558" y="92">B</text><text class="m c" x="532" y="146"><tspan class="mi">ψ</tspan><tspan dy="5" style="font-size:14px">bb</tspan><tspan dy="-5"> |bb⟩</tspan></text><text class="" x="24" y="34">Quattro colorazioni possibili, quattro ampiezze:</text><text class="t" x="24" y="186">R = rosso (|r⟩), B = blu (|b⟩). Prima lettera: palla A. Seconda: palla B.</text>
+</svg><figcaption>Lo stato generale di due palle “quantistiche” è una somma delle quattro configurazioni classiche, ognuna con un numero complesso davanti.</figcaption></figure>
+<details class="proof"><summary>Soluzione dei punti 1, 2, 3 e 4</summary>
+<p><strong>L’idea.</strong> Il prodotto tensore si comporta come un prodotto: distribuisce sulle somme e lascia uscire i numeri. Definito sui ket di base, si estende a tutto per linearità.</p>
+<ol class="steps">
+<li>$$|\Psi\rangle_{AB}=\psi_{rr}|rr\rangle+\psi_{rb}|rb\rangle+\psi_{br}|br\rangle+\psi_{bb}|bb\rangle$$ quattro ampiezze complesse, con $\sum|\psi|^2=1$. Non solo i prodotti: tutte le combinazioni.</li>
+<li>$$\dim(\mathcal H_A\otimes\mathcal H_B)=m\cdot n$$ un vettore di base per ogni coppia. Le dimensioni si moltiplicano, non si sommano.</li>
+<li>$$(|a_1\rangle+|a_2\rangle)\otimes(|b_1\rangle+|b_2\rangle)=|a_1\rangle\otimes(|b_1\rangle+|b_2\rangle)+|a_2\rangle\otimes(|b_1\rangle+|b_2\rangle)$$ linearità nel primo fattore. La linearità nel secondo dà i quattro termini del testo.</li>
+<li>$$(\op A\otimes\op B)\sum_{j,k}\psi_{jk}|a_j,b_k\rangle=\sum_{j,k}\psi_{jk}\,(\op A|a_j\rangle)\otimes(\op B|b_k\rangle)$$ ogni ampiezza resta ferma, ogni ket viene trasformato pezzo per pezzo.</li>
+</ol></details>
+<div class="bench" data-w="ex-matrice" data-set="kron" id="p-kron"><h3>Scrivi tu la matrice</h3>
+<p>Riempi la matrice con i clic e poi controlla. Righe e colonne sono nell’ordine 00, 01, 10, 11.</p>
+<ol class="try">
+<li>Comincia da $\op\sigma_x\otimes\op\sigma_z$, la domanda dell’homework.</li>
+<li>Scambia i due fattori: $\op\sigma_z\otimes\op\sigma_x$ è una matrice diversa.</li>
+<li>Prova $\op\sigma_y\otimes\op\sigma_y$: due matrici immaginarie danno una matrice reale.</li>
+</ol></div>
+<details class="proof"><summary>Soluzione del punto 5</summary>
+<p><strong>L’idea.</strong> Il primo sistema decide il blocco, il secondo la posizione dentro il blocco. È il <span class="gl" data-g="kronecker">prodotto di Kronecker</span>.</p>
+<ol class="steps">
+<li>$$\langle a_j,b_k|\op A\otimes\op B|a_{j'},b_{k'}\rangle=\langle a_j|\op A|a_{j'}\rangle\,\langle b_k|\op B|b_{k'}\rangle=A_{jj'}B_{kk'}$$ per la definizione e per il prodotto scalare del testo.</li>
+<li>$$\op A\otimes\op B=\begin{pmatrix}A_{11}\op B&amp;\cdots&amp;A_{1m}\op B\\\vdots&amp;&amp;\vdots\\A_{m1}\op B&amp;\cdots&amp;A_{mm}\op B\end{pmatrix}$$ ogni elemento di $\op A$ diventa un blocco grande $n\times n$.</li>
+<li>$$\op\sigma_x\otimes\op\sigma_z=\begin{pmatrix}0&amp;\op\sigma_z\\\op\sigma_z&amp;0\end{pmatrix}=\begin{pmatrix}0&amp;0&amp;1&amp;0\\0&amp;0&amp;0&amp;-1\\1&amp;0&amp;0&amp;0\\0&amp;-1&amp;0&amp;0\end{pmatrix}$$ per esempio la seconda colonna: $(\op\sigma_x\otimes\op\sigma_z)|01\rangle=|1\rangle\otimes(-|1\rangle)=-|11\rangle$.</li>
+</ol>
+<p>Nella matrice generale stampata nelle soluzioni ufficiali l’indice di $\op A$ arriva a $n$. Deve arrivare a $m$, la dimensione di A. Con due qubit la differenza non si vede, perché $m=n=2$.</p>
+<figure class="fig"><svg viewBox="0 0 680 226" role="img" aria-label="Le matrici sigma x e sigma z e il loro prodotto di Kronecker con i blocchi evidenziati">
+<g class="sk"><rect class="i2" x="34" y="78" width="34" height="34"/><rect class="i2" x="68" y="78" width="34" height="34"/><rect class="i2" x="34" y="112" width="34" height="34"/><rect class="i2" x="68" y="112" width="34" height="34"/><rect class="i2" x="150" y="78" width="34" height="34"/><rect class="i2" x="184" y="78" width="34" height="34"/><rect class="i2" x="150" y="112" width="34" height="34"/><rect class="i2" x="184" y="112" width="34" height="34"/><rect class="i2" x="298" y="44" width="80" height="80" rx="3"/><rect class="b" x="382" y="44" width="80" height="80" rx="3"/><rect class="b" x="298" y="128" width="80" height="80" rx="3"/><rect class="i2" x="382" y="128" width="80" height="80" rx="3"/></g>
+<text class="m c fb" x="51" y="102">0</text><text class="m c fb" x="85" y="102">1</text><text class="m c fb" x="51" y="136">1</text><text class="m c fb" x="85" y="136">0</text><text class="m c fg" x="167" y="102">1</text><text class="m c fg" x="201" y="102">0</text><text class="m c fg" x="167" y="136">0</text><text class="m c fg" x="201" y="136">−1</text><text class="m c fb" x="68" y="64"><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">x</tspan><tspan dy="-5"> </tspan></text><text class="m c fg" x="184" y="64"><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">z</tspan><tspan dy="-5"> </tspan></text><text class="m c" x="126" y="119">⊗</text><text class="m c" x="250" y="119">=</text><text class="m c" x="317" y="70">0</text><text class="m c" x="359" y="70">0</text><text class="m c" x="317" y="112">0</text><text class="m c" x="359" y="112">0</text><text class="m c fg" x="401" y="70">1</text><text class="m c" x="443" y="70">0</text><text class="m c" x="401" y="112">0</text><text class="m c fg" x="443" y="112">−1</text><text class="m c fg" x="317" y="154">1</text><text class="m c" x="359" y="154">0</text><text class="m c" x="317" y="196">0</text><text class="m c fg" x="359" y="196">−1</text><text class="m c" x="401" y="154">0</text><text class="m c" x="443" y="154">0</text><text class="m c" x="401" y="196">0</text><text class="m c" x="443" y="196">0</text><text class="t e" x="288" y="69">00</text><text class="t c" x="317" y="32">00</text><text class="t e" x="288" y="111">01</text><text class="t c" x="359" y="32">01</text><text class="t e" x="288" y="153">10</text><text class="t c" x="401" y="32">10</text><text class="t e" x="288" y="195">11</text><text class="t c" x="443" y="32">11</text><text class="" x="486" y="76">Ogni numero della prima</text><text class="" x="486" y="98">diventa un blocco: quel</text><text class="" x="486" y="120">numero per la seconda.</text><text class="t" x="486" y="156">Zero spegne il blocco,</text><text class="t" x="486" y="176">uno lo copia com’è.</text>
+</svg><figcaption>Il prodotto di Kronecker si scrive a blocchi. Righe e colonne sono nell’ordine 00, 01, 10, 11, dove la prima cifra è di A.</figcaption></figure></details>
+<p>Il <a href="capitoli/06-entanglement.html#p-kron">capitolo 6</a> ha una versione che costruisce i blocchi per qualunque coppia di operatori.</p>
+</section>
+
+<section id="hw02-densita">
+<h2>Homework 0.2, esercizio 3: matrici densità e traccia parziale</h2>
+<div class="example"><span class="lab">Il testo</span>
+<p>Un operatore densità $\op\rho$ è un operatore hermitiano, semidefinito positivo, con traccia uguale a uno.</p>
+<ol>
+<li>Non ogni operatore hermitiano è positivo. Sai fare un esempio?</li>
+<li>Siano $\op\rho_1$ e $\op\rho_2$ matrici densità e $p_1,p_2$ numeri non negativi con $p_1+p_2=1$. Mostra che $\op\rho=p_1\op\rho_1+p_2\op\rho_2$ è una matrice densità. Come puoi preparare uno stato descritto da $\op\rho$?</li>
+<li>Mostra che la traccia trasforma un prodotto esterno in un prodotto interno: $\Tr(|a\rangle\langle b|)=\langle b|a\rangle$ per ogni $|a\rangle$ e $|b\rangle$.</li>
+<li>Un sistema composto ha spazio $\mathcal H_A\otimes\mathcal H_B$ e stato $\op\rho$. La densità ridotta $\op\rho_A=\Tr_B[\op\rho]$ ha elementi $\langle a|\op\rho_A|a'\rangle=\sum_{b=0}^{d_B-1}\langle a|\langle b|\,\op\rho\,|a'\rangle|b\rangle$. Mostra che $\op\rho_A$ è un operatore densità.</li>
+<li>Due sorgenti producono coppie di qubit, una nello stato $|\psi_1\rangle$ e l’altra nello stato $|\psi_2\rangle$:
+$$|\psi_1\rangle=\tfrac12(|00\rangle-|01\rangle+|10\rangle-|11\rangle),\qquad|\psi_2\rangle=\tfrac12(|00\rangle+|01\rangle+|10\rangle-|11\rangle).$$
+a) Quali sono le matrici densità ridotte dei singoli qubit nei due casi? Quale dei due stati è entangled? b) Una delle due sorgenti viene scelta e tu ricevi un solo qubit di ogni coppia, diciamo il primo. Come stabilisci da quale sorgente viene? c) Supponi ora di ricevere sempre un qubit per coppia, ma che per ogni sorgente si scelga a caso se è il primo o il secondo. Puoi ancora distinguere le due sorgenti?</li>
+</ol></div>
+<div class="intuition"><span class="lab">Prima di guardare</span>
+<p>Per il punto 5 prova a scrivere i due stati come prodotti, raccogliendo per il primo qubit. In $|\psi_1\rangle$ le due parentesi sono uguali, in $|\psi_2\rangle$ no. Per il punto c ricorda che chi non sa quale qubit ha ricevuto descrive ciò che ha in mano con una media.</p></div>
+<details class="proof"><summary>Soluzione dei punti 1, 2 e 3</summary>
+<p><strong>L’idea.</strong> Semidefinito positivo vuol dire che nessuna domanda sì o no può avere probabilità negativa: $\langle\varphi|\op\rho|\varphi\rangle\ge0$ per ogni $|\varphi\rangle$. Una media di numeri non negativi resta non negativa.</p>
+<ol class="steps">
+<li>$$\langle1|\op\sigma_z|1\rangle=-1$$ $\op\sigma_z$ è hermitiana ma ha un autovalore negativo. Lo stesso vale per ogni matrice di Pauli.</li>
+<li>$$\Tr\op\rho=p_1\Tr\op\rho_1+p_2\Tr\op\rho_2=p_1+p_2=1$$ la traccia è lineare.</li>
+<li>$$\op\rho^\dagger=p_1^*\op\rho_1^\dagger+p_2^*\op\rho_2^\dagger=p_1\op\rho_1+p_2\op\rho_2=\op\rho$$ perché $p_1$ e $p_2$ sono reali.</li>
+<li>$$\langle\varphi|\op\rho|\varphi\rangle=p_1\langle\varphi|\op\rho_1|\varphi\rangle+p_2\langle\varphi|\op\rho_2|\varphi\rangle\ge0$$ perché $p_1,p_2\ge0$. Questa proprietà si chiama <span class="gl" data-g="convesso">convessità</span> dell’insieme degli stati.</li>
+<li>Preparazione: a ogni giro estrai a caso 1 con probabilità $p_1$ oppure 2 con probabilità $p_2$, prepara $\op\rho_1$ o $\op\rho_2$, poi dimentica che cosa è uscito.</li>
+<li>$$\Tr(|a\rangle\langle b|)=\sum_k\langle k|a\rangle\langle b|k\rangle=\sum_k\langle b|k\rangle\langle k|a\rangle=\langle b|a\rangle$$ due numeri scambiati, poi la completezza. È anche un caso della ciclicità.</li>
+</ol></details>
+<details class="proof"><summary>Soluzione del punto 4</summary>
+<p><strong>L’idea.</strong> In simboli $\op\rho_A=\sum_b{}_B\langle b|\op\rho|b\rangle_B$. Ogni proprietà di $\op\rho_A$ è la proprietà corrispondente di $\op\rho$, sommata su $b$.</p>
+<ol class="steps">
+<li>$$\Tr\op\rho_A=\sum_a\sum_b\langle a|\langle b|\op\rho|a\rangle|b\rangle=\Tr\op\rho=1$$ sommare su $a$ e poi su $b$ è sommare su tutta la base del sistema composto.</li>
+<li>$$\op\rho_A^\dagger=\sum_b\bigl({}_B\langle b|\op\rho|b\rangle_B\bigr)^\dagger=\sum_b{}_B\langle b|\op\rho^\dagger|b\rangle_B=\op\rho_A$$ perché $\op\rho^\dagger=\op\rho$.</li>
+<li>$$\langle\varphi|\op\rho_A|\varphi\rangle=\sum_b\bigl(\langle\varphi|\langle b|\bigr)\,\op\rho\,\bigl(|\varphi\rangle|b\rangle\bigr)\ge0$$ ogni termine è il valore di $\op\rho$ sullo stato prodotto $|\varphi\rangle|b\rangle$, e $\op\rho$ è positivo.</li>
+</ol></details>
+<details class="proof"><summary>Soluzione del punto 5</summary>
+<p><strong>L’idea.</strong> Uno stato puro è un prodotto se, raccogliendo per il primo qubit, tra parentesi resta sempre lo stesso stato del secondo.</p>
+<ol class="steps">
+<li>$$|\psi_1\rangle=\tfrac1{\sqrt2}(|0\rangle+|1\rangle)\otimes\tfrac1{\sqrt2}(|0\rangle-|1\rangle)=|+\rangle|-\rangle$$ è un prodotto. Le ridotte sono $\op\rho_A=|+\rangle\langle+|$ e $\op\rho_B=|-\rangle\langle-|$.</li>
+<li>$$|\psi_2\rangle=\tfrac1{\sqrt2}\bigl(|0\rangle|+\rangle+|1\rangle|-\rangle\bigr)$$ i due compagni $|+\rangle$ e $|-\rangle$ sono ortogonali, quindi $\op\rho_A=\tfrac12|0\rangle\langle0|+\tfrac12|1\rangle\langle1|=\tfrac12\id$. Allo stesso modo $\op\rho_B=\tfrac12\id$.</li>
+<li>Ridotte miste e stato complessivo puro: $|\psi_2\rangle$ è entangled, $|\psi_1\rangle$ no.</li>
+<li>Domanda b. Misura ogni qubit ricevuto nella base $\{|+\rangle,|-\rangle\}$. Con la sorgente 1 esce sempre $+$, con la sorgente 2 esce $+$ metà delle volte. Appena vedi un $-$ sai che è la sorgente 2. Se dopo $N$ qubit hai visto solo $+$, la sorgente 2 lo avrebbe fatto con probabilità $2^{-N}$: circa una su mille con $N=10$.</li>
+<li>Domanda c. $$\op\rho^{(1)}=\tfrac12|+\rangle\langle+|+\tfrac12|-\rangle\langle-|=\tfrac12\id,\qquad\op\rho^{(2)}=\tfrac12\cdot\tfrac12\id+\tfrac12\cdot\tfrac12\id=\tfrac12\id$$ matrici densità uguali, quindi stesse probabilità per ogni misura. Le due sorgenti non si distinguono.</li>
+</ol>
+<p>L’ultimo punto vale se la scelta tra primo e secondo qubit è rifatta a caso per ogni coppia. Se fosse fatta una volta sola per tutta la sequenza, la sorgente 1 darebbe tutti $+$ oppure tutti $-$, e si riconoscerebbe subito.</p>
+<figure class="fig"><svg viewBox="0 0 680 226" role="img" aria-label="Sfere di Bloch viste di fronte: nella sorgente 1 le due frecce sono opposte, nella sorgente 2 i due punti sono al centro">
+<g class="sk"><circle class="i2" cx="116.0" cy="118.0" r="62.0"/><path class="i2" d="M54.0 118.0L178.0 118.0"/><path class="i2" d="M116.0 56.0L116.0 180.0"/><path class="b arr" d="M116.0 118.0L178.0 118.0"/><path class="g arr" d="M116.0 118.0L54.0 118.0"/><circle class="fr" cx="116.0" cy="118.0" r="5.0"/><circle class="i2" cx="416.0" cy="118.0" r="62.0"/><path class="i2" d="M354.0 118.0L478.0 118.0"/><path class="i2" d="M416.0 56.0L416.0 180.0"/><circle class="fb" cx="411.0" cy="118.0" r="5.0"/><circle class="fg" cx="421.0" cy="118.0" r="5.0"/></g>
+<text class="h c" x="116" y="28">Sorgente 1</text><text class="m fb" x="186" y="124">|+⟩</text><text class="m e fg" x="46" y="124">|−⟩</text><text class="h c" x="416" y="28">Sorgente 2</text><text class="fb" x="194" y="70">primo</text><text class="fg" x="14" y="62">secondo</text><text class="" x="496" y="100">primo e secondo:</text><text class="" x="496" y="122">tutti e due al centro</text><text class="fr c" x="116" y="212">media dei due: il centro</text><text class="fr c" x="416" y="212">media dei due: il centro</text>
+</svg><figcaption>Che cosa vede chi riceve un solo qubit della coppia. Se sa di avere il primo distingue le due sorgenti. Se riceve il primo o il secondo a caso, la media è il centro in tutti e due i casi.</figcaption></figure></details>
+<p>Lo stesso esercizio, da giocare indovinando la sorgente, è nel <a href="capitoli/06-entanglement.html#p-sorgente">capitolo 6</a>.</p>
+<div class="quiz"><p class="q">La sorgente 2 ti manda il primo qubit di ogni coppia. In quale base puoi trovare un esito certo?</p><ul>
+<li>Nella base $\{|+\rangle,|-\rangle\}$<span class="why">Funziona per la sorgente 1, il cui primo qubit è $|+\rangle$. Qui la matrice ridotta è $\tfrac12\id$.</span></li>
+<li>Nella base $\{|0\rangle,|1\rangle\}$<span class="why">Anche qui gli esiti sono alla pari.</span></li>
+<li data-ok>In nessuna<span class="why">Con $\tfrac12\id$ ogni misura dà ½ e ½. L’informazione sta nelle correlazioni con il secondo qubit.</span></li>
+</ul></div>
+</section>
+
+<section id="hw1-schmidt">
+<h2>Homework 1, esercizio 1: decomposizione di Schmidt</h2>
+<div class="example"><span class="lab">Il testo</span>
+<p>La <span class="gl" data-g="schmidt">decomposizione di Schmidt</span> è un modo particolare di scrivere uno stato puro generico di un sistema congiunto $A\otimes B$. Dati due spazi $\mathcal H_A$ e $\mathcal H_B$ di dimensione $d_A$ e $d_B$ (con $d_A\le d_B$ per semplicità) e basi ortonormali $\{|a\rangle_A\}$ e $\{|b\rangle_B\}$, uno stato generico è $|\psi\rangle_{AB}=\sum_{a=0}^{d_A-1}\sum_{b=0}^{d_B-1}\psi_{ab}|a\rangle_A|b\rangle_B$.</p>
+<ol>
+<li>Dimostra che, usando per A la base ortonormale $|v_a\rangle_A$ che diagonalizza lo stato ridotto $\op\rho_A$, lo stato si scrive con una somma sola
+$$|\psi\rangle_{AB}=\sum_{a=0}^{d_A-1}\sqrt{p_a}\,|v_a\rangle_A|w_a\rangle_B$$
+dove $p_a$ sono gli autovalori di $\op\rho_A$ e $|w_a\rangle_B$ sono stati ortonormali.</li>
+<li>Per lo stato di due qubit
+$$|\phi\rangle_{AB}=\tfrac1{\sqrt2}\bigl[\,|0\rangle_A|0\rangle_B+\cos(2\theta)|1\rangle_A|0\rangle_B+\sin(2\theta)|1\rangle_A|1\rangle_B\bigr],\qquad0\le\theta\le\tfrac\pi2,$$
+determina le matrici ridotte $\op\rho_A$ e $\op\rho_B$, con autovalori e autovettori.</li>
+<li>Stabilisci se lo stato puro $|\phi\rangle_{AB}$ è entangled oppure no.</li>
+<li>Determina la decomposizione di Schmidt di $|\phi\rangle_{AB}$.</li>
+</ol></div>
+<div class="intuition"><span class="lab">Prima di guardare</span>
+<p>Raccogli per i ket di A: $|\phi\rangle=\tfrac1{\sqrt2}\bigl(|0\rangle_A|0\rangle_B+|1\rangle_A|b_1\rangle_B\bigr)$ con $|b_1\rangle=\cos2\theta|0\rangle+\sin2\theta|1\rangle$. I due vettori di Bob sono frecce lunghe 1, separate da un angolo $2\theta$. Disegnali: quasi tutta la risposta si legge lì.</p></div>
+<div class="bench" data-w="ex-verifica" data-set="schmidt" id="p-v-schmidt"><h3>Controlla i tuoi numeri</h3></div>
+
+<details class="proof"><summary>Soluzione del punto 1: il teorema</summary>
+<p><strong>L’idea.</strong> Scrivi lo stato nella base degli autovettori di $\op\rho_A$. A ognuno di essi corrisponde un vettore di B. Il fatto che $\op\rho_A$ sia diagonale in quella base dice proprio che i vettori di B sono ortogonali tra loro.</p>
+<ol class="steps">
+<li>$$\op\rho_A=\sum_ap_a|v_a\rangle\langle v_a|,\qquad p_a\ge0,\quad\sum_ap_a=1$$ $\op\rho_A$ è hermitiana e positiva, quindi ha una base ortonormale di autovettori.</li>
+<li>$$|\psi\rangle_{AB}=\Bigl(\sum_a|v_a\rangle\langle v_a|\Bigr)|\psi\rangle_{AB}=\sum_a|v_a\rangle_A|\tilde w_a\rangle_B,\qquad|\tilde w_a\rangle_B={}_A\langle v_a|\psi\rangle_{AB}$$ si inserisce l’identità su A. $|\tilde w_a\rangle$ è ciò che resta a B quando A è in $|v_a\rangle$. Per ora non sappiamo né quanto è lungo né se è ortogonale agli altri.</li>
+<li>$$\op\rho_A=\Tr_B\Bigl[\sum_{a,a'}|v_a\rangle\langle v_{a'}|\otimes|\tilde w_a\rangle\langle\tilde w_{a'}|\Bigr]=\sum_{a,a'}\langle\tilde w_{a'}|\tilde w_a\rangle\,|v_a\rangle\langle v_{a'}|$$ perché $\Tr|\tilde w_a\rangle\langle\tilde w_{a'}|=\langle\tilde w_{a'}|\tilde w_a\rangle$. Attenzione all’ordine: gli indici si scambiano.</li>
+<li>$$\langle\tilde w_{a'}|\tilde w_a\rangle=p_a\,\delta_{aa'}$$ confrontando con il passo 1. I vettori di B sono ortogonali e il quadrato della loro lunghezza è $p_a$.</li>
+<li>$$|w_a\rangle=\frac{|\tilde w_a\rangle}{\sqrt{p_a}}\quad\text{se }p_a\gt0$$ e la formula del testo è dimostrata per questi termini.</li>
+<li>Se $p_a=0$ non si può dividere, ma allora $|\tilde w_a\rangle=0$ e il termine manca dalla somma. Per completare l’elenco si sceglie come $|w_a\rangle$ un vettore qualunque ortogonale agli altri. In B c’è posto per $d_A$ vettori ortonormali proprio perché $d_A\le d_B$: è qui che serve l’ipotesi del testo.</li>
+</ol>
+<p>Di conseguenza $\op\rho_B=\sum_ap_a|w_a\rangle\langle w_a|$: le due parti hanno gli stessi autovalori non nulli. Il passo 6 mancava in entrambi gli svolgimenti di partenza.</p></details>
+
+<figure class="fx" data-name="Compagni di Schmidt">
+<div class="fx-tex">\sy{w}{|w_a\rangle_B}=\frac{1}{\sy{p}{\sqrt{p_a}}}\;\sy{v}{{}_A\langle v_a|}\sy{s}{\psi\rangle_{AB}}</div>
+<figcaption>“Il compagno di $v_a$ è ciò che resta a Bob quando Alice trova $v_a$, riportato a lunghezza uno.”</figcaption>
+<dl>
+<dt data-k="w">$|w_a\rangle_B$</dt><dd>compagno di $|v_a\rangle$ nel sistema B, già con il segno giusto</dd>
+<dt data-k="p">$\sqrt{p_a}$</dt><dd>coefficiente di Schmidt: radice dell’autovalore $p_a$, che deve essere maggiore di zero</dd>
+<dt data-k="v">$\langle v_a|$</dt><dd>autovettore di $\op\rho_A$, usato come bra sul solo sistema A</dd>
+<dt data-k="s">$\psi$</dt><dd>stato puro della coppia</dd>
+</dl></figure>
+<figure class="fig"><svg viewBox="0 0 680 188" role="img" aria-label="Dallo stato della coppia, se Alice trova v a allora Bob ha w a">
+<g class="sk"><rect class="i" x="20" y="70" width="104" height="52" rx="6"/><rect class="b" x="236" y="26" width="150" height="50" rx="6"/><rect class="g" x="236" y="118" width="150" height="50" rx="6"/><path class="b arr" d="M124 86C170 80 184 54 230 51"/><path class="g arr" d="M124 108C170 114 184 140 230 143"/><path class="r arr" d="M312.0 82.0L312.0 112.0"/></g>
+<text class="m c" x="72" y="102">|<tspan class="mi">ψ</tspan>⟩</text><text class="m" x="250" y="57">Alice trova |<tspan class="mi">v</tspan><tspan dy="5" style="font-size:14px">a</tspan><tspan dy="-5">​</tspan>⟩</text><text class="m" x="250" y="149">Bob ha |<tspan class="mi">w</tspan><tspan dy="5" style="font-size:14px">a</tspan><tspan dy="-5">​</tspan>⟩</text><text class="fr" x="330" y="102">quindi</text><text class="" x="420" y="50">succede con probabilità</text><text class="m" x="600" y="50"><tspan class="mi">p</tspan><tspan dy="5" style="font-size:14px">a</tspan><tspan dy="-5">​</tspan></text><text class="" x="420" y="136">il compagno si calcola,</text><text class="" x="420" y="158">non si sceglie a occhio</text>
+</svg><figcaption>Chi è il compagno di $|v_a\rangle$? Lo stato in cui resta Bob quando Alice, misurando nella base degli autovettori di $\op\rho_A$, ottiene $|v_a\rangle$.</figcaption></figure>
+
+<details class="proof"><summary>Soluzione del punto 2: matrici ridotte e autovettori</summary>
+<p><strong>L’idea.</strong> Raccogli per i ket di A per avere $\op\rho_A$, per quelli di B per avere $\op\rho_B$. Gli elementi sono prodotti scalari.</p>
+<ol class="steps">
+<li>$$|\tilde w_0\rangle=\tfrac1{\sqrt2}|0\rangle,\qquad|\tilde w_1\rangle=\tfrac1{\sqrt2}(\cos2\theta|0\rangle+\sin2\theta|1\rangle)$$ i vettori di B accanto a $|0\rangle_A$ e $|1\rangle_A$.</li>
+<li>$$\op\rho_A=\frac12\begin{pmatrix}1&amp;\cos2\theta\\\cos2\theta&amp;1\end{pmatrix}=\tfrac12(\id+\cos2\theta\,\op\sigma_x)$$ i prodotti scalari $\langle\tilde w_{a'}|\tilde w_a\rangle$ valgono ½, ½ e $\tfrac12\cos2\theta$.</li>
+<li>$$\lambda_\pm=\frac{1\pm\cos2\theta}2\ \Rightarrow\ \lambda_+=\cos^2\theta,\quad\lambda_-=\sin^2\theta$$ con autovettori $|+\rangle$ e $|-\rangle$, gli autostati di $\op\sigma_x$, per ogni $\theta$.</li>
+<li>$$\op\rho_B=\frac12\begin{pmatrix}1+\cos^22\theta&amp;\sin2\theta\cos2\theta\\\sin2\theta\cos2\theta&amp;\sin^22\theta\end{pmatrix}$$ raccogliendo per i ket di B: accanto a $|0\rangle_B$ c’è $\tfrac1{\sqrt2}(|0\rangle+\cos2\theta|1\rangle)$, accanto a $|1\rangle_B$ c’è $\tfrac1{\sqrt2}\sin2\theta|1\rangle$.</li>
+<li>$$\Tr\op\rho_B=1,\quad\det\op\rho_B=\tfrac14\sin^22\theta\ \Rightarrow\ \lambda=\cos^2\theta,\ \sin^2\theta$$ stessa traccia e stesso determinante di $\op\rho_A$, quindi stessi autovalori.</li>
+<li>$$|w_+\rangle=\cos\theta|0\rangle+\sin\theta|1\rangle,\qquad|w_-\rangle=\sin\theta|0\rangle-\cos\theta|1\rangle$$ gli autovettori di $\op\rho_B$: il primo ha autovalore $\cos^2\theta$, il secondo $\sin^2\theta$. Si ricavano dalla prima riga di $(\op\rho_B-\lambda\id)$, con le formule del seno e del coseno dell’angolo doppio.</li>
+</ol>
+<p>A $\theta=45°$ le due ridotte diventano $\tfrac12\id$ e ogni base è una base di autovettori. Le formule restano valide, ma non sono più l’unica scelta.</p></details>
+<details class="proof"><summary>Soluzione dei punti 3 e 4</summary>
+<p><strong>L’idea.</strong> Uno stato puro è un prodotto se e solo se le sue ridotte sono pure, cioè se un autovalore vale 1 e l’altro 0. Per la decomposizione si usa la formula dei compagni, che sceglie da sola abbinamento e segno.</p>
+<ol class="steps">
+<li>$$\cos^2\theta\,\sin^2\theta=0\iff\theta=0\ \text{oppure}\ \theta=\tfrac\pi2$$ solo agli estremi lo stato è un prodotto: $|+\rangle|0\rangle$ e $|-\rangle|0\rangle$. Per $0\lt\theta\lt\tfrac\pi2$ è entangled, al massimo per $\theta=\tfrac\pi4$, dove $|\phi\rangle=|\Phi^+\rangle$.</li>
+<li>$${}_A\langle\pm|\phi\rangle=\tfrac12\bigl(|0\rangle\pm|b_1\rangle\bigr)$$ metà somma e metà differenza delle due frecce di Bob, cioè le semidiagonali di un rombo di lato 1.</li>
+<li>$$\tfrac12(|0\rangle+|b_1\rangle)=\cos\theta\,|w_+\rangle,\qquad\tfrac12(|0\rangle-|b_1\rangle)=\sin\theta\,|w_-\rangle$$ le diagonali di un rombo sono perpendicolari, e per questo i compagni vengono ortogonali.</li>
+<li>$$|\phi\rangle=\cos\theta\;|+\rangle\otimes(\cos\theta|0\rangle+\sin\theta|1\rangle)+\sin\theta\;|-\rangle\otimes(\sin\theta|0\rangle-\cos\theta|1\rangle)$$ è la decomposizione richiesta.</li>
+<li>Controllo, riaprendo le parentesi: $|00\rangle$ prende $\tfrac1{\sqrt2}(\cos^2\theta+\sin^2\theta)=\tfrac1{\sqrt2}$, $|01\rangle$ prende $0$, $|10\rangle$ prende $\tfrac1{\sqrt2}(\cos^2\theta-\sin^2\theta)=\tfrac1{\sqrt2}\cos2\theta$, $|11\rangle$ prende $\tfrac1{\sqrt2}2\sin\theta\cos\theta=\tfrac1{\sqrt2}\sin2\theta$.</li>
+</ol>
+<div class="table"><table>
+<thead><tr><th>$\theta$</th><th>$\cos^2\theta$</th><th>$\sin^2\theta$</th><th>purezza di A</th><th>concurrence</th><th>entropia (bit)</th></tr></thead>
+<tbody>
+<tr><td>0°</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>15°</td><td>0,933</td><td>0,067</td><td>0,875</td><td>0,5</td><td>0,355</td></tr>
+<tr><td>30°</td><td>0,75</td><td>0,25</td><td>0,625</td><td>0,866</td><td>0,811</td></tr>
+<tr><td>45°</td><td>0,5</td><td>0,5</td><td>0,5</td><td>1</td><td>1</td></tr>
+<tr><td>60°</td><td>0,25</td><td>0,75</td><td>0,625</td><td>0,866</td><td>0,811</td></tr>
+</tbody></table></div>
+<p>La <span class="gl" data-g="concurrence">concurrence</span> $\sin2\theta$ e l’entropia di $\op\rho_A$ misurano quanto lo stato è entangled. Il testo non le chiede.</p></details>
+
+<div class="bench" data-w="ex-rombo" id="p-rombo"><h3>Il rombo di Schmidt</h3>
+<p>I lati magenta sono i due vettori di Bob, separati da $2\theta$. Le diagonali sono i compagni di $|+\rangle$ e $|-\rangle$, lunghi il doppio dei coefficienti di Schmidt.</p>
+<ol class="try">
+<li>A 30° i pesi sono 0,75 e 0,25, l’entropia 0,8113 bit.</li>
+<li>A 45° il rombo diventa un quadrato: entanglement massimo, frecce di Bloch ridotte al centro.</li>
+<li>A 0° e a 90° una diagonale scompare: lo stato è un prodotto.</li>
+</ol></div>
+<div class="bench" data-w="ex-partner" id="p-partner"><h3>Chi va con chi</h3>
+<p>Hai già pesi e autovettori. Resta da abbinarli e da scegliere il segno. Il pannello riapre le parentesi e confronta le quattro ampiezze con quelle del testo.</p>
+<ol class="try">
+<li>La configurazione iniziale è quella trovata in uno svolgimento. Il prodotto scalare con lo stato vero è zero.</li>
+<li>Scambia i due compagni: tutte le barre tornano.</li>
+<li>Ora cambia solo il segno: a 30° il prodotto scalare scende a $\cos60°=0{,}5$.</li>
+</ol></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>In uno dei due svolgimenti i compagni di Bob sono scambiati: $|+\rangle$ è abbinato a $\sin\theta|0\rangle-\cos\theta|1\rangle$. Lo stato ha norma 1 e gli autovalori giusti, eppure è <mark>ortogonale a quello del testo per ogni $\theta$</mark>. A 30° le ampiezze sono $(0{,}612;\,-0{,}354;\,0;\,-0{,}707)$ invece di $(0{,}707;\,0;\,0{,}354;\,0{,}612)$.</p>
+<p>La causa è generale. Diagonalizzare $\op\rho_A$ e $\op\rho_B$ separatamente dà i pezzi, ma non dice come montarli. Lo dice la formula dei compagni, e riaprire le parentesi alla fine lo conferma.</p></div>
+<p>Il teorema, con il legame con la decomposizione ai valori singolari, è nel <a href="capitoli/08-riconoscere.html#schmidt">capitolo 8</a>.</p>
+</section>
+
+<section id="hw1-qutrit">
+<h2>Homework 1, esercizio 2: un qubit e un qutrit</h2>
+<div class="example"><span class="lab">Il testo</span>
+<p>Un sistema a due livelli, A, è accoppiato a un sistema ausiliario B. B è un qutrit, cioè un sistema a tre livelli generato da $\{|0\rangle_B,|1\rangle_B,|2\rangle_B\}$. A è preparato nello stato</p>
+$$|\psi\rangle_A=\cos\tfrac\theta2|0\rangle_A+i\sin\tfrac\theta2|1\rangle_A$$
+<p>e B parte da $|0\rangle_B$. I due interagiscono con l’operatore unitario $\op U$, che agisce così:</p>
+$$\op U|0\rangle_A|0\rangle_B=\tfrac12|0\rangle_A\otimes(|0\rangle_B+|2\rangle_B)+\tfrac1{\sqrt2}|1\rangle_A\otimes|2\rangle_B$$
+$$\op U|1\rangle_A|0\rangle_B=\tfrac12|0\rangle_A\otimes(|0\rangle_B-|2\rangle_B)+\tfrac1{\sqrt2}|1\rangle_A\otimes|1\rangle_B$$
+<ol>
+<li>Calcola lo stato congiunto finale dopo l’interazione.</li>
+<li>Calcola gli autovalori dello stato ridotto $\op\rho_A$ dopo l’interazione.</li>
+<li>Calcola gli <span class="gl" data-g="kraus">operatori di Kraus</span> su A corrispondenti all’unitaria $\op U$ sul sistema AB.</li>
+<li>Dopo l’interazione B viene misurato nella base computazionale. Calcola le probabilità degli esiti.</li>
+<li>Supponi che esca $|2\rangle_B$. Calcola lo stato dopo la misura.</li>
+</ol></div>
+<div class="intuition"><span class="lab">Prima di guardare</span>
+<p>B è la lancetta di uno strumento con tre posizioni. Lo stato finale è una sola riga, da raccogliere in due modi: per i ket di A se ti serve $\op\rho_A$, per i ket di B se ti servono probabilità e operatori di Kraus. Non perdere la $i$ per strada.</p></div>
+<figure class="fig"><svg viewBox="0 0 680 220" role="img" aria-label="Circuito con un qubit A e un qutrit B che passano nella stessa unitaria U, poi una misura a tre esiti su B">
+<g class="sk"><path class="i" d="M96.0 66.0L220.0 66.0"/><path class="i" d="M340.0 66.0L470.0 66.0"/><path class="i2" d="M96.0 145.0L220.0 145.0"/><path class="i2" d="M340.0 145.0L430.0 145.0"/><path class="i2" d="M96.0 150.0L220.0 150.0"/><path class="i2" d="M340.0 150.0L430.0 150.0"/><path class="i2" d="M96.0 155.0L220.0 155.0"/><path class="i2" d="M340.0 155.0L430.0 155.0"/><rect class="b" x="220" y="34" width="120" height="148" rx="6"/><rect class="r" x="430" y="122" width="66" height="56" rx="5"/><path class="r" d="M442 164a21 21 0 0 1 42 0"/><path class="r arr" d="M463.0 164.0L476.0 140.0"/><path class="r" d="M498.0 150.0L540.0 128.0"/><path class="r" d="M498.0 150.0L540.0 150.0"/><path class="r" d="M498.0 150.0L540.0 172.0"/></g>
+<text class="m e" x="88" y="72">|<tspan class="mi">ψ</tspan>⟩</text><text class="m e" x="88" y="156">|0⟩</text><text class="m c" x="280" y="116"><tspan class="mi">U</tspan></text><text class="fb" x="20" y="34">A: due livelli</text><text class="t" x="20" y="204">B: tre livelli (triplo filo)</text><text class="fr" x="546" y="134">esito 0</text><text class="fr" x="546" y="156">esito 1</text><text class="fr" x="546" y="178">esito 2</text><text class="m" x="480" y="60"><tspan class="mi">E</tspan><tspan dy="5" style="font-size:14px">0</tspan><tspan dy="-5">​</tspan>|<tspan class="mi">ψ</tspan>⟩ oppure <tspan class="mi">E</tspan><tspan dy="5" style="font-size:14px">1</tspan><tspan dy="-5">​</tspan>|<tspan class="mi">ψ</tspan>⟩</text><text class="m" x="480" y="88">oppure <tspan class="mi">E</tspan><tspan dy="5" style="font-size:14px">2</tspan><tspan dy="-5">​</tspan>|<tspan class="mi">ψ</tspan>⟩</text>
+</svg><figcaption>Il montaggio dell’esercizio. Non si tocca più A: si legge soltanto B, e a ogni esito corrisponde un operatore di Kraus applicato ad A.</figcaption></figure>
+<div class="bench" data-w="ex-verifica" data-set="qutrit" id="p-v-qutrit"><h3>Controlla i tuoi numeri</h3></div>
+<details class="proof"><summary>Prima di cominciare: il testo definisce davvero un’unitaria?</summary>
+<p><strong>L’idea.</strong> Il testo dà $\op U$ solo su due dei sei ket di base. Si può completare a un’unitaria se e solo se le due immagini sono ortonormali.</p>
+<ol class="steps">
+<li>$$\tfrac14+\tfrac14+\tfrac12=1$$ la norma al quadrato di ciascuna delle due immagini.</li>
+<li>$$\tfrac12\cdot\tfrac12+\tfrac12\cdot\bigl(-\tfrac12\bigr)+0=0$$ il loro prodotto scalare: contribuiscono solo i ket in comune, $|0\rangle_A|0\rangle_B$ e $|0\rangle_A|2\rangle_B$.</li>
+</ol>
+<p>Le altre quattro colonne si possono scegliere in molti modi. Non importa quale, perché B parte sempre da $|0\rangle_B$.</p></details>
+<details class="proof"><summary>Soluzione dei punti 1 e 2</summary>
+<p><strong>L’idea.</strong> Linearità, poi $\cos\tfrac\theta2\pm i\sin\tfrac\theta2=e^{\pm i\theta/2}$. Per $\op\rho_A$ si fanno i prodotti scalari tra i vettori di B.</p>
+<ol class="steps">
+<li>$$|\Psi_f\rangle=\cos\tfrac\theta2\,\op U|0\rangle_A|0\rangle_B+i\sin\tfrac\theta2\,\op U|1\rangle_A|0\rangle_B$$ $\op U$ è lineare.</li>
+<li>$$|\Psi_f\rangle=\tfrac12e^{i\theta/2}|0\rangle_A|0\rangle_B+\tfrac12e^{-i\theta/2}|0\rangle_A|2\rangle_B+\tfrac1{\sqrt2}\cos\tfrac\theta2|1\rangle_A|2\rangle_B+\tfrac i{\sqrt2}\sin\tfrac\theta2|1\rangle_A|1\rangle_B$$ risposta al punto 1. La norma al quadrato è $\tfrac14+\tfrac14+\tfrac12\cos^2\tfrac\theta2+\tfrac12\sin^2\tfrac\theta2=1$.</li>
+<li>$$|\tilde w_0\rangle=\tfrac12\bigl(e^{i\theta/2}|0\rangle+e^{-i\theta/2}|2\rangle\bigr),\qquad|\tilde w_1\rangle=\tfrac1{\sqrt2}\bigl(\cos\tfrac\theta2|2\rangle+i\sin\tfrac\theta2|1\rangle\bigr)$$ i vettori di B accanto a $|0\rangle_A$ e a $|1\rangle_A$. Hanno in comune solo $|2\rangle$.</li>
+<li>$$\langle\tilde w_0|\tilde w_0\rangle=\langle\tilde w_1|\tilde w_1\rangle=\tfrac12,\qquad\langle\tilde w_1|\tilde w_0\rangle=\tfrac{1}{2\sqrt2}\,e^{-i\theta/2}\cos\tfrac\theta2$$ attenzione al coniugato nel bra.</li>
+<li>$$\op\rho_A=\begin{pmatrix}\tfrac12&amp;\tfrac{e^{-i\theta/2}}{2\sqrt2}\cos\tfrac\theta2\\[4pt]\tfrac{e^{i\theta/2}}{2\sqrt2}\cos\tfrac\theta2&amp;\tfrac12\end{pmatrix}$$ perché l’elemento di riga $a$ e colonna $a'$ è $\langle\tilde w_{a'}|\tilde w_a\rangle$, come nel passo 3 del teorema di Schmidt.</li>
+<li>$$\bigl(\tfrac12-\lambda\bigr)^2=\tfrac18\cos^2\tfrac\theta2\ \Rightarrow\ \lambda_\pm=\frac12\pm\frac{1}{2\sqrt2}\Bigl|\cos\frac\theta2\Bigr|$$ risposta al punto 2.</li>
+</ol>
+<p>L’autovalore piccolo non scende mai sotto $\tfrac12-\tfrac1{2\sqrt2}=0{,}146$. Lo stato $|\Psi_f\rangle$ è quindi entangled per ogni $\theta$.</p></details>
+<details class="proof"><summary>Soluzione del punto 3: gli operatori di Kraus</summary>
+<p><strong>L’idea.</strong> $\op E_k={}_B\langle k|\op U|0\rangle_B$ è ciò che succede ad A nel ramo in cui la lancetta segna $k$. Le sue colonne si leggono nel testo: basta raccogliere ciò che sta accanto a $|k\rangle_B$.</p>
+<ol class="steps">
+<li>$$\op U|0\rangle_A|0\rangle_B=\bigl(\tfrac12|0\rangle\bigr)|0\rangle_B+\bigl(\tfrac12|0\rangle+\tfrac1{\sqrt2}|1\rangle\bigr)|2\rangle_B$$ dà la prima colonna dei tre operatori: $\tfrac12|0\rangle$ per $k=0$, niente per $k=1$, $\tfrac12|0\rangle+\tfrac1{\sqrt2}|1\rangle$ per $k=2$.</li>
+<li>$$\op U|1\rangle_A|0\rangle_B=\bigl(\tfrac12|0\rangle\bigr)|0\rangle_B+\bigl(\tfrac1{\sqrt2}|1\rangle\bigr)|1\rangle_B+\bigl(-\tfrac12|0\rangle\bigr)|2\rangle_B$$ dà la seconda colonna.</li>
+<li>$$\op E_0=\begin{pmatrix}\tfrac12&amp;\tfrac12\\[5pt]0&amp;0\end{pmatrix},\qquad\op E_1=\begin{pmatrix}0&amp;0\\[5pt]0&amp;\tfrac1{\sqrt2}\end{pmatrix},\qquad\op E_2=\begin{pmatrix}\tfrac12&amp;-\tfrac12\\[5pt]\tfrac1{\sqrt2}&amp;0\end{pmatrix}$$ risposta al punto 3.</li>
+<li>$$\sum_k\op E_k^\dagger\op E_k=\begin{pmatrix}\tfrac14&amp;\tfrac14\\[5pt]\tfrac14&amp;\tfrac14\end{pmatrix}+\begin{pmatrix}0&amp;0\\[5pt]0&amp;\tfrac12\end{pmatrix}+\begin{pmatrix}\tfrac34&amp;-\tfrac14\\[5pt]-\tfrac14&amp;\tfrac14\end{pmatrix}=\id$$ controllo: è l’unitarietà di $\op U$ vista da A.</li>
+</ol>
+<figure class="fig"><svg viewBox="0 0 680 256" role="img" aria-label="Le due colonne dell’unitaria divise in tre blocchi due per due, che sono i tre operatori di Kraus">
+<g class="sk"><rect class="i2" x="176" y="46" width="84" height="30"/><rect class="i2" x="260" y="46" width="84" height="30"/><rect class="i2" x="176" y="76" width="84" height="30"/><rect class="i2" x="260" y="76" width="84" height="30"/><rect class="b" x="173" y="43" width="174" height="66" rx="4"/><rect class="i2" x="176" y="114" width="84" height="30"/><rect class="i2" x="260" y="114" width="84" height="30"/><rect class="i2" x="176" y="144" width="84" height="30"/><rect class="i2" x="260" y="144" width="84" height="30"/><rect class="g" x="173" y="111" width="174" height="66" rx="4"/><rect class="i2" x="176" y="182" width="84" height="30"/><rect class="i2" x="260" y="182" width="84" height="30"/><rect class="i2" x="176" y="212" width="84" height="30"/><rect class="i2" x="260" y="212" width="84" height="30"/><rect class="r" x="173" y="179" width="174" height="66" rx="4"/></g>
+<text class="m c" x="218" y="67">½</text><text class="m c" x="302" y="67">½</text><text class="m e" x="166" y="67">|0⟩|0⟩</text><text class="m c" x="218" y="97">0</text><text class="m c" x="302" y="97">0</text><text class="m e" x="166" y="97">|1⟩|0⟩</text><text class="m fb" x="362" y="82"><tspan class="mi">E</tspan><tspan dy="5" style="font-size:14px">0</tspan><tspan dy="-5">​</tspan></text><text class="t" x="396" y="82">righe con B = 0</text><text class="m c" x="218" y="135">0</text><text class="m c" x="302" y="135">0</text><text class="m e" x="166" y="135">|0⟩|1⟩</text><text class="m c" x="218" y="165">0</text><text class="m c" x="302" y="165">1/√2</text><text class="m e" x="166" y="165">|1⟩|1⟩</text><text class="m fg" x="362" y="150"><tspan class="mi">E</tspan><tspan dy="5" style="font-size:14px">1</tspan><tspan dy="-5">​</tspan></text><text class="t" x="396" y="150">righe con B = 1</text><text class="m c" x="218" y="203">½</text><text class="m c" x="302" y="203">−½</text><text class="m e" x="166" y="203">|0⟩|2⟩</text><text class="m c" x="218" y="233">1/√2</text><text class="m c" x="302" y="233">0</text><text class="m e" x="166" y="233">|1⟩|2⟩</text><text class="m fr" x="362" y="218"><tspan class="mi">E</tspan><tspan dy="5" style="font-size:14px">2</tspan><tspan dy="-5">​</tspan></text><text class="t" x="396" y="218">righe con B = 2</text><text class="m c" x="218" y="34"><tspan class="mi">U</tspan>|0⟩|0⟩</text><text class="m c" x="302" y="34"><tspan class="mi">U</tspan>|1⟩|0⟩</text><text class="" x="530" y="96">Due colonne:</text><text class="" x="530" y="118">norma 1 ciascuna,</text><text class="" x="530" y="140">ortogonali tra loro.</text>
+</svg><figcaption>Le due colonne di $\op U$ che il testo assegna, con le righe raggruppate per lo stato di B. Ogni blocco due per due è già un operatore di Kraus.</figcaption></figure></details>
+<div class="bench" data-w="ex-matrice" data-set="kraus" id="p-e"><h3>Estrai gli operatori di Kraus</h3>
+<p>Guarda il testo dell’esercizio e riempi le tre matrici, una alla volta.</p>
+<ol class="try">
+<li>$\op E_0$: che cosa sta accanto a $|0\rangle_B$ nelle due righe del testo? Finisce tutto sulla riga $|0\rangle_A$.</li>
+<li>$\op E_2$: tre caselle su quattro sono diverse da zero, e una ha il segno meno.</li>
+</ol></div>
+<details class="proof"><summary>Soluzione dei punti 4 e 5</summary>
+<p><strong>L’idea.</strong> La probabilità di un esito è il quadrato della lunghezza di $\op E_k|\psi\rangle$. Lo stato dopo la misura è quello stesso vettore, riportato a lunghezza 1.</p>
+<ol class="steps">
+<li>$$\op E_0|\psi\rangle=\tfrac12e^{i\theta/2}|0\rangle,\quad\op E_1|\psi\rangle=\tfrac i{\sqrt2}\sin\tfrac\theta2|1\rangle,\quad\op E_2|\psi\rangle=\tfrac12e^{-i\theta/2}|0\rangle+\tfrac1{\sqrt2}\cos\tfrac\theta2|1\rangle$$ si leggono anche raccogliendo $|\Psi_f\rangle$ per i ket di B.</li>
+<li>$$P_0=\frac14,\qquad P_1=\frac12\sin^2\frac\theta2,\qquad P_2=\frac14+\frac12\cos^2\frac\theta2=\frac{2+\cos\theta}4$$ e la somma è $\tfrac12+\tfrac12=1$.</li>
+<li>$$|\psi_2\rangle_A=\frac{\op E_2|\psi\rangle}{\sqrt{P_2}}=\frac{e^{-i\theta/2}|0\rangle+\sqrt2\cos\tfrac\theta2|1\rangle}{\sqrt{2+\cos\theta}}$$ e lo stato della coppia è $|\psi_2\rangle_A\otimes|2\rangle_B$. Controllo: $1+2\cos^2\tfrac\theta2=2+\cos\theta$.</li>
+</ol>
+<div class="table"><table>
+<thead><tr><th>$\theta$</th><th>$P_0$</th><th>$P_1$</th><th>$P_2$</th><th>$\lambda_+$</th><th>$\lambda_-$</th></tr></thead>
+<tbody>
+<tr><td>0°</td><td>0,25</td><td>0</td><td>0,75</td><td>0,854</td><td>0,146</td></tr>
+<tr><td>60°</td><td>0,25</td><td>0,125</td><td>0,625</td><td>0,806</td><td>0,194</td></tr>
+<tr><td>90°</td><td>0,25</td><td>0,25</td><td>0,5</td><td>0,75</td><td>0,25</td></tr>
+<tr><td>180°</td><td>0,25</td><td>0,5</td><td>0,25</td><td>0,5</td><td>0,5</td></tr>
+</tbody></table></div>
+<p>Perché $P_0$ non dipende da $\theta$? Perché $\op E_0^\dagger\op E_0=\tfrac12|+\rangle\langle+|$ guarda solo la componente x della freccia di Bloch, e lo stato d’ingresso si muove nel piano y-z.</p></details>
+<figure class="fx" data-name="Probabilità di un esito letta sull’ancilla">
+<div class="fx-tex">\sy{p}{P_k}=\bigl\|\sy{e}{\op E_k}\,\sy{s}{|\psi\rangle}\bigr\|^{2}=\langle\psi|\op E_k^\dagger\op E_k|\psi\rangle</div>
+<figcaption>“Applica l’operatore di quel ramo: ciò che resta della lunghezza, al quadrato, è la probabilità.”</figcaption>
+<dl>
+<dt data-k="p">$P_k$</dt><dd>probabilità che la lancetta B segni $k$</dd>
+<dt data-k="e">$\op E_k$</dt><dd>operatore di Kraus del ramo $k$: agisce solo su A</dd>
+<dt data-k="s">$|\psi\rangle$</dt><dd>stato di A prima dell’interazione, con norma 1</dd>
+</dl></figure>
+<div class="bench" data-w="ex-kraus" id="p-kraus"><h3>Esiti e stato di A al variare dell’ingresso</h3>
+<p>A sinistra le tre probabilità. A destra il vettore di Bloch di A dopo l’interazione, se nessuno legge B: resta sempre nel piano x-y e descrive un mezzo cerchio.</p>
+<ol class="try">
+<li>A 60° leggi 0,25, 0,125 e 0,625.</li>
+<li>A 180° la freccia è al centro: A è massimamente misto e la coppia è entangled al massimo.</li>
+<li>Accendi la matrice trasposta: il cammino si specchia, gli autovalori restano uguali.</li>
+</ol></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Entrambi gli svolgimenti di partenza scrivono l’elemento $(a,a')$ di $\op\rho_A$ come $\langle\tilde w_a|\tilde w_{a'}\rangle$, con gli indici nell’ordine sbagliato, e ottengono la matrice trasposta. Le fasi $e^{\pm i\theta/2}$ risultano scambiate. La risposta al punto 2 è giusta lo stesso, perché una matrice e la sua trasposta hanno gli stessi autovalori. Sarebbero sbagliati gli autovettori e il segno di $r_y$. Nell’esercizio precedente la stessa svista non ha effetto, perché tutti i numeri sono reali.</p></div>
+<p>La lettura fisica di questi tre esiti, una discriminazione senza errori tra $|0\rangle$ e $|-\rangle$, sta nel <a href="capitoli/10-canali.html#homework">capitolo 10</a>.</p>
+</section>
+
+<section id="hw1-witness">
+<h2>Homework 1, esercizio 3: testimone di entanglement</h2>
+<div class="example"><span class="lab">Il testo</span>
+<p>Considera un sistema congiunto $A\otimes B$. Un <span class="gl" data-g="witness">testimone di entanglement</span> (<em>entanglement witness</em>) è un’osservabile congiunta $\op W$, cioè un operatore hermitiano, che soddisfa due condizioni: $\avg{\op W}_\sigma=\Tr[\op W\op\sigma_{AB}]\ge0$ per ogni stato separabile $\op\sigma_{AB}$, ed esiste uno stato entangled $\op\rho_{AB}$ tale che $\avg{\op W}_\rho=\Tr[\op W\op\rho_{AB}]\lt0$. In questo caso $\op W$ è un testimone per lo stato $\op\rho_{AB}$.</p>
+<ol>
+<li>Mostra che, se misurando $\op W$ su uno stato generico $\op\rho'$ si ottiene un valor medio negativo, allora $\op\rho'$ è entangled.</li>
+<li>Considera lo stato di Bell $|\Phi^+\rangle_{AB}=\tfrac1{\sqrt2}(|00\rangle+|11\rangle)$. Mostra che
+$$\op W=\id_A\otimes\id_B-\op\sigma_x\otimes\op\sigma_x+\op\sigma_y\otimes\op\sigma_y-\op\sigma_z\otimes\op\sigma_z$$
+è un testimone per $|\Phi^+\rangle_{AB}$.</li>
+<li>Determina per quali valori di $p$ il testimone rivela l’entanglement degli stati misti
+$$\op\rho_w=(1-p)|\Phi^+\rangle\langle\Phi^+|+\tfrac p2\bigl(|00\rangle\langle00|+|11\rangle\langle11|\bigr).$$</li>
+<li>Usa il criterio di Peres per stabilire per quali $p$ lo stato $\op\rho_w$ è entangled, e confronta con il risultato di $\op W$.</li>
+</ol>
+<p>Nel foglio originale, al punto 2, l’operatore è annunciato come testimone per $|\Psi^+\rangle$, e l’identità ha due volte l’indice A. Sono refusi: su $|\Psi^+\rangle$ il valor medio è $+2$.</p></div>
+<div class="intuition"><span class="lab">Prima di guardare</span>
+<p>Per il punto 2 le cose da mostrare sono due: un valore negativo su $|\Phi^+\rangle$, e nessun valore negativo sui separabili. Per la seconda basta guardare gli stati prodotto, perché un separabile è una media di prodotti. E su un prodotto ogni media si spezza: $\avg{\op\sigma_i\otimes\op\sigma_i}=a_ib_i$.</p></div>
+<div class="bench" data-w="ex-verifica" data-set="witness" id="p-v-witness"><h3>Controlla i tuoi numeri</h3></div>
+<details class="proof"><summary>Soluzione del punto 1</summary>
+<p><strong>L’idea.</strong> È la prima condizione letta al contrario.</p>
+<ol class="steps">
+<li>$$\op\rho'\ \text{separabile}\ \Rightarrow\ \Tr[\op W\op\rho']\ge0$$ è la definizione.</li>
+<li>$$\Tr[\op W\op\rho']\lt0\ \Rightarrow\ \op\rho'\ \text{non separabile}$$ negando i due lati si scambia il verso dell’implicazione. Non separabile vuol dire entangled.</li>
+</ol>
+<p>Il viceversa è falso. Un valor medio positivo non dice nulla: $|\Psi^-\rangle$ è massimamente entangled e dà $+2$.</p></details>
+<details class="proof"><summary>Soluzione del punto 2</summary>
+<p><strong>L’idea.</strong> I segni di $\op W$ sono scelti in modo che ogni correlazione di $|\Phi^+\rangle$ tolga 1. Per i separabili si usa il fatto che il prodotto scalare di due frecce lunghe al massimo 1 non supera 1.</p>
+<ol class="steps">
+<li>$$\op\sigma_x\otimes\op\sigma_x|\Phi^+\rangle=+|\Phi^+\rangle,\quad\op\sigma_y\otimes\op\sigma_y|\Phi^+\rangle=-|\Phi^+\rangle,\quad\op\sigma_z\otimes\op\sigma_z|\Phi^+\rangle=+|\Phi^+\rangle$$ per esempio $\op\sigma_y\otimes\op\sigma_y|00\rangle=i\cdot i\,|11\rangle=-|11\rangle$.</li>
+<li>$$\langle\Phi^+|\op W|\Phi^+\rangle=1-1-1-1=-2$$ negativo: la seconda condizione è soddisfatta.</li>
+<li>$$\op\rho^A\otimes\op\rho^B:\quad\avg{\op W}=1-a_xb_x+a_yb_y-a_zb_z$$ con $\vec a$ e $\vec b$ i vettori di Bloch delle due parti. Su un prodotto le medie si fattorizzano.</li>
+<li>$$\avg{\op W}=1-\vec a\cdot\vec b',\qquad\vec b'=(b_x,-b_y,b_z)$$ $\vec b'$ è $\vec b$ allo specchio nel piano x-z: ha la stessa lunghezza.</li>
+<li>$$\vec a\cdot\vec b'\le|\vec a|\,|\vec b'|\le1\ \Rightarrow\ \avg{\op W}\ge0$$ per ogni stato prodotto, puro o misto.</li>
+<li>$$\op\sigma=\sum_np_n\,\op\rho^A_n\otimes\op\rho^B_n\ \Rightarrow\ \avg{\op W}_\sigma=\sum_np_n\avg{\op W}_n\ge0$$ una media con pesi non negativi di numeri non negativi. Anche la prima condizione è soddisfatta.</li>
+</ol>
+<p>Valori di controllo su stati prodotto: $|00\rangle$ dà 0, $|01\rangle$ dà 2, $|{+}{+}\rangle$ dà 0, $|{+i}\rangle|{+i}\rangle$ dà 2, $|0\rangle|+\rangle$ dà 1.</p></details>
+<figure class="fx" data-name="Testimone dell’homework e fedeltà">
+<div class="fx-tex">\begin{gathered}\sy{w}{\op W}=2\,\id-4\,\sy{p}{|\Phi^+\rangle\langle\Phi^+|}\\[6pt]\text{quindi}\quad\sy{m}{\avg{\op W}}=2-4\,\sy{f}{F}\end{gathered}</div>
+<figcaption>“Il testimone è un termometro che segna quanto lo stato assomiglia a $\Phi^+$.”</figcaption>
+<dl>
+<dt data-k="w">$\op W$</dt><dd>il testimone del punto 2: lo stesso operatore, scritto in un altro modo</dd>
+<dt data-k="p">$|\Phi^+\rangle\langle\Phi^+|$</dt><dd>proiettore sullo stato di Bell</dd>
+<dt data-k="m">$\avg{\op W}$</dt><dd>valor medio: negativo quando $F$ supera ½</dd>
+<dt data-k="f">$F$</dt><dd>fedeltà $\langle\Phi^+|\op\rho|\Phi^+\rangle$, tra 0 e 1. Per uno stato separabile vale al massimo ½</dd>
+</dl></figure>
+<figure class="fig"><svg viewBox="0 0 680 182" role="img" aria-label="Asse della fedeltà con la soglia un mezzo e il valore del testimone">
+<g class="sk"><path class="i arr" d="M50.0 96.0L632.0 96.0"/><rect class="fm" x="330" y="84" width="280" height="24" style="opacity:.55"/><path class="i" d="M50.0 88.0L50.0 104.0"/><path class="i" d="M330.0 88.0L330.0 104.0"/><path class="i" d="M610.0 88.0L610.0 104.0"/><path class="r" d="M330.0 46.0L330.0 120.0"/><circle class="fb" cx="610.0" cy="96.0" r="6.0"/><circle class="fb" cx="470.0" cy="96.0" r="6.0"/></g>
+<text class="m c" x="50" y="130">0</text><text class="m c" x="330" y="142">½</text><text class="m c" x="610" y="130">1</text><text class="m c" x="470" y="130">¾</text><text class="m c fb" x="606" y="72">|Φ⁺⟩</text><text class="c fb" x="470" y="72">homework, p = ½</text><text class="fr e" x="316" y="58">nessuno stato separabile supera la metà</text><text class="" x="50" y="166">⟨W⟩ = 2</text><text class="c" x="330" y="166">⟨W⟩ = 0</text><text class="c" x="610" y="166">⟨W⟩ = −2</text><text class="h" x="50" y="30">Quanto lo stato assomiglia a |Φ⁺⟩ (fedeltà F)</text>
+</svg><figcaption>Il testimone dell’homework misura la fedeltà con $|\Phi^+\rangle$: $\langle\op W\rangle=2-4F$. La soglia sta a metà perché uno stato prodotto sovrappone al massimo ½ con uno stato di Bell.</figcaption></figure>
+<div class="bench" data-w="ex-muro" id="p-muro"><h3>Prova a farlo sbagliare</h3>
+<p>Estrai stati a caso e calcola $\avg{\op W}$. Se trovassi uno stato separabile a sinistra dello zero, il testimone sarebbe falso.</p>
+<ol class="try">
+<li>Con gli stati prodotto i valori riempiono in modo uniforme l’intervallo da 0 a 2, e non lo superano mai.</li>
+<li>Con le miscele di prodotti il grafico si addensa verso il centro: una media non può uscire dall’intervallo.</li>
+<li>Con gli stati puri qualunque circa il 12,5% finisce sotto zero. Quelli sono entangled di sicuro. Degli altri il testimone non sa dire nulla.</li>
+</ol></div>
+<details class="proof"><summary>Soluzione dei punti 3 e 4</summary>
+<p><strong>L’idea.</strong> Per il testimone basta la linearità. Per Peres si scambiano riga e colonna del solo qubit B e si cercano autovalori negativi.</p>
+<ol class="steps">
+<li>$$\langle00|\op W|00\rangle=1-0+0-1=0,\qquad\langle11|\op W|11\rangle=1-0+0-1=0$$ il rumore non sposta il valor medio.</li>
+<li>$$\avg{\op W}_{\rho_w}=(1-p)(-2)+0=-2(1-p)\lt0\iff p\lt1$$ risposta al punto 3: tutti i valori $0\le p\lt1$.</li>
+<li>$$\op\rho_w=\begin{pmatrix}\tfrac12&amp;0&amp;0&amp;\tfrac{1-p}2\\[4pt]0&amp;0&amp;0&amp;0\\[4pt]0&amp;0&amp;0&amp;0\\[4pt]\tfrac{1-p}2&amp;0&amp;0&amp;\tfrac12\end{pmatrix},\qquad\op\rho_w^{\,T_B}=\begin{pmatrix}\tfrac12&amp;0&amp;0&amp;0\\[4pt]0&amp;0&amp;\tfrac{1-p}2&amp;0\\[4pt]0&amp;\tfrac{1-p}2&amp;0&amp;0\\[4pt]0&amp;0&amp;0&amp;\tfrac12\end{pmatrix}$$ perché $|00\rangle\langle11|$ diventa $|01\rangle\langle10|$: si scambia solo la seconda cifra.</li>
+<li>$$\lambda=\tfrac12,\ \tfrac12,\ +\tfrac{1-p}2,\ -\tfrac{1-p}2$$ due autovalori dagli angoli, due dal blocco centrale, dove $\lambda^2=\bigl(\tfrac{1-p}2\bigr)^2$.</li>
+<li>$$-\tfrac{1-p}2\lt0\iff p\lt1$$ per due qubit il criterio di Peres è necessario e sufficiente, quindi $\op\rho_w$ è entangled se e solo se $p\lt1$. A $p=1$ resta $\tfrac12|00\rangle\langle00|+\tfrac12|11\rangle\langle11|$, separabile.</li>
+</ol>
+<p>Confronto: i due metodi danno lo stesso intervallo. La ragione è che $\avg{\op W}=4\lambda_{\min}$ per tutta questa famiglia. Con $p=0{,}5$: valor medio $-1$, autovalore $-0{,}25$.</p>
+<figure class="fig"><svg viewBox="0 0 680 242" role="img" aria-label="La matrice densità con gli elementi agli angoli e la trasposta parziale con gli stessi elementi al centro">
+<g class="sk"><rect class="i2" x="50" y="38" width="42" height="42"/><rect class="i2" x="92" y="38" width="42" height="42"/><rect class="i2" x="134" y="38" width="42" height="42"/><rect class="i2" x="176" y="38" width="42" height="42"/><rect class="i2" x="50" y="80" width="42" height="42"/><rect class="i2" x="92" y="80" width="42" height="42"/><rect class="i2" x="134" y="80" width="42" height="42"/><rect class="i2" x="176" y="80" width="42" height="42"/><rect class="i2" x="50" y="122" width="42" height="42"/><rect class="i2" x="92" y="122" width="42" height="42"/><rect class="i2" x="134" y="122" width="42" height="42"/><rect class="i2" x="176" y="122" width="42" height="42"/><rect class="i2" x="50" y="164" width="42" height="42"/><rect class="i2" x="92" y="164" width="42" height="42"/><rect class="i2" x="134" y="164" width="42" height="42"/><rect class="i2" x="176" y="164" width="42" height="42"/><path class="i" d="M134 38V206M50 122H218"/><rect class="r" x="180" y="42" width="34" height="34" rx="3"/><rect class="r" x="54" y="168" width="34" height="34" rx="3"/><rect class="i2" x="330" y="38" width="42" height="42"/><rect class="i2" x="372" y="38" width="42" height="42"/><rect class="i2" x="414" y="38" width="42" height="42"/><rect class="i2" x="456" y="38" width="42" height="42"/><rect class="i2" x="330" y="80" width="42" height="42"/><rect class="i2" x="372" y="80" width="42" height="42"/><rect class="i2" x="414" y="80" width="42" height="42"/><rect class="i2" x="456" y="80" width="42" height="42"/><rect class="i2" x="330" y="122" width="42" height="42"/><rect class="i2" x="372" y="122" width="42" height="42"/><rect class="i2" x="414" y="122" width="42" height="42"/><rect class="i2" x="456" y="122" width="42" height="42"/><rect class="i2" x="330" y="164" width="42" height="42"/><rect class="i2" x="372" y="164" width="42" height="42"/><rect class="i2" x="414" y="164" width="42" height="42"/><rect class="i2" x="456" y="164" width="42" height="42"/><path class="i" d="M414 38V206M330 122H498"/><rect class="r" x="418" y="84" width="34" height="34" rx="3"/><rect class="r" x="376" y="126" width="34" height="34" rx="3"/><path class="r arr" d="M232.0 122.0L292.0 122.0"/></g>
+<text class="t e" x="42" y="65">00</text><text class="t c" x="71" y="29">00</text><text class="t e" x="42" y="107">01</text><text class="t c" x="113" y="29">01</text><text class="t e" x="42" y="149">10</text><text class="t c" x="155" y="29">10</text><text class="t e" x="42" y="191">11</text><text class="t c" x="197" y="29">11</text><text class="m c " x="71" y="66">½</text><text class="m c " x="197" y="192">½</text><text class="m c fr" x="197" y="66"><tspan class="mi">c</tspan></text><text class="m c fr" x="71" y="192"><tspan class="mi">c</tspan></text><text class="c" x="134" y="232">lo stato</text><text class="t e" x="322" y="65">00</text><text class="t c" x="351" y="29">00</text><text class="t e" x="322" y="107">01</text><text class="t c" x="393" y="29">01</text><text class="t e" x="322" y="149">10</text><text class="t c" x="435" y="29">10</text><text class="t e" x="322" y="191">11</text><text class="t c" x="477" y="29">11</text><text class="m c " x="351" y="66">½</text><text class="m c " x="477" y="192">½</text><text class="m c fr" x="435" y="108"><tspan class="mi">c</tspan></text><text class="m c fr" x="393" y="150"><tspan class="mi">c</tspan></text><text class="c" x="414" y="232">la trasposta parziale</text><text class="m c fr" x="262" y="108"><tspan class="mi">T</tspan><tspan dy="5" style="font-size:14px">B</tspan></text><text class="m" x="520" y="72"><tspan class="mi">c</tspan> = (1 − <tspan class="mi">p</tspan>)/2</text><text class="" x="520" y="110">Il blocco centrale</text><text class="" x="520" y="132">ha diagonale nulla:</text><text class="" x="520" y="154">autovalori +<tspan class="mi">c</tspan> e −<tspan class="mi">c</tspan>.</text>
+</svg><figcaption>La trasposta parziale scambia la seconda cifra di riga e colonna: gli angoli finiscono al centro, dove non hanno popolazioni che li compensino.</figcaption></figure></details>
+<div class="bench" data-w="ex-tetraedro" id="p-tetraedro"><h3>Dove passa il taglio</h3>
+<p>Le miscele dei quattro stati di Bell formano un tetraedro: le tre coordinate sono le correlazioni lungo x, y e z. I separabili sono l’ottaedro al centro. Trascina la figura per girarla.</p>
+<ol class="try">
+<li>Con il rumore dell’homework il punto scivola lungo uno spigolo. A $p=0{,}4$: $\avg{\op W}=-1{,}2$ e autovalore minimo $-0{,}3$.</li>
+<li>Porta $p$ a 1: il punto arriva su un vertice dell’ottaedro, e solo lì l’entanglement finisce.</li>
+<li>Passa al rumore bianco: il punto va verso il centro. A $p=0{,}65$ è ancora entangled, a $p=0{,}70$ non lo è più.</li>
+</ol></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>In uno degli svolgimenti di partenza la prova del punto 2 sui separabili porta fuori dalla traccia $\langle\varphi|\varphi\rangle$ e conclude che $\avg{\op W}=\Tr\op W=4$ per ogni stato separabile. Il passaggio non è lecito. La ciclicità dà $\Tr[\op W|\varphi\rangle\langle\varphi|]=\langle\varphi|\op W|\varphi\rangle$, con $\op W$ in mezzo. Due controesempi: $|00\rangle$ dà 0, e lo stesso ragionamento applicato a $|\Phi^+\rangle$ darebbe $+4$ invece di $-2$.</p>
+<p>Nell’altro svolgimento si parla di <i>negative measurement outcome</i>. Conta il <mark>valor medio</mark>, non il singolo esito: $\op W$ ha autovalori $-2$ e $+2$, e su $|00\rangle$ l’esito $-2$ esce una volta su due. La stessa soluzione conclude, ed è giusto, che per questi $\op\rho_w$ testimone e criterio di Peres rivelano gli stessi stati. In generale non succede: $|\Psi^-\rangle$ sfugge al testimone e non a Peres.</p></div>
+<div class="quiz"><p class="q">Lo stato dell’esercizio 1 con $\theta=10°$ è entangled. Il testimone dell’esercizio 3 dà $\avg{\op W}=2-(1+\sin20°)^2=0{,}20$. Che cosa ne deduci?</p><ul>
+<li>Che lo stato è separabile<span class="why">No: la decomposizione di Schmidt mostra due coefficienti diversi da zero.</span></li>
+<li data-ok>Che questo testimone non lo vede<span class="why">La fedeltà con $|\Phi^+\rangle$ è 0,45, sotto la soglia di ½. Un testimone tarato su un altro stato lo vedrebbe.</span></li>
+<li>Che c’è un errore nei conti<span class="why">I conti tornano. Un valore positivo semplicemente non porta a nessuna conclusione.</span></li>
+</ul></div>
+<p>Il significato geometrico del testimone, le misure che servono in laboratorio e gli altri testimoni sono nel <a href="capitoli/08-riconoscere.html#testimoni">capitolo 8</a>. Gli stati di Werner, il caso del rumore bianco, sono svolti <a href="capitoli/08-riconoscere.html#werner">nello stesso capitolo</a>.</p>
+</section>
+
+<section id="trine">
+<h2>Foglio di esercizi: informazione accessibile</h2>
+<div class="example"><span class="lab">Il testo</span>
+<p>Considera tre stati non ortogonali</p>
+$$|\phi_0\rangle=|0\rangle,\qquad|\phi_1\rangle=\tfrac12|0\rangle+\tfrac{\sqrt3}2|1\rangle,\qquad|\phi_2\rangle=\tfrac12|0\rangle-\tfrac{\sqrt3}2|1\rangle$$
+<p>preparati con la stessa probabilità $p_x=\tfrac13$, e la <span class="gl" data-g="povm">POVM</span> ottimale</p>
+$$\op F_0=\tfrac23|1\rangle\langle1|,\qquad\op F_1=\tfrac23|\phi_1^\perp\rangle\langle\phi_1^\perp|,\qquad\op F_2=\tfrac23|\phi_2^\perp\rangle\langle\phi_2^\perp|$$
+<p>con $|\phi_1^\perp\rangle=\tfrac{\sqrt3}2|0\rangle-\tfrac12|1\rangle$ e $|\phi_2^\perp\rangle=\tfrac{\sqrt3}2|0\rangle+\tfrac12|1\rangle$.</p>
+<ol><li>Calcola il <span class="gl" data-g="holevo">limite di Holevo</span> e l’<span class="gl" data-g="info-accessibile">informazione accessibile</span>.</li></ol></div>
+<p>Alice sceglie a caso uno dei tre stati, $x=0,1,2$, e lo manda. Bob misura con la POVM e legge $y$. La domanda è quanti bit su $x$ si ricavano in media da $y$. Il simbolo $|\phi_1^\perp\rangle$ indica lo stato ortogonale a $|\phi_1\rangle$.</p>
+<div class="intuition"><span class="lab">Prima di guardare</span>
+<p>Ogni elemento della POVM è costruito sullo stato <em>ortogonale</em> a uno dei tre. Che probabilità ha allora l’esito $y=x$? Da lì tutta la tabella si riempie da sola.</p></div>
+<div class="bench" data-w="ex-verifica" data-set="trine" id="p-v-trine"><h3>Controlla i tuoi numeri</h3></div>
+<details class="proof"><summary>Soluzione</summary>
+<p><strong>L’idea.</strong> Il limite di Holevo si calcola dalla sola matrice densità media. L’informazione ottenuta si calcola dalla tabella delle probabilità congiunte. La prima è un tetto per la seconda.</p>
+<ol class="steps">
+<li>$$\op\rho=\tfrac13\sum_x|\phi_x\rangle\langle\phi_x|=\tfrac13\begin{pmatrix}1+\tfrac14+\tfrac14&amp;0\\[5pt]0&amp;\tfrac34+\tfrac34\end{pmatrix}=\tfrac12\id$$ i termini fuori diagonale di $|\phi_1\rangle$ e $|\phi_2\rangle$ sono opposti e si cancellano.</li>
+<li>$$\chi=S(\op\rho)-\sum_xp_xS(\op\rho_x)=S\bigl(\tfrac12\id\bigr)-0=1\ \text{bit}$$ limite di Holevo. $S$ è l’entropia di von Neumann, che vale zero per ogni stato puro.</li>
+<li>$$p_{y|x}=\langle\phi_x|\op F_y|\phi_x\rangle=\tfrac23|\langle\phi_y^\perp|\phi_x\rangle|^2=\begin{cases}0&amp;x=y\\\tfrac23\cdot\tfrac34=\tfrac12&amp;x\neq y\end{cases}$$ l’esito $y$ non esce mai se lo stato era $|\phi_y\rangle$.</li>
+<li>$$p_y=\sum_xp_xp_{y|x}=\tfrac13,\qquad p_{x,y}=\tfrac13p_{y|x}=\tfrac16\ \text{oppure}\ 0$$ sei caselle da un sesto, tre vuote.</li>
+<li>$$H(X)=H(Y)=\log_23,\qquad H(X,Y)=6\cdot\tfrac16\log_26=\log_26=\log_23+1$$ entropie di Shannon delle tre distribuzioni.</li>
+<li>$$I=H(X)+H(Y)-H(X,Y)=\log_23-1\approx0{,}585\ \text{bit}$$ informazione accessibile, dato che la POVM del testo è quella ottimale.</li>
+</ol>
+<p>0,585 bit contro un tetto di 1 bit. Che questa POVM sia la migliore possibile il testo lo afferma e non lo dimostra. Per confronto, la misura proiettiva $\{|0\rangle,|1\rangle\}$ dà 0,459 bit.</p>
+<figure class="fig"><svg viewBox="0 0 680 202" role="img" aria-label="Tre carte; dopo l’esito 1 la seconda è cancellata e ne restano due">
+<g class="sk"><rect class="i" x="40" y="44" width="58" height="84" rx="7"/><rect class="i" x="116" y="44" width="58" height="84" rx="7"/><rect class="i" x="192" y="44" width="58" height="84" rx="7"/><rect class="i" x="370" y="44" width="58" height="84" rx="7"/><rect class="i2" x="446" y="44" width="58" height="84" rx="7"/><path class="r" d="M442.0 40.0L508.0 132.0"/><path class="r" d="M508.0 40.0L442.0 132.0"/><rect class="i" x="522" y="44" width="58" height="84" rx="7"/><path class="r arr" d="M278.0 86.0L352.0 86.0"/></g>
+<text class="m c" x="69" y="94"><tspan class="mi">ϕ</tspan><tspan dy="4" style="font-size:14px">0</tspan></text><text class="m c" x="145" y="94"><tspan class="mi">ϕ</tspan><tspan dy="4" style="font-size:14px">1</tspan></text><text class="m c" x="221" y="94"><tspan class="mi">ϕ</tspan><tspan dy="4" style="font-size:14px">2</tspan></text><text class="m c" x="399" y="94"><tspan class="mi">ϕ</tspan><tspan dy="4" style="font-size:14px">0</tspan></text><text class="m c" x="475" y="94"><tspan class="mi">ϕ</tspan><tspan dy="4" style="font-size:14px">1</tspan></text><text class="m c" x="551" y="94"><tspan class="mi">ϕ</tspan><tspan dy="4" style="font-size:14px">2</tspan></text><text class="c fr" x="315" y="72">esito <tspan class="mi">y</tspan> = 1</text><text class="c" x="145" y="30">prima: tre possibilità, ⅓ ciascuna</text><text class="c" x="475" y="30">dopo: due possibilità, ½ ciascuna</text><text class="t c" x="145" y="158">log₂ 3 = 1,585 bit di incertezza</text><text class="t c" x="475" y="158">log₂ 2 = 1 bit di incertezza</text><text class="h c" x="310" y="190">guadagno: 0,585 bit</text>
+</svg><figcaption>La misura ottimale non dice quale stato è arrivato. Dice con certezza quale non è arrivato.</figcaption></figure></details>
+<div class="bench" data-w="ex-trine" id="p-trine"><h3>Gira la misura</h3>
+<p>Le frecce sono i tre stati sulla sfera di Bloch, visti nel piano x-z. I cerchietti sono le tre direzioni della POVM: le ruoti tutte insieme.</p>
+<ol class="try">
+<li>A 180° ogni cerchietto sta all’opposto di uno stato: zeri sulla diagonale, 0,585 bit. È la POVM del foglio.</li>
+<li>A 0° i cerchietti stanno sugli stati. Sembra la scelta naturale, e dà solo 0,333 bit.</li>
+<li>La curva non raggiunge mai 1 bit, il limite di Holevo.</li>
+</ol></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">La misura migliore è quella che punta agli stati da riconoscere.</span> Con tre stati così sovrapposti conviene escludere: un “no” certo vale più di un “forse sì”. Attenzione anche al nome: il foglio chiama informazione accessibile il valore ottenuto con questa POVM, perché è quella ottimale. Nessuna misura dà di più, e quasi tutte danno di meno.</p></div>
+<p>La storia completa dei tre stati è nel <a href="capitoli/11-shannon.html#trine">capitolo 11</a>, insieme al significato del <a href="capitoli/11-shannon.html#holevo">limite di Holevo</a>.</p>
+</section>
+
+<section id="ripasso">
+<h2>Una domanda a caso</h2>
+<p>Un’estrazione dai sette esercizi che hanno un pannello di controllo. I numeri cambiano quasi sempre: solo i tre stati del foglio sull’informazione accessibile restano gli stessi. Tieni carta e penna: serve il conto, non la memoria.</p>
+<div class="bench" data-w="ex-ripasso" id="p-ripasso"><h3>Interrogati</h3></div>
+<p>Altri esercizi proposti a lezione sono svolti dentro i capitoli: l’osservabile generico di un qubit nel <a href="capitoli/03-osservabili.html#generico">capitolo 3</a>, gli stati di Werner nel <a href="capitoli/08-riconoscere.html#werner">capitolo 8</a>, l’evoluzione di $|+\rangle$ in un campo magnetico nel <a href="capitoli/09-evoluzione.html#precessione">capitolo 9</a>.</p>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li>Se due ket differiscono per un solo fattore di modulo 1 sono lo stesso stato. Se i fattori sono due, cambia base e vedrai la differenza.</li>
+<li>Dentro una traccia gli operatori girano in cerchio, non si scavalcano. Un numero è la traccia di sé stesso, e questo fa partire molte dimostrazioni.</li>
+<li>Per uno stato di due sistemi, raccogli per i ket di A se vuoi $\op\rho_A$, per quelli di B se misuri B. L’elemento $(a,a')$ di $\op\rho_A$ è $\langle\tilde w_{a'}|\tilde w_a\rangle$, con gli indici scambiati.</li>
+<li>Gli autovettori delle due parti vanno abbinati. Lo fa ${}_A\langle v_a|\psi\rangle/\sqrt{p_a}$, segno compreso.</li>
+<li>Un valor medio negativo del testimone prova l’entanglement. Un valore positivo non prova nulla.</li>
+<li>Riapri sempre le parentesi: <mark>un risultato con la forma giusta può essere lo stato sbagliato</mark>.</li>
+</ul>
+<div class="quiz"><p class="q">Hai diagonalizzato $\op\rho_A$ e $\op\rho_B$ di uno stato puro e hai trovato gli stessi autovalori, 0,75 e 0,25. Che cosa manca per scrivere la decomposizione di Schmidt?</p><ul>
+<li>Niente: basta abbinare gli autovettori con lo stesso autovalore<span class="why">Quasi. L’abbinamento è giusto, ma ogni autovettore è definito a meno di una fase, e il segno relativo tra i due termini resta ignoto.</span></li>
+<li data-ok>La fase relativa tra i due termini<span class="why">La fissa ${}_A\langle v_a|\psi\rangle$. Con il segno sbagliato si ottiene un altro stato con le stesse matrici ridotte.</span></li>
+<li>Una terza matrice ridotta<span class="why">I sistemi sono due. L’informazione mancante sta nello stato complessivo.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Una matrice densità e la sua trasposta hanno sempre in comune…</p><ul>
+<li>gli autovettori<span class="why">In generale no: le fasi cambiano segno. Per un qubit la freccia di Bloch si specchia, $r_y\to-r_y$.</span></li>
+<li data-ok>gli autovalori<span class="why">Il polinomio caratteristico è lo stesso. Per questo la svista del qutrit non si nota al punto 2.</span></li>
+<li>la probabilità di ogni misura<span class="why">Per $\op\sigma_y$ le probabilità dei due esiti si scambiano.</span></li>
+</ul></div>
+<p class="sources">Fonti: homework 0.1 (a.a. 2025/26) e homework 0.2 (a.a. 2024/25), non valutati, con le soluzioni ufficiali; homework 1 valutato (a.a. 2025/26) con due svolgimenti; foglio “Accessible Information” (a.a. 2020/21); titolo dell’esercizio dalla lezione 2. Tutti i valori numerici sono stati ricalcolati. Approfondimenti e bibliografia nei capitoli collegati. Per la decomposizione di Schmidt, gli operatori di Kraus e le POVM il riferimento generale è M. A. Nielsen e I. L. Chuang, <i>Quantum Computation and Quantum Information</i>.</p>
+</section>
+
+</main>
+</body>
+</html>

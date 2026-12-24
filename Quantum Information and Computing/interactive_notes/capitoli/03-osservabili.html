@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="it" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Misure e osservabili | Quantum Information and Computing</title>
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/data/course.js"></script>
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../js/qm.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/data/glossary.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/viz.js"></script>
+<script src="../js/w/03.js"></script>
+</head>
+<body data-ch="03">
+<main>
+<header class="ch-head">
+  <p class="where">Capitolo 3, lezione 3</p>
+  <h1>Misure e osservabili</h1>
+  <p class="lead">Uno strumento di misura pone una domanda e scrive un numero. Qui mettiamo domanda e numeri dentro un solo oggetto, una matrice, e impariamo a leggerla.</p>
+</header>
+
+<section class="goals">
+  <h2>Alla fine di questo capitolo saprai</h2>
+  <ul>
+    <li>costruire e leggere matrici con la notazione $|a\rangle\langle b|$;</li>
+    <li>spiegare che cosa sono un proiettore e un operatore hermitiano, e perché la misura ha bisogno di entrambi;</li>
+    <li>passare da uno strumento alla sua matrice e tornare indietro, con autovalori e autovettori;</li>
+    <li>prevedere la media di tanti risultati con una riga di conto;</li>
+    <li>riconoscere in qualunque osservabile di un qubit un magnete orientato in una direzione.</li>
+  </ul>
+</section>
+
+<section id="richiamo">
+<h2>Che cosa resta da dire sulla misura</h2>
+<p>Nel <a href="02-qubit.html#collasso">capitolo 2</a> abbiamo messo in fila tre magneti di <span class="gl" data-g="stern-gerlach">Stern–Gerlach</span>. Il primo chiede “su o giù?” lungo z e teniamo solo i “su”. Il secondo chiede “destra o sinistra?” lungo x. Il terzo torna a chiedere lungo z, e metà degli atomi risponde “giù”: la domanda lungo x ha cancellato la risposta precedente.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 226" role="img" aria-label="Catena di tre magneti di Stern–Gerlach lungo z, x e di nuovo z, con le probabilità di ogni uscita">
+<g class="sk"><circle cx="34" cy="122" r="5" class="fi"/><path class="i arr" d="M42 122H142"/><path class="i" d="M150 86h84v72h-84z"/><path class="b arr" d="M234 112C276 112 276 72 318 72H398"/><path class="r" d="M234 134C276 134 276 178 318 178H350"/><path class="i" d="M352 160V196" style="stroke-width:4"/>
+<path class="i" d="M406 36h84v72h-84z"/><path class="b arr" d="M490 72H650"/><path class="r" d="M490 92C520 92 524 152 556 152H588"/><path class="i" d="M590 134V170" style="stroke-width:4"/>
+<path class="i" d="M658 36h84v72h-84z"/><path class="b arr" d="M742 62C776 62 780 34 812 34H856"/><path class="r arr" d="M742 84C776 84 780 118 812 118H856"/></g>
+<text class="m c" x="88" y="110">|<tspan class="mi">ψ</tspan>⟩</text><text class="h c" x="192" y="118">SG</text><text class="m c" x="192" y="142"><tspan class="mi">z</tspan></text><text class="h c" x="448" y="68">SG</text><text class="m c" x="448" y="92"><tspan class="mi">x</tspan></text><text class="h c" x="700" y="68">SG</text><text class="m c" x="700" y="92"><tspan class="mi">z</tspan></text>
+<text class="m c" x="350" y="60">|0⟩</text><text class="t" x="296" y="98">cos²(θ/2)</text><text class="t" x="364" y="184">giù, fermati: sin²(θ/2)</text>
+<text class="m c" x="570" y="60">|+⟩</text><text class="t c" x="570" y="96">50%</text><text class="t" x="602" y="158">fermati: 50%</text>
+<text class="m" x="866" y="40">|0⟩</text><text class="t" x="898" y="40">50%</text><text class="m" x="866" y="124">|1⟩</text><text class="t" x="898" y="124">50%</text>
+<text class="t c" x="192" y="214">prima domanda</text><text class="t c" x="448" y="214">seconda domanda</text><text class="t c" x="700" y="214">di nuovo la prima</text></svg>
+<figcaption>La catena z, x, z. Dopo il secondo magnete lo stato è $|+\rangle$, e la risposta “su” che conoscevamo è andata persa.</figcaption></figure>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>Nello schema di Mattia lo stato “giù” scritto nella base x ha lo stesso segno dello stato “su”. I segni giusti sono $|0\rangle=\frac{1}{\sqrt2}(|+\rangle+|-\rangle)$ e $|1\rangle=\frac{1}{\sqrt2}(|+\rangle-|-\rangle)$: con due segni uguali verrebbe $|0\rangle=|1\rangle$. Le probabilità, 50 e 50, non cambiano.</p></div>
+<p>Per descrivere ogni magnete abbiamo usato la sua base, cioè la coppia di stati che gli fa dare una risposta certa. Abbiamo però lasciato fuori una cosa che in laboratorio c’è sempre: il <em>numero</em> letto sullo strumento. Sullo schermo di Stern–Gerlach le due macchie stanno alla stessa distanza dal centro, una dalla parte del più e una dalla parte del meno. Un amperometro scrive ampere, un termometro gradi.</p>
+<p>Il problema di questo capitolo è quindi: una misura è una base più una lista di numeri. Esiste un oggetto unico che le contenga tutte e due? Esiste, ed è una matrice di un tipo particolare. Per costruirla servono tre attrezzi: gli operatori, i proiettori e la relazione di completezza. Prima però allarghiamo lo sguardo, perché tutto quello che faremo vale anche oltre il qubit.</p>
+</section>
+
+<section id="qudit">
+<h2>Più di due risposte: il qudit</h2>
+<p>Un fotone in un interferometro ha davanti due strade. Con più separatori di fascio in cascata ne può avere tre, dieci, $d$.</p>
+<figure class="fig"><svg viewBox="0 0 680 312" role="img" aria-label="Un fotone incontra una cascata verticale di separatori di fascio che lo distribuiscono su d cammini orizzontali numerati da zero a d meno uno">
+<g class="sk"><path class="b" d="M34 48H176"/><path class="b arr" d="M176 48H420"/><path class="b" d="M176 48V186"/><path class="b dash" d="M176 186V262"/><path class="b arr" d="M176 114H420"/><path class="b arr" d="M176 180H420"/><path class="b arr" d="M176 262H420"/>
+<path class="i" d="M160 32L192 64M160 98L192 130M160 164L192 196"/><path class="i" d="M160 246L192 278" style="stroke-width:5"/><path class="i2 arr" d="M150 66V96"/><path class="i2 arr" d="M52 34H98"/></g>
+<text class="t" x="34" y="24">un fotone</text><text class="m" x="432" y="55">|0⟩</text><text class="m" x="432" y="121">|1⟩</text><text class="m" x="432" y="187">|2⟩</text><text class="m" x="432" y="269">|<tspan class="mi">d</tspan>−1⟩</text>
+<text class="t e" x="144" y="119">separatore</text><text class="t e" x="144" y="185">separatore</text><text class="t e" x="144" y="267">specchio</text>
+<text class="t" x="502" y="54">strada 0</text><text class="t" x="502" y="120">strada 1</text><text class="t" x="502" y="186">strada 2</text><text class="t" x="502" y="268">ultima strada</text></svg>
+<figcaption>Lo schema del quaderno di Matteo. Ogni separatore lascia una parte dell’ampiezza su una strada e manda giù il resto. L’etichetta dello stato è il numero della strada.</figcaption></figure>
+<p>Un sistema con $d$ risposte distinguibili si chiama <strong><span class="gl" data-g="qudit">qudit</span></strong>. Con $d=2$ è un qubit, con $d=3$ un <i>qutrit</i>. Lo stato è ancora una freccia, solo in uno spazio con $d$ direzioni: è lo <span class="gl" data-g="hilbert">spazio di Hilbert</span> $\mathcal H_d$.</p>
+
+<figure class="fx" data-name="Stato generico di un qudit">
+<div class="fx-tex">\sy{psi}{|\psi\rangle}=\sy{S}{\sum_{\sy{k}{k}=0}^{\sy{d}{d-1}}}\sy{c}{\psi_k}\,\sy{kk}{|k\rangle}</div>
+<figcaption>“Lo stato è una somma: per ogni alternativa, quanto ce n’è.”</figcaption>
+<dl>
+<dt data-k="psi">$|\psi\rangle$</dt><dd>lo stato del qudit: una colonna di $d$ numeri complessi</dd>
+<dt data-k="S">$\sum$</dt><dd>“somma tutti i termini che ottieni dando a $k$ i valori indicati sotto e sopra”</dd>
+<dt data-k="k">$k$</dt><dd>etichetta dell’alternativa, per esempio il numero della strada. Si parte da 0</dd>
+<dt data-k="d">$d-1$</dt><dd>l’ultima etichetta. Le alternative sono $d$, perché si conta anche lo zero</dd>
+<dt data-k="c">$\psi_k$</dt><dd>ampiezza dell’alternativa $k$: un numero complesso. Il suo modulo al quadrato è una probabilità</dd>
+<dt data-k="kk">$|k\rangle$</dt><dd>lo stato “sicuramente $k$”</dd>
+</dl></figure>
+
+<p>Gli stati $|0\rangle,|1\rangle,\dots,|d-1\rangle$ formano la <em>base computazionale</em> (<i>computational basis</i>). Sono lunghi 1 e a due a due perpendicolari. Per scriverlo in un colpo solo si usa un interruttore, la <strong>delta di Kronecker</strong>: $\delta_{jk}$ vale 1 se i due indici sono uguali e 0 se sono diversi. Quindi $\langle j|k\rangle=\delta_{jk}$. Quando una delta compare dentro una somma, spegne tutti i termini tranne uno, e la somma sparisce. Lo vedrai succedere in ogni dimostrazione di questo capitolo.</p>
+
+<div class="table"><table>
+<thead><tr><th></th><th>Qubit</th><th>Qudit</th></tr></thead>
+<tbody>
+<tr><td>Normalizzazione</td><td>$|\alpha|^2+|\beta|^2=1$</td><td>$\langle\psi|\psi\rangle=\sum_k|\psi_k|^2=1$</td></tr>
+<tr><td>Prodotto scalare</td><td>$c^*\alpha+d^*\beta$</td><td>$\langle\phi|\psi\rangle=\sum_k\phi_k^*\psi_k$</td></tr>
+<tr><td>Una misura è…</td><td>una coppia $\{|\phi_0\rangle,|\phi_1\rangle\}$</td><td>una base ortonormale $\{|\phi_0\rangle,\dots,|\phi_{d-1}\rangle\}$</td></tr>
+<tr><td>Probabilità (<span class="gl" data-g="born">Born</span>)</td><td>$P_k=|\langle\phi_k|\psi\rangle|^2$</td><td>$P_k=|\langle\phi_k|\psi\rangle|^2$</td></tr>
+<tr><td>Dopo l’esito $k$</td><td>$|\phi_k\rangle$</td><td>$|\phi_k\rangle$</td></tr>
+<tr><td>Numeri reali per fissare lo stato</td><td>$2$</td><td>$2d-2$</td></tr>
+</tbody></table></div>
+<p>L’ultima riga si conta così: $d$ ampiezze complesse sono $2d$ numeri reali; la normalizzazione ne toglie uno, la fase globale (che nessuna misura vede) un altro. Per $d=2$ restano i due angoli della sfera di Bloch. Per $d\ge3$ i numeri sono almeno quattro, e una sfera ordinaria non basta più.</p>
+<div class="example"><span class="lab">Esempio con un qutrit</span>
+<p>$|\psi\rangle=\frac{1}{\sqrt2}|0\rangle+\frac12|1\rangle+\frac i2|2\rangle$. I moduli al quadrato sono $\frac12,\frac14,\frac14$ e sommano a 1: è uno stato. Se chiedi “quale strada?”, metà delle volte trovi il fotone sulla strada 0.</p></div>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>A pagina 9 del quaderno di Matteo la regola di Born è scritta $P_k=|\langle\phi_k|k\rangle|^2$. Nel ket deve esserci lo stato che si misura: $P_k=|\langle\phi_k|\psi\rangle|^2$.</p></div>
+
+<p>Anche per un qudit le domande possibili sono tante. Una è “quale strada?”. Un’altra usa la base</p>
+$$|f_m\rangle=\frac{1}{\sqrt d}\sum_{k=0}^{d-1}e^{2\pi i\,mk/d}\,|k\rangle,\qquad m=0,\dots,d-1 .$$
+<p>In ognuno di questi stati il fotone è distribuito in parti uguali su tutte le strade. Quello che cambia da uno all’altro è il <em>passo</em> della fase: in $|f_m\rangle$ la lancetta gira di $m$ giri diviso $d$ ogni volta che si scende di una strada. Con $d=2$ i due stati sono $|+\rangle$ e $|-\rangle$. (È la base di Fourier, protagonista del <a href="18-shor.html">capitolo 18</a>.)</p>
+
+<div class="bench" data-w="c03-qudit" id="p-qudit">
+<h3>Un fotone su molte strade</h3>
+<p>I separatori sono regolati in modo da dividere il fotone in parti uguali tra le strade aperte: accanto a ognuno c’è la frazione che manda verso destra. I dischi sono le ampiezze $\psi_k$. Clicca su una strada per chiuderla. Poi scegli quale domanda fare.</p>
+<ol class="try">
+<li>Con quattro strade e passo 0° chiedi “quale strada?”: 25% ciascuna. Cambia domanda: la risposta è certa, $|f_0\rangle$.</li>
+<li>Porta il passo a 90°. Le strade restano al 25%, ma la seconda domanda ora risponde sempre $|f_1\rangle$. Due stati perfettamente distinguibili, e la domanda “quale strada?” non se ne accorge.</li>
+<li>Torna a 0° e chiudi le strade 2 e 3. Con metà delle strade la risposta non è più certa: 50%, 25%, 0%, 25%.</li>
+</ol></div>
+</section>
+
+<section id="operatori">
+<h2>Operatori: macchine che trasformano ket</h2>
+<p>Un <strong><span class="gl" data-g="operatore">operatore lineare</span></strong> (<i>linear operator</i>) è una macchina: entra un ket, esce un ket. Si scrive con un cappuccio, $\op A$, e il risultato è $\op A|\psi\rangle$. “Lineare” vuol dire che la macchina rispetta somme e multipli:</p>
+$$\op A\bigl(\alpha|\psi\rangle+\beta|\phi\rangle\bigr)=\alpha\,\op A|\psi\rangle+\beta\,\op A|\phi\rangle .$$
+<p>Questa regola ha una conseguenza comoda. Ogni stato è una combinazione di $|0\rangle,\dots,|d-1\rangle$, quindi basta sapere che cosa fa la macchina a questi $d$ stati per sapere che cosa fa a tutti. Basta un elenco di $d$ risposte, ognuna fatta di $d$ numeri. Quell’elenco è una matrice.</p>
+
+<figure class="fx" data-name="Elemento di matrice">
+<div class="fx-tex">\sy{A}{A_{\sy{j}{j}\sy{k}{k}}}=\sy{bra}{\langle j|}\,\sy{op}{\op A}\,\sy{ket}{|k\rangle}</div>
+<figcaption>“Metti dentro $k$. Quanto $j$ esce?”</figcaption>
+<dl>
+<dt data-k="A">$A_{jk}$</dt><dd>il numero nella casella alla riga $j$ e alla colonna $k$</dd>
+<dt data-k="j">$j$</dt><dd>indice di riga: quale componente dell’uscita stai guardando</dd>
+<dt data-k="k">$k$</dt><dd>indice di colonna: quale stato di base hai messo in ingresso</dd>
+<dt data-k="bra">$\langle j|$</dt><dd>la domanda fatta all’uscita: “quanto $|j\rangle$ c’è?”</dd>
+<dt data-k="op">$\op A$</dt><dd>la macchina</dd>
+<dt data-k="ket">$|k\rangle$</dt><dd>lo stato in ingresso. Si legge da destra a sinistra, come le funzioni: prima $|k\rangle$, poi $\op A$, poi la domanda</dd>
+</dl></figure>
+
+<p>In pratica: <strong>la colonna $k$ della matrice è ciò che esce quando entra $|k\rangle$</strong>. Prendi la macchina che scambia $|0\rangle$ e $|1\rangle$. Se entra $|0\rangle=\binom10$ esce $\binom01$, e questa è la prima colonna. Se entra $|1\rangle$ esce $\binom10$, la seconda. La matrice è $\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}$.</p>
+
+<h3>Il ket-bra: colonna per riga</h3>
+<p>Bra per ket dà un numero. E ket per bra? Con le frecce scritte come colonne e righe non c’è niente da inventare: una colonna per una riga è una tabella.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 240" role="img" aria-label="Riga per colonna dà un numero, colonna per riga dà una matrice quadrata, matrice per colonna dà un numero per una colonna">
+<g class="sk"><path class="b" d="M46 106h92v26h-92z"/><path class="g" d="M150 73h26v92h-26z"/><path class="i" d="M196 114h20M196 124h20"/><circle class="fi" cx="244" cy="119" r="7"/>
+<path class="g" d="M340 73h26v92h-26z"/><path class="b" d="M378 73h92v26h-92z"/><path class="i" d="M488 114h20M488 124h20"/><path class="i" d="M528 73h92v92h-92z"/><path class="i2" d="M558.700 73v92M589.300 73v92M528 103.700h92M528 134.300h92"/>
+<path class="g" d="M700 73h26v92h-26z"/><path class="b" d="M736 73h92v26h-92z"/><path class="r" d="M838 73h26v92h-26z"/><path class="i" d="M876 114h16M876 124h16"/><circle class="fi" cx="908" cy="119" r="5"/><path class="g" d="M922 73h26v92h-26z"/><path class="i2" d="M738 176q0 9 9 9h43l8 8 8 -8h43q9 0 9 -9"/></g>
+<text class="h c" x="150" y="32">Riga per colonna</text><text class="m c" x="150" y="206">⟨<tspan class="mi">b</tspan>|<tspan class="mi">a</tspan>⟩</text><text class="t c" x="150" y="230">un numero</text>
+<text class="h c" x="480" y="32">Colonna per riga</text><text class="m c" x="480" y="206">|<tspan class="mi">a</tspan>⟩⟨<tspan class="mi">b</tspan>|</text><text class="t c" x="480" y="230">una matrice</text>
+<text class="h c" x="824" y="32">La matrice al lavoro</text><text class="t c" x="798" y="212">un numero, ⟨<tspan style="font-style:italic">b</tspan>|<tspan style="font-style:italic">χ</tspan>⟩</text></svg>
+<figcaption>Il ket $|a\rangle$ è la colonna verde, il bra $\langle b|$ la riga blu. A destra la matrice $|a\rangle\langle b|$ incontra uno stato $|\chi\rangle$, in rosso: riga e colonna si toccano, diventano un numero, e resta la colonna verde.</figcaption></figure>
+<p>L’oggetto $|a\rangle\langle b|$ si chiama <strong>ket-bra</strong> o prodotto esterno (<i>outer product</i>). Applicato a uno stato $|\chi\rangle$ fa questo:</p>
+<div class="key">$$|a\rangle\langle b|\;|\chi\rangle=\underbrace{\langle b|\chi\rangle}_{\text{numero}}\;|a\rangle$$</div>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>È una macchina con un sensore e una stampante. Il sensore, $\langle b|$, misura quanto $b$ c’è in ciò che entra. La stampante sa stampare una cosa sola, $|a\rangle$, e la stampa con l’intensità letta dal sensore. Per non confonderti guarda le punte: rivolte verso l’esterno, $|\cdot\rangle\langle\cdot|$, è una macchina; chiuse, $\langle\cdot|\cdot\rangle$, è un numero.</p></div>
+
+<div class="bench" data-w="c03-ketbra" id="p-ketbra">
+<h3>Il costruttore di matrici</h3>
+<p>Nella tabella ogni casella è il numero della sua riga per quello della sua colonna. Accanto vedi la stessa macchina al lavoro, con il sensore e la stampante.</p>
+<ol class="try">
+<li>Con $|0\rangle\langle1|$ c’è un solo 1, in alto a destra. Entra $|1\rangle$, esce $|0\rangle$. Entra $|0\rangle$, non esce niente.</li>
+<li>Scegli $|+\rangle$ e $\langle+|$, e fai entrare $|0\rangle$. Esce $|+\rangle$ accorciato a $\frac{1}{\sqrt2}$. Queste macchine con sensore e stampante uguali avranno presto un nome.</li>
+<li>Scegli $|{+i}\rangle$ e $\langle0|$, poi premi “Prendi l’aggiunto”. La tabella si specchia sulla diagonale e la $i$ cambia segno.</li>
+</ol></div>
+<p>I ket-bra della base sono i mattoncini di tutte le matrici: $|j\rangle\langle k|$ ha un solo 1, alla riga $j$ e alla colonna $k$. Per un qubit sono quattro:</p>
+$$|0\rangle\langle0|=\begin{pmatrix}1&amp;0\\0&amp;0\end{pmatrix},\ \ |0\rangle\langle1|=\begin{pmatrix}0&amp;1\\0&amp;0\end{pmatrix},\ \ |1\rangle\langle0|=\begin{pmatrix}0&amp;0\\1&amp;0\end{pmatrix},\ \ |1\rangle\langle1|=\begin{pmatrix}0&amp;0\\0&amp;1\end{pmatrix}.$$
+
+<figure class="fx" data-name="Operatore come somma di ket-bra">
+<div class="fx-tex">\sy{op}{\op A}=\sy{S}{\sum_{j,k=0}^{d-1}}\sy{A}{A_{jk}}\,\sy{kb}{|j\rangle\langle k|}</div>
+<figcaption>“Ogni macchina è una lista di istruzioni: se entra $k$, stampa $j$ con questo peso.”</figcaption>
+<dl>
+<dt data-k="op">$\op A$</dt><dd>un operatore lineare qualunque</dd>
+<dt data-k="S">$\sum_{j,k}$</dt><dd>somma su tutte le caselle: $d$ righe per $d$ colonne</dd>
+<dt data-k="A">$A_{jk}$</dt><dd>il numero scritto nella casella $jk$, cioè $\langle j|\op A|k\rangle$</dd>
+<dt data-k="kb">$|j\rangle\langle k|$</dt><dd>il mattoncino con un 1 nella casella $jk$ e 0 altrove</dd>
+</dl></figure>
+
+<details class="proof"><summary>Dimostrazione: dall’operatore alla matrice e ritorno (homework 0.1, esercizio 1)</summary>
+<p><strong>L’idea.</strong> Tutta l’algebra delle matrici è contabilità della linearità. Scriviamo che cosa esce per ogni $|k\rangle$ e lasciamo che le delta facciano il lavoro.</p>
+<ol class="steps">
+<li>$$\op A|k\rangle=\sum_{l}A_{lk}|l\rangle$$ definizione dei numeri $A_{lk}$: sono le componenti, nella base, di ciò che esce quando entra $|k\rangle$</li>
+<li>$$\langle j|\op A|k\rangle=\sum_lA_{lk}\langle j|l\rangle=\sum_lA_{lk}\delta_{jl}=A_{jk}$$ si applica $\langle j|$ ai due membri; la delta tiene solo il termine $l=j$</li>
+<li>$$\Bigl(\sum_{j,m}A_{jm}|j\rangle\langle m|\Bigr)|k\rangle=\sum_{j,m}A_{jm}|j\rangle\delta_{mk}=\sum_jA_{jk}|j\rangle=\op A|k\rangle$$ la somma di ket-bra fa la stessa cosa di $\op A$ su ogni stato di base. Due operatori lineari che coincidono su una base coincidono ovunque</li>
+<li>$$\op A|\psi\rangle=\sum_k\psi_k\,\op A|k\rangle=\sum_j\Bigl(\sum_kA_{jk}\psi_k\Bigr)|j\rangle\ \Rightarrow\ \psi'_j=\sum_kA_{jk}\psi_k$$ per linearità. È il prodotto riga per colonna: ora sai da dove viene</li>
+</ol>
+<p><strong>Con i numeri.</strong> La macchina che scambia è $|1\rangle\langle0|+|0\rangle\langle1|$. Su $0{,}6|0\rangle+0{,}8|1\rangle$ dà $0{,}6|1\rangle+0{,}8|0\rangle$, come $\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}\binom{0{,}6}{0{,}8}=\binom{0{,}8}{0{,}6}$.</p>
+</details>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>A pagina 10 del quaderno di Matteo si definisce $\op A=|\psi\rangle\langle\phi|$, ma nella riga dopo $\op A|k\rangle$ è calcolato con i ruoli scambiati. Giusto: $\op A|k\rangle=\langle\phi|k\rangle\,|\psi\rangle$. Il bra legge, il ket esce.</p></div>
+<div class="quiz"><p class="q">Che cosa restituisce $|1\rangle\langle+|$ quando entra $|0\rangle$?</p>
+<ul>
+<li>Il numero $\frac{1}{\sqrt2}$<span class="why">Quello è solo ciò che legge il sensore, $\langle+|0\rangle$. Dalla macchina esce un ket.</span></li>
+<li data-ok>$\frac{1}{\sqrt2}|1\rangle$<span class="why">Il sensore legge $\langle+|0\rangle=\frac{1}{\sqrt2}$, la stampante stampa $|1\rangle$ con quel peso.</span></li>
+<li>$\frac{1}{\sqrt2}|+\rangle$<span class="why">Qui sensore e stampante sono scambiati: sarebbe la macchina $|+\rangle\langle1|$, che oltretutto su $|0\rangle$ dà zero.</span></li>
+</ul></div>
+</section>
+
+<section id="hermitiani">
+<h2>L’aggiunto e gli operatori hermitiani</h2>
+<p>Per passare da un ket al suo bra si mette in riga e si coniuga. Che cosa succede se il ket è uscito da una macchina? Il bra di $\op A|\psi\rangle$ è $\langle\psi|\op A^\dagger$, dove $\op A^\dagger$ (“A croce”, o <span class="gl" data-g="aggiunto">aggiunto</span>, <i>adjoint</i>) è la macchina che fa lo stesso lavoro dalla parte dei bra.</p>
+
+<figure class="fx" data-name="Aggiunto di un operatore">
+<div class="fx-tex">\sy{L}{\langle j|\op A^{\sy{dg}{\dagger}}|k\rangle}\;=\;\sy{R}{\langle k|\op A|j\rangle}^{\sy{st}{*}}</div>
+<figcaption>“Scambia righe e colonne, poi ribalta ogni fase.”</figcaption>
+<dl>
+<dt data-k="L">$\langle j|\op A^\dagger|k\rangle$</dt><dd>casella $jk$ della matrice aggiunta</dd>
+<dt data-k="dg">$\dagger$</dt><dd>“croce” (<i>dagger</i>): trasposto e coniugato</dd>
+<dt data-k="R">$\langle k|\op A|j\rangle$</dt><dd>casella $kj$ della matrice di partenza: gli indici sono scambiati</dd>
+<dt data-k="st">$*$</dt><dd>complesso coniugato: $i$ diventa $-i$</dd>
+</dl></figure>
+<figure class="fig"><svg viewBox="0 0 680 214" role="img" aria-label="La matrice a b c d si specchia sulla diagonale e si coniuga, diventando a coniugato, c coniugato, b coniugato, d coniugato">
+<g class="sk"><path class="i" d="M66 34H50V180H66M214 34h16V180h-16M462 34H446V180H462M610 34h16V180h-16"/><path class="i2 dash" d="M30 24L78 61M120 93L162 125M206 159L252 194"/><path class="g arr" d="M168 88Q150 92 116 132"/><path class="g arr" d="M112 126Q130 122 164 82"/><path class="i arr" d="M270 107H424"/></g>
+<text class="m c" x="98" y="84" style="font-size:27px"><tspan class="mi" style="font-size:27px">a</tspan></text><text class="m c fb" x="184" y="84"><tspan class="mi" style="font-size:27px">b</tspan></text><text class="m c fr" x="98" y="150"><tspan class="mi" style="font-size:27px">c</tspan></text><text class="m c" x="184" y="150"><tspan class="mi" style="font-size:27px">d</tspan></text>
+<text class="m c" x="494" y="84"><tspan class="mi" style="font-size:27px">a</tspan>*</text><text class="m c fr" x="580" y="84"><tspan class="mi" style="font-size:27px">c</tspan>*</text><text class="m c fb" x="494" y="150"><tspan class="mi" style="font-size:27px">b</tspan>*</text><text class="m c" x="580" y="150"><tspan class="mi" style="font-size:27px">d</tspan>*</text>
+<text class="t c" x="346" y="92">specchia sulla diagonale</text><text class="t c" x="346" y="132">e coniuga</text></svg>
+<figcaption>L’aggiunto: la diagonale fa da specchio, poi ogni numero viene coniugato.</figcaption></figure>
+<p>Tre regole di calcolo, che useremo spesso:</p>
+$$(c\,\op A)^\dagger=c^*\op A^\dagger,\qquad(\op A\op B)^\dagger=\op B^\dagger\op A^\dagger,\qquad\bigl(|a\rangle\langle b|\bigr)^\dagger=|b\rangle\langle a| .$$
+<p>La seconda inverte l’ordine, e la terza è un suo caso: sensore e stampante si scambiano. Il motivo dell’inversione è nella tendina.</p>
+<details class="proof"><summary>Dimostrazione: l’aggiunto di un prodotto inverte l’ordine</summary>
+<p><strong>L’idea.</strong> Trasporre scambia “riga di A, colonna di B” in “riga di B, colonna di A”.</p>
+<ol class="steps">
+<li>$$\bigl((\op A\op B)^\dagger\bigr)_{jk}=\bigl((\op A\op B)_{kj}\bigr)^*=\sum_lA_{kl}^*\,B_{lj}^*$$ definizione di aggiunto, poi prodotto riga per colonna</li>
+<li>$$=\sum_l(B^\dagger)_{jl}\,(A^\dagger)_{lk}=(\op B^\dagger\op A^\dagger)_{jk}$$ i due fattori sono numeri e si possono scambiare; $B_{lj}^*$ è la casella $jl$ di $\op B^\dagger$, $A_{kl}^*$ la casella $lk$ di $\op A^\dagger$</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\op A=|0\rangle\langle1|$ e $\op B=|1\rangle\langle1|$: $\op A\op B=|0\rangle\langle1|$, il cui aggiunto è $|1\rangle\langle0|$. Nell’ordine invertito, $\op B^\dagger\op A^\dagger=|1\rangle\langle1|1\rangle\langle0|=|1\rangle\langle0|$. Nell’altro ordine, $\op A^\dagger\op B^\dagger=|1\rangle\langle0|1\rangle\langle1|=0$: sbagliato.</p>
+</details>
+<p>Un operatore che non si accorge dello specchio, cioè uguale al proprio aggiunto, si chiama <strong><span class="gl" data-g="hermitiano">hermitiano</span></strong> (<i>Hermitian</i>): $\op A^\dagger=\op A$. È la versione complessa delle matrici simmetriche. Vuol dire che i numeri sulla diagonale sono reali e che le caselle in posizione speculare sono una il coniugato dell’altra.</p>
+<div class="example"><span class="lab">Esempio</span>
+<p>$\begin{pmatrix}2&amp;1-i\\1+i&amp;0\end{pmatrix}$ è hermitiana: diagonale reale, e $(1-i)^*=1+i$. La useremo in tutto il capitolo. Invece $\begin{pmatrix}1&amp;i\\i&amp;1\end{pmatrix}$ è simmetrica ma non hermitiana, perché il coniugato di $i$ è $-i$.</p></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Hermitiana vuol dire fatta di numeri reali.</span> La matrice $\begin{pmatrix}0&amp;-i\\i&amp;0\end{pmatrix}$ è hermitiana e fuori dalla diagonale ha solo numeri immaginari. Reali saranno i suoi <em>autovalori</em>, che sono i numeri letti sullo strumento.</p></div>
+</section>
+
+<section id="proiettori">
+<h2>Proiettori: il metodo delle ombre</h2>
+<p>Lascia da parte i ket per un momento e pensa allo spazio in cui vivi. È mezzogiorno, il sole è a picco. Un’asta inclinata, con la punta in $(v_x,v_y,v_z)$, fa ombra sul pavimento, e la punta dell’ombra è in $(v_x,v_y,0)$: l’altezza è sparita, il resto è rimasto. Fare ombra è una macchina lineare, quindi ha una matrice:</p>
+$$\Pi_{\text{pav}}=\begin{pmatrix}1&amp;0&amp;0\\0&amp;1&amp;0\\0&amp;0&amp;0\end{pmatrix}=|x\rangle\langle x|+|y\rangle\langle y| .$$
+<p>Qui $|x\rangle$ e $|y\rangle$ sono le frecce lunghe 1 lungo i due assi del pavimento. La componente verticale è un’altra ombra, su una parete: $\Pi_z=|z\rangle\langle z|$.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 268" role="img" aria-label="Tre casi: sole a picco e ombra sul pavimento, ombra dell’ombra uguale all’ombra, sole basso con ombra più lunga dell’oggetto">
+<g class="sk"><path class="i" d="M30 208H290"/><path class="i2 arr" d="M110 44V84"/><path class="i2 arr" d="M150 44V84"/><path class="i2 arr" d="M230 44V84"/><path class="b arr" d="M70 208L190 100"/><path class="i2 dash" d="M190 104V206"/><path class="g arr" d="M70 208H190" style="stroke-width:4"/>
+<path class="i" d="M350 208H610"/><path class="i2 arr" d="M420 44V84"/><path class="i2 arr" d="M465 44V84"/><path class="i2 arr" d="M510 44V84"/><path class="i2 dash" d="M390 98V206M510 98V206"/><path class="g arr" d="M390 208H510" style="stroke-width:4"/>
+<path class="i" d="M670 208H930"/><path class="i2 arr" d="M676 44L706 74"/><path class="i2 arr" d="M716 44L746 74"/><path class="i2 arr" d="M828 116L858 146"/><path class="b arr" d="M700 208L790 116"/><path class="i2 dash" d="M792 118L880 206"/><path class="r arr" d="M700 208H882" style="stroke-width:4"/></g>
+<text class="h c" x="160" y="26">Sole a picco</text><text class="h c" x="480" y="26">L’ombra dell’ombra</text><text class="h c" x="800" y="26">Sole basso</text>
+<text class="m" x="196" y="98"><tspan class="mi">v</tspan></text><text class="m c fg" x="130" y="236">Π<tspan class="mi">v</tspan></text><text class="m c fg" x="450" y="236">Π(Π<tspan class="mi">v</tspan>) = Π<tspan class="mi">v</tspan></text><text class="m" x="796" y="112"><tspan class="mi">v</tspan></text><text class="t c fr" x="800" y="236">più lunga dell’oggetto</text>
+<text class="t c" x="160" y="260">resta solo la parte orizzontale</text><text class="t c" x="480" y="260">rifare l’operazione non cambia niente</text><text class="t c" x="800" y="260">qui non è una proiezione ortogonale</text></svg>
+<figcaption>A picco: l’ombra è la parte del vettore contenuta nel pavimento. Con il sole basso l’ombra può superare l’oggetto, e non è quello che ci serve.</figcaption></figure>
+<p>Le ombre a mezzogiorno hanno due proprietà che le definiscono del tutto.</p>
+<ul>
+<li>L’ombra di un’ombra è l’ombra stessa: applicare due volte la macchina è come applicarla una volta, $\Pi^2=\Pi$.</li>
+<li>La luce arriva perpendicolare allo schermo. In formule, la matrice è uguale al proprio aggiunto, $\Pi^\dagger=\Pi$.</li>
+</ul>
+<p>Un operatore con queste due proprietà si chiama <strong><span class="gl" data-g="proiettore">proiettore</span></strong> (<i>projector</i>), in qualunque spazio viva. La seconda condizione esclude il sole basso: $\begin{pmatrix}1&amp;1\\0&amp;0\end{pmatrix}$ soddisfa $\Pi^2=\Pi$, ma non è simmetrica e produce ombre oblique.</p>
+<div class="example"><span class="lab">Esempio: ombra su una retta inclinata</span>
+<p>Nel piano, prendi la retta a $30°$ e la freccia $|u\rangle=\binom{\cos30°}{\sin30°}$ che la descrive. Il proiettore è $|u\rangle\langle u|$, colonna per riga:</p>
+<p>$$\Pi_{30°}=\begin{pmatrix}\cos^2 30°&amp;\cos30°\sin30°\\\cos30°\sin30°&amp;\sin^2 30°\end{pmatrix}=\begin{pmatrix}0{,}75&amp;0{,}433\\0{,}433&amp;0{,}25\end{pmatrix}.$$</p>
+<p>Su $\vec v=(3,4)$ dà $(3{,}982,\ 2{,}299)$. Controllo: la lunghezza dell’ombra deve essere $\langle u|v\rangle=3\cos30°+4\sin30°=4{,}598$, e infatti $\sqrt{3{,}982^2+2{,}299^2}=4{,}598$.</p></div>
+
+<div class="bench" data-w="c03-proiettore" id="p-proiettore">
+<h3>Ombre nello spazio reale</h3>
+<p>Il vettore giallo è lungo 1. La retta blu $u$ e il piano arancione sono perpendicolari tra loro. Trascina la punta gialla (o seleziona la scena e usa le frecce della tastiera), trascina altrove per girarla, scegli quale ombra tenere.</p>
+<ol class="try">
+<li>All’inizio il piano è il pavimento e $\vec v=(0{,}6;\,0;\,0{,}8)$. Premi “Proietta” due o tre volte: solo la prima ha effetto.</li>
+<li>Tieni la parte lungo $u$ e metti l’inclinazione a 30°. È l’esempio qui sopra diviso per 5, con z al posto di y: ombra $(0{,}8;\,0;\,0{,}46)$, al quadrato 0,85.</li>
+<li>Torna al piano con inclinazione 90° e accendi “Sole obliquo”. L’ombra diventa lunga 1,40, più del vettore, e il suo quadrato vale 1,96.</li>
+<li>Spegni “Sole obliquo”, accendi “Mostra anche l’altra parte” e muovi il vettore. Le due ombre sommate ridanno sempre $\vec v$, e i loro quadrati sommano a 1: è Pitagora.</li>
+</ol></div>
+
+<h3>Proiettare uno stato quantistico</h3>
+<p>Il ponte con la fisica è vicino. Per ogni stato $|\psi\rangle$ di lunghezza 1 la macchina con sensore e stampante uguali</p>
+<div class="key">$$\op\Pi_\psi=|\psi\rangle\langle\psi|$$</div>
+<p>è un proiettore: tiene la parte di uno stato che va nella direzione di $|\psi\rangle$ e butta il resto.</p>
+<details class="proof"><summary>Dimostrazione: $|\psi\rangle\langle\psi|$ è un proiettore</summary>
+<p><strong>L’idea.</strong> Quando scrivi due volte la stessa macchina, in mezzo si forma il numero $\langle\psi|\psi\rangle$. Vale 1 e sparisce.</p>
+<ol class="steps">
+<li>$$\bigl(|\psi\rangle\langle\psi|\bigr)^\dagger=\bigl(\langle\psi|\bigr)^\dagger\bigl(|\psi\rangle\bigr)^\dagger=|\psi\rangle\langle\psi|$$ l’aggiunto inverte l’ordine e scambia ket e bra: si torna al punto di partenza, quindi è hermitiano</li>
+<li>$$\bigl(|\psi\rangle\langle\psi|\bigr)\bigl(|\psi\rangle\langle\psi|\bigr)=|\psi\rangle\underbrace{\langle\psi|\psi\rangle}_{=1}\langle\psi|=|\psi\rangle\langle\psi|$$ lo stato è normalizzato, il numero in mezzo vale 1</li>
+</ol>
+<p><strong>Con i numeri.</strong> $|+\rangle\langle+|=\frac12\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix}$, e il suo quadrato è $\frac14\begin{pmatrix}2&amp;2\\2&amp;2\end{pmatrix}$, la stessa matrice.</p>
+</details>
+<div class="aula"><span class="lab">In aula</span>
+<p>Sotto questa dimostrazione, nel quaderno di Matteo, c’è un riquadro con due sole parole: “Dirac notation”. Si può leggere così: il conto si fa quasi da solo, perché i simboli si incastrano nel modo giusto.</p></div>
+<p>Misura uno stato nella base $\{|\phi_k\rangle\}$. Il proiettore $\op\Pi_k=|\phi_k\rangle\langle\phi_k|$ è la domanda sì o no “è uscito $k$?”, e contiene in una volta sola la probabilità e il collasso. L’ombra di $|\psi\rangle$ è $\op\Pi_k|\psi\rangle=\langle\phi_k|\psi\rangle\,|\phi_k\rangle$: la sua <em>direzione</em> è lo stato dopo la misura, la sua <em>lunghezza al quadrato</em> è la probabilità.</p>
+
+<figure class="fx" data-name="Probabilità come proiezione">
+<div class="fx-tex">\sy{P}{P_k}=\sy{bra}{\langle\psi|}\,\sy{Pi}{\op\Pi_k}\,\sy{ket}{|\psi\rangle}=\sy{born}{\bigl|\langle\phi_k|\psi\rangle\bigr|^2}</div>
+<figcaption>“Metti il proiettore tra lo stato e se stesso: esce la probabilità.”</figcaption>
+<dl>
+<dt data-k="P">$P_k$</dt><dd>probabilità dell’esito $k$</dd>
+<dt data-k="bra">$\langle\psi|$</dt><dd>lo stato da misurare, in riga e coniugato</dd>
+<dt data-k="Pi">$\op\Pi_k$</dt><dd>la domanda “è uscito $k$?”, cioè $|\phi_k\rangle\langle\phi_k|$</dd>
+<dt data-k="ket">$|\psi\rangle$</dt><dd>lo stesso stato, in colonna</dd>
+<dt data-k="born">$|\langle\phi_k|\psi\rangle|^2$</dt><dd>la regola di Born del capitolo 2. Infatti $\langle\psi|\phi_k\rangle\langle\phi_k|\psi\rangle$ è un numero per il suo coniugato</dd>
+</dl></figure>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">$\op\Pi_k|\psi\rangle$ è lo stato dopo la misura.</span> Quasi: ha la direzione giusta, ma di solito è più corto di 1, come ogni ombra. Per avere lo stato bisogna riportarlo a lunghezza 1 dividendo per $\sqrt{P_k}$.</p></div>
+
+<h3>Completezza: tutte le ombre ridanno l’oggetto</h3>
+<p>Nel pannello hai visto che l’ombra sul piano più quella sulla retta ridanno il vettore di partenza. In generale, se sommi le ombre lungo <em>tutti</em> gli assi di una base ortonormale non perdi niente. La macchina che somma tutte le ombre è quella che non fa nulla, l’identità $\id$.</p>
+
+<figure class="fx" data-name="Relazione di completezza">
+<div class="fx-tex">\sy{S}{\sum_{a=0}^{d-1}}\sy{p}{|a\rangle\langle a|}=\sy{id}{\id}</div>
+<figcaption>“Tutte le ombre insieme ridanno l’oggetto intero.”</figcaption>
+<dl>
+<dt data-k="S">$\sum_a$</dt><dd>somma su tutti gli stati di una base ortonormale, nessuno escluso. La base può essere qualunque</dd>
+<dt data-k="p">$|a\rangle\langle a|$</dt><dd>proiettore sullo stato $a$: l’ombra lungo quell’asse</dd>
+<dt data-k="id">$\id$</dt><dd>identità: la matrice con 1 sulla diagonale e 0 altrove, che lascia ogni ket com’è</dd>
+</dl></figure>
+<p>Si chiama <strong><span class="gl" data-g="completezza">relazione di completezza</span></strong> (<i>completeness relation</i>). Serve in due modi. Dice che le probabilità di una misura sommano a 1. Ed è un trucco di calcolo: poiché $\id$ non cambia niente, puoi infilarlo dove vuoi in una formula, scritto come somma di ket-bra. Mezzo corso è fatto di identità infilate al posto giusto.</p>
+<details class="proof"><summary>Dimostrazione: la relazione di completezza, e le probabilità che sommano a 1</summary>
+<p><strong>L’idea.</strong> Ogni componente dello stato trova la sua casella, e una sola.</p>
+<ol class="steps">
+<li>$$|\psi\rangle=\sum_b\psi_b|b\rangle$$ ogni stato si scrive nella base</li>
+<li>$$\sum_a|a\rangle\langle a|\psi\rangle=\sum_a\sum_b\psi_b\,|a\rangle\underbrace{\langle a|b\rangle}_{\delta_{ab}}$$ si applicano tutte le ombre, per linearità</li>
+<li>$$=\sum_b\psi_b|b\rangle=|\psi\rangle$$ la delta spegne i termini con $a\neq b$. L’operatore lascia invariato qualunque stato, quindi è l’identità</li>
+<li>$$\sum_aP_a=\sum_a\langle\psi|a\rangle\langle a|\psi\rangle=\langle\psi|\id|\psi\rangle=1$$ le probabilità sommano a 1 in ogni base, perché lo stato è normalizzato</li>
+</ol>
+<p><strong>Con i numeri</strong>, in due basi diverse: $|0\rangle\langle0|+|1\rangle\langle1|=\begin{pmatrix}1&amp;0\\0&amp;0\end{pmatrix}+\begin{pmatrix}0&amp;0\\0&amp;1\end{pmatrix}=\id$, e anche $|+\rangle\langle+|+|-\rangle\langle-|=\frac12\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix}+\frac12\begin{pmatrix}1&amp;-1\\-1&amp;1\end{pmatrix}=\id$.</p>
+</details>
+</section>
+
+<section id="osservabile">
+<h2>L’osservabile: domande e numeri in un solo oggetto</h2>
+<p>Torniamo al problema iniziale. Uno strumento ha una base ortonormale, cioè un elenco di domande che si escludono a vicenda, e accanto a ogni risposta un numero reale scritto sulla scala.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 252" role="img" aria-label="Uno strumento con tre uscite: a ogni stato della base corrisponde un numero sulla scala; base e numeri insieme formano l’osservabile">
+<g class="sk"><path class="i arr" d="M24 124H124"/><path class="i" d="M132 60h150v128h-150z"/><path class="i2" d="M160 150a48 48 0 0 1 94 0M166 134l-8 -5M207 112v-9M248 134l8 -5"/><path class="r arr" d="M207 156L232 124"/>
+<path class="b arr" d="M282 92C330 92 330 46 372 46H452"/><path class="b arr" d="M282 124H452"/><path class="b arr" d="M282 156C330 156 330 202 372 202H452"/>
+<circle class="b" cx="474" cy="46" r="17"/><circle class="b" cx="474" cy="124" r="17"/><circle class="b" cx="474" cy="202" r="17"/><path class="i2" d="M496 46h28M496 124h28M496 202h28"/><path class="g" d="M530 28h74v36h-74zM530 106h74v36h-74zM530 184h74v36h-74z"/><path class="i" d="M622 24q16 0 16 16v66q0 18 18 18q-18 0 -18 18v66q0 16 -16 16"/></g>
+<text class="m c" x="72" y="112">|<tspan class="mi">ψ</tspan>⟩</text><text class="t c" x="207" y="212">strumento</text>
+<text class="m c" x="396" y="36">|<tspan class="mi">λ</tspan>₀⟩</text><text class="m c" x="396" y="114">|<tspan class="mi">λ</tspan>₁⟩</text><text class="m c" x="396" y="192">|<tspan class="mi">λ</tspan>₂⟩</text>
+<text class="m c fg" x="567" y="53"><tspan class="mi">λ</tspan>₀</text><text class="m c fg" x="567" y="131"><tspan class="mi">λ</tspan>₁</text><text class="m c fg" x="567" y="209"><tspan class="mi">λ</tspan>₂</text>
+<text class="h" x="676" y="78">Un solo oggetto</text><text class="m" x="676" y="112"><tspan class="mi">λ</tspan>₀|<tspan class="mi">λ</tspan>₀⟩⟨<tspan class="mi">λ</tspan>₀|</text><text class="m" x="676" y="140">+ <tspan class="mi">λ</tspan>₁|<tspan class="mi">λ</tspan>₁⟩⟨<tspan class="mi">λ</tspan>₁|</text><text class="m" x="676" y="168">+ <tspan class="mi">λ</tspan>₂|<tspan class="mi">λ</tspan>₂⟩⟨<tspan class="mi">λ</tspan>₂|</text>
+<text class="t c" x="396" y="244">stati della base</text><text class="t c" x="567" y="244">numeri sulla scala</text></svg>
+<figcaption>Uno strumento con tre risposte possibili. Si accende una sola lampadina per volta, e accanto si legge il suo numero.</figcaption></figure>
+<p>Abbiamo già un oggetto per ogni domanda, il proiettore. Moltiplichiamolo per il suo numero e sommiamo.</p>
+
+<figure class="fx" data-name="Decomposizione spettrale">
+<div class="fx-tex">\sy{op}{\op A}=\sy{S}{\sum_{a=0}^{d-1}}\sy{l}{\lambda_a}\,\sy{p}{|\lambda_a\rangle\langle\lambda_a|}</div>
+<figcaption>“Per ogni risposta possibile: il numero che leggi, per la domanda che la riconosce.”</figcaption>
+<dl>
+<dt data-k="op">$\op A$</dt><dd>l’osservabile: la carta d’identità dello strumento</dd>
+<dt data-k="S">$\sum_a$</dt><dd>somma su tutti gli esiti possibili</dd>
+<dt data-k="l">$\lambda_a$</dt><dd>il numero <em>reale</em> scritto sulla scala per l’esito $a$. Si chiama autovalore (<i>eigenvalue</i>)</dd>
+<dt data-k="p">$|\lambda_a\rangle\langle\lambda_a|$</dt><dd>proiettore sullo stato che dà $\lambda_a$ con certezza. Dentro il ket, $\lambda_a$ è solo un’etichetta</dd>
+</dl></figure>
+<p>Si chiama <strong><span class="gl" data-g="spettrale">decomposizione spettrale</span></strong>. L’oggetto che ne esce ricorda tutto dello strumento. Prova a far entrare uno degli stati della base: il suo sensore legge 1, tutti gli altri leggono 0, e resta</p>
+<div class="key">$$\op A|\lambda_a\rangle=\lambda_a|\lambda_a\rangle$$</div>
+<p>Su questi stati la macchina si limita a moltiplicare per un numero. Un vettore che esce nella stessa direzione in cui è entrato si chiama <strong><span class="gl" data-g="autovalore">autovettore</span></strong> (<i>eigenvector</i>), e il fattore è il suo autovalore. Quindi, se ti danno la matrice, per ritrovare lo strumento devi cercare le direzioni che non girano.</p>
+
+<div class="bench" data-w="c03-autovettori" id="p-autovettori">
+<h3>A caccia di autovettori</h3>
+<p>Una macchina a numeri reali agisce sulla freccia gialla e produce quella bianca. Gira la gialla finché le due stanno sulla stessa retta. La curva tratteggiata è l’insieme di tutte le uscite possibili.</p>
+<ol class="try">
+<li>Con “stira” cerca le due direzioni che non girano: 22,5° con λ = 1,71 e 112,5° con λ = 0,29. Sono perpendicolari, e la matrice è simmetrica.</li>
+<li>Con “ombra 30°” gli autovalori sono 1 (sulla retta) e 0 (perpendicolare): vale per ogni proiettore. Con “scambia” uno dei due è −1, e la freccia esce ribaltata.</li>
+<li>Con “asimmetrica” trovi 0° e 153,4°. Le direzioni speciali ci sono, ma non sono perpendicolari: non possono essere le risposte di una misura.</li>
+<li>Con “ruota” non ne trovi nessuna.</li>
+</ol></div>
+
+<p>Il pannello suggerisce che la simmetria della matrice e l’ortogonalità degli autovettori vadano insieme. È così, e nei complessi la parola giusta è “hermitiana”. Vale in entrambi i versi. Partendo da una base ortonormale e da numeri reali si ottiene sempre una matrice hermitiana. Viceversa, ogni matrice hermitiana ha autovalori reali e una base ortonormale di autovettori. Questo secondo fatto è il <strong>teorema spettrale</strong>, e ci permette una definizione secca:</p>
+<div class="key">Un’<span class="gl" data-g="osservabile">osservabile</span> (<i>observable</i>) è un operatore hermitiano, $\op A^\dagger=\op A$. I suoi autovalori sono i risultati possibili, i suoi autovettori la base di misura.</div>
+<details class="proof"><summary>Dimostrazione: base ortonormale e numeri reali danno un operatore hermitiano</summary>
+<p><strong>L’idea.</strong> Ogni proiettore è hermitiano, e moltiplicarlo per un numero reale non rovina la proprietà.</p>
+<ol class="steps">
+<li>$$\op A|\lambda_j\rangle=\sum_k\lambda_k|\lambda_k\rangle\underbrace{\langle\lambda_k|\lambda_j\rangle}_{\delta_{kj}}=\lambda_j|\lambda_j\rangle$$ la base è ortonormale: i suoi stati sono autovettori</li>
+<li>$$\op A^\dagger=\sum_k\lambda_k^*\bigl(|\lambda_k\rangle\langle\lambda_k|\bigr)^\dagger=\sum_k\lambda_k^*|\lambda_k\rangle\langle\lambda_k|$$ l’aggiunto coniuga i numeri e lascia uguali i proiettori</li>
+<li>$$\lambda_k^*=\lambda_k\ \Rightarrow\ \op A^\dagger=\op A$$ i numeri letti su uno strumento sono reali</li>
+</ol>
+<p><strong>Con i numeri.</strong> Base $\{|+\rangle,|-\rangle\}$ e numeri $+1,-1$: $|+\rangle\langle+|-|-\rangle\langle-|=\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}$, che è simmetrica e reale. È la macchina che scambia, e scopriamo che è anche il magnete lungo x.</p>
+</details>
+<details class="proof"><summary>Dimostrazione: un operatore hermitiano ha autovalori reali e una base ortonormale di autovettori</summary>
+<p><strong>L’idea.</strong> I numeri sono reali perché uguali al proprio coniugato. Gli autovettori sono perpendicolari perché due letture diverse si escludono. E sono abbastanza da fare una base perché, trovato il primo, si può ricominciare nello spazio che gli è perpendicolare.</p>
+<ol class="steps">
+<li>$$\lambda=\lambda\,\langle\lambda|\lambda\rangle=\langle\lambda|\op A|\lambda\rangle$$ si prende un autovettore di lunghezza 1, con $\op A|\lambda\rangle=\lambda|\lambda\rangle$</li>
+<li>$$\lambda^*=\langle\lambda|\op A|\lambda\rangle^*=\langle\lambda|\op A^\dagger|\lambda\rangle=\langle\lambda|\op A|\lambda\rangle=\lambda$$ definizione di aggiunto, poi hermitianità. Un numero uguale al suo coniugato è reale</li>
+<li>$$\langle\mu|\op A|\lambda\rangle=\lambda\,\langle\mu|\lambda\rangle$$ ora due autovettori. Qui $\op A$ agisce verso destra, su $|\lambda\rangle$</li>
+<li>$$\langle\mu|\op A|\lambda\rangle=\langle\lambda|\op A|\mu\rangle^*=\bigl(\mu\,\langle\lambda|\mu\rangle\bigr)^*=\mu\,\langle\mu|\lambda\rangle$$ lo stesso numero, facendo agire $\op A$ su $|\mu\rangle$. $\mu$ è reale per il passo 2</li>
+<li>$$(\lambda-\mu)\,\langle\mu|\lambda\rangle=0$$ si sottraggono le due righe. Se $\lambda\neq\mu$, il prodotto scalare deve essere zero: autovettori perpendicolari</li>
+<li>$$\det(\op A-\lambda\id)=0$$ è un’equazione polinomiale di grado $d$, e un polinomio ha sempre almeno una radice complessa. Per quel $\lambda$ la matrice $\op A-\lambda\id$ non è invertibile, quindi manda a zero qualche vettore non nullo: esiste almeno un autovettore $|\lambda\rangle$</li>
+<li>$$\langle\lambda|\phi\rangle=0\ \Rightarrow\ \langle\lambda|\op A|\phi\rangle=\lambda\,\langle\lambda|\phi\rangle=0$$ se $|\phi\rangle$ è perpendicolare a $|\lambda\rangle$, lo è anche $\op A|\phi\rangle$. Si può quindi ripetere il passo 6 nello spazio perpendicolare, che ha dimensione $d-1$. Dopo $d$ giri la base è completa</li>
+</ol>
+<p><strong>Perché interessa alla fisica.</strong> I numeri su una scala sono reali e gli esiti si escludono a vicenda. Queste due richieste, messe insieme, sono esattamente “hermitiano”.</p>
+</details>
+<details class="proof"><summary>Come si trovano a mano autovalori e autovettori</summary>
+<p><strong>L’idea.</strong> Cerchi un $\lambda$ per cui $\op A-\lambda\id$ schiaccia a zero una direzione. Una matrice schiaccia qualcosa quando il suo determinante è nullo (il metodo è spiegato con più calma nel <a href="00-attrezzi.html">capitolo 0</a>). Proviamo con la nostra matrice.</p>
+<ol class="steps">
+<li>$$\det\begin{pmatrix}2-\lambda&amp;1-i\\1+i&amp;-\lambda\end{pmatrix}=-\lambda(2-\lambda)-(1-i)(1+i)=\lambda^2-2\lambda-2=0$$ per una matrice 2×2 il determinante è “prodotto della diagonale meno prodotto dell’altra”</li>
+<li>$$\lambda_\pm=1\pm\sqrt3\approx2{,}732,\ -0{,}732$$ formula delle equazioni di secondo grado. Reali, come promesso</li>
+<li>$$(1+i)\,x-\lambda\,y=0\ \Rightarrow\ y=\frac{1+i}{\lambda}\,x$$ seconda riga di $(\op A-\lambda\id)\binom xy=0$. La prima riga dice la stessa cosa</li>
+<li>$$|\lambda_+\rangle\approx\begin{pmatrix}0{,}888\\0{,}325\,(1+i)\end{pmatrix},\qquad|\lambda_-\rangle\approx\begin{pmatrix}0{,}460\\-0{,}628\,(1+i)\end{pmatrix}$$ si sceglie $x$ in modo che la lunghezza sia 1</li>
+</ol>
+<p><strong>Controllo.</strong> Il prodotto scalare è $0{,}888\cdot0{,}460-0{,}325\cdot0{,}628\cdot(1-i)(1+i)=0{,}408-0{,}408=0$. Perpendicolari.</p>
+</details>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>A pagina 11 del quaderno di Matteo c’è la catena “hermitiano, quindi diagonalizzabile, quindi autovalori reali”. Il secondo “quindi” da solo non regge: $\begin{pmatrix}1&amp;0\\0&amp;i\end{pmatrix}$ è già diagonale e ha un autovalore immaginario. Sia la base ortonormale di autovettori sia gli autovalori reali discendono direttamente dall’hermitianità.</p></div>
+
+<h3>I numeri sono etichette</h3>
+<p>Le probabilità dipendono solo dalla base. Se riscrivi la scala dello strumento in altre unità, le macchie sullo schermo cadono negli stessi punti: $\op A$ e $3\op A+2\,\id$ hanno gli stessi autovettori e quindi le stesse probabilità, con ogni $\lambda$ sostituito da $3\lambda+2$.</p>
+<p>Può anche capitare che due stati diversi della base portino lo <em>stesso</em> numero. L’autovalore si dice degenere, e lo strumento non distingue tra i due. In quel caso si raggruppano i proiettori: a quel numero corrisponde l’ombra sull’intero piano generato dai due stati, e tutto il resto funziona come prima.</p>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Misurare $\op A$ vuol dire applicare la matrice $\op A$ allo stato.</span> No. $\op A|\psi\rangle$ è il risultato di un conto, sempre uguale e di solito nemmeno lungo 1. La misura dà un autovalore a caso, con le probabilità di Born, e porta lo stato nell’autovettore corrispondente. Il pannello sulle matrici di Pauli, più avanti, fa vedere la differenza.</p></div>
+<div class="quiz"><p class="q">Quale di queste matrici può rappresentare una grandezza misurabile?</p>
+<ul>
+<li>$\begin{pmatrix}1&amp;i\\i&amp;1\end{pmatrix}$<span class="why">Le caselle fuori diagonale dovrebbero essere una il coniugato dell’altra. Qui sono uguali: gli autovalori sono $1\pm i$, e nessuna scala ha numeri complessi.</span></li>
+<li>$\begin{pmatrix}1&amp;1\\0&amp;0\end{pmatrix}$<span class="why">Autovalori reali, 1 e 0, ma autovettori non perpendicolari: le due risposte non si escluderebbero a vicenda. È l’ombra col sole basso.</span></li>
+<li data-ok>$\begin{pmatrix}3&amp;-2i\\2i&amp;3\end{pmatrix}$<span class="why">Diagonale reale, e $(-2i)^*=2i$: è hermitiana. I risultati possibili sono 5 e 1.</span></li>
+</ul></div>
+</section>
+
+<section id="valor-medio">
+<h2>Il valor medio</h2>
+<p>Lancia un dado moltissime volte e fai la media: ottieni 3,5, un numero che sul dado non c’è. Per calcolarlo moltiplichi ogni numero per la sua probabilità e sommi. Con una misura quantistica si fa lo stesso: $\sum_a\lambda_aP_a$.</p>
+<figure class="fig"><svg viewBox="0 0 680 216" role="img" aria-label="Una bilancia in equilibrio: un peso piccolo su meno uno, un peso triplo su più uno, il fulcro a zero virgola cinque">
+<g class="sk"><path class="i" d="M70 128H610" style="stroke-width:3"/><path class="b" d="M556 126v-64h64v64z"/><path class="r" d="M74 126v-37h37v37z"/><path class="g" d="M464 132L440 172H488z"/><path class="i2" d="M92 132v10M340 132v10M588 132v10"/><path class="i2" d="M414 173H514"/></g>
+<text class="t c" x="92" y="78">25%</text><text class="t c" x="588" y="50">75%</text><text class="m c" x="92" y="164">−1</text><text class="m c" x="340" y="164">0</text><text class="m c" x="588" y="164">+1</text><text class="m c fg" x="464" y="200">0,5</text></svg>
+<figcaption>Il valor medio è il punto di equilibrio: metti su ogni risultato un peso pari alla sua probabilità e cerca dove appoggiare l’asta. Qui $0{,}75\cdot(+1)+0{,}25\cdot(-1)=0{,}5$.</figcaption></figure>
+<p>La bella notizia è che per avere la media non serve calcolare le singole probabilità, e nemmeno gli autovettori. Basta mettere la matrice tra lo stato e se stesso.</p>
+
+<figure class="fx" data-name="Valor medio di un’osservabile">
+<div class="fx-tex">\sy{m}{\langle\op A\rangle}=\sy{st}{\sum_a\lambda_aP_a}=\sy{bra}{\langle\psi|}\,\sy{op}{\op A}\,\sy{ket}{|\psi\rangle}</div>
+<figcaption>“Riga, matrice, colonna: la media di infinite misure in un conto solo.”</figcaption>
+<dl>
+<dt data-k="m">$\langle\op A\rangle$</dt><dd>valor medio (<i>expectation value</i>): la media dei risultati su moltissime copie preparate allo stesso modo</dd>
+<dt data-k="st">$\sum_a\lambda_aP_a$</dt><dd>la definizione statistica: ogni numero sulla scala per la probabilità che esca</dd>
+<dt data-k="bra">$\langle\psi|$</dt><dd>lo stato, in riga e coniugato</dd>
+<dt data-k="op">$\op A$</dt><dd>l’osservabile, cioè lo strumento</dd>
+<dt data-k="ket">$|\psi\rangle$</dt><dd>lo stato, in colonna: la preparazione</dd>
+</dl></figure>
+<details class="proof"><summary>Dimostrazione: perché il valor medio è $\langle\psi|\op A|\psi\rangle$</summary>
+<p><strong>L’idea.</strong> Parti dalla media, usa Born, raccogli lo stato a sinistra e a destra. Quello che resta in mezzo è la decomposizione spettrale.</p>
+<ol class="steps">
+<li>$$\langle\op A\rangle=\sum_a\lambda_a\,P_a$$ statistica: definizione di media</li>
+<li>$$=\sum_a\lambda_a\,|\langle\lambda_a|\psi\rangle|^2$$ regola di Born</li>
+<li>$$=\sum_a\lambda_a\,\langle\lambda_a|\psi\rangle^*\,\langle\lambda_a|\psi\rangle$$ per ogni numero complesso $|z|^2=z^*z$</li>
+<li>$$=\sum_a\lambda_a\,\langle\psi|\lambda_a\rangle\,\langle\lambda_a|\psi\rangle$$ coniugare un prodotto scalare scambia bra e ket</li>
+<li>$$=\langle\psi|\Bigl(\sum_a\lambda_a\,|\lambda_a\rangle\langle\lambda_a|\Bigr)|\psi\rangle$$ $\langle\psi|$ e $|\psi\rangle$ sono uguali in tutti i termini: per linearità si raccolgono</li>
+<li>$$=\langle\psi|\op A|\psi\rangle$$ tra parentesi c’è la decomposizione spettrale di $\op A$</li>
+</ol>
+<p><strong>Con i numeri.</strong> La nostra matrice su $|0\rangle$: il sandwich pesca la casella in alto a sinistra, $\langle0|\op A|0\rangle=2$. Per la via lunga: le probabilità sono $0{,}888^2=0{,}789$ e $0{,}460^2=0{,}211$, e la media vale $0{,}789\cdot2{,}732+0{,}211\cdot(-0{,}732)=2{,}00$.</p>
+</details>
+<div class="example"><span class="lab">Esempio con un qutrit</span>
+<p>Lo stato $\bigl(\frac{1}{\sqrt2},\frac12,\frac i2\bigr)$ di prima, con uno strumento che scrive $1$, $0$, $-1$ sulle tre strade. Media: $1\cdot\frac12+0\cdot\frac14-1\cdot\frac14=0{,}25$.</p></div>
+<p>Con lo Stern–Gerlach la formula ridà un risultato già visto. Lo strumento che scrive $+1$ per “su” e $-1$ per “giù” è $|0\rangle\langle0|-|1\rangle\langle1|$. Su uno spin inclinato di $\theta$ dà</p>
+$$\cos^2\tfrac\theta2-\sin^2\tfrac\theta2=\cos\theta .$$
+<p>È la previsione classica del <a href="01-crepe.html">capitolo 1</a>, dove la deviazione media era proporzionale a $\cos\theta$. La fisica classica ci azzecca <em>in media</em>. Nessun singolo atomo, però, cade a metà strada.</p>
+<p>Quante copie servono? I singoli risultati sono sparpagliati attorno alla media, e la larghezza tipica dello sparpagliamento si misura con la deviazione standard $\Delta$, data da $(\Delta A)^2=\langle\op A^2\rangle-\langle\op A\rangle^2$. Per lo spin $\op A^2=\id$, quindi $\Delta=\sqrt{1-\cos^2\theta}=|\sin\theta|$. La media di $N$ copie oscilla molto meno, di circa $\Delta/\sqrt N$: per un errore dieci volte più piccolo servono cento volte più copie.</p>
+
+<div class="bench" data-w="c03-media" id="p-media">
+<h3>Dal singolo risultato alla media</h3>
+<p>Ogni punto sullo schermo è una copia misurata. Il grafico è la media corrente, su una scala in cui ogni tacca moltiplica le copie per dieci. Le curve tratteggiate segnano la fluttuazione tipica.</p>
+<ol class="try">
+<li>Con $\theta=60°$ misura poche copie, una alla volta: ogni risultato è +1 o −1, mai 0,5.</li>
+<li>Arriva a 100 copie: la fluttuazione tipica è ±0,087. La media cade tra le due curve circa due volte su tre, non sempre.</li>
+<li>Porta $\theta$ a 0°: nessuna fluttuazione, la risposta è certa. A 90° la media è 0, un valore che nessuna copia dà mai.</li>
+</ol></div>
+<div class="miscon"><span class="lab">Errore comune</span>
+<p><span class="no">Il valor medio è il risultato più probabile, o il valore che la particella ha davvero.</span> È la media di una popolazione. Il dado non fa mai 3,5 e lo spin non dà mai 0,5.</p></div>
+</section>
+
+<section id="pauli">
+<h2>Le tre matrici di Pauli</h2>
+<p>Quante osservabili diverse può avere un qubit? Scriviamo una matrice 2×2 qualunque e chiediamole di essere hermitiana:</p>
+$$\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}=\begin{pmatrix}a^*&amp;c^*\\b^*&amp;d^*\end{pmatrix}\quad\Rightarrow\quad a,d\ \text{reali},\quad c=b^* .$$
+<p>Restano quattro numeri reali: $a$, $d$ (qui è una casella, non la dimensione) e le due parti di $b$. Conviene riorganizzarli. Invece di $a$ e $d$ usiamo la loro media $v_0$ e la loro semidifferenza $v_3$; invece di $b$ scriviamo $v_1-iv_2$. La matrice diventa una somma di quattro pezzi fissi, ciascuno con il suo peso.</p>
+
+<figure class="fx" data-name="Osservabile generico di un qubit">
+<div class="fx-tex">\op A=\sy{M}{\begin{pmatrix}v_0+v_3&v_1-iv_2\\v_1+iv_2&v_0-v_3\end{pmatrix}}=\sy{v0}{v_0}\,\sy{id}{\id}+\sy{v}{\vec v}\cdot\sy{s}{\vec\sigma}</div>
+<figcaption>“Un numero per il centro della scala, una freccia per tutto il resto.”</figcaption>
+<dl>
+<dt data-k="M">$\begin{pmatrix}\cdot&\cdot\\\cdot&\cdot\end{pmatrix}$</dt><dd>una matrice hermitiana 2×2 qualunque, scritta con quattro numeri reali</dd>
+<dt data-k="v0">$v_0$</dt><dd>media dei due risultati possibili: il centro della scala</dd>
+<dt data-k="id">$\id$</dt><dd>la matrice identità</dd>
+<dt data-k="v">$\vec v$</dt><dd>freccia $(v_1,v_2,v_3)$ nello spazio ordinario: tre numeri reali</dd>
+<dt data-k="s">$\vec\sigma$</dt><dd>lista delle tre matrici di Pauli. $\vec v\cdot\vec\sigma$ è un’abbreviazione per $v_1\op\sigma_x+v_2\op\sigma_y+v_3\op\sigma_z$: una matrice, non un numero</dd>
+</dl></figure>
+<p>I tre pezzi che moltiplicano $v_1,v_2,v_3$ sono le <strong><span class="gl" data-g="pauli">matrici di Pauli</span></strong>. Si incontrano in ogni capitolo da qui alla fine.</p>
+<div class="key">$$\op\sigma_x=\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix},\qquad\op\sigma_y=\begin{pmatrix}0&amp;-i\\i&amp;0\end{pmatrix},\qquad\op\sigma_z=\begin{pmatrix}1&amp;0\\0&amp;-1\end{pmatrix}$$</div>
+<p>Spesso si numerano: $\op\sigma_1=\op\sigma_x$, $\op\sigma_2=\op\sigma_y$, $\op\sigma_3=\op\sigma_z$. Come osservabili sono tre magneti di Stern–Gerlach, uno per asse, tutti con la scala $\pm1$. I loro autovettori sono i sei stati notevoli del capitolo 2.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 316" role="img" aria-label="A sinistra la sfera di Bloch con i tre assi delle matrici di Pauli, a destra il ciclo x, y, z dei prodotti">
+<g class="sk"><circle class="i" cx="230" cy="158" r="108"/><path class="i2 dash" d="M122 158a108 32 0 0 1 216 0"/><path class="i2" d="M122 158a108 32 0 0 0 216 0"/>
+<path class="g arr" d="M230 158V30"/><path class="g dash" d="M230 158V286"/><path class="b arr" d="M230 158H362"/><path class="b dash" d="M230 158H98"/><path class="r arr" d="M230 158L146 234"/><path class="r dash" d="M230 158L314 82"/>
+<circle class="i" cx="690" cy="62" r="27"/><circle class="i" cx="800" cy="244" r="27"/><circle class="i" cx="580" cy="244" r="27"/><path class="g arr" d="M706 88L782 216"/><path class="g arr" d="M768 244H614"/><path class="g arr" d="M596 218L672 92"/></g>
+<text class="m c" x="230" y="20">|0⟩</text><text class="m c" x="230" y="310">|1⟩</text><text class="m" x="372" y="164">|+<tspan class="mi">i</tspan>⟩</text><text class="m e" x="90" y="164">|−<tspan class="mi">i</tspan>⟩</text><text class="m e" x="138" y="252">|+⟩</text><text class="m" x="322" y="80">|−⟩</text>
+<text class="m fg" x="240" y="72"><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">z</tspan></text><text class="m fb" x="342" y="148"><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">y</tspan></text><text class="m fr" x="194" y="222"><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">x</tspan></text>
+<text class="m c" x="688" y="67"><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">x</tspan></text><text class="m c" x="798" y="249"><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">y</tspan></text><text class="m c" x="578" y="249"><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">z</tspan></text>
+<text class="t" x="760" y="110">nel verso delle frecce:</text><text class="m" x="760" y="138"><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">x</tspan><tspan class="mi" dy="-5">σ</tspan><tspan dy="5" style="font-size:14px">y</tspan><tspan dy="-5"> = +</tspan><tspan class="mi">iσ</tspan><tspan dy="5" style="font-size:14px">z</tspan></text><text class="t" x="846" y="200">al contrario:</text><text class="m" x="846" y="228"><tspan class="mi">σ</tspan><tspan dy="5" style="font-size:14px">y</tspan><tspan class="mi" dy="-5">σ</tspan><tspan dy="5" style="font-size:14px">x</tspan><tspan dy="-5"> = −</tspan><tspan class="mi">iσ</tspan><tspan dy="5" style="font-size:14px">z</tspan></text></svg>
+<figcaption>A sinistra: ogni matrice di Pauli è un asse della sfera di Bloch. L’estremo pieno è l’esito $+1$, quello tratteggiato $-1$. A destra: il prodotto di due matrici di Pauli diverse dà la terza, con un segno che dipende dal verso.</figcaption></figure>
+<div class="table"><table>
+<thead><tr><th>Osservabile</th><th>Esito $+1$</th><th>Esito $-1$</th><th>Decomposizione spettrale</th></tr></thead>
+<tbody>
+<tr><td>$\op\sigma_x$, magnete lungo x</td><td>$|+\rangle$</td><td>$|-\rangle$</td><td>$|+\rangle\langle+|-|-\rangle\langle-|$</td></tr>
+<tr><td>$\op\sigma_y$, magnete lungo y</td><td>$|{+i}\rangle$</td><td>$|{-i}\rangle$</td><td>$|{+i}\rangle\langle{+i}|-|{-i}\rangle\langle{-i}|$</td></tr>
+<tr><td>$\op\sigma_z$, magnete lungo z</td><td>$|0\rangle$</td><td>$|1\rangle$</td><td>$|0\rangle\langle0|-|1\rangle\langle1|$</td></tr>
+</tbody></table></div>
+<details class="proof"><summary>L’esercizio della lezione: autovalori e autovettori delle matrici di Pauli</summary>
+<p><strong>L’idea.</strong> I quadrati sono tutti uguali all’identità, quindi gli autovalori possono essere solo $+1$ e $-1$. Per gli autovettori basta una riga del sistema.</p>
+<ol class="steps">
+<li>$$\op\sigma_y^2=\begin{pmatrix}0&amp;-i\\i&amp;0\end{pmatrix}\begin{pmatrix}0&amp;-i\\i&amp;0\end{pmatrix}=\begin{pmatrix}(-i)(i)&amp;0\\0&amp;(i)(-i)\end{pmatrix}=\id$$ e allo stesso modo $\op\sigma_x^2=\op\sigma_z^2=\id$</li>
+<li>$$\op\sigma|\lambda\rangle=\lambda|\lambda\rangle\ \Rightarrow\ \op\sigma^2|\lambda\rangle=\lambda^2|\lambda\rangle=|\lambda\rangle\ \Rightarrow\ \lambda=\pm1$$ applicare due volte moltiplica due volte. Devono uscire entrambi i segni: se fossero tutti e due $+1$, la decomposizione spettrale darebbe $\sum_a|\lambda_a\rangle\langle\lambda_a|=\id$, e nessuna delle tre è l’identità (lo stesso con $-1$)</li>
+<li>$$\op\sigma_x:\quad\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}y\\x\end{pmatrix}=\pm\begin{pmatrix}x\\y\end{pmatrix}\ \Rightarrow\ y=\pm x\ \Rightarrow\ \tfrac{1}{\sqrt2}\begin{pmatrix}1\\\pm1\end{pmatrix}=|\pm\rangle$$ si normalizza a lunghezza 1</li>
+<li>$$\op\sigma_y:\quad\begin{pmatrix}-iy\\ix\end{pmatrix}=\pm\begin{pmatrix}x\\y\end{pmatrix}\ \Rightarrow\ y=\pm ix\ \Rightarrow\ \tfrac{1}{\sqrt2}\begin{pmatrix}1\\\pm i\end{pmatrix}=|{\pm i}\rangle$$ dalla seconda riga. Se svolgendo l’esercizio trovi $\frac{1}{\sqrt2}\binom{-i}{1}$, va bene: è $-i\,|{+i}\rangle$, lo stesso stato a meno di una fase globale</li>
+<li>$$\op\sigma_z|0\rangle=+|0\rangle,\qquad\op\sigma_z|1\rangle=-|1\rangle$$ è già diagonale: gli autovalori si leggono sulla diagonale</li>
+</ol>
+</details>
+<div class="fix"><span class="lab">Correzione agli appunti</span>
+<p>A pagina 12 del quaderno di Matteo manca il segno meno in $\op\sigma_z$: scritta con due 1 sulla diagonale sarebbe l’identità. Negli appunti di Mattia, invece, la decomposizione di $\op\sigma_y$ ha come coefficienti $+i$ e $-i$. I coefficienti sono gli autovalori, $+1$ e $-1$: la $i$ dentro $|{\pm i}\rangle$ è solo il nome dello stato.</p></div>
+
+<div class="bench" data-w="c03-pauli" id="p-pauli">
+<h3>Tre assi, tre domande</h3>
+<p>Trascina lo stato sulla sfera e scegli una matrice di Pauli. Le tre barre sono i valori medi. I due pulsanti fanno cose diverse: uno misura l’osservabile, l’altro applica la matrice allo stato.</p>
+<ol class="try">
+<li>Guarda le barre mentre trascini: sono le tre coordinate del punto. All’inizio valgono 0,66, 0,56 e 0,50.</li>
+<li>Misura $\op\sigma_x$ più volte. La prima risposta è casuale, le altre la ripetono. Poi misura $\op\sigma_z$: torna il caso.</li>
+<li>Applica $\op\sigma_x$: nessun caso, il punto fa mezzo giro attorno all’asse x. Applicala di nuovo e torna dov’era, perché $\op\sigma_x^2=\id$.</li>
+</ol></div>
+<p>La prima prova è un fatto generale, e utile: <mark>le coordinate del punto sulla sfera di Bloch sono i valori medi $\langle\op\sigma_x\rangle,\langle\op\sigma_y\rangle,\langle\op\sigma_z\rangle$</mark>. Tre medie misurabili in laboratorio bastano a localizzare lo stato. È il principio della <a href="23-lab-tomografia.html">tomografia</a>.</p>
+<details class="proof"><summary>Dimostrazione: le coordinate di Bloch sono tre valori medi</summary>
+<p><strong>L’idea.</strong> Si fa il sandwich riga, matrice, colonna con lo stato generico $\alpha=\cos\frac\theta2$, $\beta=e^{i\phi}\sin\frac\theta2$.</p>
+<ol class="steps">
+<li>$$\langle\op\sigma_z\rangle=|\alpha|^2-|\beta|^2=\cos^2\tfrac\theta2-\sin^2\tfrac\theta2=\cos\theta$$ formula di duplicazione del coseno</li>
+<li>$$\langle\op\sigma_x\rangle=\begin{pmatrix}\alpha^*&amp;\beta^*\end{pmatrix}\begin{pmatrix}\beta\\\alpha\end{pmatrix}=\alpha^*\beta+\beta^*\alpha=2\cos\tfrac\theta2\sin\tfrac\theta2\cos\phi=\sin\theta\cos\phi$$ un numero più il suo coniugato è il doppio della parte reale</li>
+<li>$$\langle\op\sigma_y\rangle=\begin{pmatrix}\alpha^*&amp;\beta^*\end{pmatrix}\begin{pmatrix}-i\beta\\i\alpha\end{pmatrix}=-i(\alpha^*\beta-\beta^*\alpha)=\sin\theta\sin\phi$$ un numero meno il suo coniugato è $2i$ volte la parte immaginaria</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\theta=60°$, $\phi=40°$: $(0{,}866\cdot0{,}766;\ 0{,}866\cdot0{,}643;\ 0{,}5)=(0{,}66;\ 0{,}56;\ 0{,}50)$.</p>
+</details>
+
+<h3>L’anticommutatore</h3>
+<p>Con le matrici l’ordine dei fattori conta. Per le matrici di Pauli conta nel modo più semplice possibile: scambiare due matrici diverse cambia il segno. Per dirlo in una formula sola si usa l’<em>anticommutatore</em> (<i>anticommutator</i>), le parentesi graffe $\{\op A,\op B\}=\op A\op B+\op B\op A$.</p>
+
+<figure class="fx" data-name="Anticommutatore delle matrici di Pauli">
+<div class="fx-tex">\sy{br}{\{\op\sigma_j,\op\sigma_k\}}=\sy{ex}{\op\sigma_j\op\sigma_k+\op\sigma_k\op\sigma_j}=2\,\sy{de}{\delta_{jk}}\,\sy{id}{\id}</div>
+<figcaption>“Due uguali danno l’identità, due diverse si cancellano.”</figcaption>
+<dl>
+<dt data-k="br">$\{\cdot,\cdot\}$</dt><dd>anticommutatore: i due prodotti, nei due ordini, <em>sommati</em>. Con il meno sarebbe il commutatore $[\cdot,\cdot]$, che incontrerai nel capitolo 5</dd>
+<dt data-k="ex">$\op\sigma_j\op\sigma_k+\op\sigma_k\op\sigma_j$</dt><dd>gli indici $j$ e $k$ valgono ciascuno $x$, $y$ o $z$</dd>
+<dt data-k="de">$\delta_{jk}$</dt><dd>1 se le due matrici sono la stessa, 0 se sono diverse</dd>
+<dt data-k="id">$\id$</dt><dd>identità 2×2. Con $j=k$ la formula dice $2\op\sigma_j^2=2\,\id$</dd>
+</dl></figure>
+<details class="proof"><summary>Dimostrazione: i prodotti delle matrici di Pauli (homework 0.1, esercizio 5)</summary>
+<p><strong>L’idea.</strong> I casi sono pochi: si moltiplicano le matrici e si guarda. I quadrati li abbiamo già fatti.</p>
+<ol class="steps">
+<li>$$\op\sigma_x\op\sigma_y=\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}\begin{pmatrix}0&amp;-i\\i&amp;0\end{pmatrix}=\begin{pmatrix}i&amp;0\\0&amp;-i\end{pmatrix}=i\op\sigma_z$$ riga per colonna</li>
+<li>$$\op\sigma_y\op\sigma_x=\begin{pmatrix}0&amp;-i\\i&amp;0\end{pmatrix}\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}=\begin{pmatrix}-i&amp;0\\0&amp;i\end{pmatrix}=-i\op\sigma_z$$ nell’altro ordine: segno opposto, quindi la somma è zero</li>
+<li>$$\op\sigma_y\op\sigma_z=i\op\sigma_x=-\op\sigma_z\op\sigma_y,\qquad\op\sigma_z\op\sigma_x=i\op\sigma_y=-\op\sigma_x\op\sigma_z$$ stesso conto. Il disegno con le frecce serve a ricordare i segni</li>
+<li>$$\op\sigma_j\op\sigma_j+\op\sigma_j\op\sigma_j=2\,\id$$ se le matrici sono uguali</li>
+</ol>
+</details>
+</section>
+
+<section id="generico">
+<h2>Ogni misura su un qubit è un magnete orientato</h2>
+<p>Se i tre assi hanno le loro matrici, che matrice ha un magnete inclinato in una direzione qualunque $\hat n$, una freccia lunga 1? La risposta è la combinazione più naturale: $\hat n\cdot\vec\sigma=n_x\op\sigma_x+n_y\op\sigma_y+n_z\op\sigma_z$. Con gli angoli della sfera, $\hat n=(\sin\theta\cos\phi,\ \sin\theta\sin\phi,\ \cos\theta)$, si scrive</p>
+$$\hat n\cdot\vec\sigma=\begin{pmatrix}\cos\theta&amp;e^{-i\phi}\sin\theta\\e^{i\phi}\sin\theta&amp;-\cos\theta\end{pmatrix}.$$
+<p>I risultati possibili sono sempre $+1$ e $-1$, e gli autovettori sono i due punti della sfera di Bloch lungo $\hat n$ e dalla parte opposta. I proiettori hanno una forma da ricordare:</p>
+
+<figure class="fx" data-name="Proiettori lungo una direzione">
+<div class="fx-tex">\sy{p}{|{\pm\hat n}\rangle\langle{\pm\hat n}|}=\sy{h}{\tfrac12}\bigl(\sy{id}{\id}\sy{pm}{\pm}\sy{ns}{\hat n\cdot\vec\sigma}\bigr)</div>
+<figcaption>“Metà identità, più o meno metà magnete.”</figcaption>
+<dl>
+<dt data-k="p">$|{\pm\hat n}\rangle\langle{\pm\hat n}|$</dt><dd>la domanda “lo spin è lungo $+\hat n$?” (con il più) oppure “lungo $-\hat n$?” (con il meno)</dd>
+<dt data-k="h">$\frac12$</dt><dd>serve a far tornare la somma: i due proiettori insieme danno $\id$</dd>
+<dt data-k="id">$\id$</dt><dd>identità: la parte che non sa niente della direzione</dd>
+<dt data-k="pm">$\pm$</dt><dd>sopra per un esito, sotto per l’altro</dd>
+<dt data-k="ns">$\hat n\cdot\vec\sigma$</dt><dd>il magnete orientato lungo $\hat n$</dd>
+</dl></figure>
+<p>Mettendo questo proiettore tra lo stato e se stesso, e ricordando che i valori medi di $\vec\sigma$ sono le coordinate $\vec r$ del punto, si ottiene $P(\pm\hat n)=\frac12(1\pm\hat n\cdot\vec r)$: la regola di Born sulla sfera, che nel capitolo 2 avevamo solo enunciato.</p>
+<details class="proof"><summary>L’altro esercizio della lezione: autovalori e autovettori di $\hat n\cdot\vec\sigma$</summary>
+<p><strong>L’idea.</strong> È Pitagora con le matrici: quando si fa il quadrato, i termini misti si cancellano perché le matrici di Pauli diverse anticommutano. Lo facciamo per una freccia $\vec v$ di lunghezza qualunque.</p>
+<ol class="steps">
+<li>$$(\vec v\cdot\vec\sigma)^2=\sum_{i,j}v_iv_j\,\op\sigma_i\op\sigma_j$$ si aprono le parentesi: nove termini</li>
+<li>$$\sum_iv_i^2\,\op\sigma_i^2=(v_1^2+v_2^2+v_3^2)\,\id=\norm{\vec v}^2\,\id$$ i tre termini con indici uguali</li>
+<li>$$v_iv_j(\op\sigma_i\op\sigma_j+\op\sigma_j\op\sigma_i)=0\qquad(i\neq j)$$ gli altri sei si accoppiano a due a due, e ogni coppia è un anticommutatore nullo</li>
+<li>$$(\vec v\cdot\vec\sigma)^2=\norm{\vec v}^2\,\id\ \Rightarrow\ \lambda=\pm\norm{\vec v}$$ come per le Pauli: $\lambda^2=\norm{\vec v}^2$ ed escono entrambi i segni. Per $\hat n$, lungo 1, $\lambda=\pm1$</li>
+<li>$$|{+\hat n}\rangle=\cos\tfrac\theta2|0\rangle+e^{i\phi}\sin\tfrac\theta2|1\rangle,\qquad|{-\hat n}\rangle=\sin\tfrac\theta2|0\rangle-e^{i\phi}\cos\tfrac\theta2|1\rangle$$ proposta per gli autovettori: i due punti opposti della sfera. Verifichiamo il primo</li>
+<li>$$\cos\theta\cos\tfrac\theta2+e^{-i\phi}\sin\theta\,e^{i\phi}\sin\tfrac\theta2=\cos\bigl(\theta-\tfrac\theta2\bigr)=\cos\tfrac\theta2$$ prima componente di $(\hat n\cdot\vec\sigma)|{+\hat n}\rangle$: è uguale a quella di partenza, quindi $\lambda=+1$. La seconda è $e^{i\phi}(\sin\theta\cos\frac\theta2-\cos\theta\sin\frac\theta2)=e^{i\phi}\sin\frac\theta2$, e il conto per $|{-\hat n}\rangle$ è identico con $\lambda=-1$</li>
+<li>$$\op\Pi_++\op\Pi_-=\id,\quad\op\Pi_+-\op\Pi_-=\hat n\cdot\vec\sigma\ \Rightarrow\ \op\Pi_\pm=\tfrac12(\id\pm\hat n\cdot\vec\sigma)$$ completezza e decomposizione spettrale: somma e differenza dei due proiettori, da cui i proiettori stessi</li>
+</ol>
+<p><strong>Con i numeri.</strong> $\hat n$ lungo x: $\frac12(\id+\op\sigma_x)=\frac12\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix}=|+\rangle\langle+|$.</p>
+</details>
+<p>Adesso possiamo leggere la formula generale $\op A=v_0\,\id+\vec v\cdot\vec\sigma$. Scrivi $\vec v=\norm{\vec v}\,\hat n$. I risultati possibili sono</p>
+<div class="key">$$\lambda_\pm=v_0\pm\norm{\vec v}$$</div>
+<p>e gli autovettori sono quelli di $\hat n\cdot\vec\sigma$. In altre parole, <mark>ogni misura su un qubit è un magnete di Stern–Gerlach in qualche direzione, con i numeri sulla scala riscritti</mark>.</p>
+<figure class="fig wide-sk fig-wide"><svg viewBox="0 0 960 284" role="img" aria-label="A sinistra un magnete orientato lungo la direzione n visto lungo il fascio, a destra la scala con centro v zero e i due risultati a distanza pari alla lunghezza di v">
+<g class="sk"><path class="i2 dash" d="M160 142V26"/><path class="i" d="M-36 -18h72v36h-72z" transform="translate(217 60) rotate(35)"/><path class="i" d="M-36 -18h72v36h-72z" transform="translate(103 224) rotate(35)"/><path class="b arr" d="M160 142L184 108"/><path class="r arr" d="M160 142L136 176"/><path class="g" d="M160 70A72 72 0 0 1 201 83"/><circle class="i2" cx="160" cy="142" r="6"/>
+<path class="i arr" d="M430 178H916"/><path class="i2" d="M540 168v20M660 168v20M780 168v20"/><path class="r" d="M540 178V104" style="stroke-width:12"/><path class="b" d="M780 178V74" style="stroke-width:12"/><path class="g" d="M664 58v-8h108v8"/></g>
+<text class="m c" x="160" y="18"><tspan class="mi">z</tspan></text><text class="h c" x="217" y="66">N</text><text class="h c" x="103" y="230">S</text><text class="fg c" x="175" y="95"><tspan style="font-style:italic">θ</tspan></text><text class="t" x="196" y="130">esito +, lungo <tspan style="font-style:italic">n</tspan></text><text class="t" x="152" y="192">esito −, dalla parte opposta</text><text class="t c" x="160" y="276">il magnete visto lungo il fascio</text>
+<text class="m c" x="660" y="216"><tspan class="mi">v</tspan>₀</text><text class="m c fr" x="540" y="216"><tspan class="mi">v</tspan>₀ − ‖<tspan class="mi">v</tspan>‖</text><text class="m c fb" x="780" y="216"><tspan class="mi">v</tspan>₀ + ‖<tspan class="mi">v</tspan>‖</text><text class="m c fg" x="718" y="38">‖<tspan class="mi">v</tspan>‖</text><text class="t c" x="660" y="276">la scala dello strumento: due soli numeri possibili</text><text class="t c" x="660" y="242">centro</text></svg>
+<figcaption>Che cosa dicono i quattro numeri. La direzione di $\vec v$ è l’orientamento del magnete, la sua lunghezza è metà della distanza tra i due risultati, $v_0$ è il centro della scala. L’altezza delle barre, cioè le probabilità, dipende invece dallo stato.</figcaption></figure>
+<div class="example"><span class="lab">Esempio</span>
+<p>La matrice $\begin{pmatrix}2&amp;1-i\\1+i&amp;0\end{pmatrix}$ ha $v_0=\frac{2+0}2=1$, $v_3=\frac{2-0}2=1$, e da $v_1-iv_2=1-i$ si legge $v_1=1$, $v_2=1$. Quindi $\vec v=(1,1,1)$, lunga $\sqrt3$: è un magnete puntato lungo la diagonale di un cubo, con risultati $1\pm\sqrt3$. Gli stessi di prima, senza determinanti.</p></div>
+
+<div class="bench" data-w="c03-hermitiana" id="p-hermitiana">
+<h3>Costruisci il tuo strumento</h3>
+<p>I cursori sono i quattro numeri reali di una matrice hermitiana (la casella in basso a sinistra segue da sola, come coniugata). Sulla sfera compare l’asse della misura, con i due risultati scritti ai poli. Sotto c’è la scala dello strumento: le barre sono le probabilità per lo stato giallo, che puoi trascinare.</p>
+<ol class="try">
+<li>Si parte dalla matrice dell’esempio e da $|0\rangle$. Leggi 2,73 e −0,73, con probabilità 78,9% e 21,1%, e valor medio 2. Misura 200 copie e confronta.</li>
+<li>Abbassa $a$ e $d$ della stessa quantità, fino a $a=1$ e $d=-1$: l’asse sulla sfera non si muove, si sposta solo la scala. I risultati diventano 1,73 e −1,73.</li>
+<li>Premi $\op\sigma_z$ e porta anche $d$ a 1. L’asse sparisce: lo strumento scrive sempre 1, qualunque sia lo stato, e non misura niente.</li>
+<li>Premi “Esempio” per far tornare l’asse, poi trascina lo stato su un suo estremo. Una delle due risposte diventa certa.</li>
+</ol></div>
+<div class="quiz"><p class="q">Un’osservabile vale $\op A=\id+3\op\sigma_x+4\op\sigma_z$. Quali numeri può scrivere lo strumento?</p>
+<ul>
+<li>Solo $+1$ e $-1$<span class="why">Vale per le singole matrici di Pauli e per $\hat n\cdot\vec\sigma$ con $\hat n$ lungo 1. Qui la scala è stata riscritta.</span></li>
+<li>$8$ e $-6$<span class="why">Sommare i coefficienti non funziona: x e z sono assi perpendicolari e la lunghezza si calcola con Pitagora.</span></li>
+<li data-ok>$6$ e $-4$<span class="why">$v_0=1$ e $\vec v=(3,0,4)$ è lungo 5, quindi $1\pm5$.</span></li>
+</ul></div>
+</section>
+
+<section id="traccia">
+<h2>La traccia: una firma che non dipende dalla base</h2>
+<p>La stessa macchina, scritta in basi diverse, dà matrici diverse. C’è però qualcosa che resta uguale: la somma dei numeri sulla diagonale.</p>
+
+<figure class="fx" data-name="Traccia">
+<div class="fx-tex">\sy{T}{\Tr[\op A]}=\sy{S}{\sum_{k=0}^{d-1}}\sy{el}{\langle k|\op A|k\rangle}=\sy{l}{\sum_a\lambda_a}</div>
+<figcaption>“Somma la diagonale. In qualunque base, ottieni la somma dei risultati possibili.”</figcaption>
+<dl>
+<dt data-k="T">$\Tr[\op A]$</dt><dd>traccia (<i>trace</i>): un numero associato all’operatore</dd>
+<dt data-k="S">$\sum_k$</dt><dd>somma su una base ortonormale qualunque</dd>
+<dt data-k="el">$\langle k|\op A|k\rangle$</dt><dd>elemento $kk$, cioè sulla diagonale</dd>
+<dt data-k="l">$\sum_a\lambda_a$</dt><dd>la stessa somma calcolata nella base degli autovettori, dove sulla diagonale ci sono gli autovalori</dd>
+</dl></figure>
+<p>La <span class="gl" data-g="traccia">traccia</span> ha tre proprietà che useremo di continuo dal prossimo capitolo in poi.</p>
+<ol>
+<li><strong>È lineare</strong>: $\Tr[a\op A+b\op B]=a\Tr[\op A]+b\Tr[\op B]$. È una somma di elementi della diagonale, e le somme si possono spezzare.</li>
+<li><strong>È ciclica</strong>: l’ultimo fattore può passare in testa, $\Tr[\op A\op B\op C]=\Tr[\op C\op A\op B]$.</li>
+<li><strong>Trasforma un ket-bra in un numero</strong>: $\Tr\bigl[|a\rangle\langle b|\bigr]=\langle b|a\rangle$. Le punte si girano.</li>
+</ol>
+<div class="intuition"><span class="lab">Intuizione</span>
+<p>Immagina le matrici come perline infilate su un anello. Puoi girare l’anello e cominciare a leggere da un’altra perlina: la traccia non cambia. Non puoi sfilare due perline e scambiarle.</p></div>
+
+<div class="bench" data-w="c03-traccia" id="p-traccia">
+<h3>L’anello della traccia</h3>
+<p>Si legge in senso orario partendo dall’alto. Ruota l’anello (o clicca sulla perlina da cui vuoi cominciare), poi prova a scambiare due perline.</p>
+<ol class="try">
+<li>Ruota l’anello tre volte: da qualunque perlina cominci, la traccia vale $2i$.</li>
+<li>Scambia due perline: la traccia diventa $-2i$.</li>
+<li>Con le tre matrici qualunque le rotazioni danno 14 e lo scambio dà −6, anche se la matrice prodotto è ogni volta diversa.</li>
+</ol></div>
+<details class="proof"><summary>Dimostrazione: la traccia è ciclica e non dipende dalla base (homework 0.1, esercizio 2)</summary>
+<p><strong>L’idea.</strong> Si infila un’identità al posto giusto, e a quel punto si scambiano due <em>numeri</em>, non due matrici.</p>
+<ol class="steps">
+<li>$$\Tr[\op A_1\cdots\op A_N]=\sum_k\langle k|\op A_1\cdots\op A_{N-1}\;\id\;\op A_N|k\rangle$$ definizione di traccia, con un’identità prima dell’ultimo fattore</li>
+<li>$$=\sum_{k,j}\langle k|\op A_1\cdots\op A_{N-1}|j\rangle\,\langle j|\op A_N|k\rangle$$ completezza: $\id=\sum_j|j\rangle\langle j|$. Ora ci sono due numeri</li>
+<li>$$=\sum_{j,k}\langle j|\op A_N|k\rangle\,\langle k|\op A_1\cdots\op A_{N-1}|j\rangle$$ i numeri si possono scambiare</li>
+<li>$$=\sum_j\langle j|\op A_N\op A_1\cdots\op A_{N-1}|j\rangle=\Tr[\op A_N\op A_1\cdots\op A_{N-1}]$$ si riconosce $\sum_k|k\rangle\langle k|=\id$ e lo si toglie</li>
+<li>$$\sum_k\langle k|\op A|k\rangle=\sum_{k,a}\langle k|a\rangle\langle a|\op A|k\rangle=\sum_a\langle a|\op A\Bigl(\sum_k|k\rangle\langle k|\Bigr)|a\rangle=\sum_a\langle a|\op A|a\rangle$$ lo stesso trucco con <em>un’altra</em> base $\{|a\rangle\}$: la traccia è la stessa. Se $|a\rangle$ sono gli autovettori, è la somma degli autovalori</li>
+</ol>
+<p><strong>Con i numeri.</strong> La nostra matrice ha traccia $2+0=2$, e gli autovalori danno $(1+\sqrt3)+(1-\sqrt3)=2$.</p>
+</details>
+<p>Con la traccia si può anche fare il percorso inverso, da una matrice ai suoi quattro numeri. Le Pauli hanno traccia nulla, e il prodotto di due di loro ha traccia 2 se sono uguali e 0 se sono diverse, $\Tr[\op\sigma_i\op\sigma_j]=2\delta_{ij}$. Quindi</p>
+$$v_0=\tfrac12\Tr[\op A],\qquad v_i=\tfrac12\Tr[\op A\,\op\sigma_i] .$$
+<details class="proof"><summary>Dimostrazione: $\Tr[\op\sigma_i\op\sigma_j]=2\delta_{ij}$ e il prodotto scalare tra due magneti</summary>
+<p><strong>L’idea.</strong> L’anticommutatore dice che lo scambio cambia segno, la ciclicità dice che non cambia niente. Un numero uguale al suo opposto è zero.</p>
+<ol class="steps">
+<li>$$i=j:\quad\Tr[\op\sigma_i^2]=\Tr[\id]=2$$ la diagonale dell’identità 2×2</li>
+<li>$$i\neq j:\quad\Tr[\op\sigma_i\op\sigma_j]=-\Tr[\op\sigma_j\op\sigma_i]$$ le matrici diverse anticommutano</li>
+<li>$$\Tr[\op\sigma_i\op\sigma_j]=+\Tr[\op\sigma_j\op\sigma_i]$$ ciclicità. Insieme alla riga prima: la traccia è zero</li>
+<li>$$\Tr\bigl[(\vec r\cdot\vec\sigma)(\vec s\cdot\vec\sigma)\bigr]=\sum_{i,j}r_is_j\,\Tr[\op\sigma_i\op\sigma_j]=2\,\vec r\cdot\vec s$$ per linearità. È il prodotto scalare ordinario tra le due frecce</li>
+</ol>
+<p><strong>Attenzione.</strong> I termini misti spariscono solo <em>dentro</em> la traccia. Senza traccia, $(\vec r\cdot\vec\sigma)(\vec s\cdot\vec\sigma)=(\vec r\cdot\vec s)\,\id+i(\vec r\times\vec s)\cdot\vec\sigma$, dove $\times$ è il prodotto vettoriale. Nelle soluzioni del foglio, in questo punto, c’è un refuso di indici: $\Tr[\op\sigma_j\op\sigma_j]$ va letto $\Tr[\op\sigma_j\op\sigma_i]$.</p>
+</details>
+<p>Un’ultima riga, che prepara il prossimo capitolo. Il valor medio si può scrivere come una traccia: $\langle\psi|\op A|\psi\rangle=\Tr\bigl[\op A\,|\psi\rangle\langle\psi|\bigr]$. Lo stato è entrato nella formula sotto forma di proiettore, cioè di matrice. E se non sapessimo di preciso quale stato è stato preparato? Basterà mescolare le matrici: è l’idea della <a href="04-stati-misti.html">matrice densità</a>.</p>
+</section>
+
+<section class="recap" id="riassunto">
+<h2>In breve</h2>
+<ul>
+<li>Un ket-bra $|a\rangle\langle b|$ è una <strong>matrice</strong>: legge $b$, stampa $a$. Ogni operatore è una somma di ket-bra, con $A_{jk}=\langle j|\op A|k\rangle$.</li>
+<li>Un <strong>proiettore</strong> è un’ombra: $\op\Pi^2=\op\Pi=\op\Pi^\dagger$. Le ombre lungo tutta una base ridanno l’oggetto, $\sum_a|a\rangle\langle a|=\id$.</li>
+<li>Un’<strong>osservabile</strong> è un operatore hermitiano, $\op A=\sum_a\lambda_a|\lambda_a\rangle\langle\lambda_a|$: autovalori reali come numeri sulla scala, autovettori ortogonali come base di misura.</li>
+<li>La media di tanti risultati è $\langle\psi|\op A|\psi\rangle$. Un singolo risultato è sempre un autovalore.</li>
+<li>Per un qubit $\op A=v_0\id+\vec v\cdot\vec\sigma$, con risultati $v_0\pm\norm{\vec v}$: un magnete lungo $\vec v$. Le <strong>matrici di Pauli</strong> sono i tre magneti lungo gli assi e anticommutano.</li>
+<li>La <strong>traccia</strong> somma la diagonale, non dipende dalla base ed è ciclica.</li>
+</ul>
+<div class="quiz"><p class="q">Misuri $\op\sigma_z$ su molte copie dello stesso stato e trovi media 0,5. Con che probabilità esce $+1$?</p>
+<ul>
+<li>50%<span class="why">Con metà e metà la media sarebbe $0{,}5\cdot1-0{,}5\cdot1=0$.</span></li>
+<li data-ok>75%<span class="why">$P-(1-P)=0{,}5$ dà $P=0{,}75$. È l’altezza del punto sulla sfera: $P(+1)=\frac12(1+\langle\op\sigma_z\rangle)$.</span></li>
+<li>100%, ma lo strumento segna 0,5<span class="why">Lo strumento può segnare solo $+1$ o $-1$. Il valore 0,5 compare solo nella media.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Lo stato è $|0\rangle$. Che differenza c’è tra misurare $\op\sigma_x$ e applicare la matrice $\op\sigma_x$?</p>
+<ul>
+<li>Nessuna: misurare è applicare l’operatore<span class="why">È l’errore più diffuso di questo capitolo. L’operatore serve a <em>calcolare</em> esiti e probabilità.</span></li>
+<li data-ok>Misurando finisco in $|+\rangle$ o $|-\rangle$ a caso, applicando finisco in $|1\rangle$ di sicuro<span class="why">La misura porta in un autovettore, scelto con probabilità $\frac12$ e $\frac12$. Il prodotto matrice per colonna dà sempre $\op\sigma_x|0\rangle=|1\rangle$.</span></li>
+<li>Applicando ottengo $+1$ o $-1$, misurando ottengo uno stato<span class="why">È il contrario: i numeri $\pm1$ escono dalla misura, che inoltre cambia lo stato. Applicare una matrice non produce nessun numero sulla scala.</span></li>
+</ul></div>
+<div class="quiz"><p class="q">Due strumenti sono descritti da $\op A$ e da $3\op A+2\,\id$. Li usi sullo stesso stato. Che cosa cambia?</p>
+<ul>
+<li>Le probabilità dei due esiti<span class="why">Le probabilità dipendono solo dagli autovettori, che sono gli stessi.</span></li>
+<li data-ok>Solo i numeri letti sulla scala<span class="why">Se il primo segna $\lambda$, il secondo segna $3\lambda+2$. È la stessa misura con unità diverse, e la media diventa $3\langle\op A\rangle+2$.</span></li>
+<li>Lo stato dopo la misura<span class="why">Dopo la misura lo stato è l’autovettore corrispondente all’esito, e gli autovettori non sono cambiati.</span></li>
+</ul></div>
+<p class="sources">Fonti: lezione 3 del 5 marzo 2026; quaderno di Matteo, foto 9–12; appunti di Mattia, pagine 2–3; homework 0.1, esercizi 1, 2 e 5. L’esempio dei proiettori nello spazio reale è nel programma ufficiale della lezione e qui è stato ricostruito. Per approfondire: Nielsen e Chuang, <i>Quantum Computation and Quantum Information</i>, §2.1 (in particolare 2.1.3–2.1.6 e 2.1.8) e §2.2.5; Preskill, <i>Lecture Notes for Physics 229</i>, cap. 2.</p>
+</section>
+</main>
+</body>
+</html>
