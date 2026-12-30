@@ -294,7 +294,6 @@
     };
     window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
     spy();
-    toc.addEventListener("click", (e) => { if (e.target.tagName === "A") document.querySelector(".sidebar").classList.remove("open"); });
   }
   function progress() {
     const bar = document.querySelector(".progress-bar");
@@ -341,6 +340,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    bindSidebar(document.querySelector(".menu-btn"), "(max-width: 980px)");
     renderMath();
     wireSymbols();
     buildTOC();
@@ -348,8 +348,6 @@
     mapLinks();
     mountDemos();
     openTarget();
-    const btn = document.querySelector(".menu-btn");
-    if (btn) btn.addEventListener("click", () => document.querySelector(".sidebar").classList.toggle("open"));
   });
   window.NOTES = { GLOSSARY, MACROS: M };
 })();

@@ -549,7 +549,7 @@
     state.path = null;
     refresh();
     panelNode(id);
-    openPanelMobile(true);
+    openPanel(true);
     history.replaceState(null, "", "#" + id);
     if (center && !chainSet()) {
       const n = cy.getElementById(id);
@@ -677,15 +677,8 @@
     } else if (e.key === "/" && document.activeElement !== searchEl) { e.preventDefault(); searchEl.focus(); }
   });
 
-  /* ---------------- mobile panel ---------------- */
-  const toggle = $("#panel-toggle");
-  function openPanelMobile(open) {
-    if (innerWidth > 900) return;
-    panel.classList.toggle("open", open);
-    toggle.classList.toggle("up", open);
-    toggle.textContent = open ? "×" : "ⓘ";
-  }
-  toggle.onclick = () => openPanelMobile(!panel.classList.contains("open"));
+  /* ---------------- pannello dei dettagli ---------------- */
+  const openPanel = bindSidebar($("#panel-toggle"), "(max-width: 900px)", { closeOnOutside: false });
 
   /* ---------------- deep links ---------------- */
   function handleHash() {
@@ -722,7 +715,7 @@
         if (!path) { const r = shortestPath(M.out, b, a); if (r) { path = r; note = "Non c'è un percorso nella direzione scelta: ecco quello inverso."; } }
         state.path = path; state.pathStart = null; state.sel = null;
         state.pathMode = false; $("#mode-banner").hidden = true;
-        refresh(); panelPath(a, b, path, note); openPanelMobile(true);
+        refresh(); panelPath(a, b, path, note); openPanel(true);
         if (path) cy.animate({ fit: { eles: cy.collection(path.map((p) => cy.getElementById(p))), padding: 80 } }, { duration: 450 });
         return;
       }
@@ -731,7 +724,7 @@
     cy.on("tap", "edge", (e) => {
       if (state.view !== "props") return;
       hideTip();
-      panelEdge(e.target); openPanelMobile(true);
+      panelEdge(e.target); openPanel(true);
     });
     cy.on("tap", (e) => { if (e.target === cy && !state.pathMode) clearSel(); });
     cy.on("tap", "node.grp", (e) => {   // click on chapter box → select nothing, just zoom

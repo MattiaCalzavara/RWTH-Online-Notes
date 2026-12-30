@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 <link rel="stylesheet" href="../../assets/study-quizzes.css">
 <script defer src="js/tips.js?v=9"></script>
 <script defer src="js/graphs.js?v=8"></script>
@@ -21,7 +21,8 @@
 <script defer src="js/demo_unroll.js?v=8"></script>
 <script defer src="js/pairwl.js?v=8"></script>
 <script defer src="js/demo_pairs.js?v=8"></script>
-<script defer src="js/core.js?v=8"></script>
+<script defer src="../../assets/sidebar.js"></script>
+<script defer src="js/core.js?v=9"></script>
 <script defer src="../../assets/study-quizzes.js"></script>
 <script defer src="js/quizzes.js?v=11"></script>
 </head>
@@ -29,13 +30,13 @@
 <div id="progress"></div>
 <header class="topbar">
   <a class="icon-btn course-home" href="../../index.html" aria-label="Torna al menu principale" title="Tutti i corsi">←</a>
-  <button class="icon-btn" id="toc-toggle" aria-label="Indice">☰ Indice</button>
+  <button class="icon-btn" id="toc-toggle" type="button" aria-controls="sidebar" aria-expanded="false">☰ Indice</button>
   <span class="brand">Learning on Graphs</span><span class="muted">· appunti interattivi, lezioni 1–11</span>
   <span class="sp"></span>
   <button class="icon-btn" id="theme-toggle" title="Tema chiaro/scuro">◐ tema</button>
 </header>
 <div class="layout">
-<nav class="toc"><h4>Indice</h4><div id="toc-list"></div></nav>
+<nav class="toc" id="sidebar" hidden aria-label="Indice degli appunti"><h4>Indice</h4><div id="toc-list"></div></nav>
 <main>
 <div class="col">
 

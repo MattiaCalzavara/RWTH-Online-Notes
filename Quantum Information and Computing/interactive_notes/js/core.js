@@ -114,9 +114,17 @@
     const sh = document.createElement('div'); sh.className = 'shell'; main.before(top, sh); sh.append(nav, main); document.body.append(tip);
     const th = $('.theme', top), lab = () => { th.textContent = document.documentElement.dataset.theme === 'dark' ? 'Tema chiaro' : 'Tema scuro'; }; lab();
     th.onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; store.set('theme', t); lab(); dispatchEvent(new Event('themechange')); };
-    const mb = $('.menu-btn', top), tog = o => { nav.classList.toggle('open', o); mb.setAttribute('aria-expanded', nav.classList.contains('open')); };
-    mb.onclick = () => tog(); nav.addEventListener('click', e => { if (e.target.closest('a')) tog(false); }); addEventListener('keydown', e => { if (e.key === 'Escape') { tog(false); Q.tip.hide(); } });
-    $('[aria-current=page]', nav)?.scrollIntoView({ block: 'center' }); scrollTo(0, 0);
+    const menuButton = $('.menu-btn', top);
+    bindSidebar(menuButton, '(max-width: 1080px)');
+    const centerCurrentChapter = () => {
+      if (nav.hidden) return;
+      const chapter = $('[aria-current=page]', nav);
+      if (chapter) nav.scrollTop = chapter.offsetTop - (nav.clientHeight - chapter.offsetHeight) / 2;
+    };
+    menuButton.addEventListener('click', centerCurrentChapter);
+    centerCurrentChapter();
+    scrollTo(0, 0);
+    addEventListener('keydown', e => { if (e.key === 'Escape') Q.tip.hide(); });
     /* indice interno */
     const toc = $('.toc', nav), hs = $$('main h2[id], main section[id] > h2').filter(h => !h.closest('.goals,.bench'));
     if (toc) {

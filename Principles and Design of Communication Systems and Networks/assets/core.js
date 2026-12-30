@@ -349,12 +349,12 @@
     html += `<div class="tools"><button class="btn" id="theme-btn" type="button"></button><button class="btn" id="legend-btn" type="button">Legende: visibili</button></div>`;
     nav.innerHTML = html;
 
-    // pulsante menu mobile
+    // pulsante indice
     const mt = document.createElement("button");
     mt.id = "menu-toggle"; mt.className = "btn"; mt.type = "button"; mt.textContent = "Indice";
-    mt.addEventListener("click", () => body.classList.toggle("menu-open"));
-    body.appendChild(mt);
-    nav.addEventListener("click", (e) => { if (e.target.closest("a")) body.classList.remove("menu-open"); });
+    mt.setAttribute("aria-controls", nav.id);
+    nav.closest(".layout").before(mt);
+    bindSidebar(mt, "(max-width: 980px)");
 
     // tema
     const tb = document.getElementById("theme-btn");

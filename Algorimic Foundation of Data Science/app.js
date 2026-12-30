@@ -612,22 +612,7 @@ function bindReview() {
 }
 
 function bindNavigation() {
-  const menu = $("#toggle-index");
-  const sidebar = $("#sidebar");
-  function setIndex(open) {
-    sidebar.classList.toggle("open", open);
-    menu.setAttribute("aria-expanded", String(open));
-  }
-  menu.addEventListener("click", () => setIndex(!sidebar.classList.contains("open")));
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && sidebar.classList.contains("open")) {
-      setIndex(false);
-      menu.focus();
-    }
-  });
-  document.addEventListener("pointerdown", event => {
-    if (sidebar.classList.contains("open") && !sidebar.contains(event.target) && !menu.contains(event.target)) setIndex(false);
-  });
+  bindSidebar($("#toggle-index"), "(max-width: 740px)");
   const navLinks = $$("#nav a");
   const anchors = navLinks.map(anchor => document.getElementById(anchor.hash.slice(1)));
   const reading = $("#reading-progress");
@@ -649,16 +634,6 @@ function bindNavigation() {
   }
   function schedule() {
     if (frame === null) frame = requestAnimationFrame(update);
-  }
-  for (const anchor of navLinks) {
-    anchor.addEventListener("click", () => {
-      if (!sidebar.classList.contains("open")) return;
-      setIndex(false);
-      const target = document.querySelector(anchor.hash);
-      const heading = $("h1, h2", target);
-      heading.tabIndex = -1;
-      heading.focus({ preventScroll: true });
-    });
   }
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule);

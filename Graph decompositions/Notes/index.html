@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fira+Code:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script src="js/theme.js"></script>
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
 <link rel="stylesheet" href="css/demos-ch1.css?v=5">
 <link rel="stylesheet" href="css/demos-ch234.css?v=5">
 <link rel="stylesheet" href="../../assets/study-quizzes.css">
@@ -20,11 +20,11 @@
 <div class="progress-bar"></div>
 <div class="notes-controls">
   <a class="btn course-home" href="../../index.html" aria-label="Torna al menu principale" title="Tutti i corsi">←</a>
-  <button class="btn menu-btn" type="button" aria-label="Indice">☰ Indice</button>
+  <button class="btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false">☰ Indice</button>
   <button class="btn theme-toggle" type="button" data-theme-toggle aria-label="Tema scuro" aria-pressed="false" title="Tema scuro" hidden>☾</button>
 </div>
 <div class="layout">
-<nav class="sidebar">
+<nav class="sidebar" id="sidebar" hidden aria-label="Indice degli appunti">
   <div class="brand">Graph Decompositions<small>and Algorithmic Applications · appunti interattivi</small></div>
   <a class="toplink" href="theorems.html">🕸️ Mappa dei teoremi →</a>
   <ul class="toc" id="toc"></ul>
@@ -1768,6 +1768,7 @@ $$\Vt{t}:=\gat{t}\cap\symb(\varphi),\qquad \Kt{t}:=\gat{t}\cap\clau(\varphi),\qq
 <script src="js/demos-ch234.js?v=5"></script>
 <script src="js/demos-ch5.js?v=13"></script>
 <script src="js/demos-ch6.js?v=9"></script>
-<script src="js/notes.js?v=7"></script>
+<script src="../../assets/sidebar.js"></script>
+<script src="js/notes.js?v=8"></script>
 </body>
 </html>

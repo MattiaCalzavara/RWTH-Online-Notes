@@ -162,9 +162,6 @@
       if (!ticking) { ticking = true; requestAnimationFrame(spy); }
     }, { passive: true });
     spy();
-    const tgl = document.getElementById('toc-toggle');
-    if (tgl) tgl.addEventListener('click', () => document.body.classList.toggle('toc-open'));
-    toc.addEventListener('click', e => { if (e.target.closest('a')) document.body.classList.remove('toc-open'); });
   }
 
   /* ---------------- theme ---------------- */
@@ -183,6 +180,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    bindSidebar(document.getElementById('toc-toggle'), '(max-width: 1080px)');
     renderAll();
     buildTOC();
     initTheme();
